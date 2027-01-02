@@ -134,7 +134,7 @@ let Gr := (fst (snd l)) ;
 let Se := (snd (snd l)) ;
 let Belongs U := (MapsVectors Fun InL2 G R Mul U) ;
 Schema multiplier_operator_exists (uv : (UniqueChoice (el G) (el G))) : (Exists (U : (Map G G)) * (Belongs U)) :=
-  (vector_map_exists Z Fun InL2 Same (fst l) Sum Zero Neg Scale Gr G m R (fst s) Mul Unary uv) ;
+  (vector_map_exists Z Fun InL2 Same (fst l) Sum Zero Neg Scale Gr G m R (fst s) Mul Unary) ;
 
 Section (q : (SpaceLaws Z G m B Q)) (U : (Map G G)) (j : (MapsVectors (ComplexFun Z X) (IsL2 Z X L I rpart ipart) G R (mulReal Z X V) U)) ;
 let Space := (mkInnerProductSpace Z G m B Q q) ;

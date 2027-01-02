@@ -11,6 +11,7 @@
 use "semigroup_difference.obt";
 use "schroedinger_order.obt";
 use "../functional_analysis/total_growth.obt";
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -23,7 +24,7 @@ Schema rest_positive (t s : Scalar) (t0 : 0 < t) (l : s <= half * t) : 0 < t - s
       (fle_eq (calc half * t + half * t + (-(half * t)) + 0 = half * t + half * t + (-(half * t)) by algebra) refl
         (fle_add_both (fle_of_eq (eq_map (z. z + (-(half * t))) (fhalf_sum t))) (fsub_nonneg l))))) ;
 Schema larger_side_nonneg (c x y : Scalar) (c0 : 0 < c) (x0 : 0 <= x) (l : x <= c * y) : 0 <= y :=
-  (positive_cancel c0 (fle_trans (fle_eq (calc 0 = c * 0 by algebra) refl x0) l)) ;
+  (fmul_le_cancel c0 (fle_trans (fle_eq (calc 0 = c * 0 by algebra) refl x0) l)) ;
 Section (e : (rel (ring K))) (e0 : (fle K (rzero (ring K)) e)) (a : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (j : (IsDecay K e a)) (t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) (l : (fle K s t)) (U W : (rel (ring K))) (W0 : (fle K (rzero (ring K)) W)) (h : (fle K U (rmul (ring K) (finv K (a s)) W))) (k : (fle K W (rmul (ring K) (finv K (a s)) U))) ;
 let c := (growth_below K e a j t s (fst s0) l) ;
 Schema later_growth_nonneg : 0 <= inv (a t) := (fst (finv_pos (fst ((fst (snd j)) t (fst t0))))) ;
@@ -57,8 +58,8 @@ Schema row_orbit_continuous (a b : Scalar) (a0 : 0 < a) (ab : a <= b) : CurveCon
 Schema row_orbit_mirrored_continuous (t a b : Scalar) (bt : b < t) (ab : a <= b) : CurveContinuous K E (fn (p : Scalar) => u (t - p)) a b :=
   (fn (r : Scalar) (ar : a <= r) (rb : r <= b) (e : Scalar) (e0 : 0 < e) => (exists_elim (c. j. (exists_intro c
     (both (fst j) (fn (s : Scalar) (as : a <= s) (sb : s <= b) (h : |s - r| < c) =>
-      ((snd j) (t - s) (sub_falls E sb) (sub_falls E as) (transport (z. z < c) (mirrored_size t s r) h))))))
-    ((row_orbit_continuous o lT sT cT i M0 bT (fsub_pos bt) (sub_falls E t ab)) (t - r) (sub_falls E rb) (sub_falls E ar) e e0))) ;
+      ((snd j) (t - s) (fsub_le_sub_left sb) (fsub_le_sub_left as) (transport (z. z < c) (mirrored_size t s r) h))))))
+    ((row_orbit_continuous o lT sT cT i M0 bT (fsub_pos bt) (fsub_le_sub_left t ab)) (t - r) (fsub_le_sub_left rb) (fsub_le_sub_left ar) e e0))) ;
 End ;
 End ;
 
@@ -138,7 +139,7 @@ Section (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (g(x :
   (u v : Path K E) (ou : (IsOrbit K E S u)) (ov : (IsOrbit K E S' v)) (B : (Pi (s : (rel (ring K))) -> (rel (ring K)))) (bound : (Forall (r : (rel (ring K))) (r0 : (flt K (rzero (ring K)) r)) (l : (flt K r t)) -> (fle K (fabs K (g (W (u r)) (v (rsub (ring K) t r)))) (B r)))) (C : (rel (ring K))) (tot : IsTotalOfRate K B t C) ;
 open normed_signs K ;
 Schema mirrored_orbit (p q : Scalar) (pq : p <= q) (qt : q < t) : v (t - p) =_E (S' (q - p)) (v (t - q)) :=
-  (eq_trans (row_orbit_later ov (fsub_pos qt) (sub_falls E pq))
+  (eq_trans (row_orbit_later ov (fsub_pos qt) (fsub_le_sub_left pq))
     (eq_map Scalar (Vec E) (z. (S' z) (v (t - q))) (t - p - (t - q)) (q - p) (calc t - p - (t - q) = q - p by algebra))) ;
 Schema pair_grows_at_most (a b : Scalar) (a0 : 0 < a) (bt : b < t) : HasRateBelow K B (fn (p : Scalar) => g (u p) (v (t - p))) a b :=
   (fn (p0 q0 C' : Scalar) (ap0 : a <= p0) (pq0 : p0 <= q0) (qb0 : q0 <= b) (k : (Forall (s : Scalar) (ps : p0 <= s) (sq : s <= q0) -> B s <= C')) =>

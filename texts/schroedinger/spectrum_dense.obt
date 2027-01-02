@@ -90,7 +90,7 @@ Section (s : InSpectrumOf E T (creal E l)) (D : (Pi (u : (Vector E)) -> prop)) (
 Schema spectrum_has_vectors (e : Scalar) (e0 : 0 < e) : (Exists (u : V) * Both (D u) (Both (0 < n u) (n (A u) <= e * n u))) :=
   (or_elim (Exists (u : V) * Both (D u) (Both (0 < n u) (n (A u) <= e * n u))) (Exists (k : Scalar) * Both (0 < k) (Forall (x : V) -> k * n x <= n (A x))) (Exists (u : V) * Both (D u) (Both (0 < n u) (n (A u) <= e * n u)))
     (g. g)
-    (g. (false_elim (Exists (u : V) * Both (D u) (Both (0 < n u) (n (A u) <= e * n u))) (s ((snd (selfadjoint_resolvent_by_bound excluded_middle E uc h T lT c0 bT sT (creal E l))) (lower_square_bound E n nq A g)))))
+    (g. (false_elim (Exists (u : V) * Both (D u) (Both (0 < n u) (n (A u) <= e * n u))) (s ((snd (selfadjoint_resolvent_by_bound E h T lT c0 bT sT (creal E l))) (lower_square_bound E n nq A g)))))
     (dense_or_bound (RealField E) N A (real_linear_operator E n nq A (shift_linear E T lT (creal E l))) (1 + b) (flt_le_trans (RealField E) 0 1 (1 + b) (fzero_lt_one (RealField E)) (fle_add_nonneg (RealField E) 1 b (shift_bound_nonneg E h n nq T lT c0 bT sT l))) (shift_norm_bound E h n nq T lT c0 bT sT l) D dense e e0)) ;
 End ;
 End ;

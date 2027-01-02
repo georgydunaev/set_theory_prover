@@ -61,7 +61,7 @@ Section (m : (rel (ring (RealField E)))) (b : BoundedBelowGraph E G (gneg (Rx E)
 let B := (RaisedBy E G (-_R m)) ;
 Schema shifted_from_raised (x w : Vec) (o : B x w) : (ShiftedGraph E G (complex m)) x (-w) :=
   (relation_same_value E G x (vsub E w (complex (-_R m) \Scaling x)) (vsub E (complex m \Scaling x) (-w))
-    (eq_trans Vec (vsub E w (complex (-_R m) \Scaling x)) (vsub E w (-(complex m \Scaling x))) (vsub E (complex m \Scaling x) (-w)) (eq_map Vec Vec (u. vsub E w u) (complex (-_R m) \Scaling x) (-(complex m \Scaling x)) (negative_scalar E m x)) (calc w - (-(complex m \Scaling x)) = complex m \Scaling x - (-w) by algebra)) o) ;
+    (eq_trans Vec (vsub E w (complex (-_R m) \Scaling x)) (vsub E w (-(complex m \Scaling x))) (vsub E (complex m \Scaling x) (-w)) (eq_map Vec Vec (u. vsub E w u) (complex (-_R m) \Scaling x) (-(complex m \Scaling x)) (scale_real_neg E m x)) (calc w - (-(complex m \Scaling x)) = complex m \Scaling x - (-w) by algebra)) o) ;
 Schema raised_large (q : Real) (k : ValuesLarge E (ShiftedGraph E G (complex m)) q) : ValuesLarge E B q :=
   (both (pos E q) (Forall (x w : Vec) (o : B x w) -> q *_R sqnorm x <=_R sqnorm w) (fst k)
     (fn (x w : Vec) (o : B x w) => (fle_eq (RealField E) (q *_R sqnorm x) (q *_R sqnorm x) (sqnorm (-w)) (sqnorm w) (refl (q *_R sqnorm x)) (square_neg E w) ((snd k) x (-w) (shifted_from_raised E h G sG m b x w o))))) ;
@@ -84,7 +84,7 @@ Schema bound_can_grow (r : InGraphResolvent E G (complex m)) : (Exists (p : Real
               (both (pos E (finv (RealField E) (1_R +_R finv (RealField E) (finv (RealField E) (1_R +_R d))))) (BoundedBelowGraph E G (-_R (m +_R finv (RealField E) (1_R +_R finv (RealField E) (finv (RealField E) (1_R +_R d))))))
                 (finv_pos (RealField E) (1_R +_R finv (RealField E) (finv (RealField E) (1_R +_R d))) (one_plus_positive (RealField E) (finv (RealField E) (finv (RealField E) (1_R +_R d))) (fst (snd (snd j)))))
                 (bound_from_inverse E h G sG m b (finv (RealField E) (finv (RealField E) (1_R +_R d))) J j))))
-          (selfadjoint_large_inverse excluded_middle E h B (raised_selfadjoint E G sG (-_R m)) uc (finv (RealField E) (1_R +_R d)) (raised_large E h G sG m b (finv (RealField E) (1_R +_R d)) (resolvent_gives_large E (ShiftedGraph E G (complex m)) d S i)))))
+          (selfadjoint_large_inverse E h B (raised_selfadjoint E G sG (-_R m)) (finv (RealField E) (1_R +_R d)) (raised_large E h G sG m b (finv (RealField E) (1_R +_R d)) (resolvent_gives_large E (ShiftedGraph E G (complex m)) d S i)))))
       r1)) r) ;
 End ;
 Section (pG : PositiveGraph E G) (dG : DenseDomain E G) (v : (Vector E)) (nz : (Not (Id (Vector E) v (gzero (vectors E))))) (complete : SupremumLaw (RealField E)) ;

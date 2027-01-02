@@ -18,6 +18,7 @@
 use "l2_multiplier.obt";
 use "../functional_analysis/imaginary_unit.obt";
 use "../functional_analysis/unbounded_selfadjoint.obt";
+use "../functional_analysis/vector_steps.obt" ;
 
 Section (K : OrderedField) ;
 open scalar_signs K ;
@@ -60,7 +61,7 @@ Schema products_determine (a b : Vec) (h : (Forall (u : Vec) -> inner a u =_C in
   (group_sub_zero (vectors E) a b
     (ip_definite E (vsub E a b)
       (calc inner (vsub E a b) (vsub E a b)
-        =_C inner a (vsub E a b) -_C inner b (vsub E a b)  by inner_sub_left E a b (vsub E a b)
+        =_C inner a (vsub E a b) -_C inner b (vsub E a b)  by ip_sub_left E a b (vsub E a b)
         =_C inner b (vsub E a b) -_C inner b (vsub E a b)  by h (vsub E a b) at inner a (vsub E a b)
         =_C 0_C                                            by group_neg_right C (inner b (vsub E a b))))) ;
 End ;

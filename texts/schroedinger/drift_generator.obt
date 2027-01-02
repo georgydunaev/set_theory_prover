@@ -103,14 +103,14 @@ let Prod := (fn (t : Real) => (fn (x : Vec) => (P t) ((Y t) x))) ;
 Schema drift_sum_subspace : IsGraphSubspace E Both2 := (graph_sum_subspace (family_slopes_subspace lP) (family_slopes_subspace lY)) ;
 Schema drift_sum_bounded : SquaresBounded E G D (fhalf Reals) ((1_R +_R 1_R) *_R (s *_R s)) := (drift_squares b (fn (x y y' : Vec) (k : D x y) (k' : D x y') => one_slope k k')) ;
 Schema drift_sum_generates : (Exists (T : TimeFamily Reals N) * IsGeneratedBy Reals N (x. z. Both2 x z) T) :=
-  (sum_generated excluded_middle hs cc uc (family_slopes_subspace lP) (family_slopes_subspace lY) (drift_domain b) (contraction_slopes_accretive lP cP) (drift_sum_accretive hs lP lY gP gY cP cY sP sY com b) (drift_rate_nonneg hs lP lY gP gY cP cY sP sY com b) (drift_sum_bounded hs lP lY gP gY cP cY sP sY com b) (first_is_generated hs lP lY gP gY cP cY sP sY com b)) ;
+  (sum_generated hs (family_slopes_subspace lP) (family_slopes_subspace lY) (drift_domain b) (contraction_slopes_accretive lP cP) (drift_sum_accretive hs lP lY gP gY cP cY sP sY com b) (drift_rate_nonneg hs lP lY gP gY cP cY sP sY com b) (drift_sum_bounded hs lP lY gP gY cP cY sP sY com b) (first_is_generated hs lP lY gP gY cP cY sP sY com b)) ;
 Schema drift_solves (w : Vec) : (Exists (x z : Vec) * Both (Both2 x z) (x + complex 1_R \Scaling z = w)) :=
-  (exists_elim (T. gT. ((generated_solves excluded_middle (fst hs) (hilbert_is_banach hs) cc uc gT) 1_R fzero_lt_one w)) (drift_sum_generates hs lP lY gP gY cP cY sP sY com b)) ;
+  (exists_elim (T. gT. ((generated_solves (fst hs) (hilbert_is_banach hs) gT) 1_R fzero_lt_one w)) (drift_sum_generates hs lP lY gP gY cP cY sP sY com b)) ;
 Schema drift_product_slopes (x z : Vec) (g : Both2 x z) : HasSlope0 Reals N Prod x z :=
   (exists_elim (y. i. (exists_elim (y'. j. (transport (p. HasSlope0 Reals N Prod x p) (snd (snd j)) (product_slope lP' lY' gP gY cP cY com sP sY (fst j) (fst (snd j))))) i)) g) ;
 # See the head of the file.
 Schema drift_is_generated : IsGeneratedBy Reals N (x. z. Both2 x z) Prod :=
-  (generated_by_part excluded_middle hs cc uc (drift_sum_subspace hs lP lY gP gY cP cY sP sY com b) (fn (w : Vec) => drift_solves hs lP lY gP gY cP cY sP sY com b w)
+  (generated_by_part hs (drift_sum_subspace hs lP lY gP gY cP cY sP sY com b) (fn (w : Vec) => drift_solves hs lP lY gP gY cP cY sP sY com b w)
     (product_linear lP' lY' gP gY cP cY com) (product_semigroup lP' lY' gP gY cP cY com) (product_contraction lP' lY' gP gY cP cY com) (product_continuous lP' lY' gP gY cP cY com sP sY) (fn (x z : Vec) (g : Both2 x z) => drift_product_slopes hs lP lY gP gY cP cY sP sY com b g)) ;
 # A bounded operator W is added.
 End ;

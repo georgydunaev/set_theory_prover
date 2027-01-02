@@ -7,6 +7,8 @@ use "sector_extension.obt" ;
 use "../functional_analysis/energy_growth.obt" ;
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../common/number_steps.obt" ;
+use "../functional_analysis/vector_steps.obt" ;
 
 # ---- numbers ----
 
@@ -92,7 +94,7 @@ Section (E : InnerProductSpace) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) ;
 open inner_signs E ;
 let N := (normedFrom E n nq) ;
 Schema cross_of_piece (y w v : Vec) (d : Real) : Cross E y v =_R d *_R Cross E w v +_R Cross E (y - complex d \Scaling w) v :=
-  (eq_trans (eq_map (u. Cross E u v) (calc y = complex d \Scaling w + (y - complex d \Scaling w) by algebra)) (eq_trans cross_left_sum (eq_map (r. r +_R Cross E (y - complex d \Scaling w) v) (cross_left_scale d w v)))) ;
+  (eq_trans (eq_map (u. Cross E u v) (calc y = complex d \Scaling w + (y - complex d \Scaling w) by algebra)) (eq_trans cross_left_add (eq_map (r. r +_R Cross E (y - complex d \Scaling w) v) (cross_left_scale d w v)))) ;
 Schema form_change (x x1 z z1 : Vec) (s : Cross E z x1 =_R Cross E x z1) : Cross E x1 z1 =_R Cross E x z +_R (Cross E (x1 - x) z +_R Cross E (x1 - x) z1) :=
   (moved_form_numbers Reals (Cross E x1 z1) (Cross E x z) (Cross E (x1 - x) z) (Cross E (x1 - x) z1) (Cross E x z1) (cross_of_moved nq x1 x z1) (eq_trans (eq_sym (eq_trans (cross_flip x1 z) s)) (cross_of_moved nq x1 x z))) ;
 Schema cross_below_both (x y : Vec) (a b : Real) (ha : n x <=_R a) (hb : n y <=_R b) : Cross E x y <=_R a *_R b +_R a *_R b := (fle_trans fle_abs (cross_shares nq ha hb (fle_trans (snd (nq x)) ha))) ;
@@ -121,7 +123,7 @@ End ;
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
 Schema step_error_turned (h : Real) (y x w : Vec) : y - (x - complex h \Scaling w) = (y - x) - complex (-_R h) \Scaling w :=
-  (eq_trans (calc y - (x - complex h \Scaling w) = (y - x) - (- (complex h \Scaling w)) by algebra) (eq_map (v. (y - x) - v) (eq_sym (opposite_multiple h w)))) ;
+  (eq_trans (calc y - (x - complex h \Scaling w) = (y - x) - (- (complex h \Scaling w)) by algebra) (eq_map (v. (y - x) - v) (eq_sym (scale_real_neg h w)))) ;
 # A is symmetric: 2 Re <z, x'> = 2 Re <x, z'> if z = A x and z' = A x'.
 # Example: A x = 2 x.
 # Counterexample: A x = i x, with x' = i x: the two numbers are 2 |x|^2 and -2 |x|^2.
@@ -292,7 +294,7 @@ Schema energy_falls_along (e0 : pos E e) : EnergyFalls E n nq A H lA lH sA pA C 
   (exists_elim (d. a. interval_chain excluded_middle complete T0 (energy_falls_transitive lA lH sA pA C0 pair gS complete b e T0 T1)
       (fn (s : Real) (s0 : 0_R <=_R s) (sT : s <=_R T) => exists_intro d (both (fst a) (fn (t : Real) (o : flt Reals (fabs Reals (t -_R s)) d) =>
         both (fn (l : s <=_R t) => (snd a) s t l (fle_trans fle_abs (fst o)))
-          (fn (l : t <=_R s) => (snd a) t s l (fle_trans (fle_trans fle_abs (fle_of_eq (gap_size_turned Reals s t))) (fst o)))))))
+          (fn (l : t <=_R s) => (snd a) t s l (fle_trans (fle_trans fle_abs (fle_of_eq (fabs_sub_comm Reals s t))) (fst o)))))))
     (energy_steps_small lA lH sA pA C0 pair gS b T1 e0)) ;
 Schema last_energy (d : Real) (d0 : pos E d) (e1 : e =_R d) : (T *_R T) *_R sqnorm ((S T) w) <=_R energyFactor Reals C *_R sqnorm x +_R d :=
   (exists_elim (z. a. exists_elim (z1. a1. transport (v. (T *_R T) *_R sqnorm ((S T) w) <=_R energyFactor Reals C *_R sqnorm v +_R d) ((fst sS) x)
@@ -317,8 +319,8 @@ let cc := (countable_choice (Path (RealField E) (normedFrom E n nq))) ;
 let uc := (unique_choice (Sigma (t : rel (ring (RealField E))) * Vector E) (Vector E)) ;
 let bb := (hilbert_is_banach E n nq hs) ;
 Schema early_smoothing (T : Real) (T0 : pos E T) (T1 : T <=_R 1_R) (q : Real) (q0 : pos E q) (eq1 : q =_R finv Reals (1_R +_R energyFactor Reals C) *_R T) (v : Vec) : (Exists (y : Vec) * Both (H ((S T) v) y) (q *_R n y <=_R n v)) :=
-  (everywhere_in_graph (fst hs) bb (generated_combinations excluded_middle (fst hs) bb cc uc gS)
-    (generated_closed excluded_middle (fst hs) bb cc uc gS) (generated_domain_dense excluded_middle (fst hs) bb cc uc gS) (lS T) (cS T (fst T0)) q0 (fn (x y : Vec) (g : H x y) => generated_keeps_graph gS (fst T0) x y g)
+  (everywhere_in_graph (fst hs) bb (generated_combinations (fst hs) bb gS)
+    (generated_closed (fst hs) bb gS) (generated_domain_dense (fst hs) bb gS) (lS T) (cS T (fst T0)) q0 (fn (x y : Vec) (g : H x y) => generated_keeps_graph gS (fst T0) x y g)
     (fn (x y : Vec) (g : H x y) => transport (r. r *_R n ((S T) y) <=_R n x) (eq_sym eq1) (speed_bounded lA lH sA pA C0 pair gS (fst hs) g T0 T1)) v) ;
 Schema early_bound (T : Real) (T0 : pos E T) (T1 : T <=_R 1_R) : (Exists (c : Real) * Both (0_R <=_R c) (Forall (v : Vec) -> (Exists (y : Vec) * Both (H ((S T) v) y) (n y <=_R c *_R n v)))) :=
   ((fn (q0 : pos E (finv Reals (1_R +_R energyFactor Reals C) *_R T)) => exists_intro (finv Reals (finv Reals (1_R +_R energyFactor Reals C) *_R T)) (both (fst (finv_pos q0))

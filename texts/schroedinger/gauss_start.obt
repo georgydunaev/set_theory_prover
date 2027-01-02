@@ -11,6 +11,7 @@ use "gauss_average.obt";
 use "../integration/gaussian_mass.obt";
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -26,7 +27,7 @@ Schema rest_of_one (s k : Scalar) (e : s * (k + 1) = 1) (h : s <= half) : half <
 Schema time_plus_one (t : Scalar) (t0 : 0 < t) : 0 < inv t + 1 := (fadd_pos_right K (inv t) 1 (fst (finv_pos K t t0)) (fzero_lt_one K)) ;
 # 1/(1/t + 1) <= t
 Schema share_below_time (t : Scalar) (t0 : 0 < t) : inv (inv t + 1) <= t :=
-  (positive_cancel K (inv t + 1) (inv (inv t + 1)) t (time_plus_one K t t0)
+  (fmul_le_cancel K (inv t + 1) (inv (inv t + 1)) t (time_plus_one K t t0)
     (fle_eq K 1 ((inv t + 1) * inv (inv t + 1)) (1 + t) ((inv t + 1) * t) (eq_sym Scalar ((inv t + 1) * inv (inv t + 1)) 1 (finv_right K (inv t + 1) (fpos_ne_zero K (inv t + 1) (time_plus_one K t t0))))
       (eq_sym Scalar ((inv t + 1) * t) (1 + t) (eq_trans Scalar ((inv t + 1) * t) (inv t * t + t) (1 + t) (calc (inv t + 1) * t = inv t * t + t by algebra) (eq_map Scalar Scalar (z. z + t) (inv t * t) 1 (finv_left K t (fpos_ne_zero K t t0)))))
       (fle_add_nonneg K 1 t (fst t0)))) ;

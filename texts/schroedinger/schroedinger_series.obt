@@ -57,7 +57,7 @@ Schema power_family_laws (M : (rel (ring (cf_reals Z)))) (dm : (Pi (t : (rel (ri
 Section (complete : (SupremumLaw (cf_reals Z))) (M : (rel (ring (cf_reals Z)))) (dm : (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (P S : (Pi (t : (rel (ring (cf_reals Z)))) -> (Map G G))) (V : (Pi (c : (el (vecs (normedPower (cf_reals Z) r)))) -> (Map G G))) (rho : (Pi (t : (rel (ring (cf_reals Z)))) -> (el G))) (kk : (Pi (t : (rel (ring (cf_reals Z)))) (x : (el (vecs (normedPower (cf_reals Z) r)))) -> (el G))) ;
 Schema power_series (hr : (ArePowerRows Z rpart ipart join r J G m B Q R q n nq M dm P S V rho)) (cS : StronglyContinuous K H S) (yS : (IsSymmetricFamily K H (x. y. val x y) Cone S)) (fam : (IsRowFamily K H F M dm S V rho kk))
     (U : (Map G G)) (hh : Scalar) (hh0 : 0 <= hh) (pc : (IsPowerCoupling Z rpart ipart join r J G m B Q R q n nq hh U)) (dk : (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (jk : (IsDecay K hh dk)) (Se : (Pi (e : (rel (ring (cf_reals Z)))) (t : (rel (ring (cf_reals Z)))) -> (Map G G))) (kke : (Pi (e : (rel (ring (cf_reals Z)))) (t : (rel (ring (cf_reals Z)))) (x : (el (vecs (normedPower (cf_reals Z) r)))) -> (el G))) (k : Scalar) (k0 : 0 <= k) (t : Scalar) (t0 : 0 < t) (pf : (IsPowerCoupledFamily Z rpart ipart join r J G m B Q R q n nq M dm P S V rho U dk k t Se kke))
-    (ban : IsBanach K H) (I : (Pi (u : Path K H) -> Vec H)) (z : IsUnitIntegral excluded_middle K H I) (x y : (el (vecs (normedPower (cf_reals Z) r)))) :
+    (ban : IsBanach K H) (I : (Pi (u : Path K H) -> Vec H)) (z : IsUnitIntegral K H I) (x y : (el (vecs (normedPower (cf_reals Z) r)))) :
     IsPowerTermSeries Z rpart ipart join r J G m B Q R q n nq I dm S U (fn (s : Scalar) => (kk s) x) (fn (s : Scalar) => (kk s) y) hh t (inv (dk t)) (val ((kk (half * t)) x) ((kk (half * t)) y)) (fn (e : Scalar) => val (((kke e) (half * t)) x) (((kke e) (half * t)) y)) :=
   (coupled_series complete hr cS yS fam hh0 pc jk k0 t0 pf ban z x y) ;
 End ;
@@ -170,13 +170,13 @@ Schema coupling_laws : (IsPowerCoupling Z rpart ipart join r J G m B Q R q n nq 
 Schema coupled_laws (t : Scalar) (t0 : 0 <= t) : (IsPowerCoupledFamily Z rpart ipart join r J G m B Q R q n nq M dm P S V rho U dk (inv (dm t) * (M + M)) t Se kke) :=
   (power_family_laws (fn (e : Scalar) (e1 : |e| <= 1) => (coupled_rows null mV b jW M0 im gS mw hh0 bw jU be jWe gSe jk fam fame e1)) (fn (e : Scalar) (e1 : |e| <= 1) => (coupled_comparable null mV b jW M0 im gS mw hh0 bw jU be jWe gSe jk e1)) fame
     (fn (e : Scalar) (e1 : |e| <= 1) => (coupled_gap null mV b jW M0 im gS mw hh0 bw jU be jWe gSe jk t0 e1)) (fn (e : Scalar) (e1 : |e| <= 1) => (coupled_slope null mV b jW M0 im gS mw hh0 bw jU be jWe gSe jk e1))) ;
-Schema schroedinger_term_series (I : (Pi (u : Path K H) -> Vec H)) (z : IsUnitIntegral excluded_middle K H I) (t : Scalar) (t0 : 0 < t) (x y : (Vec F)) :
+Schema schroedinger_term_series (I : (Pi (u : Path K H) -> Vec H)) (z : IsUnitIntegral K H I) (t : Scalar) (t0 : 0 < t) (x y : (Vec F)) :
     IsPowerTermSeries Z rpart ipart join r J G m B Q R q n nq I dm S U (fn (s : Scalar) => (kk s) x) (fn (s : Scalar) => (kk s) y) hh t (inv (dk t)) (rpart (kernelOf Z X G B kk t x y)) (fn (e : Scalar) => rpart (kernelOf Z X G B (kke e) t x y)) :=
   (power_series Z rpart ipart join r J G m B Q R q n nq complete M dm P S V rho kk (start_rows null mV b jW M0 im gS mw hh0 bw jU be jWe gSe jk fam fame) (perturbed_strongly_continuous null mV b jW M0 im gS)
     (fn (u1 : Scalar) (z0 : 0 <= u1) (x y : (el G)) => (eq_map (z. rpart z) ((perturbed_all_symmetric null mV b jW M0 im gS) u1 z0 x y))) fam
     U hh hh0 (coupling_laws null mV b jW M0 im gS mw hh0 bw jU be jWe gSe jk fam fame) dk jk Se kke (inv (dm t) * (M + M)) (gap_rate_above null mV b jW M0 im gS mw hh0 bw jU be jWe gSe jk fam fame (fst t0)) t t0 (coupled_laws null mV b jW M0 im gS mw hh0 bw jU be jWe gSe jk fam fame (fst t0)) (hilbert_is_banach nq hE) I z x y) ;
 Schema schroedinger_kernel_series (t : Scalar) (t0 : 0 < t) (x y : (Vec F)) : IsBoundedSeries K hh t (inv (dk t)) (rpart (kernelOf Z X G B kk t x y)) (fn (e : Scalar) => rpart (kernelOf Z X G B (kke e) t x y)) :=
-  (exists_elim (I. z. (bounded_of_terms (schroedinger_term_series null mV b jW M0 im gS mw hh0 bw jU be jWe gSe jk fam fame z t0 x y))) (unit_integral_exists excluded_middle K H complete uj)) ;
+  (exists_elim (I. z. (bounded_of_terms (schroedinger_term_series null mV b jW M0 im gS mw hh0 bw jU be jWe gSe jk fam fame z t0 x y))) (unit_integral_exists K H complete)) ;
 End ;
 End ;
 End ;

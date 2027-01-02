@@ -16,6 +16,7 @@ use "kernel_limit.obt";
 use "qualitative_continuity.obt";
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -94,7 +95,7 @@ Schema rate_from_bound (E : NormedSpace K) (m e a : Scalar) (m0 : 0 <= m) (a0 : 
         (eq_trans Scalar (inv m * (m * e)) ((inv m * m) * e) e (calc inv m * (m * e) = (inv m * m) * e by algebra) (eq_trans Scalar ((inv m * m) * e) (1 * e) e (eq_map Scalar Scalar (z. z * e) (inv m * m) 1 (finv_left K m (fpos_ne_zero K m m1))) (rone_left (ring K) e)))
         (fmul_le K 1 (m * e) (inv m) (fst (finv_pos K m m1)) o))))
       (both (0 <= m) (Not (0 = m)) m0 (fn (z : 0 = m) => (snd (fzero_lt_one K)) (fle_antisym K 0 1 (fst (fzero_lt_one K)) (transport Scalar (y. 1 <= y) (m * e) 0 (eq_trans Scalar (m * e) (0 * e) 0 (eq_map Scalar Scalar (y. y * e) m 0 (eq_sym Scalar 0 m z)) (ring_zero_mul (ring K) e)) o))))))
-    (multiple_cancels K E a 1 (m * e) a0 (fle_eq K a (a * 1) (m * (e * a)) (a * (m * e)) (eq_sym Scalar (a * 1) a (ring_one_right (ring K) a)) (calc m * (e * a) = a * (m * e) by algebra) l))) ;
+    (fmul_le_cancel K a 1 (m * e) a0 (fle_eq K a (a * 1) (m * (e * a)) (a * (m * e)) (eq_sym Scalar (a * 1) a (ring_one_right (ring K) a)) (calc m * (e * a) = a * (m * e) by algebra) l))) ;
 Schema own_distance (l v : Scalar) : |l - (l - v)| = |v| := (eq_map Scalar Scalar (z. |z|) (l - (l - v)) v (calc l - (l - v) = v by algebra)) ;
 Schema opposite_product (m v : Scalar) (e : m * v = 1) : (-(m)) * (-(v)) = 1 := (eq_trans Scalar ((-(m)) * (-(v))) (m * v) 1 (calc (-(m)) * (-(v)) = m * v by algebra) e) ;
 End ;
@@ -121,8 +122,8 @@ Section (m v : (rel (ring (RealField E)))) (e : (Id (rel (ring (RealField E))) (
 Schema bound_moved (g : (Exists (k : Scalar) * Both (0 < k) (Forall (x : V) -> k * n x <= n ((shiftOf E T (creal E (l - v))) x)))) : (Exists (k' : Scalar) * Both (0 < k') (Forall (y : V) -> k' * n y <= n ((shiftOf E J (creal E m)) y))) :=
   (exists_elim (k. b. (inverse_stays_large (RealField E) N A J (fst (fst i)) m v e k (fst b) (fn (x : V) => (transport V (y. k * n x <= n y) ((shiftOf E T (creal E (l - v))) x) (A x -_N v \Scaling_N x) (shift_moved E h n nq T lT c0 bT sT l v x) ((snd b) x))))) g) ;
 Schema spectrum_moved (j : InSpectrumOf E J (creal E m)) : InSpectrumOf E T (creal E (l - v)) :=
-  (fn (g : InResolventOf E T (creal E (l - v))) => (j ((snd (selfadjoint_resolvent_by_bound excluded_middle E uc h J (fst (snd i)) d (snd (snd i)) (inverse_selfadjoint E h n nq T lT c0 bT sT l d J i) (creal E m)))
-    (lower_square_bound E n nq (shiftOf E J (creal E m)) (bound_moved E h n nq T lT c0 bT sT l d J i m v e (lower_norm_bound E n nq (shiftOf E T (creal E (l - v))) ((fst (selfadjoint_resolvent_by_bound excluded_middle E uc h T lT c0 bT sT (creal E (l - v)))) g))))))) ;
+  (fn (g : InResolventOf E T (creal E (l - v))) => (j ((snd (selfadjoint_resolvent_by_bound E h J (fst (snd i)) d (snd (snd i)) (inverse_selfadjoint E h n nq T lT c0 bT sT l d J i) (creal E m)))
+    (lower_square_bound E n nq (shiftOf E J (creal E m)) (bound_moved E h n nq T lT c0 bT sT l d J i m v e (lower_norm_bound E n nq (shiftOf E T (creal E (l - v))) ((fst (selfadjoint_resolvent_by_bound E h T lT c0 bT sT (creal E (l - v)))) g))))))) ;
 End ;
 End ;
 Section (e : (rel (ring (RealField E)))) (e0 : (fle (RealField E) (rzero (ring (RealField E))) e)) (w : (Vector E)) (w0 : (flt (RealField E) (rzero (ring (RealField E))) (n w))) (a : (fle (RealField E) (n ((shiftOf E T (creal E l)) w)) (rmul (ring (RealField E)) e (n w)))) ;
@@ -142,7 +143,7 @@ Schema vector_not_zero : Not (Id V w (gzero (vectors E))) := (fn (z : (Id V w (g
 Schema spectrum_point_near : (Exists (r : Scalar) * Both (InSpectrumOf E T (creal E r)) (|l - r| <= e)) :=
   (or_elim (InResolventOf E T (creal E l)) (Not (InResolventOf E T (creal E l))) IsNearSpectrum
     (g. (exists_elim (d. g1. (exists_elim (J. i. (exists_elim (m. o. (near_from_inverse E h n nq T lT c0 bT sT l e e0 w w0 a d J i m (fst o) (snd o) (rate_from_bound (RealField E) N m e (n w) (fst (fst o)) w0 (norm_is_large E h n nq T lT c0 bT sT l e e0 w w0 a d J i m (fst o)))))
-      (norm_exists_in_spectrum excluded_middle E uc h J (fst (snd i)) d (snd (snd i)) (inverse_selfadjoint E h n nq T lT c0 bT sT l d J i) w (vector_not_zero E h n nq T lT c0 bT sT l e e0 w w0 a)))) g1)) g))
+      (norm_exists_in_spectrum E h J (fst (snd i)) d (snd (snd i)) (inverse_selfadjoint E h n nq T lT c0 bT sT l d J i) w (vector_not_zero E h n nq T lT c0 bT sT l e e0 w w0 a)))) g1)) g))
     (g. (near_intro E h n nq T lT c0 bT sT l e e0 w w0 a l g (transport Scalar (z. z <= e) 0 (|l - l|) (eq_sym Scalar (|l - l|) 0 (eq_trans Scalar (|l - l|) (|0|) 0 (eq_map Scalar Scalar (z. |z|) (l - l) 0 (calc l - l = 0 by algebra)) (fabs_of_nonneg (RealField E) 0 (fle_refl (RealField E) 0)))) e0)))
     (excluded_middle (InResolventOf E T (creal E l)))) ;
 End ;

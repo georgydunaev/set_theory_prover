@@ -18,13 +18,14 @@ use "real_cone.obt";
 use "laplace_order.obt";
 use "../functional_analysis/growing_semigroup.obt";
 use "../integration/the_complex_numbers.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (M : (rel (ring K))) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : (IsDecay K M d)) (t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) ;
 open normed_signs K ;
 let h0 := (fst (half_time_positive K t t0)) ;
 Schema decay_halves_join : d (half * t) * d (half * t) = d t := (eq_sym Scalar (d t) (d (half * t) * d (half * t)) (decay_halves K d (snd (fst i)) t (fst t0))) ;
 Schema decay_halves_inverse : inv (d (half * t)) * inv (d (half * t)) = inv (d t) :=
-  (eq_trans Scalar (inv (d (half * t)) * inv (d (half * t))) (inv (d (half * t) * d (half * t))) (inv (d t)) (eq_sym Scalar (inv (d (half * t) * d (half * t))) (inv (d (half * t)) * inv (d (half * t))) (inverse_of_product K (d (half * t)) (d (half * t)) (fpos_ne_zero K (d (half * t)) (fst ((fst (snd i)) (half * t) h0))) (fpos_ne_zero K (d (half * t)) (fst ((fst (snd i)) (half * t) h0)))))
+  (eq_trans Scalar (inv (d (half * t)) * inv (d (half * t))) (inv (d (half * t) * d (half * t))) (inv (d t)) (eq_sym Scalar (inv (d (half * t) * d (half * t))) (inv (d (half * t)) * inv (d (half * t))) (finv_mul K (d (half * t)) (d (half * t)) (fpos_ne_zero K (d (half * t)) (fst ((fst (snd i)) (half * t) h0))) (fpos_ne_zero K (d (half * t)) (fst ((fst (snd i)) (half * t) h0)))))
     (eq_map Scalar Scalar (z. inv z) (d (half * t) * d (half * t)) (d t) (decay_halves_join K M d i t t0))) ;
 End ;
 # ---- operators that commute with L ----

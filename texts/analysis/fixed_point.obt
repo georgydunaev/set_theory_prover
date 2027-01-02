@@ -72,7 +72,7 @@ Schema halved_small (complete : SupremumLaw K) (c : Scalar) (h : 0 <= c) (e : Sc
                       (infimum_small K c d i (half * e) (fhalf_of_pos K e p)))))))
             (fst j)))
         (((snd i) (half * e)) (fhalf_of_pos K e p))))
-    (infimum_exists em K complete (x. IsHalved K c x)
+    (infimum_exists K complete (x. IsHalved K c x)
       (exists_intro (x. IsHalved K c x) c (exists_intro (n. halved K c n = c) zero (refl c)))
       (exists_intro (b. LowerBound K (x. IsHalved K c x) b) 0
         (fn (x : Scalar) (j : IsHalved K c x) =>

@@ -29,11 +29,11 @@ local
   fun imp a b = "(" ^ a ^ " " ^ s_impl ^ " " ^ b ^ ")"
 
   val logic_meaning =
-    [("weakening", "a true formula follows from any formula"),
+    [("weakening", "every true formula follows from any formula"),
      ("frege", "an implication distributes over a common premise"),
      ("double_negation", "classical logic: a formula that is not false is true"),
      ("instantiation", "what holds for all classes holds for the class y; a rule puts any term for y"),
-     ("quantified_implication", "a premise moves out of the quantifier; P has no argument, so it cannot contain x"),
+     ("quantified_implication", "the premise moves out of the quantifier; P has no argument, so it cannot contain x"),
      ("refl", "equality is reflexive"),
      ("leibniz", "equal classes satisfy the same formulas")]
   val axiom_meaning =
@@ -43,7 +43,7 @@ local
      ("set_exists", "some set exists; with tarski it gives the empty set and an infinite set"),
      ("replacement", "the image of a set under a single-valued class is a set"),
      ("union_set", "the union of a set is a set"),
-     ("regularity", "a nonempty class has an element disjoint from it"),
+     ("regularity", "every nonempty class has an element disjoint from it"),
      ("global_choice", "the choice term picks an element of every nonempty set"),
      ("tarski", "every set is an element of a set that is a universe")]
   fun meaning table name =
@@ -59,11 +59,11 @@ local
       [("mp", "modus ponens", "from p and " ^ imp "p" "q" ^ " infer q", [premise, refl], mp premise refl),
        ("gen", "generalisation; a theorem has no hypotheses, so every variable may be generalised",
         "from p infer " ^ g_for_all ^ "x. p, for every variable x", [refl], gen "x" refl),
-       ("inst_term", "a theorem holds for every value of its free names",
+       ("inst_term", "each theorem holds for every value of its free names",
         "from p infer p[t/x], for every term t; t may have free variables. No variable of t is captured: " ^
         "the bound variables of p are renamed where necessary, so the condition that t is free for x in p is not needed",
         [refl], inst_term "x" (upair a b) refl),
-       ("inst_meta", "a theorem holds for every formula in place of a metavariable",
+       ("inst_meta", "each theorem holds for every formula in place of a metavariable",
         "from p infer p with q[t1/x1, ..., tn/xn] in place of each F(t1, ..., tn), q a well-formed formula, " ^
         "x1, ..., xn distinct, F with n arguments wherever it occurs in p",
         [axiom "comprehension_elim"], BasePedestal.inst_meta "F" ["x"] (neg (mem x x)) (axiom "comprehension_elim"))]
