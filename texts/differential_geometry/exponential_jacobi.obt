@@ -217,6 +217,21 @@ Schema field_along_same (E : NormedSpace K) (G : ConnectionMap K E) (GG : (Pi (x
         (((y u) l) l')))) ;
 
 End ;
+Section (em : ExcludedMiddle) (K : OrderedField) ;
+open normed_signs K ;
+
+# Two Jacobi fields with the same starting values are equal, also if their curves are written in two ways.
+Schema jacobi_same_start (E : NormedSpace K) (complete : SupremumLaw K) (hE : FiniteLike K E) (W : Sets (Vec E)) (T : Sets Scalar) (C C' : Path K E)
+    (G : ConnectionMap K E) (GG : (Pi (x t u v : Vec E) -> Vec E)) (cu : IsCurveInChart K E W T C C' G GG) (ins : TimesInside K T 0 1)
+    (c c' : Path K E) (e : (Forall (u : Scalar) (l : 0 <= u) (l' : u <= 1) -> c u =_E C u))
+    (e' : (Forall (u : Scalar) (l : 0 <= u) (l' : u <= 1) -> c' u =_E C' u)) (J P J1 P1 : Path K E)
+    (y : IsJacobiField K E G GG c c' J P 0 1) (y1 : IsJacobiField K E G GG C C' J1 P1 0 1) (j q : Vec E)
+    (a : J 0 =_E j) (b : P 0 =_E q) (s : Both (J1 0 =_E j) (P1 0 =_E q)) (u : Scalar) (l : 0 <= u) (l' : u <= 1) : J u =_E J1 u :=
+  (fst (jacobi_unique em hE complete cu ins fle_refl (fst (fzero_lt_one K)) (field_along_same e e' y) y1
+    (eq_trans a (eq_sym (fst s))) (eq_trans b (eq_sym (snd s))) l l')) ;
+
+End ;
+
 
 Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (fl : IsFlowSpace K E) (W : (Sets (el (vecs E)))) (G : (ConnectionMap K E))
   (GG : (Pi (x : (el (vecs E))) -> (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E)))))))
@@ -230,6 +245,18 @@ let h := (snd (fst ec)) ;
 let i := (fst (snd ec)) ;
 let sx := (snd (snd ec)) ;
 
+Schema varied_field_jacobi (j w : Vec E)
+    (D : MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)
+    (DD : (Pi (z a : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))
+    (t : TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E
+       (variationSet K E W (acceleration K E G) p j v w) (variationMap K E xp p j v w) D DD)
+    : IsJacobiField K E G GG (variedPoint K E (normedProduct K (fieldNormed K) (fieldNormed K)) (variationMap K E xp p j v w) (timeLine K 0))
+      (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K 0)
+         (vpair K (fieldNormed K) (fieldNormed K) 0 1))
+      (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K 0)
+         (vpair K (fieldNormed K) (fieldNormed K) 1 0))
+      (variedDerivative K E G (variationMap K E xp p j v w) D DD) 0 1 :=
+  (exponential_variation_field em fl o h i t d tf m) ;
 Schema field_is_varied (J P : Path K E) (y : IsJacobiField K E G GG c c' J P 0 1) (j w : Vec E)
     (D : MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)
     (DD : (Pi (z a : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))
@@ -239,32 +266,18 @@ Schema field_is_varied (J P : Path K E) (y : IsJacobiField K E G GG c c' J P 0 1
     : J u =_E
       (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K 0)
          (vpair K (fieldNormed K) (fieldNormed K) 1 0)) u :=
-  ((fn
-      (b : Both
-         ((variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K 0)
-             (vpair K (fieldNormed K) (fieldNormed K) 1 0)) 0 =_E j)
-         ((variedDerivative K E G (variationMap K E xp p j v w) D DD) 0 =_E w +_E ((G p) v) j)) =>
-      fst
-        (jacobi_unique em hE complete
-           (curve_in_chart (varied_curve_smooth em fl ec m f t) h d tf)
-           (fn (u : Scalar) (l : 0 <= u) (l' : u <= 1) =>
-              variation_inside (acceleration_spray h) m l l')
-           fle_refl (fst (fzero_lt_one K))
-           (field_along_same
-              (fn (u : Scalar) (l : 0 <= u) (l' : u <= 1) =>
-                 curve_is_varied em fl d tf ec m f l l')
-              (fn (u : Scalar) (l : 0 <= u) (l' : u <= 1) =>
-                 velocity_is_varied em fl d tf ec m f t l l') y)
-           (exponential_variation_field em fl o h i t d tf m)
-           (calc J 0
-              =_E j by e
-              =_E
-                (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K 0)
-                   (vpair K (fieldNormed K) (fieldNormed K) 1 0)) 0 by sym fst b)
-           (calc P 0
-              =_E w +_E ((G p) v) j by e'
-              =_E (variedDerivative K E G (variationMap K E xp p j v w) D DD) 0 by sym snd b) l l'))
-    (exponential_variation_start em fl o h i t sx (start_in_chart m))) ;
+  (jacobi_same_start em complete hE
+    (curve_in_chart (varied_curve_smooth em fl ec m f t) h d tf)
+    (fn (u : Scalar) (l : 0 <= u) (l' : u <= 1) => variation_inside (acceleration_spray h) m l l')
+    (fn (u : Scalar) (l : 0 <= u) (l' : u <= 1) => curve_is_varied em fl d tf ec m f l l')
+    (fn (u : Scalar) (l : 0 <= u) (l' : u <= 1) => velocity_is_varied em fl d tf ec m f t l l')
+    y
+    (varied_field_jacobi em fl d tf ec m f t)
+    e
+    e'
+    (exponential_variation_start em fl o h i t sx (start_in_chart m))
+    l
+    l') ;
 
 End ;
 
