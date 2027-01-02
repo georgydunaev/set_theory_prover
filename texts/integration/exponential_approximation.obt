@@ -1,6 +1,6 @@
 # texts/integration/exponential_approximation.obt
 # A bounded function f with |f(a) - f(u)| <= S |a - u| for a, u >= 0 is near a finite sum p of functions c e^(-ta), t >= 0: |f(u) - p(u)| e^(-su) <= e for all u >= 0, for each s > 0.
-# From the author's thesis on Schroedinger operators (#19), section 6.6: a step on the way from the heat trace to the density of states (measure_from_transform.obt).
+# From the author's thesis on Schroedinger operators (#19), section 6.6: a step on the way from the heat trace to the density of states (measure_of_transform.obt).
 #
 #   sampled n u        the binomial mean of f at u with (n + 1)^2 steps, which is a sum of functions c e^(-tu) of u
 #   sampledValue n     the same sum of the numbers c l(t + y)

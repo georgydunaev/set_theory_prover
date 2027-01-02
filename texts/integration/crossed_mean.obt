@@ -1,6 +1,6 @@
 # texts/integration/crossed_mean.obt
 # A mean of a function g with weights from the differences of a function l. The binomial mean of g and that of l are both special cases.
-# From the author's thesis on Schroedinger operators (#19), section 6.6: used for the measure whose Laplace transform is l (completely_monotone.obt).
+# From the author's thesis on Schroedinger operators (#19), section 6.6: used for the measure whose Laplace transform is l (measure_of_transform.obt).
 #
 #   crossedMean d h g n l a y      the sum over k of (n over k) g(a + k d) (D^k l)(y + (n - k) h), where (D l)(y) = l(y) - l(y + h)
 #   manyDifferences h m l          D^m l

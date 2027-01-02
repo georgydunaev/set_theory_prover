@@ -2,7 +2,7 @@
 # The Euclidean length L(x) on K^n, the square root of S(x) = x_1^2 + ... + x_n^2 (squaredLength), and the first moment of a product of two Gaussians for it.
 # From chapter 5 of the author's thesis on Schroedinger operators (#19), Lemma gaussian_bridge_moment.
 #
-#   euclidean_length_exists   there is such a function L
+#   root_function_exists      there is such a function L
 #   length_triangle           L(x + y) <= L(x) + L(y)
 #   length_of_middle          L((1 - s) x + s y) <= (1 - s) L(x) + s L(y) for 0 <= s <= 1
 #   root_length_continuous    L is continuous

@@ -3,7 +3,6 @@
 # derivatives along the orbits, in chapter 6 of the author's thesis on Schroedinger operators (#19).
 #
 #   lowered_by_number   e^(-t(A + V - s)) = e^(ts) e^(-t(A + V)) for a self-adjoint operator A >= 0 and a bounded symmetric operator V
-#   lowered_limit       a limit of numbers with this factor
 #
 # How: the family on the right side is a semigroup of A + V - s (lowered_potential_grows, semigroup_order.obt), and there is only one (bounded_below_unique).
 use "schroedinger_positive.obt" ;

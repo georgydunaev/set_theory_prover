@@ -8,7 +8,7 @@
 #   imaginaryOn L M (x, y)  M x + L y, the imaginary part
 #   movedRe P L M, movedIm P L M   the two parts of the functional x -> (L + i M)(P x): for the Fourier transform P the transform of L + i M
 # Proved for a linear P with P(-i s) = -i P s and bounds for the seminorms:
-# - moved_tempered: the two parts are tempered; moved_on_pairs: they give (L + i M)(P s) for each pair s;
+# - moved_real_bounded, moved_imaginary_bounded: the two parts are tempered; moved_on_pairs_real, moved_on_pairs_imaginary: they give (L + i M)(P s) for each pair s;
 # - moved_and_back: if P(Q s) = b s, then the transform with Q after the one with P multiplies by b;
 # - moved_exchange: if F(P s) = P(-i H s), then the transform of (L + i M) after F is -i times the transform after H;
 # and for the Fourier transform P on K^n and its inverse Q:

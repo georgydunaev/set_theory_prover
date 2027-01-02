@@ -2,7 +2,8 @@
 # The real numbers as a constant with one axiom beyond those of an ordered field: each set of real numbers that is not empty and has an upper bound has
 # a least one. This determines them, so nobody who uses this file needs to know how they are made.
 # [WHY] The axiomatic method. real_numbers.obt makes a model of cuts of rational numbers and proves this law of it; here it becomes an
-# admissible axiom with the same statement. So nothing is assumed, and no proof about real numbers goes through the cuts.
+# admissible axiom with the same statement. So it assumes no more than the model does, which is excluded middle
+# and the principles of equality (the last two lines `model`), and no proof about real numbers goes through the cuts.
 use "../common/complete_ordered_field_laws.obt";
 model "real_numbers.obt";
 model "../common/equality_axioms.obt";

@@ -3,7 +3,7 @@
 #
 #   weighted_upper       u+ e^(-p) is upper continuous if u is, and if p falls at most linearly below each point
 #   (decay_far, M e^(-s) <= e for all s >= some s0, is in ../integration/decay_far.obt)
-#   phase_falls          p(x, t) = (m + k t) Q(x) + C t falls at most linearly on 0 <= t <= T
+#   (phase_falls_here, p(x, t) = (m + k t) Q(x) + C t falls at most linearly on 0 <= t <= T, is in gauss_strip.obt)
 #
 # [WHY] u+ in place of u: a negative u times a weight that jumps down would not be upper continuous.
 use "gauss_phase.obt";

@@ -5,7 +5,7 @@
 #   peakFactor n       2 n + 3
 #   peakWeight T n t   w with the index n: 1 for n = 0, then (2 n + 3) (T^2 - t^2) times the weight before
 # Proved:
-# - peak_primitives: G' = w and M' = (2 n + 3) t^2 w, where M grows on [-T, T] by T^2 times the growth of G. So the average of t^2 is T^2 / (2 n + 3);
+# - weight_primitive_exists, square_primitive: G' = w and M' = (2 n + 3) t^2 w; square_growth: M grows on [-T, T] by T^2 times the growth of G. So the average of t^2 is T^2 / (2 n + 3);
 # - peak_average: if the curve y is bounded, near y(0) for small t, and 0 for |t| >= T, then the integral of w y is I y(0) up to e I, where I > 0 is that of w on [-T, T].
 #
 # [WHY] The weights are polynomials in t. A multiple of f(Q) U(t) g(Q) by t is again a difference of such curves, as t = (r + t) - r, so these weights need neither waves nor a Fourier transform (used for Theorem 2.95).

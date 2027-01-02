@@ -8,7 +8,7 @@
 #   evolution_value_bounded     |u| <= C / d(t), if |f| <= C
 #   evolution_near_start        u tends to f uniformly for t -> 0, if f is bounded and uniformly continuous
 #   evolution_value_uniform     u is uniformly continuous, if f is bounded and measurable and the law of semigroups holds for f
-#   evolution_steps_small       u at t + h differs from u at t by at most e / d(t), if u at h differs from f by at most e
+#   evolution_step_first, evolution_step_later   u at t + h differs from u at t by at most e / d(t), if u at h differs from f by at most e
 #   evolution_start_uniform     if u tends to f uniformly for t -> 0, then f is uniformly continuous
 # Premises on the weights: w_t >= 0 has the integral 1 and its moment, the integral of |z| w_t(z), tends to 0 for t -> 0.
 use "uniform_kernel.obt" ;

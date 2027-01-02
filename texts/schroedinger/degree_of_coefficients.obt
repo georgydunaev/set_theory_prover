@@ -6,7 +6,7 @@
 #   degree_of_limit         a limit of maps of a degree below n has a degree below n
 #   coefficient_degree      the degree, for limits of numbers from the terms of the Dyson series (AreCutLimits)
 #   coefficient_of_multiple the coefficients for r V
-#   expansion_degree, expansion_of_multiple   the same for the coefficients of any power series of the same numbers
+#   expansion_degree        the degree, for the coefficients of any power series of the same numbers
 use "degree_of_terms.obt" ;
 use "bundled_series.obt" ;
 

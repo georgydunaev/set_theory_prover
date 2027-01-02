@@ -4,7 +4,7 @@
 #
 #   decay_near                 |d(s) - d(t)| <= |s - t| for s, t >= 0
 #   decay_primitive            the integral of d from 0 to b is 1 - d(b)
-#   decay_half_below           a function below d(|u|) has on [0, r] and on [-r, 0] an integral of at most 1
+#   decay_half_right, decay_half_left   a function below d(|u|) has on [0, r] and on [-r, 0] an integral of at most 1
 #   decay_abs_integrable       x -> d(|x|) is integrable on the line
 #
 # Proof: d(t) - d(s) + (t - s) d(s) = d(s) (d(t - s) - 1 + (t - s)), and IsDecay bounds this by (t - s)^2; so -d is a primitive of d on [0, b].

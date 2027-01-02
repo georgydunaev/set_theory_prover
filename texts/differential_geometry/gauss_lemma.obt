@@ -1,6 +1,6 @@
 # The Gauss lemma: Bär, Differential Geometry, Theorem 5.1.6, in a chart.
 #
-#   GaussSetting           (in words) c is a geodesic of the metric g on an open interval around [0, 1], p = c(0), v = c'(0), and L is the derivative of the
+# The setting:            c is a geodesic of the metric g on an open interval around [0, 1], p = c(0), v = c'(0), and L is the derivative of the
 #                          exponential map exp_p at u v, for a number u with 0 < u <= 1
 #
 # Main statements:

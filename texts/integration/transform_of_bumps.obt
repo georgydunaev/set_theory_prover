@@ -2,8 +2,8 @@
 # Each bump f on the line has an integral with respect to the measure whose Laplace transform is l (transform_value.obt).
 # From the author's thesis on Schroedinger operators (#19), section 6.6.
 #
-#   cutPlace R u       the smaller one of u and R
-#   dampedBump         f(u) e^(z min(u, R)), which is f(u) e^(zu) for u >= 0, if f vanishes from R on
+#   cut u              the smaller one of u and R
+#   damped u           f(u) e^(z min(u, R)), which is f(u) e^(zu) for u >= 0, if f vanishes from R on
 # Proved:
 # - damped_slope: |g(a) - g(u)| <= S |a - u| for a, u >= 0 and g the damped bump;
 # - bump_has_value: for each y > 0 there is a v with IsTransformValue y f v.

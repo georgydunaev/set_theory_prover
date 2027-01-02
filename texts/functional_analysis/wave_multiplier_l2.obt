@@ -3,11 +3,11 @@
 #
 #   lipschitz_operator_exists     the multiplication by a bounded Lipschitz function is an operator on L^2
 #   waveAt g t        the function g(t x) of the point (x, y), for g = cos and g = sin
-#   wave_operators_exist          operators C(t) and S(t) for them, for all t at once
+#   cosine_operators_exist, sine_operators_exist   operators C(t) and S(t) for them, for all t at once
 # Proved for C(t) and S(t): the laws that wave_example.obt asks for, that is
 # - cosine_added, sine_added, waves_square_sum, waves_swap, cosine_none, sine_none: the laws of cosine and sine;
 # - cosine_moves_class, sine_moves_class: they multiply the classes of the functions on the plane;
-# - cosine_meets_second, sine_meets_second, cosine_meets_sign, sine_meets_sign: they commute with the translations in y and with other multiplications;
+# - cosine_meets_second, sine_meets_second, cosine_meets_factor, sine_meets_factor: they commute with the translations in y and with other multiplications;
 # - cosine_turned, sine_turned: the translations in x turn them.
 use "multiplier_rules.obt" ;
 use "nelson_l2.obt" ;

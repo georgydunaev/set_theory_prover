@@ -4,7 +4,7 @@
 #
 # How to read the names (the letters of the Fourier transform: fourier_on_l2.obt; a v is coordinatePhase K n a v, phase_of_shift.obt):
 #   shiftWave a        the function v -> cos(a v) - i sin(a v) on K^n
-#   IsShiftBy a U      the operator U takes the class of f to that of t -> f(t - a); it is linear and unitary
+#   IsShiftedBy U      the operator U takes the class of f to that of t -> f(t - a); it is linear and unitary
 # Proved, for the unitary Fourier transform F of fourier_operator_exists:
 # - shift_on_space_multiplies: F (U x) = e^(-i a v) F x for all x of L^2(K^n);
 # - shift_spectrum: if a is not 0, then a number c is in the spectrum of U if and only if |c| = 1.

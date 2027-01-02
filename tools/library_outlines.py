@@ -186,9 +186,9 @@ def comment(text):
     return comment_span(URL.sub(link, html.escape(text[1:].removeprefix(" "))))
 
 
-def use_line(shown, name):
-    """The line with which a theory file uses the file name of texts/, linked to its page."""
-    return f'<span class="ol-comment">use &quot;<a href="../texts/{html.escape(name)}.html">{html.escape(shown)}</a>&quot;;</span>\n'
+def use_line(word, shown, name):
+    """The line ("use" or "model") with which a theory file uses the file name of texts/, linked to its page."""
+    return f'<span class="ol-comment">{word} &quot;<a href="../texts/{html.escape(name)}.html">{html.escape(shown)}</a>&quot;;</span>\n'
 
 
 class Outlines:
@@ -251,12 +251,14 @@ class Outlines:
         return comment("# " + text)
 
     def uses(self, name):
-        """[(the address as the theory file has it, the name of that file)] for its lines "use" that name a file of a library."""
+        """[("use" or "model", the address as the theory file has it, the name of that file)] for its lines that name a file of a library."""
         named = {path: other for other, path in self.paths.items()}
         named.update({str(self.texts / (other + ".obt")): other for library in self.libraries for other in library.without_rows})
         path = Path(self.paths[name])
-        found = [(shown, named.get(str((path.parent / shown).resolve()))) for shown in USE.findall(path.read_text(encoding="utf-8"))]
-        return [(shown, other) for shown, other in found if other]
+        text = path.read_text(encoding="utf-8")
+        models = set(theory_files.MODEL.findall(text))
+        found = [("model" if shown in models else "use", shown, named.get(str((path.parent / shown).resolve()))) for shown in USE.findall(text)]
+        return [line for line in found if line[2]]
 
     def core_row(self, symbol):
         row = self.core_symbols.get(symbol, symbol)
@@ -354,7 +356,9 @@ class Outlines:
         body, number, width = [self.said(line) for line in library.about], 0, 0
         # [WHY] (operator, 2026-12-30) The files of other libraries stand here as the theory files name them, instead of a sentence that says it.
         own = set(library.files())
-        body += [use_line(shown, other) for other, shown in sorted({other: shown for name in library.files() for shown, other in self.uses(name) if other not in own}.items())]
+        # A file that one file uses and another one takes as a model is shown once, with "use".
+        others = {other: (word, shown) for word, shown, other in sorted((line for name in library.files() for line in self.uses(name))) if other not in own}
+        body += [use_line(*line, other) for other, line in sorted(others.items())]
         for title, files in library.chapters:
             sections = []
             for name, name_shown in files:

@@ -3,7 +3,7 @@
 # with the integral 1. With chi = 1 on a set A and psi = 1 on a set B, 0 elsewhere, only the values of the kernel at pairs of a point of A and a point of B count.
 # For the bounds of Davies and Gaffney in chapter 6 of the author's thesis on Schroedinger operators (#19); the bounds themselves: davies_gaffney.obt.
 #
-#   cut_both_row     the values of chi S (psi v) are the integrals of chi(x) p(y, x) psi(y) f(y), for the real and the imaginary part of f
+#   cut_both_real, cut_both_imaginary   the values of chi S (psi v) are the integrals of chi(x) p(y, x) psi(y) f(y), for the real and the imaginary part of f
 #   cut_both_bound   the bound, by young_inequality (young_kernel.obt)
 #
 # Letters: as in kernel_difference.obt. W and W1 are the multiplications by chi and psi, and ra(x) is the row of S at x. |v|^2 is written Q v.

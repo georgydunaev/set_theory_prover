@@ -1,6 +1,6 @@
 # texts/integration/binomial_mean.obt
 # Means over n independent steps, each of which has the length h with the probability q and the length 0 with the probability 1 - q.
-# From the author's thesis on Schroedinger operators (#19), section 6.6: used for the measure whose Laplace transform is the heat trace (completely_monotone.obt).
+# From the author's thesis on Schroedinger operators (#19), section 6.6: used for the measure whose Laplace transform is the heat trace (measure_of_transform.obt).
 #
 #   binomialMean q h f n a   the mean of f(a + k h), where k of the n steps have the length h: the sum over k of (n over k) q^k (1 - q)^(n - k) f(a + k h)
 #   laplace_mean_near                |f(a) - b| <= e + C (a - c)^2 for all a >= 0 gives |mean - b| <= e + C ((a - c + n h q)^2 + n h^2 q (1 - q))

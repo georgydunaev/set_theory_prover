@@ -2,7 +2,7 @@
 # A locally integrable function on a normed space is 0 almost everywhere, if the integrals of its products with all bumps are 0.
 #
 #   TestsToZero a        the integral of a r is 0 for each bump r >= 0 (tested_functions.obt)
-#   bounded_test s d R   the bump that is s(x)/d, cut off at 1 and -1, for |x| <= R; it is nearly the sign of s
+#   boundedTest          the bump that is s(x)/d, cut off at 1 and -1, for |x| <= R; it is nearly the sign of s
 #   mean_from_tests      if a function q has the integral 0 with all bumps, then the integral of |q| is at most e, for each e > 0
 #   null_from_tests      then q = 0 almost everywhere, for integrable q
 #   null_from_local_tests  the same if only the products of q with the plateaus are integrable

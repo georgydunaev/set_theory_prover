@@ -7,7 +7,7 @@
 # Proved, for a < b and the indicators f of [a, b] and g of ]a, b[, so f(A) and g(A) are the spectral projections of these intervals:
 # - resolvent_difference: S'(a) x - S(a) x = 2 i k(A) x with k(r) = e/((a - r)^2 + e^2);
 # - stone_integral_exists: the curve t -> S'(t) x - S(t) x has an integral over [a, b];
-# - ends_are_borel: f and g are Borel functions;
+# - closed_interval_borel, open_interval_borel: f and g are Borel functions;
 # - stone_formula: for e(n) > 0 with e(n) -> 0 these integrals tend to pi i (f(A) x + g(A) x).
 #
 # [WHY] The formula of the notes is 1/2 (f(A) + g(A)) = lim 1/(2 pi i) int ((A - t - i e)^(-1) - (A - t + i e)^(-1)) dt. Both sides are multiplied by 2 pi i here, so no division is needed.

@@ -1,7 +1,7 @@
 # texts/schroedinger/complete_sequence.obt
 # The space L^2(K^r) has a complete orthonormal sequence, for r >= 1. With it the premises of heat_trace_sum.obt on the sequence e can be satisfied (#19).
 #
-#   beside_values      <V(-x) rho, V(-y) rho> = h(x - y), without real part, for the class rho of a real function with the correlation h (gauss_convolution.obt)
+#   beside_imaginary, beside_nothing   <V(-x) rho, V(-y) rho> = h(x - y) has no imaginary part, and is 0 if h(x - y) = 0, for the class rho of a real function with the correlation h (gauss_convolution.obt)
 #   spread_rows        if h is 0 at x(n) - x(k) for n < k and h(0) > 0, then the vectors V(-x(n)) rho, divided by their lengths, are an orthonormal sequence
 #   power_whole_sequence   L^2(K^(r + 1)) has a complete orthonormal sequence
 #

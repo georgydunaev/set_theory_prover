@@ -3,7 +3,7 @@
 #
 #   strict_triangle       S(p + c) < (v + D)^2, if S(p) < v^2 and S(c) <= D^2 with v, D > 0
 #   length_below_norm     S(x) <= |x|^2
-#   length_of_path        S(c(0) e(0) + ... + c(n-1) e(n-1)) = c(0)^2 + ... + c(n-1)^2 for the axes e(j)
+#   path_length           S(c(0) e(0) + ... + c(n-1) e(n-1)) <= c(0)^2 + ... + c(n-1)^2 for the axes e(j)
 use "euclidean_products.obt" ;
 use "laplacian_core.obt" ;
 use "../functional_analysis/sum_of_slopes.obt" ;

@@ -5,7 +5,7 @@
 #   waveNumber x                cos(lam(x)) - i sin(lam(x))
 #   angle_of_point                each point (x, y) with x^2 + y^2 = 1 is (cos t, sin t) for some t
 #   near_circle                 a number c with |c|^2 not 1 has a distance e > 0 from all points of the circle
-#   wave_essential_exact        c is in the essential range of the wave, if and only if |c|^2 = 1
+#   wave_essential_only, wave_essential_all   c is in the essential range of the wave, if and only if |c|^2 = 1
 #   wave_multiplier_spectrum    so the spectrum of A is the set of all c with |c|^2 = 1
 #
 # Premise im: Z has numbers that are not real, so join s t has the imaginary part t. Letters and other premises: as in power_complex_multiplier.obt.

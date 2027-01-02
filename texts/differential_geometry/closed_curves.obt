@@ -4,7 +4,7 @@
 #   IsLoopOn g a b      g is continuous and injective on the interval, except that g(a) = g(b)
 #   IsConnected M       M is not the union of two disjoint open sets that have points
 #   curve_avoids        the points g(x) of a closed part of the interval form a closed set
-#   loop_is_everything  if the points of a curve form an open set, they are all points of the connected space M
+#   curve_is_everything if the points of a curve form an open set, they are all points of the connected space M
 use "arc_absorbs.obt";
 
 Section (K : OrderedField) (M : TopSpace) ;

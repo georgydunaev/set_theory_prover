@@ -5,7 +5,7 @@
 # How to read the names:
 #   G x y                 the graph of the operator; it has the values y = G x
 #   IsOppositePair J J'   J and J' are the inverses of 1 + h G and of 1 - h G, for h > 0 (IsStepFamily in resolvent_steps.obt)
-#   roundTrip S T t x     S(t) (T(t) x)
+#   round trip            S(t) (T(t) x)
 # Proved:
 # - steps_cross: J(s) and J'(t) commute; limits_cross: so do S(s) and T(t);
 # - round_trip_slope: S(h) (T(h) x) = x + o(h) for x in the domain;

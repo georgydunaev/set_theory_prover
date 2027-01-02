@@ -11,7 +11,7 @@
 # - factor_bound: if |c t| <= D (1 + |t|)^j, then this integral is at most 2 D p (j + 2) x;
 # - wave_slope: the derivative of the transform for a is the transform of t x(t) for the next wave a';
 # - wave_times: s times the transform for a is the transform of x' for the wave a';
-# - wave_transform_exists: F maps the Schwartz space into itself; wave_transform_steady, wave_transform_linear: F is steady and linear.
+# - wave_transform_exists: F maps the Schwartz space into itself; wave_transform_steady, wave_transform_sum, wave_transform_multiple: F is steady and linear.
 #
 # [WHY] cos and sin are treated together. So each estimate is proved once.
 use "whole_line_integral.obt" ;

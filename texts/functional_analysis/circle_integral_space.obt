@@ -9,7 +9,7 @@
 # - mean_is_simple_integral: J is a start for the Lebesgue integral, with the continuous functions on the circle as the simple functions;
 # - equal_functions_equal_vectors: functions with the same values have the same class;
 # - vector_map_of_functions, integral_space_laws: there is such a V, and it has the laws of IsCircleSpace;
-# - full_turn_space: the integral over a full turn gives a Hilbert space with such a V. So the premises of circle_shift.obt hold for it.
+# - circle_space_from_classes: the classes of the functions are such a space E with such a V. So the premises of circle_shift.obt hold for it.
 use "circle_mean.obt" ;
 use "circle_shift.obt" ;
 use "line_space.obt" ;

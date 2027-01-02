@@ -1,6 +1,6 @@
 # texts/schroedinger/generated_linear.obt
 # A contraction semigroup on a complex Hilbert space whose generator is linear over the complex numbers consists of linear operators over the complex numbers.
-#   complex_step x     c x / (1 + |c|^2), a contraction that keeps the graph of the generator, so it commutes with the semigroup (kept_graph_commutes)
+#   B x                c x / (1 + |c|^2), a contraction that keeps the graph of the generator, so it commutes with the semigroup (kept_graph_commutes)
 # Proved: generated_is_complex.
 # [WHY] kept_graph_commutes asks for a contraction. So c is divided by 1 + |c|^2, and a real number may always be taken out of the semigroup.
 use "holomorphic_semigroup.obt" ;
