@@ -21,8 +21,7 @@ tightness are equivalent, and tightness is equivalent to replacement, union and 
 
 \section{Two forms of limitation of size}
 
-We write $A\preccurlyeq B$ if there is an injective class function from $A$ into $B$, and
-$A\prec B$ for $\neg(B\preccurlyeq A)$. In a sentence, $\varphi(x)$ says that the formula $\varphi$ holds of $x$. We define
+The definitions and the axioms of Morse--Kelley class theory are those of \sitelink{papers/math/class_theory.pdf}{\emph{Classes, Sets and Universes}} (cited as [C]), in particular the comparisons $A\preccurlyeq B$ and $A\prec B$, that is, $\neg(B\preccurlyeq A)$. Put
 \[
 |A|=\ab{ON}\cap\bigcap\classof{\alpha\in\ab{ON}}{A\preccurlyeq\alpha},\qquad
 B\text{ proper}\leftrightarrow B\text{ is not a set}.
@@ -42,43 +41,21 @@ The strong form is the one of von Neumann \cite{Neumann25}. We also say that $V$
 $\ab{K}$ denotes the following axioms about classes:
 extensionality, comprehension for all formulas, $\in$-induction, power set, heredity
 (a subclass of a set is a set), pairs, $\omega\in V$ and global choice. $\ab{K}_{\mathrm{card}}$ is
-$\ab{K}$ with the cardinal form. Tarski's axiom says that every set is a member of a universe that is a set.
+$\ab{K}$ with the cardinal form.
 \end{axiomblock}
-The first axioms are those of Morse--Kelley class theory \cite{Kelley,Morse65}; Tarski's axiom is from \cite{Tarski38}.
 
 \section{The strong form gives unions}
 
-\begin{lemma}[Replacement]\label{lem:repl}
-Assume the strong form and heredity. Let $s$ be a set, let $\varphi(u,b)\wedge\varphi(u,b')\to b=b'$, and let
-$B=\classof{b}{\exists u\in s\;\varphi(u,b)}$. Then $B$ is a set.
-\end{lemma}
-\begin{proof}
-Suppose $B$ is proper and take an injection $j:V\to B$. Put
-\[D=\classof{u\in s}{\exists v\;(\varphi(u,j(v))\wedge u\notin v)}.\]
-$D$ is a set by heredity, so $j(D)\in B$ and $\varphi(u,j(D))$ holds for some $u\in s$.
-If $\varphi(u,j(v))$ for some set $v$, then $j(v)=j(D)$ and $v=D$. Hence $u\in D$ if and only if $u\notin D$, a contradiction.
-\end{proof}
-
 \begin{theorem}\label{thm:union}
-Assume the strong form, pairs and heredity. Then $\bigcup x$ is a set for every set $x$.
+Assume the strong form, pairs and heredity. Then replacement holds, and $\bigcup x$ is a set for every set $x$.
 \end{theorem}
 \begin{proof}
-Suppose $\bigcup x$ is proper and take an injection $i:V\to\bigcup x$. Say that $a$ is \emph{the value of $v$ at $y$}
-if $a$ is the only set with $\pair ya\in v$. For $y\in x$ let
-\[
-A_y=\classof{a}{\text{some set }v\text{ has } i(v)\in y\text{ and the value }a\text{ at }y},\qquad
-D_y=\classof{a\in A_y}{a\notin a}.
-\]
-The set $u=i(v)\in y$ determines $v$ and $v$ determines its value at $y$. So $A_y$ is a set by
-Lemma~\ref{lem:repl}, and $D_y$ is a set by heredity. If $D_y\in A_y$, then $D_y\in D_y\leftrightarrow D_y\notin D_y$. So $D_y\notin A_y$.
-
-By Lemma~\ref{lem:repl} again, $d=\classof{\pair y{D_y}}{y\in x}$ is a set, and its value at each $y\in x$ is
-$D_y$. Since $i(d)\in\bigcup x$, there is $y\in x$ with $i(d)\in y$. Then $d$ shows $D_y\in A_y$, a contradiction.
+This is [C, \mathref{class_theory}{Corollary}{3.5}], the case $U=V$ of a theorem on tight classes. In short: let $i:V\to\bigcup x$ be an injection. For $y\in x$ the sets $v$ with $i(v)\in y$ have few values $v(y)$,
+so there is a set $D_y$ that is none of them. The function $d$ with $d(y)=D_y$ for $y\in x$ is a set with $i(d)\in y$ for some $y\in x$, a contradiction.
 \end{proof}
 
 The proof does not use power set, choice,
-$\in$-induction, infinity, the cardinal form or Tarski's axiom. The argument is K\"onig's \cite{Konig05}: a union of few small sets is
-smaller than the product, and $d$ is a member of the product that $i$ misses.
+$\in$-induction, infinity, the cardinal form or Tarski's axiom.
 
 \begin{remark}
 Levy's proof \cite{Levy68} goes through the ordinals: an enumeration of $V$ by $\ab{ON}$, and a lemma that a set of
@@ -164,8 +141,11 @@ satisfies $\ab{K}_{\mathrm{card}}$, (U) and (T), but no set in it is a universe.
 
 \section{The strong form is replacement, union and global choice}\label{sec:strong}
 
-Let $T$ have the axioms: extensionality, comprehension for all formulas, a subclass of a set is a set, pairs of sets
-are sets, power sets of sets are sets, $\omega$ is a set, regularity. A set never admits an injection from $V$: by heredity $\Pow(x)\inj V\inj x$ would contradict Cantor's theorem. So over $T$ the strong form is equivalent to the statement that, for every class $X$, $X$ is proper iff $V\inj X$.
+\begin{axiomblock}\label{ax:t}
+$T$ has the axioms: extensionality, comprehension for all formulas, a subclass of a set is a set, pairs of sets
+are sets, power sets of sets are sets, $\omega$ is a set, regularity.
+\end{axiomblock}
+A set never admits an injection from $V$: by heredity $\Pow(x)\inj V\inj x$ would contradict Cantor's theorem. So over $T$ the strong form is equivalent to the statement that, for every class $X$, $X$ is proper iff $V\inj X$.
 
 \begin{theorem}[von Neumann, L\'evy]\label{thm:ls}
 Over $T$, the strong form is equivalent to the conjunction of replacement, union and global choice.

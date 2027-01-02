@@ -13,16 +13,15 @@ translate the first theory into the second, both with global choice and Tarski's
 
 \section{The two theories}
 
-In both theories every object is a class, and a \emph{set} is a class that is an element of some class.
+\MKT{} is \mathref{class_theory}{Axioms}{2.4} of \sitelink{papers/math/class_theory.pdf}{\emph{Classes, Sets and Universes}} (cited as [C]). It has class terms. \NBG{} has none in this paper, but symbols for operations:
 
-\paragraph{\MKT} is Morse--Kelley class theory \cite{Kelley,Morse65} with class terms: extensionality, comprehension for every formula, \emph{some set exists}, replacement, union, regularity, a choice operator for sets,
-and Tarski's axiom \cite{Tarski38}: every set is an element of a universe $u$ that is a set. A universe contains $\omega$, is transitive, contains the subclasses, the power sets and the pairs of its elements, and contains a subclass $b$ of $u$ iff there is no
-injection of $u$ into $b$.
-
-\paragraph{\NBG} has, in this paper, function symbols for unordered pairs, the membership relation, intersection, complement, domain, product by $V$, two permutations of triples,
+\begin{axiomblock}[\NBG{} with symbols]\label{ax:nbgsym}
+\NBG{} has function symbols for unordered pairs, the membership relation, intersection, complement, domain, product by $V$, two permutations of triples,
 image, union, power class, $\omega$, choice, and the least universe that contains a given set, with one axiom for each that says which sets are its members. Its other axioms are extensionality, regularity, pairing, power set, union, replacement, infinity
-(\emph{$\omega$ is a set}), choice and Tarski's axiom. There are no class terms and no schema of comprehension. Comprehension for formulas that quantify over sets only is a theorem about
-this theory (Bernays \cite{Bernays37}, G\"odel \cite{Godel40}); it is not used here. Both theories use Kuratowski's pairs \cite{Kuratowski21}.
+(\emph{$\omega$ is a set}), choice and Tarski's axiom.
+\end{axiomblock}
+There is no schema of comprehension. Comprehension for formulas that quantify over sets only is a theorem about
+this theory (Bernays \cite{Bernays37}, G\"odel \cite{Godel40}); it is not used here.
 
 \section{The translation}
 
@@ -40,14 +39,7 @@ product by $V$, the two permutations of triples, image, union and power class. W
 an axiom speaks about the components of a pair (the membership relation, the permutations of triples), one
 also uses that $\pair xy=\pair{x'}{y'}\to x=x'\wedge y=y'$ for sets.
 
-The symbol for $\omega$ becomes $\classof{x}{x\text{ is in every inductive class}}$, which is least by definition. It is
-inductive: the successor of a set is a set by pairing and union. Pairs and power sets of sets, and $\omega$, are sets by Tarski's axiom. A set $x$ is an
-element of a universe $u$, and $\Pow(x)\in u$. The pair $\set{x,y}$ is the image of the set
-$\Pow(\Pow(\emptyset))=\set{\emptyset,\set\emptyset}$ under the function that maps $\emptyset$ to $x$ and
-$\set\emptyset$ to $y$; this is an instance of replacement, once one knows that the two pairs $\pair\emptyset x$ and
-$\pair{\set\emptyset}y$ are sets and that pairs of sets are injective. They are sets because a universe that contains $x$ also contains
-$\emptyset$ and $\set\emptyset$ and is closed under unordered pairs; the same holds for $y$. And $\omega$ is an
-element of every universe by definition. Union, replacement, regularity and extensionality are axioms of
+The symbol for $\omega$ becomes the class $\omega$ of [C], the least inductive class. That pairs and power sets of sets, and $\omega$, are sets in \MKT{} is [C, \mathref{class_theory}{Proposition}{2.6}]. Union, replacement, regularity and extensionality are axioms of
 \MKT{}. The choice symbol is the choice operator of \MKT{}.
 
 It remains to translate $\ab{universe}(x)$, which in \NBG{} is the \emph{least} universe that contains the set $x$.
