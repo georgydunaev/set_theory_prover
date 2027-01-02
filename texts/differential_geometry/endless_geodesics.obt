@@ -91,8 +91,8 @@ Schema exponential_endless (B : IsBanach K E) (uc : AllUniqueChoice K)
   (exists_elim
     (D. d. (exists_intro (rayPath K E (along K E E E D v) v)
         (both
-          (fn (u : Scalar) => ray_moves em complete hE B uc o h s x sm (fst d) (all (u \Scaling_E v)))
-          (starts_with_velocity em complete hE B uc o h s ip x (fst d)))))
+          (fn (u : Scalar) => ray_moves em (flow_space complete hE B uc) o h s x sm (fst d) (all (u \Scaling_E v)))
+          (starts_with_velocity em (flow_space complete hE B uc) o h s ip x (fst d)))))
     (sm one)) ;
 Schema exponential_of_landing (W : Sets (Vec E)) (o : IsNormOpen K E W) (G : ConnectionMap K E) (k : IsConnectionMap K E W G) (p v q : Vec E)
     (e : Fun K E E) (x : IsExpMap K E W (acceleration K E G) p e) (l : IsLandingAt K E W G p v q) : e v =_E q :=

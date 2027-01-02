@@ -970,18 +970,14 @@ Section (em : ExcludedMiddle) (K : OrderedField) ;
 open normed_signs K ;
 
 # A shortest geodesic c from c(0) to c(1), defined on a larger interval, has at most the length w / s, where sin(w) = 0 and ric >= (trace of the identity - 1) s^2 g.
-Schema geodesic_distance_bound (complete : SupremumLaw K) (E : NormedSpace K) (hE : FiniteLike K E)
-    (W : Sets (Vec E)) (oW : IsNormOpen K E W) (g : (Pi (x v w : Vec E) -> Scalar)) (G : ConnectionMap K E)
-    (lc : LeviCivitaIn K E W g G) (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsConnectionMap K E W G)
-    (dG : IsSymbolDerivative K E W G GG) (pos : IsPositive K E W g) (B : IsBanach K E) (uc : AllUniqueChoice K)
-    (m0 : Nat) (e0 : (Pi (i : Nat) -> Vec E)) (w0 : (Pi (i : Nat) -> Fun K E (fieldNormed K)))
-    (fr : IsFrame K E m0 e0 w0) (c c1 : Path K E) (a b : Scalar) (a0 : a < 0) (b1 : 1 < b)
-    (geo : IsGeodesic K E W (acceleration K E G) c c1 a b) (r : Scalar) (r0 : 0 < r)
-    (rr : r * r = ((g (c 0)) (c1 0)) (c1 0)) (di : RiemannianDistance K E W g (c 0) (c 1) r) (kap : Scalar)
+Schema geodesic_distance_bound (E : NormedSpace K) (W : Sets (Vec E)) (oW : IsNormOpen K E W) (g : (Pi (x v w : Vec E) -> Scalar)) (G : ConnectionMap K E)
+    (lc : LeviCivitaIn K E W g G) (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsConnectionMap K E W G) (dG : IsSymbolDerivative K E W G GG)
+    (pos : IsPositive K E W g) (fl : IsFlowSpace K E) (m0 : Nat) (e0 : (Pi (i : Nat) -> Vec E)) (w0 : (Pi (i : Nat) -> Fun K E (fieldNormed K)))
+    (fr : IsFrame K E m0 e0 w0) (c c1 : Path K E) (a b : Scalar) (a0 : a < 0) (b1 : 1 < b) (geo : IsGeodesic K E W (acceleration K E G) c c1 a b)
+    (r : Scalar) (r0 : 0 < r) (rr : r * r = ((g (c 0)) (c1 0)) (c1 0)) (di : RiemannianDistance K E W g (c 0) (c 1) r) (kap : Scalar)
     (rl : (Forall (x : Vec E) (i : W x) (u : Vec E) -> (frameSize K E m0 e0 w0 - 1) * kap * ((g x) u) u <= ricciAt K E m0 e0 w0 G GG x u u))
-    (l0 : 0 < frameSize K E m0 e0 w0 - 1) (m : Nat) (f : (Pi (i : Nat) -> Vec E))
-    (ob : IsOrthonormalBasis K E (g (c 0)) m f) (Co Si : (Pi (x : Scalar) -> Scalar)) (cs : IsCosineSine K Co Si)
-    (w : Scalar) (wp : 0 < w) (p : Si w = 0) : kap * (r * r) <= w * w :=
+    (l0 : 0 < frameSize K E m0 e0 w0 - 1) (m : Nat) (f : (Pi (i : Nat) -> Vec E)) (ob : IsOrthonormalBasis K E (g (c 0)) m f)
+    (Co Si : (Pi (x : Scalar) -> Scalar)) (cs : IsCosineSine K Co Si) (w : Scalar) (wp : 0 < w) (p : Si w = 0) : kap * (r * r) <= w * w :=
   (exists_elim
     (e. pb. (shortest_is_short em complete hE oW lc hG dG pos
         ((uc (fieldNormed K))
@@ -1043,7 +1039,8 @@ Schema geodesic_distance_bound (complete : SupremumLaw K) (E : NormedSpace K) (h
       0
       (both (fmid_below a0)
         (flt_le_trans fzero_lt_one (fst (fmid_above b1))))
-      ob)) ;
+      ob))
+  where complete := (fst (fst fl)) and hE := (snd (fst fl)) and B := (fst (snd fl)) and uc := (snd (snd fl)) ;
 
 End ;
 
@@ -1107,11 +1104,9 @@ Schema bonnet_myers (complete : SupremumLaw K) (uc : AllUniqueChoice K) (n : Nat
                       (q : frameSize K (normedPower K (succ (succ n))) (succ (succ n)) (axes K (succ (succ n)))
                          (coordinates K (succ (succ n))) - 1 = ones K (succ n)) =>
                       bound_of_squares (fst hp)
-                        (geodesic_distance_bound em complete
-                           finite_like_power oW lc hG dG pos
-                           (power_banach complete) uc standard_frame a0 b1 geo l
-                           dd di
-                           (fn (x : Vec (normedPower K (succ (succ n)))) (i : W x)
+                        (geodesic_distance_bound em oW lc hG dG pos (flow_space complete finite_like_power (power_banach complete) uc) standard_frame a0 b1
+                          geo l dd di
+                          (fn (x : Vec (normedPower K (succ (succ n)))) (i : W x)
                               (u : Vec (normedPower K (succ (succ n)))) =>
                               transport
                                 (z.
@@ -1120,10 +1115,10 @@ Schema bonnet_myers (complete : SupremumLaw K) (uc : AllUniqueChoice K) (n : Nat
                                      u)
                                 (eq_sym
                                    q) (((ric x) i) u))
-                           (transport (z. 0 < z)
+                          (transport (z. 0 < z)
                               (eq_sym q)
-                              (fsuccessor_pos (ones_nonneg K n))) ob
-                           (fst (fst pi)) hp (fst (snd (snd (snd pi))))))
+                              (fsuccessor_pos (ones_nonneg K n)))
+                          ob (fst (fst pi)) hp (fst (snd (snd (snd pi))))))
                      (one_less
                         (frame_size_is_dimension
                            (metric_rules (fst lc) w0)

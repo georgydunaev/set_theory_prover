@@ -179,14 +179,10 @@ End ;
 Section (em : ExcludedMiddle) (K : OrderedField) ;
 open normed_signs K ;
 
-Schema bound_at_geodesic (E : NormedSpace K) (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach K E)
-    (uc : AllUniqueChoice K) (W : Sets (Vec E)) (o : IsNormOpen K E W) (G : ConnectionMap K E)
-    (h : IsConnectionMap K E W G) (GG : (Pi (x t u v : Vec E) -> Vec E)) (d : IsSymbolDerivative K E W G GG)
-    (tf : IsTorsionFree K E W G) (xp : Fun K (normedProduct K E E) E)
-    (ie : IsExponential K E W (acceleration K E G) xp)
-    (sx : IsSmooth K (normedProduct K E E) E (FlowSet K E W (acceleration K E G)) xp)
-    (g : (Pi (x v w : Vec E) -> Scalar)) (lc : LeviCivitaIn K E W g G) (n : IsNonnegative K E W g) (c c' : Path K E)
-    (a b : Scalar) (g0 : IsGeodesic K E W (acceleration K E G) c c' a b) (a0 : a < 0) (b1 : 1 < b) (L : Fun K E E)
+Schema bound_at_geodesic (E : NormedSpace K) (fl : IsFlowSpace K E) (W : Sets (Vec E)) (G : ConnectionMap K E) (GG : (Pi (x t u v : Vec E) -> Vec E))
+    (d : IsSymbolDerivative K E W G GG) (tf : IsTorsionFree K E W G) (xp : Fun K (normedProduct K E E) E) (ec : IsExponentialChart K E W G xp)
+    (g : (Pi (x v w : Vec E) -> Scalar)) (lc : LeviCivitaIn K E W g G) (n : IsNonnegative K E W g) (c c' : Path K E) (a b : Scalar)
+    (g0 : IsGeodesic K E W (acceleration K E G) c c' a b) (a0 : a < 0) (b1 : 1 < b) (L : Fun K E E)
     (dL : IsDerivative K E E (fromPoint K E xp (c 0)) (c' 0) L) (pos : 0 < ((g (c 0)) (c' 0)) (c' 0))
     : RadialBound K E g (c 0) (c' 0) (c 1) L :=
   ((fn (d1 : IsDerivative K E E (fromPoint K E xp (c 0)) (1 \Scaling_E c' 0) L) =>
@@ -202,25 +198,18 @@ Schema bound_at_geodesic (E : NormedSpace K) (complete : SupremumLaw K) (hE : Fi
            (calc ((g (c 1)) (c' 1)) (c' 1)
               = ((g (c 1)) (L (c' 0))) (c' 1) by eq_map (z. ((g (c 1)) z) (c' 1))
                 (eq_sym
-                   (gauss_along em complete hE B uc o h d tf g0 a0 b1 ie sx fzero_lt_one
-                      fle_refl d1))
+                   (gauss_along em fl d tf g0 a0 b1 ec fzero_lt_one fle_refl d1))
               = ((g (c 0)) (c' 0)) (c' 0) by pr (c' 0)))
         (fn (w : Vec E) =>
-           gauss_product em complete hE B uc o h d tf g0 a0 b1 ie sx fzero_lt_one
-             fle_refl d1 lc))
+           gauss_product em fl d tf g0 a0 b1 ec fzero_lt_one fle_refl d1 lc))
     (transport
       (z. IsDerivative K E E (fromPoint K E xp (c 0)) z L)
       (eq_sym (one_scaled (c' 0)))
       dL)) ;
-Schema radial_estimate (E : NormedSpace K) (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach K E)
-    (uc : AllUniqueChoice K) (W : Sets (Vec E)) (o : IsNormOpen K E W) (G : ConnectionMap K E)
-    (h : IsConnectionMap K E W G) (GG : (Pi (x t u v : Vec E) -> Vec E)) (d : IsSymbolDerivative K E W G GG)
-    (tf : IsTorsionFree K E W G) (xp : Fun K (normedProduct K E E) E)
-    (ie : IsExponential K E W (acceleration K E G) xp)
-    (sx : IsSmooth K (normedProduct K E E) E (FlowSet K E W (acceleration K E G)) xp)
-    (g : (Pi (x v w : Vec E) -> Scalar)) (lc : LeviCivitaIn K E W g G) (n : IsNonnegative K E W g) (p v q : Vec E)
-    (land : IsLandingAt K E W G p v q) (L : Fun K E E) (dL : IsDerivative K E E (fromPoint K E xp p) v L)
-    (pos : 0 < ((g p) v) v) : RadialBound K E g p v q L :=
+Schema radial_estimate (E : NormedSpace K) (fl : IsFlowSpace K E) (W : Sets (Vec E)) (G : ConnectionMap K E) (GG : (Pi (x t u v : Vec E) -> Vec E))
+    (d : IsSymbolDerivative K E W G GG) (tf : IsTorsionFree K E W G) (xp : Fun K (normedProduct K E E) E) (ec : IsExponentialChart K E W G xp)
+    (g : (Pi (x v w : Vec E) -> Scalar)) (lc : LeviCivitaIn K E W g G) (n : IsNonnegative K E W g) (p v q : Vec E) (land : IsLandingAt K E W G p v q)
+    (L : Fun K E E) (dL : IsDerivative K E E (fromPoint K E xp p) v L) (pos : 0 < ((g p) v) v) : RadialBound K E g p v q L :=
   (exists_elim
     (c. h1. (exists_elim
         (c'. h2. (exists_elim
@@ -238,12 +227,7 @@ Schema radial_estimate (E : NormedSpace K) (complete : SupremumLaw K) (hE : Fini
                               RadialBound K E g (c 0) (c' 0) q L))
                           (snd (snd y))
                           (fn (dL : IsDerivative K E E (fromPoint K E xp (c 0)) (c' 0) L) (pos : 0 < ((g (c 0)) (c' 0)) (c' 0)) =>
-                            (bound_at_geodesic em complete hE B uc o h d tf ie sx lc n
-                              (snd (fst y))
-                              (fst (fst (fst y)))
-                              (snd (fst (fst y)))
-                              dL
-                              pos)))))
+                            (bound_at_geodesic em fl d tf ec lc n (snd (fst y)) (fst (fst (fst y))) (snd (fst (fst y))) dL pos)))))
                      dL)
                     pos))
                 h3))
@@ -294,24 +278,16 @@ abbrevFm RadialPoint (E : NormedSpace K) (W : Sets (Vec E)) (G : ConnectionMap K
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (complete : (SupremumLaw K))
-  (hE : (FiniteLike K E)) (B : (IsBanach K E)) (uc : (AllUniqueChoice K)) (W : (Sets (el (vecs E))))
-  (o : (IsNormOpen K E W)) (G : (ConnectionMap K E)) (h : (IsConnectionMap K E W G))
-  (GG :
-     (Pi (x : (el (vecs E))) ->
-        (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E)))))))
-  (d : (IsSymbolDerivative K E W G GG)) (tf : (IsTorsionFree K E W G)) (xp : (Fun K (normedProduct K E E) E))
-  (ie : (IsExponential K E W (acceleration K E G) xp))
-  (sx : (IsSmooth K (normedProduct K E E) E (FlowSet K E W (acceleration K E G)) xp))
-  (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))
-  (lc : (LeviCivitaIn K E W g G)) (n : (IsNonnegative K E W g)) (p : (el (vecs E))) (ip : (W p)) (C : (Path K E))
-  (C1 : (Path K E)) (r : (Path K (fieldNormed K))) (r1 : (Path K (fieldNormed K))) (l : (Path K (fieldNormed K)))
-  (s : (Path K (fieldNormed K))) (L : (Pi (t : (rel (ring K))) -> (Fun K E E))) (T : (Sets (rel (ring K))))
-  (oT : (IsNormOpen K (fieldNormed K) T))
-  (e :
-     (Forall (t : (rel (ring K))) ->
-        (Forall (i : (T t)) -> (Id (rel (ring K)) (rmul (ring K) (r t) (r t)) (((g p) (C t)) (C t)))))) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (fl : IsFlowSpace K E) (W : (Sets (el (vecs E)))) (G : (ConnectionMap K E))
+  (GG : (Pi (x : (el (vecs E))) -> (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E)))))))
+  (d : (IsSymbolDerivative K E W G GG)) (tf : (IsTorsionFree K E W G)) (xp : (Fun K (normedProduct K E E) E)) (ec : IsExponentialChart K E W G xp)
+  (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (lc : (LeviCivitaIn K E W g G))
+  (n : (IsNonnegative K E W g)) (p : (el (vecs E))) (ip : (W p)) (C : (Path K E)) (C1 : (Path K E)) (r : (Path K (fieldNormed K)))
+  (r1 : (Path K (fieldNormed K))) (l : (Path K (fieldNormed K))) (s : (Path K (fieldNormed K))) (L : (Pi (t : (rel (ring K))) -> (Fun K E E)))
+  (T : (Sets (rel (ring K)))) (oT : (IsNormOpen K (fieldNormed K) T))
+  (e : (Forall (t : (rel (ring K))) -> (Forall (i : (T t)) -> (Id (rel (ring K)) (rmul (ring K) (r t) (r t)) (((g p) (C t)) (C t)))))) ;
 open normed_signs K ;
+let hE := (snd (fst fl)) ;
 
 Schema radius_positive (t : Scalar) (i : T t) (sl : RadialSlopes K E C C1 r r1 l s t)
     (pt : RadialPoint K E W G xp g p C C1 r s L t) : 0 < ((g p) (C t)) (C t) :=
@@ -324,13 +300,7 @@ Schema radius_pairing (t : Scalar) (i : T t) (sl : RadialSlopes K E C C1 r r1 l 
 Schema radius_bound (t : Scalar) (i : T t) (sl : RadialSlopes K E C C1 r r1 l s t)
     (pt : RadialPoint K E W G xp g p C C1 r s L t)
     : ((g p) (C1 t)) (C t) * ((g p) (C1 t)) (C t) <= ((g (xp (vpair K E E p (C t)))) ((L t) (C1 t))) ((L t) (C1 t)) * ((g p) (C t)) (C t) :=
-  ((radial_estimate em complete hE B uc o h d tf ie sx lc n
-     (fst (fst pt))
-     (snd (fst pt))
-     (radius_positive em complete hE B uc o h d tf ie sx lc n ip oT e
-       i
-       sl
-       pt))
+  ((radial_estimate em fl d tf ec lc n (fst (fst pt)) (snd (fst pt)) (radius_positive em fl d tf ec lc n ip oT e i sl pt))
     (C1 t)) ;
 
 End ;
@@ -349,37 +319,26 @@ Schema rate_from_bound (r r1 s m n q : Scalar) (r0 : 0 < r) (s0 : 0 <= s) (em : 
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (complete : (SupremumLaw K))
-  (hE : (FiniteLike K E)) (B : (IsBanach K E)) (uc : (AllUniqueChoice K)) (W : (Sets (el (vecs E))))
-  (o : (IsNormOpen K E W)) (G : (ConnectionMap K E)) (h : (IsConnectionMap K E W G))
-  (GG :
-     (Pi (x : (el (vecs E))) ->
-        (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E)))))))
-  (d : (IsSymbolDerivative K E W G GG)) (tf : (IsTorsionFree K E W G)) (xp : (Fun K (normedProduct K E E) E))
-  (ie : (IsExponential K E W (acceleration K E G) xp))
-  (sx : (IsSmooth K (normedProduct K E E) E (FlowSet K E W (acceleration K E G)) xp))
-  (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))
-  (lc : (LeviCivitaIn K E W g G)) (n : (IsNonnegative K E W g)) (p : (el (vecs E))) (ip : (W p)) (C : (Path K E))
-  (C1 : (Path K E)) (r : (Path K (fieldNormed K))) (r1 : (Path K (fieldNormed K))) (l : (Path K (fieldNormed K)))
-  (s : (Path K (fieldNormed K))) (L : (Pi (t : (rel (ring K))) -> (Fun K E E))) (T : (Sets (rel (ring K))))
-  (oT : (IsNormOpen K (fieldNormed K) T))
-  (e :
-     (Forall (t : (rel (ring K))) ->
-        (Forall (i : (T t)) -> (Id (rel (ring K)) (rmul (ring K) (r t) (r t)) (((g p) (C t)) (C t)))))) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (fl : IsFlowSpace K E) (W : (Sets (el (vecs E)))) (G : (ConnectionMap K E))
+  (GG : (Pi (x : (el (vecs E))) -> (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E)))))))
+  (d : (IsSymbolDerivative K E W G GG)) (tf : (IsTorsionFree K E W G)) (xp : (Fun K (normedProduct K E E) E)) (ec : IsExponentialChart K E W G xp)
+  (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (lc : (LeviCivitaIn K E W g G))
+  (n : (IsNonnegative K E W g)) (p : (el (vecs E))) (ip : (W p)) (C : (Path K E)) (C1 : (Path K E)) (r : (Path K (fieldNormed K)))
+  (r1 : (Path K (fieldNormed K))) (l : (Path K (fieldNormed K))) (s : (Path K (fieldNormed K))) (L : (Pi (t : (rel (ring K))) -> (Fun K E E)))
+  (T : (Sets (rel (ring K)))) (oT : (IsNormOpen K (fieldNormed K) T))
+  (e : (Forall (t : (rel (ring K))) -> (Forall (i : (T t)) -> (Id (rel (ring K)) (rmul (ring K) (r t) (r t)) (((g p) (C t)) (C t)))))) ;
 open normed_signs K ;
+let complete := (fst (fst fl)) ;
 
 Schema radius_rate (t : Scalar) (i : T t) (sl : RadialSlopes K E C C1 r r1 l s t)
     (pt : RadialPoint K E W G xp g p C C1 r s L t) : r1 t <= s t :=
   (rate_from_bound
     (fst (snd pt))
     (fst (snd (snd pt)))
-    (radius_pairing em complete hE B uc o h d tf ie sx lc n ip oT e i
-      sl
-      pt)
+    (radius_pairing em fl d tf ec lc n ip oT e i sl pt)
     (snd (snd (snd pt)))
     ((e t) i)
-    (radius_bound em complete hE B uc o h d tf ie sx lc n ip oT e i sl
-      pt)) ;
+    (radius_bound em fl d tf ec lc n ip oT e i sl pt)) ;
 Schema radius_grows_less (a b : Scalar) (ab : a <= b)
     (y :
        (Forall (t : Scalar) (i : a <= t) (j : t <= b) -> Both (T t)
@@ -389,9 +348,6 @@ Schema radius_grows_less (a b : Scalar) (ab : a <= b)
     (fn (t : Scalar) (i : a <= t) (j : t <= b) =>
       (both
         (snd (fst (snd (((y t) i) j))))
-        (radius_rate em complete hE B uc o h d tf ie sx lc n ip oT e
-          (fst (((y t) i) j))
-          (fst (snd (((y t) i) j)))
-          (snd (snd (((y t) i) j))))))) ;
+        (radius_rate em fl d tf ec lc n ip oT e (fst (((y t) i) j)) (fst (snd (((y t) i) j))) (snd (snd (((y t) i) j))))))) ;
 
 End ;

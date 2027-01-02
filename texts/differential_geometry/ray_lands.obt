@@ -57,11 +57,10 @@ Schema times_around (T : Sets Scalar) (O : IsNormOpen K (fieldNormed K) T) (star
     ((O 0) (((star 0) fle_refl) (fst (fzero_lt_one K))))) ;
 
 # the path t -> e(t y) for the exponential map e at p, with its velocity
-Schema ray_moves (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach K E) (uc : AllUniqueChoice K)
-    (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
-    (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (s : IsSpray K E W A) (p : Vec E) (e : Fun K E E)
-    (x : IsExpMap K E W A p e) (sm : IsSmooth K E E (ExpSet K E W A p) e) (D : MapField K E E E)
-    (d : IsDerivativeField K E E (ExpSet K E W A p) e D) (y : Vec E) (r : Scalar) (m : (ExpSet K E W A p) (r \Scaling_E y))
+Schema ray_moves (fl : IsFlowSpace K E) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
+    (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (s : IsSpray K E W A) (p : Vec E) (e : Fun K E E) (x : IsExpMap K E W A p e)
+    (sm : IsSmooth K E E (ExpSet K E W A p) e) (D : MapField K E E E) (d : IsDerivativeField K E E (ExpSet K E W A p) e D) (y : Vec E) (r : Scalar)
+    (m : (ExpSet K E W A p) (r \Scaling_E y))
     : Both (W ((rayPath K E e y) r))
       (Both (HasSlopeAt K E (rayPath K E e y) r ((D (r \Scaling_E y)) y))
          (HasSlopeAt K E (rayPath K E (along K E E E D y) y) r
@@ -78,27 +77,26 @@ Schema ray_moves (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach 
  by (exponential_stays K E W A p e x (r \Scaling_E y) m)
  and (along_line d m)
  and (transport (z. HasSlopeAt K E (rayPath K E (along K E E E D y) y) r z)
-                (ray_path_solves em K E complete hE B uc W o A h s p e x y (rayPath K E (along K E E E D y) y)
-                  (rayPath K E (along K E E E D1 y) y)
+                (ray_path_solves em K E fl W o A h s p e x y (rayPath K E (along K E E E D y) y) (rayPath K E (along K E E E D1 y) y)
                   (fn (r : Scalar) (m : (ExpSet K E W A p) (r \Scaling_E y)) => along_line d m)
                   (fn (r : Scalar) (m : (ExpSet K E W A p) (r \Scaling_E y)) =>
                     along_line (fst i) m)
                   (fn (r : Scalar) (m : (ExpSet K E W A p) (r \Scaling_E y)) =>
                     (exists_intro ((D2 (r \Scaling_E y)) y)
                       (along_line (fst j) m)))
-                  r
-                  m)
+                  r m)
                 (along_line (fst i) m)) qed))
         ((snd i) y)))
-    ((smooth_field (exp_set_open em complete hE B uc o h) sm d (succ one)) y)) ;
+    ((smooth_field (exp_set_open em complete hE B uc o h) sm d (succ one)) y))
+  where complete := (fst (fst fl)) and hE := (snd (fst fl)) and B := (fst (snd fl)) and uc := (snd (snd fl)) ;
 
-Schema starts_with_velocity (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach K E) (uc : AllUniqueChoice K)
-    (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
-    (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (s : IsSpray K E W A) (p : Vec E) (ip : W p) (e : Fun K E E)
-    (x : IsExpMap K E W A p e) (D : MapField K E E E) (d : IsDerivativeField K E E (ExpSet K E W A p) e D) (y : Vec E)
+Schema starts_with_velocity (fl : IsFlowSpace K E) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
+    (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (s : IsSpray K E W A) (p : Vec E) (ip : W p) (e : Fun K E E) (x : IsExpMap K E W A p e)
+    (D : MapField K E E E) (d : IsDerivativeField K E E (ExpSet K E W A p) e D) (y : Vec E)
     : (D (0 \Scaling_E y)) y =_E y :=
   (transport (z. (D z) y =_E y) (eq_sym (zero_scaled y))
-    (exponential_derivative em complete hE B uc o h s ip x (fst ((d 0_E) (zero_in_set s ip))))) ;
+    (exponential_derivative em complete hE B uc o h s ip x (fst ((d 0_E) (zero_in_set s ip)))))
+  where complete := (fst (fst fl)) and hE := (snd (fst fl)) and B := (fst (snd fl)) and uc := (snd (snd fl)) ;
 Schema ray_start (complete : SupremumLaw K) (hE : FiniteLike K E)
     (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
     (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (s : IsSpray K E W A) (p : Vec E) (ip : W p) (e : Fun K E E)
@@ -121,10 +119,9 @@ End ;
 Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) ;
 open normed_signs K ;
 
-Schema exponential_ray_to (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach K E) (uc : AllUniqueChoice K)
-    (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
-    (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (s : IsSpray K E W A) (p : Vec E) (ip : W p) (e : Fun K E E)
-    (x : IsExpMap K E W A p e) (sm : IsSmooth K E E (ExpSet K E W A p) e) (v : Vec E) (m : (ExpSet K E W A p) v)
+Schema exponential_ray_to (fl : IsFlowSpace K E) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
+    (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (s : IsSpray K E W A) (p : Vec E) (ip : W p) (e : Fun K E E) (x : IsExpMap K E W A p e)
+    (sm : IsSmooth K E E (ExpSet K E W A p) e) (v : Vec E) (m : (ExpSet K E W A p) v)
     : (Exists (c c' : Path K E) (a b : Scalar) * RayTo K E W A p v (e v) c c' a b) :=
   proof
     obtain (D : MapField K E E E) where d by sm one
@@ -143,17 +140,18 @@ Schema exponential_ray_to (complete : SupremumLaw K) (hE : FiniteLike K E) (B : 
                  ((rayPath K E e v) 1 =_E e v)))
  by (both (fst t2)
           (fn (r : Scalar) (i : a < r) (j : r < b) =>
-            ray_moves em complete hE B uc o h s x sm (fst d) ((((snd t2) r) i) j)))
+            ray_moves em fl o h s x sm (fst d) ((((snd t2) r) i) j)))
  and (both
             (ray_start em complete hE o h s ip x)
-            (starts_with_velocity em complete hE B uc o h s ip x (fst d)))
+            (starts_with_velocity em fl o h s ip x (fst d)))
  and (eq_map (z. e z) (one_scaled v)) qed)
     show (Exists (c c' : Path K E) (a b : Scalar) * RayTo K E W A p v (e v) c c' a b) with (rayPath K E e v)
       by
         (exists_intro (rayPath K E (along K E E E D v) v)
           (exists_intro a
             (exists_intro b all)))
-  qed ;
+  qed
+  where complete := (fst (fst fl)) and hE := (snd (fst fl)) and B := (fst (snd fl)) and uc := (snd (snd fl)) ;
 
 # ---- the length ----
 
@@ -205,17 +203,12 @@ Schema ray_piece (complete : SupremumLaw K) (hE : FiniteLike K E) (W : Sets (Vec
 
 
 # the two statements in the form that the estimate of the radius uses
-Schema exponential_lands (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach K E) (uc : AllUniqueChoice K)
-    (W : Sets (Vec E)) (o : IsNormOpen K E W) (G : ConnectionMap K E) (k : IsConnectionMap K E W G) (p : Vec E) (ip : W p)
-    (e : Fun K E E) (x : IsExpMap K E W (acceleration K E G) p e)
-    (sm : IsSmooth K E E (ExpSet K E W (acceleration K E G) p) e) (v : Vec E) (m : (ExpSet K E W (acceleration K E G) p) v)
+Schema exponential_lands (fl : IsFlowSpace K E) (W : Sets (Vec E)) (o : IsNormOpen K E W) (G : ConnectionMap K E) (k : IsConnectionMap K E W G) (p : Vec E) (ip : W p)
+    (e : Fun K E E) (x : IsExpMap K E W (acceleration K E G) p e) (sm : IsSmooth K E E (ExpSet K E W (acceleration K E G) p) e) (v : Vec E)
+    (m : (ExpSet K E W (acceleration K E G) p) v)
     : IsLandingAt K E W G p v (e v) :=
-  (exponential_ray_to em complete hE B uc o (acceleration_smooth (snd (snd hE)) o k)
-    (acceleration_spray k)
-    ip
-    x
-    sm
-    m) ;
+  (exponential_ray_to em fl o (acceleration_smooth (snd (snd hE)) o k) (acceleration_spray k) ip x sm m)
+  where hE := (snd (fst fl)) ;
 Schema radial_piece (complete : SupremumLaw K) (hE : FiniteLike K E) (W : Sets (Vec E)) (o : IsNormOpen K E W)
     (G : ConnectionMap K E) (k : IsConnectionMap K E W G) (g : (Pi (x v w : Vec E) -> Scalar)) (m : IsMetric K E W g)
     (n : IsMetricConnection K E W g G) (p v q : Vec E) (l : IsLandingAt K E W G p v q) (r : Scalar) (r0 : 0 <= r)

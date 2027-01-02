@@ -410,18 +410,12 @@ Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) ;
 open normed_signs K ;
 
 # Near the limit q of the points c(t) for t to T all geodesics with the speed r last for one time e, so the run goes on beyond T.
-Schema beyond_limit (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach K E) (uc : AllUniqueChoice K)
-    (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
-    (sm : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (s : IsSpray K E W A)
-    (g : (Pi (x v w : Vec E) -> Scalar)) (m : IsMetric K E W g) (cm : ComparedOn K E W g)
-    (z : Vec (normedProduct K E E)) (T : Scalar) (T0 : 0 < T) (Z : Path K (normedProduct K E E))
-    (h :
-       (Forall (t : Scalar) (t0 : 0 <= t) (i : t < T) ->
-          (Exists (C N : Scalar) * IsRun K (normedProduct K E E) (cylinder K E E W) (sprayField K E A) 0 t z (Z t) Z C
-             N)))
+Schema beyond_limit (fl : IsFlowSpace K E) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
+    (sm : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (s : IsSpray K E W A) (g : (Pi (x v w : Vec E) -> Scalar)) (m : IsMetric K E W g)
+    (cm : ComparedOn K E W g) (z : Vec (normedProduct K E E)) (T : Scalar) (T0 : 0 < T) (Z : Path K (normedProduct K E E))
+    (h : (Forall (t : Scalar) (t0 : 0 <= t) (i : t < T) -> (Exists (C N : Scalar) * IsRun K (normedProduct K E E) (cylinder K E E W) (sprayField K E A) 0 t z (Z t) Z C N)))
     (r : Scalar) (r0 : 0 <= r)
-    (sp : (Forall (t : Scalar) (t0 : 0 < t) (i : t < T) -> r * r = (speedSquare K E g (firstTrack K E Z) (secondTrack K E Z)) t))
-    (q : Vec E) (iq : W q)
+    (sp : (Forall (t : Scalar) (t0 : 0 < t) (i : t < T) -> r * r = (speedSquare K E g (firstTrack K E Z) (secondTrack K E Z)) t)) (q : Vec E) (iq : W q)
     (lim : TendsIn K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) (fn (n : Nat) => (firstTrack K E Z) (timeNear K T n)) q)
     : (Exists (u : Scalar) * Both (T < u) (LastsUntil K (normedProduct K E E) (cylinder K E E W) (sprayField K E A) z u)) :=
   (exists_elim
@@ -446,7 +440,8 @@ Schema beyond_limit (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBana
             (geodesics_last_near em complete hE B uc o sm s iq
               (fmul_nonneg (fst (fst (fst c2))) r0))))
         c1))
-    ((cm q) iq)) ;
+    ((cm q) iq))
+  where complete := (fst (fst fl)) and hE := (snd (fst fl)) and B := (fst (snd fl)) and uc := (snd (snd fl)) ;
 
 # the points of the geodesic have a limit in W
 Schema geodesic_has_limit (complete : SupremumLaw K) (hE : FiniteLike K E) (W : Sets (Vec E))
@@ -490,30 +485,19 @@ Schema speed_exists (complete : SupremumLaw K) (W : Sets (Vec E)) (A : Fun K (no
   (square_root_exists (mkCompleteOrderedField K complete) ((speedSquare K E g c c') (half * T))
     (square_not_negative em m pos
       (fst (((geo (half * T)) (fhalf_of_pos T0)) (fhalf_less T0))))) ;
-Schema path_goes_on (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach K E) (uc : AllUniqueChoice K)
-    (W : Sets (Vec E)) (G : ConnectionMap K E) (g : (Pi (x v w : Vec E) -> Scalar)) (S : CompleteChart K E W G g)
+Schema path_goes_on (fl : IsFlowSpace K E) (W : Sets (Vec E)) (G : ConnectionMap K E) (g : (Pi (x v w : Vec E) -> Scalar)) (S : CompleteChart K E W G g)
     (z : Vec (normedProduct K E E)) (T : Scalar) (T0 : 0 < T) (Z : Path K (normedProduct K E E))
-    (h :
-       (Forall (t : Scalar) (t0 : 0 <= t) (i : t < T) ->
-          (Exists (C N : Scalar) * IsRun K (normedProduct K E E) (cylinder K E E W)
-             (sprayField K E (acceleration K E G)) 0 t z (Z t) Z C N)))
+    (h : (Forall (t : Scalar) (t0 : 0 <= t) (i : t < T) -> (Exists (C N : Scalar) * IsRun K (normedProduct K E E) (cylinder K E E W) (sprayField K E (acceleration K E G)) 0 t z (Z t) Z C N)))
     (geo : IsGeodesic K E W (acceleration K E G) (firstTrack K E Z) (secondTrack K E Z) 0 T)
     : (Exists (u : Scalar) * Both (T < u) (LastsUntil K (normedProduct K E E) (cylinder K E E W) (sprayField K E (acceleration K E G)) z u)) :=
   (exists_elim
     (r. rr. (exists_elim
-        (q. l. (beyond_limit em complete hE B uc (fst (fst (fst S)))
-            (acceleration_smooth (snd (snd hE)) (fst (fst (fst S))) (snd (fst (fst S))))
-            (acceleration_spray (snd (fst (fst S))))
-            (fst (snd (fst S)))
-            (fst (snd (snd S)))
-            T0
-            h
-            (fst rr)
-            (speed_all_times em complete hE (fst (fst (fst S))) (fst (snd (fst S))) (snd (snd (fst S))) T0
+        (q. l. (beyond_limit em fl (fst (fst (fst S))) (acceleration_smooth (snd (snd hE)) (fst (fst (fst S))) (snd (fst (fst S))))
+          (acceleration_spray (snd (fst (fst S)))) (fst (snd (fst S))) (fst (snd (snd S))) T0 h (fst rr)
+          (speed_all_times em complete hE (fst (fst (fst S))) (fst (snd (fst S))) (snd (snd (fst S))) T0
               geo
               (snd rr))
-            (fst l)
-            (snd l)))
+          (fst l) (snd l)))
         (geodesic_has_limit em complete hE (fst (fst (fst S))) (fst (snd (fst S))) (snd (snd (fst S)))
           (snd (snd (snd S)))
           T0
@@ -522,7 +506,8 @@ Schema path_goes_on (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBana
           (fst rr)
           (snd rr))))
     (speed_exists em complete (fst (snd (fst S))) (fst (snd S)) T0
-      geo)) ;
+      geo))
+  where complete := (fst (fst fl)) and hE := (snd (fst fl)) ;
 Schema spray_path (complete : SupremumLaw K) (hE : FiniteLike K E) (uc : AllUniqueChoice K) (W : Sets (Vec E))
     (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
     (sm : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (z : Vec (normedProduct K E E)) (T : Scalar)
@@ -535,53 +520,48 @@ Schema spray_path (complete : SupremumLaw K) (hE : FiniteLike K E) (uc : AllUniq
   (lasting_path em complete ((uc (fieldNormed K)) (normedProduct K E E))
     (spray_tame em complete hE o sm)
     h) ;
-Schema geodesic_goes_on (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach K E) (uc : AllUniqueChoice K)
-    (W : Sets (Vec E)) (G : ConnectionMap K E) (g : (Pi (x v w : Vec E) -> Scalar)) (S : CompleteChart K E W G g)
+Schema geodesic_goes_on (fl : IsFlowSpace K E) (W : Sets (Vec E)) (G : ConnectionMap K E) (g : (Pi (x v w : Vec E) -> Scalar)) (S : CompleteChart K E W G g)
     (z : Vec (normedProduct K E E)) (T : Scalar) (T0 : 0 < T)
     (h : (Forall (t : Scalar) (i : t < T) -> LastsUntil K (normedProduct K E E) (cylinder K E E W) (sprayField K E (acceleration K E G)) z t))
     : (Exists (u : Scalar) * Both (T < u) (LastsUntil K (normedProduct K E E) (cylinder K E E W) (sprayField K E (acceleration K E G)) z u)) :=
   (exists_elim
-    (Z. p. (path_goes_on em complete hE B uc S T0 p
-        (curve_is_geodesic
+    (Z. p. (path_goes_on em fl S T0 p
+      (curve_is_geodesic
           (lasting_curve p))))
     (spray_path em complete hE uc (fst (fst (fst S)))
       (acceleration_smooth (snd (snd hE)) (fst (fst (fst S))) (snd (fst (fst S))))
-      h)) ;
+      h))
+  where complete := (fst (fst fl)) and hE := (snd (fst fl)) and uc := (snd (snd fl)) ;
 
 # each geodesic lasts for some time
-Schema geodesic_starts (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach K E) (uc : AllUniqueChoice K)
-    (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
-    (sm : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (s : IsSpray K E W A) (p : Vec E) (ip : W p)
-    (v : Vec E) : (Exists (e : Scalar) * Both (0 < e) (GeodesicLasts K E W A p v e)) :=
+Schema geodesic_starts (fl : IsFlowSpace K E) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
+    (sm : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (s : IsSpray K E W A) (p : Vec E) (ip : W p) (v : Vec E) : (Exists (e : Scalar) * Both (0 < e) (GeodesicLasts K E W A p v e)) :=
   (exists_elim
     (d. l1. (exists_elim
         (e. l2. (exists_intro e
             (both (snd (fst l2))
               ((((snd l2) p) v) (center_near (fst (fst l2))) fle_refl))))
         l1))
-    (geodesics_last_near em complete hE B uc o sm s ip (norm_nonneg v))) ;
+    (geodesics_last_near em complete hE B uc o sm s ip (norm_nonneg v)))
+  where complete := (fst (fst fl)) and hE := (snd (fst fl)) and B := (fst (snd fl)) and uc := (snd (snd fl)) ;
 
 # ---- Theorem 5.3.2: a complete metric has geodesics that never stop ----
-Schema complete_geodesics (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach K E) (uc : AllUniqueChoice K)
-    (W : Sets (Vec E)) (G : ConnectionMap K E) (g : (Pi (x v w : Vec E) -> Scalar)) (S : CompleteChart K E W G g)
-    (p : Vec E) (ip : W p) (v : Vec E) (b : Scalar) : GeodesicLasts K E W (acceleration K E G) p v b :=
+Schema complete_geodesics (fl : IsFlowSpace K E) (W : Sets (Vec E)) (G : ConnectionMap K E) (g : (Pi (x v w : Vec E) -> Scalar)) (S : CompleteChart K E W G g) (p : Vec E)
+    (ip : W p) (v : Vec E) (b : Scalar) : GeodesicLasts K E W (acceleration K E G) p v b :=
   (exists_elim
     (e. l. (lasts_forever em complete
         (fst l)
         (snd l)
         (fn (T : Scalar) (T0 : 0 < T) (h : (Forall (t : Scalar) (i : t < T) -> GeodesicLasts K E W (acceleration K E G) p v t)) =>
-          geodesic_goes_on em complete hE B uc S T0 h)))
-    (geodesic_starts em complete hE B uc (fst (fst (fst S)))
-      (acceleration_smooth (snd (snd hE)) (fst (fst (fst S))) (snd (fst (fst S))))
-      (acceleration_spray (snd (fst (fst S))))
-      ip
-      v)) ;
+          geodesic_goes_on em fl S T0 h)))
+    (geodesic_starts em fl (fst (fst (fst S))) (acceleration_smooth (snd (snd hE)) (fst (fst (fst S))) (snd (fst (fst S))))
+      (acceleration_spray (snd (fst (fst S)))) ip v))
+  where complete := (fst (fst fl)) and hE := (snd (fst fl)) ;
 
 # the exponential map at p is defined on the whole space
-Schema exponential_from_complete (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach K E)
-    (uc : AllUniqueChoice K) (W : Sets (Vec E)) (G : ConnectionMap K E) (g : (Pi (x v w : Vec E) -> Scalar))
-    (S : CompleteChart K E W G g) (p : Vec E) (ip : W p) (v : Vec E) : (ExpSet K E W (acceleration K E G) p) v :=
-  complete_geodesics em complete hE B uc S ip v 1 ;
+Schema exponential_from_complete (fl : IsFlowSpace K E) (W : Sets (Vec E)) (G : ConnectionMap K E) (g : (Pi (x v w : Vec E) -> Scalar)) (S : CompleteChart K E W G g) (p : Vec E)
+    (ip : W p) (v : Vec E) : (ExpSet K E W (acceleration K E G) p) v :=
+  complete_geodesics em fl S ip v 1 ;
 
 End ;
 
@@ -617,6 +597,6 @@ Schema power_complete_geodesics (complete : SupremumLaw K) (n : Nat) (uc : AllUn
     (G : ConnectionMap K (normedPower K n)) (g : (Pi (x v w : Vec (normedPower K n)) -> Scalar))
     (S : CompleteChart K (normedPower K n) W G g) (p : Vec (normedPower K n)) (ip : W p) (v : Vec (normedPower K n))
     (b : Scalar) : GeodesicLasts K (normedPower K n) W (acceleration K (normedPower K n) G) p v b :=
-  (complete_geodesics em complete finite_like_power (power_banach complete) uc S ip) ;
+  (complete_geodesics em (flow_space complete finite_like_power (power_banach complete) uc) S ip) ;
 
 End ;

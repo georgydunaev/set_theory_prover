@@ -178,14 +178,12 @@ End ;
 Section (em : ExcludedMiddle) (K : OrderedField) ;
 open normed_signs K ;
 
-Schema ray_path_solves (E : NormedSpace K) (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach K E)
-    (uc : AllUniqueChoice K) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
-    (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (y : IsSpray K E W A) (x : Vec E) (e : Fun K E E)
-    (i : IsExpMap K E W A x e) (z : Vec E) (D D2 : Path K E)
-    (hD : (Forall (r : Scalar) (m : (ExpSet K E W A x) (r \Scaling_E z)) -> HasSlopeAt K E (rayPath K E e z) r (D r)))
+Schema ray_path_solves (E : NormedSpace K) (fl : IsFlowSpace K E) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
+    (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (y : IsSpray K E W A) (x : Vec E) (e : Fun K E E) (i : IsExpMap K E W A x e) (z : Vec E)
+    (D D2 : Path K E) (hD : (Forall (r : Scalar) (m : (ExpSet K E W A x) (r \Scaling_E z)) -> HasSlopeAt K E (rayPath K E e z) r (D r)))
     (hD2 : (Forall (r : Scalar) (m : (ExpSet K E W A x) (r \Scaling_E z)) -> HasSlopeAt K E D r (D2 r)))
-    (h3 : (Forall (r : Scalar) (m : (ExpSet K E W A x) (r \Scaling_E z)) -> (Exists (c : Vec E) * HasSlopeAt K E D2 r c)))
-    (u : Scalar) (m : (ExpSet K E W A x) (u \Scaling_E z))
+    (h3 : (Forall (r : Scalar) (m : (ExpSet K E W A x) (r \Scaling_E z)) -> (Exists (c : Vec E) * HasSlopeAt K E D2 r c))) (u : Scalar)
+    (m : (ExpSet K E W A x) (u \Scaling_E z))
     : D2 u =_E (fn (r : Scalar) => A (vpair K E E ((rayPath K E e z) r) (D r))) u :=
   (ray_second em complete (spray_tame em complete hE o h) y i
     (exp_set_open em complete hE B uc o h)
@@ -198,7 +196,8 @@ Schema ray_path_solves (E : NormedSpace K) (complete : SupremumLaw K) (hE : Fini
         ((hD 0) l)
         ((hD2 0) l)
         ((h3 0) l)))
-    m) ;
+    m)
+  where complete := (fst (fst fl)) and hE := (snd (fst fl)) and B := (fst (snd fl)) and uc := (snd (snd fl)) ;
 
 End ;
 
@@ -217,17 +216,14 @@ Section (em : ExcludedMiddle) (K : OrderedField) ;
 open normed_signs K ;
 
 # for any space H of parameters: a line Z which C sends to a ray
-Schema line_on_ray (E : NormedSpace K) (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach K E)
-    (uc : AllUniqueChoice K) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
-    (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (y : IsSpray K E W A) (x : Vec E) (e : Fun K E E)
-    (i : IsExpMap K E W A x e) (z : Vec E) (H : NormedSpace K) (hH : FiniteLike K H) (Q : Sets (Vec H))
-    (oQ : IsNormOpen K H Q) (C : Fun K H E) (D : MapField K H H E) (DD : (Pi (z a : Vec H) -> Fun K H E))
-    (t : TwiceOn K H E Q C D DD) (Z : Path K H) (a : Vec H) (hz : (Forall (r : Scalar) -> HasSlopeAt K H Z r a))
-    (pe : Id (Path K E) (variedPoint K E H C Z) (rayPath K E e z))
-    (qf : (Forall (r : Scalar) (m : (ExpSet K E W A x) (r \Scaling_E z)) -> Q (Z r))) (u : Scalar)
-    (m : (ExpSet K E W A x) (u \Scaling_E z))
+Schema line_on_ray (E : NormedSpace K) (fl : IsFlowSpace K E) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
+    (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (y : IsSpray K E W A) (x : Vec E) (e : Fun K E E) (i : IsExpMap K E W A x e) (z : Vec E)
+    (H : NormedSpace K) (hH : FiniteLike K H) (Q : Sets (Vec H)) (oQ : IsNormOpen K H Q) (C : Fun K H E) (D : MapField K H H E)
+    (DD : (Pi (z a : Vec H) -> Fun K H E)) (t : TwiceOn K H E Q C D DD) (Z : Path K H) (a : Vec H) (hz : (Forall (r : Scalar) -> HasSlopeAt K H Z r a))
+    (pe : Id (Path K E) (variedPoint K E H C Z) (rayPath K E e z)) (qf : (Forall (r : Scalar) (m : (ExpSet K E W A x) (r \Scaling_E z)) -> Q (Z r)))
+    (u : Scalar) (m : (ExpSet K E W A x) (u \Scaling_E z))
     : (variedSecond K E H DD Z a a) u =_E (fn (r : Scalar) => A (vpair K E E ((rayPath K E e z) r) ((variedDirection K E H D Z a) r))) u :=
-  (ray_path_solves em complete hE B uc o h y i
+  (ray_path_solves em fl o h y i
     (fn (r : Scalar) (l : (ExpSet K E W A x) (r \Scaling_E z)) =>
       (transport
         (q. HasSlopeAt K E q r ((variedDirection K E H D Z a) r))
@@ -238,19 +234,16 @@ Schema line_on_ray (E : NormedSpace K) (complete : SupremumLaw K) (hE : FiniteLi
     (fn (r : Scalar) (l : (ExpSet K E W A x) (r \Scaling_E z)) =>
       second_slope_exists t ((qf r) l) (hz r) hH oQ)
     m) ;
-Schema line_accelerates (E : NormedSpace K) (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach K E)
-    (uc : AllUniqueChoice K) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
-    (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (y : IsSpray K E W A) (x : Vec E) (e : Fun K E E)
-    (i : IsExpMap K E W A x e) (z : Vec E) (H : NormedSpace K) (hH : FiniteLike K H) (Q : Sets (Vec H))
-    (oQ : IsNormOpen K H Q) (C : Fun K H E) (D : MapField K H H E) (DD : (Pi (z a : Vec H) -> Fun K H E))
-    (t : TwiceOn K H E Q C D DD) (Z : Path K H) (a : Vec H) (hz : (Forall (r : Scalar) -> HasSlopeAt K H Z r a))
-    (pe : Id (Path K E) (variedPoint K E H C Z) (rayPath K E e z))
-    (qf : (Forall (r : Scalar) (m : (ExpSet K E W A x) (r \Scaling_E z)) -> Q (Z r))) (u : Scalar)
-    (m : (ExpSet K E W A x) (u \Scaling_E z)) : ((DD (Z u)) a) a =_E A (vpair K E E (C (Z u)) ((D (Z u)) a)) :=
+Schema line_accelerates (E : NormedSpace K) (fl : IsFlowSpace K E) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
+    (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (y : IsSpray K E W A) (x : Vec E) (e : Fun K E E) (i : IsExpMap K E W A x e) (z : Vec E)
+    (H : NormedSpace K) (hH : FiniteLike K H) (Q : Sets (Vec H)) (oQ : IsNormOpen K H Q) (C : Fun K H E) (D : MapField K H H E)
+    (DD : (Pi (z a : Vec H) -> Fun K H E)) (t : TwiceOn K H E Q C D DD) (Z : Path K H) (a : Vec H) (hz : (Forall (r : Scalar) -> HasSlopeAt K H Z r a))
+    (pe : Id (Path K E) (variedPoint K E H C Z) (rayPath K E e z)) (qf : (Forall (r : Scalar) (m : (ExpSet K E W A x) (r \Scaling_E z)) -> Q (Z r)))
+    (u : Scalar) (m : (ExpSet K E W A x) (u \Scaling_E z)) : ((DD (Z u)) a) a =_E A (vpair K E E (C (Z u)) ((D (Z u)) a)) :=
   calc ((DD (Z u)) a) a
     =_E (variedSecond K E H DD Z a a) u                               by sym second_at
     =_E (fn (r : Scalar) => A (vpair K E E ((rayPath K E e z) r) ((variedDirection K E H D Z a) r))) u
-        by line_on_ray em complete hE B uc o h y i hH oQ t hz pe qf m
+        by line_on_ray em fl o h y i hH oQ t hz pe qf m
     =_E A (vpair K E E ((rayPath K E e z) u) ((variedDirection K E H D Z a) u))
         by sym pair_value_is
     =_E A (vpair K E E (C (Z u)) ((D (Z u)) a))
@@ -258,28 +251,19 @@ Schema line_accelerates (E : NormedSpace K) (complete : SupremumLaw K) (hE : Fin
           (eq_sym (point_of_path pe u))
           (direction_at D Z a u))
         at A (vpair K E E ((rayPath K E e z) u) ((variedDirection K E H D Z a) u)) ;
-Schema variation_accelerates (E : NormedSpace K) (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach K E)
-    (uc : AllUniqueChoice K) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
-    (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (y : IsSpray K E W A)
-    (ex : Fun K (normedProduct K E E) E) (i : IsExponential K E W A ex) (p j v w : Vec E)
-    (Q : Sets (Vec (normedProduct K (fieldNormed K) (fieldNormed K))))
-    (C : Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E)
+Schema variation_accelerates (E : NormedSpace K) (fl : IsFlowSpace K E) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
+    (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (y : IsSpray K E W A) (ex : Fun K (normedProduct K E E) E) (i : IsExponential K E W A ex)
+    (p j v w : Vec E) (Q : Sets (Vec (normedProduct K (fieldNormed K) (fieldNormed K)))) (C : Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E)
     (D : MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)
     (DD : (Pi (z a : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))
-    (t : TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E Q C D DD)
-    (oQ : IsNormOpen K (normedProduct K (fieldNormed K) (fieldNormed K)) Q)
+    (t : TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E Q C D DD) (oQ : IsNormOpen K (normedProduct K (fieldNormed K) (fieldNormed K)) Q)
     (qt : (Forall (s r : Scalar) (m : Q ((timeLine K s) r)) -> (ExpSet K E W A (p +_E s \Scaling_E j)) (r \Scaling_E (v +_E s \Scaling_E w))))
     (qf : (Forall (s r : Scalar) (m : (ExpSet K E W A (p +_E s \Scaling_E j)) (r \Scaling_E (v +_E s \Scaling_E w))) -> Q ((timeLine K s) r)))
     (pe : (Forall (s : Scalar) -> Id (Path K E) (variedPoint K E (normedProduct K (fieldNormed K) (fieldNormed K)) C (timeLine K s)) (rayPath K E (fromPoint K E ex (p +_E s \Scaling_E j)) (v +_E s \Scaling_E w))))
     (s u : Scalar) (m : Q ((timeLine K s) u))
     : ((DD ((timeLine K s) u)) (vpair K (fieldNormed K) (fieldNormed K) 0 1)) (vpair K (fieldNormed K) (fieldNormed K) 0 1) =_E A (vpair K E E (C ((timeLine K s) u)) ((D ((timeLine K s) u)) (vpair K (fieldNormed K) (fieldNormed K) 0 1))) :=
-  (line_accelerates em complete hE B uc o h y
-    (i (p +_E s \Scaling_E j))
-    (finite_like_product finite_like_field finite_like_field)
-    oQ
-    t
-    (fn (r : Scalar) => moving_time)
-    (pe s)
+  (line_accelerates em fl o h y (i (p +_E s \Scaling_E j)) (finite_like_product finite_like_field finite_like_field) oQ t
+    (fn (r : Scalar) => moving_time) (pe s)
     (fn (r : Scalar) (l : (ExpSet K E W A (p +_E s \Scaling_E j)) (r \Scaling_E (v +_E s \Scaling_E w))) =>
       ((qf s) r) l)
     (((qt s) u) m)) ;
@@ -299,16 +283,12 @@ End ;
 Section (em : ExcludedMiddle) (K : OrderedField) ;
 open normed_signs K ;
 
-Schema variation_accelerates_at (E : NormedSpace K) (complete : SupremumLaw K) (hE : FiniteLike K E)
-    (B : IsBanach K E) (uc : AllUniqueChoice K) (W : Sets (Vec E)) (o : IsNormOpen K E W)
-    (A : Fun K (normedProduct K E E) E) (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A)
-    (y : IsSpray K E W A) (ex : Fun K (normedProduct K E E) E) (i : IsExponential K E W A ex) (p j v w : Vec E)
-    (Q : Sets (Vec (normedProduct K (fieldNormed K) (fieldNormed K))))
-    (C : Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E)
+Schema variation_accelerates_at (E : NormedSpace K) (fl : IsFlowSpace K E) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
+    (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (y : IsSpray K E W A) (ex : Fun K (normedProduct K E E) E) (i : IsExponential K E W A ex)
+    (p j v w : Vec E) (Q : Sets (Vec (normedProduct K (fieldNormed K) (fieldNormed K)))) (C : Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E)
     (D : MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)
     (DD : (Pi (z a : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))
-    (t : TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E Q C D DD)
-    (oQ : IsNormOpen K (normedProduct K (fieldNormed K) (fieldNormed K)) Q)
+    (t : TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E Q C D DD) (oQ : IsNormOpen K (normedProduct K (fieldNormed K) (fieldNormed K)) Q)
     (qt : (Forall (s r : Scalar) (m : Q ((timeLine K s) r)) -> (ExpSet K E W A (p +_E s \Scaling_E j)) (r \Scaling_E (v +_E s \Scaling_E w))))
     (qf : (Forall (s r : Scalar) (m : (ExpSet K E W A (p +_E s \Scaling_E j)) (r \Scaling_E (v +_E s \Scaling_E w))) -> Q ((timeLine K s) r)))
     (pe : (Forall (s : Scalar) -> Id (Path K E) (variedPoint K E (normedProduct K (fieldNormed K) (fieldNormed K)) C (timeLine K s)) (rayPath K E (fromPoint K E ex (p +_E s \Scaling_E j)) (v +_E s \Scaling_E w))))
@@ -317,7 +297,7 @@ Schema variation_accelerates_at (E : NormedSpace K) (complete : SupremumLaw K) (
   (transport
     (z. ((DD z) (vpair K (fieldNormed K) (fieldNormed K) 0 1)) (vpair K (fieldNormed K) (fieldNormed K) 0 1) =_E A (vpair K E E (C z) ((D z) (vpair K (fieldNormed K) (fieldNormed K) 0 1))))
     (time_line_parts z)
-    (variation_accelerates em complete hE B uc o h y i t oQ qt qf pe
+    (variation_accelerates em fl o h y i t oQ qt qf pe
       (transport
         (z. Q z)
         (eq_sym
@@ -375,11 +355,9 @@ End ;
 Section (em : ExcludedMiddle) (K : OrderedField) ;
 open normed_signs K ;
 
-Schema ray_at_zero (E : NormedSpace K) (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach K E)
-    (uc : AllUniqueChoice K) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
-    (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (y : IsSpray K E W A)
-    (ex : Fun K (normedProduct K E E) E) (i : IsExponential K E W A ex) (p j v w : Vec E) (s : Scalar)
-    (l : W (p +_E s \Scaling_E j))
+Schema ray_at_zero (E : NormedSpace K) (fl : IsFlowSpace K E) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
+    (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (y : IsSpray K E W A) (ex : Fun K (normedProduct K E E) E) (i : IsExponential K E W A ex)
+    (p j v w : Vec E) (s : Scalar) (l : W (p +_E s \Scaling_E j))
     : p +_E s \Scaling_E j =_E (rayPath K E (fromPoint K E ex (p +_E s \Scaling_E j)) (v +_E s \Scaling_E w)) 0 :=
   (eq_sym
     (calc (rayPath K E (fromPoint K E ex (p +_E s \Scaling_E j)) (v +_E s \Scaling_E w)) 0
@@ -390,13 +368,11 @@ Schema ray_at_zero (E : NormedSpace K) (complete : SupremumLaw K) (hE : FiniteLi
       =_E p +_E s \Scaling_E j
           by (exponential_at_zero em complete (spray_tame em complete hE o h) y
             l
-            (i (p +_E s \Scaling_E j))))) ;
-Schema start_values (E : NormedSpace K) (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach K E)
-    (uc : AllUniqueChoice K) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
-    (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (y : IsSpray K E W A)
-    (ex : Fun K (normedProduct K E E) E) (i : IsExponential K E W A ex) (p j v w : Vec E)
-    (Q : Sets (Vec (normedProduct K (fieldNormed K) (fieldNormed K))))
-    (C : Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E)
+            (i (p +_E s \Scaling_E j)))))
+  where complete := (fst (fst fl)) and hE := (snd (fst fl)) ;
+Schema start_values (E : NormedSpace K) (fl : IsFlowSpace K E) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
+    (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (y : IsSpray K E W A) (ex : Fun K (normedProduct K E E) E) (i : IsExponential K E W A ex)
+    (p j v w : Vec E) (Q : Sets (Vec (normedProduct K (fieldNormed K) (fieldNormed K)))) (C : Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E)
     (D : MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)
     (DD : (Pi (z a : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))
     (t : TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E Q C D DD)
@@ -406,7 +382,7 @@ Schema start_values (E : NormedSpace K) (complete : SupremumLaw K) (hE : FiniteL
     (s : Scalar) (l : W (p +_E s \Scaling_E j)) : p +_E s \Scaling_E j =_E C ((timeLine K s) 0) :=
   calc p +_E s \Scaling_E j
     =_E (rayPath K E (fromPoint K E ex (p +_E s \Scaling_E j)) (v +_E s \Scaling_E w)) 0
-        by ray_at_zero em complete hE B uc o h y i l
+        by ray_at_zero em fl o h y i l
     =_E C ((timeLine K s) 0)
         by sym (point_of_path
           (pe s)) ;
@@ -439,12 +415,9 @@ End ;
 Section (em : ExcludedMiddle) (K : OrderedField) ;
 open normed_signs K ;
 
-Schema variation_field_start (E : NormedSpace K) (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach K E)
-    (uc : AllUniqueChoice K) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
-    (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (y : IsSpray K E W A)
-    (ex : Fun K (normedProduct K E E) E) (i : IsExponential K E W A ex) (p j v w : Vec E)
-    (Q : Sets (Vec (normedProduct K (fieldNormed K) (fieldNormed K))))
-    (C : Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E)
+Schema variation_field_start (E : NormedSpace K) (fl : IsFlowSpace K E) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
+    (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (y : IsSpray K E W A) (ex : Fun K (normedProduct K E E) E) (i : IsExponential K E W A ex)
+    (p j v w : Vec E) (Q : Sets (Vec (normedProduct K (fieldNormed K) (fieldNormed K)))) (C : Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E)
     (D : MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)
     (DD : (Pi (z a : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))
     (t : TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E Q C D DD)
@@ -456,7 +429,7 @@ Schema variation_field_start (E : NormedSpace K) (complete : SupremumLaw K) (hE 
     (fn (s : Scalar) (l' : W (p +_E s \Scaling_E j)) =>
       (calc p +_E s \Scaling_E j
         =_E C ((timeLine K s) 0)
-            by start_values em complete hE B uc o h y i t qt qf pe l'
+            by start_values em fl o h y i t qt qf pe l'
         =_E (variedPoint K E (normedProduct K (fieldNormed K) (fieldNormed K)) C (parameterLine K 0)) s
             by (eq_map
               (z. C z)
@@ -465,9 +438,9 @@ Schema variation_field_start (E : NormedSpace K) (complete : SupremumLaw K) (hE 
     (side_slope_one t
       (((qf 0) 0)
         (zero_multiple_in_set y
-          (transport (z. W z) (line_at_start j p (refl 0)) l))))) ;
-Schema from_point_smooth (E : NormedSpace K) (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach K E)
-    (uc : AllUniqueChoice K) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
+          (transport (z. W z) (line_at_start j p (refl 0)) l)))))
+  where hE := (snd (fst fl)) ;
+Schema from_point_smooth (E : NormedSpace K) (fl : IsFlowSpace K E) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
     (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (ex : Fun K (normedProduct K E E) E)
     (sx : IsSmooth K (normedProduct K E E) E (FlowSet K E W A) ex) (x : Vec E)
     : IsSmooth K E E (ExpSet K E W A x) (fromPoint K E ex x) :=
@@ -477,25 +450,23 @@ Schema from_point_smooth (E : NormedSpace K) (complete : SupremumLaw K) (hE : Fi
     sx
     (smooth_pair
       (smooth_constant (ExpSet K E W A x) x)
-      (smooth_linear (ExpSet K E W A x) (identity_bounded_linear E)))) ;
+      (smooth_linear (ExpSet K E W A x) (identity_bounded_linear E))))
+  where complete := (fst (fst fl)) and hE := (snd (fst fl)) and B := (fst (snd fl)) and uc := (snd (snd fl)) ;
 # the geodesic from x with the starting velocity z has the slope z at the time 0
-Schema ray_start_slope (E : NormedSpace K) (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach K E)
-    (uc : AllUniqueChoice K) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
-    (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (y : IsSpray K E W A) (x : Vec E) (l : W x)
-    (e : Fun K E E) (i : IsExpMap K E W A x e) (sm : IsSmooth K E E (ExpSet K E W A x) e) (z : Vec E)
+Schema ray_start_slope (E : NormedSpace K) (fl : IsFlowSpace K E) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
+    (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (y : IsSpray K E W A) (x : Vec E) (l : W x) (e : Fun K E E) (i : IsExpMap K E W A x e)
+    (sm : IsSmooth K E E (ExpSet K E W A x) e) (z : Vec E)
     : HasSlopeAt K E (rayPath K E e z) 0 z :=
   (exists_elim
     (M. l1. (exists_elim
         (MM. t. ((fn (d : Both (IsDerivative K E E e (0 \Scaling_E z) (M (0 \Scaling_E z))) (Bounded K E E (M (0 \Scaling_E z)))) => slope_value (slope_through K E E e (fn (r : Scalar) => r \Scaling_E z) 0 (M (0 \Scaling_E z)) (fst d) (snd d) z (multiple_slope hE)) (exponential_derivative em complete hE B uc o h y l i (transport (q. IsDerivative K E E e q (M (0 \Scaling_E z))) (zero_scaled z) (fst d))))
             (((fst (fst (snd t))) (0 \Scaling_E z)) (zero_multiple_in_set y l))))
         l1))
-    (twice_exists hE (exp_set_open em complete hE B uc o h) sm)) ;
-Schema variation_velocity_start (E : NormedSpace K) (complete : SupremumLaw K) (hE : FiniteLike K E)
-    (B : IsBanach K E) (uc : AllUniqueChoice K) (W : Sets (Vec E)) (o : IsNormOpen K E W)
-    (A : Fun K (normedProduct K E E) E) (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A)
-    (y : IsSpray K E W A) (ex : Fun K (normedProduct K E E) E) (i : IsExponential K E W A ex) (p j v w : Vec E)
-    (Q : Sets (Vec (normedProduct K (fieldNormed K) (fieldNormed K))))
-    (C : Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E)
+    (twice_exists hE (exp_set_open em complete hE B uc o h) sm))
+  where complete := (fst (fst fl)) and hE := (snd (fst fl)) and B := (fst (snd fl)) and uc := (snd (snd fl)) ;
+Schema variation_velocity_start (E : NormedSpace K) (fl : IsFlowSpace K E) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
+    (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (y : IsSpray K E W A) (ex : Fun K (normedProduct K E E) E) (i : IsExponential K E W A ex)
+    (p j v w : Vec E) (Q : Sets (Vec (normedProduct K (fieldNormed K) (fieldNormed K)))) (C : Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E)
     (D : MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)
     (DD : (Pi (z a : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))
     (t : TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E Q C D DD)
@@ -505,17 +476,12 @@ Schema variation_velocity_start (E : NormedSpace K) (complete : SupremumLaw K) (
     (sx : IsSmooth K (normedProduct K E E) E (FlowSet K E W A) ex) (s : Scalar) (l : W (p +_E s \Scaling_E j))
     : v +_E s \Scaling_E w =_E (D ((timeLine K s) 0)) (vpair K (fieldNormed K) (fieldNormed K) 0 1) :=
   (slope_unique
-    (ray_start_slope em complete hE B uc o h y l
-      (i (p +_E s \Scaling_E j))
-      (from_point_smooth em complete hE B uc o h sx))
+    (ray_start_slope em fl o h y l (i (p +_E s \Scaling_E j)) (from_point_smooth em fl o h sx))
     (ray_time_slope t qt qf pe
       (((qf s) 0) (zero_multiple_in_set y l)))) ;
-Schema variation_mixed_start (E : NormedSpace K) (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach K E)
-    (uc : AllUniqueChoice K) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
-    (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (y : IsSpray K E W A)
-    (ex : Fun K (normedProduct K E E) E) (i : IsExponential K E W A ex) (p j v w : Vec E)
-    (Q : Sets (Vec (normedProduct K (fieldNormed K) (fieldNormed K))))
-    (C : Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E)
+Schema variation_mixed_start (E : NormedSpace K) (fl : IsFlowSpace K E) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
+    (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (y : IsSpray K E W A) (ex : Fun K (normedProduct K E E) E) (i : IsExponential K E W A ex)
+    (p j v w : Vec E) (Q : Sets (Vec (normedProduct K (fieldNormed K) (fieldNormed K)))) (C : Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E)
     (D : MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)
     (DD : (Pi (z a : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))
     (t : TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E Q C D DD)
@@ -528,8 +494,7 @@ Schema variation_mixed_start (E : NormedSpace K) (complete : SupremumLaw K) (hE 
     (fn (s : Scalar) (l' : W (p +_E s \Scaling_E j)) =>
       (calc v +_E s \Scaling_E w
         =_E (D ((timeLine K s) 0)) (vpair K (fieldNormed K) (fieldNormed K) 0 1)
-            by (variation_velocity_start em complete hE B uc o h y i t qt qf pe sx
-              l')
+            by (variation_velocity_start em fl o h y i t qt qf pe sx l')
         =_E (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (parameterLine K 0) (vpair K (fieldNormed K) (fieldNormed K) 0 1)) s
             by (eq_map
               (z. (D z) (vpair K (fieldNormed K) (fieldNormed K) 0 1))
@@ -538,7 +503,8 @@ Schema variation_mixed_start (E : NormedSpace K) (complete : SupremumLaw K) (hE 
     (side_slope_two t
       (((qf 0) 0)
         (zero_multiple_in_set y
-          (transport (z. W z) (line_at_start j p (refl 0)) l))))) ;
+          (transport (z. W z) (line_at_start j p (refl 0)) l)))))
+  where hE := (snd (fst fl)) ;
 
 End ;
 
@@ -564,19 +530,21 @@ Schema acceleration_is (E : NormedSpace K) (G : ConnectionMap K E) (x v : Vec E)
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (complete : (SupremumLaw K)) (hE : (FiniteLike K E)) (B : (IsBanach K E)) (uc : (AllUniqueChoice K)) (W : (Sets (el (vecs E)))) (o : (IsNormOpen K E W)) (G : (ConnectionMap K E)) (h : (IsConnectionMap K E W G)) (ex : (Fun K (normedProduct K E E) E)) (i : (IsExponential K E W (acceleration K E G) ex)) (p : (el (vecs E))) (j : (el (vecs E))) (v : (el (vecs E))) (w : (el (vecs E))) (D : (MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)) (DD : (Pi (z : (el (vecs (normedProduct K (fieldNormed K) (fieldNormed K))))) -> (Pi (a : (el (vecs (normedProduct K (fieldNormed K) (fieldNormed K))))) -> (Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E)))) (t : (TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E (variationSet K E W (acceleration K E G) p j v w) (variationMap K E ex p j v w) D DD)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (fl : IsFlowSpace K E) (W : (Sets (el (vecs E)))) (o : (IsNormOpen K E W))
+  (G : (ConnectionMap K E)) (h : (IsConnectionMap K E W G)) (ex : (Fun K (normedProduct K E E) E)) (i : (IsExponential K E W (acceleration K E G) ex))
+  (p : (el (vecs E))) (j : (el (vecs E))) (v : (el (vecs E))) (w : (el (vecs E)))
+  (D : (MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E))
+  (DD : (Pi (z : (el (vecs (normedProduct K (fieldNormed K) (fieldNormed K))))) -> (Pi (a : (el (vecs (normedProduct K (fieldNormed K) (fieldNormed K))))) -> (Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))))
+  (t : (TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E (variationSet K E W (acceleration K E G) p j v w) (variationMap K E ex p j v w) D DD)) ;
 open normed_signs K ;
+open flow_parts fl ;
 
 Schema exponential_variation
     : GeodesicVariation K E G (normedProduct K (fieldNormed K) (fieldNormed K)) (vpair K (fieldNormed K) (fieldNormed K) 0 1) (variationSet K E W (acceleration K E G) p j v w) (variationMap K E ex p j v w) D DD :=
   (fn (z : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) (m : (variationSet K E W (acceleration K E G) p j v w) z) =>
     (calc ((DD z) (vpair K (fieldNormed K) (fieldNormed K) 0 1)) (vpair K (fieldNormed K) (fieldNormed K) 0 1)
       =_E (acceleration K E G) (vpair K E E ((variationMap K E ex p j v w) z) ((D z) (vpair K (fieldNormed K) (fieldNormed K) 0 1)))
-          by (variation_accelerates_at em complete hE B uc o
-            (acceleration_smooth (snd (snd hE)) o h)
-            (acceleration_spray h)
-            i
-            t
+          by (variation_accelerates_at em fl o (acceleration_smooth (snd (snd hE)) o h) (acceleration_spray h) i t
             (variation_set_open
               (flow_set_open em complete hE B uc o
                 (acceleration_smooth (snd (snd hE)) o h)))
@@ -584,8 +552,7 @@ Schema exponential_variation
               at_time_to m)
             (fn (s r : Scalar) (m : (ExpSet K E W (acceleration K E G) (p +_E s \Scaling_E j)) (r \Scaling_E (v +_E s \Scaling_E w))) =>
               at_time_from m)
-            (fn (s : Scalar) => path_of_times)
-            m)
+            (fn (s : Scalar) => path_of_times) m)
       =_E -_E ((G ((variationMap K E ex p j v w) z)) ((D z) (vpair K (fieldNormed K) (fieldNormed K) 0 1))) ((D z) (vpair K (fieldNormed K) (fieldNormed K) 0 1))
           by acceleration_is)) ;
 
@@ -612,8 +579,14 @@ Schema variation_in_chart (E : NormedSpace K) (W : Sets (Vec E)) (A ex : Fun K (
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (complete : (SupremumLaw K)) (hE : (FiniteLike K E)) (B : (IsBanach K E)) (uc : (AllUniqueChoice K)) (W : (Sets (el (vecs E)))) (o : (IsNormOpen K E W)) (G : (ConnectionMap K E)) (h : (IsConnectionMap K E W G)) (ex : (Fun K (normedProduct K E E) E)) (i : (IsExponential K E W (acceleration K E G) ex)) (p : (el (vecs E))) (j : (el (vecs E))) (v : (el (vecs E))) (w : (el (vecs E))) (D : (MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)) (DD : (Pi (z : (el (vecs (normedProduct K (fieldNormed K) (fieldNormed K))))) -> (Pi (a : (el (vecs (normedProduct K (fieldNormed K) (fieldNormed K))))) -> (Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E)))) (t : (TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E (variationSet K E W (acceleration K E G) p j v w) (variationMap K E ex p j v w) D DD)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (fl : IsFlowSpace K E) (W : (Sets (el (vecs E)))) (o : (IsNormOpen K E W))
+  (G : (ConnectionMap K E)) (h : (IsConnectionMap K E W G)) (ex : (Fun K (normedProduct K E E) E)) (i : (IsExponential K E W (acceleration K E G) ex))
+  (p : (el (vecs E))) (j : (el (vecs E))) (v : (el (vecs E))) (w : (el (vecs E)))
+  (D : (MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E))
+  (DD : (Pi (z : (el (vecs (normedProduct K (fieldNormed K) (fieldNormed K))))) -> (Pi (a : (el (vecs (normedProduct K (fieldNormed K) (fieldNormed K))))) -> (Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))))
+  (t : (TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E (variationSet K E W (acceleration K E G) p j v w) (variationMap K E ex p j v w) D DD)) ;
 open normed_signs K ;
+open flow_parts fl ;
 
 Schema exponential_variation_field (GG : (Pi (x t u v : Vec E) -> Vec E)) (d : IsSymbolDerivative K E W G GG)
     (tf : IsTorsionFree K E W G) (m : (ExpSet K E W (acceleration K E G) p) v)
@@ -624,7 +597,7 @@ Schema exponential_variation_field (GG : (Pi (x t u v : Vec E) -> Vec E)) (d : I
         (acceleration_smooth (snd (snd hE)) o h)))
     t
     (variation_in_chart i)
-    (exponential_variation em complete hE B uc o h i t)
+    (exponential_variation em fl o h i t)
     (fn (u : Scalar) (a : 0 <= u) (b : u <= 1) =>
       variation_inside (acceleration_spray h) m a b)) ;
 
@@ -657,67 +630,51 @@ Schema varied_derivative_at (E : NormedSpace K) (G : ConnectionMap K E)
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (complete : (SupremumLaw K)) (hE : (FiniteLike K E)) (B : (IsBanach K E)) (uc : (AllUniqueChoice K)) (W : (Sets (el (vecs E)))) (o : (IsNormOpen K E W)) (G : (ConnectionMap K E)) (h : (IsConnectionMap K E W G)) (ex : (Fun K (normedProduct K E E) E)) (i : (IsExponential K E W (acceleration K E G) ex)) (p : (el (vecs E))) (j : (el (vecs E))) (v : (el (vecs E))) (w : (el (vecs E))) (D : (MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)) (DD : (Pi (z : (el (vecs (normedProduct K (fieldNormed K) (fieldNormed K))))) -> (Pi (a : (el (vecs (normedProduct K (fieldNormed K) (fieldNormed K))))) -> (Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E)))) (t : (TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E (variationSet K E W (acceleration K E G) p j v w) (variationMap K E ex p j v w) D DD)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (fl : IsFlowSpace K E) (W : (Sets (el (vecs E)))) (o : (IsNormOpen K E W))
+  (G : (ConnectionMap K E)) (h : (IsConnectionMap K E W G)) (ex : (Fun K (normedProduct K E E) E)) (i : (IsExponential K E W (acceleration K E G) ex))
+  (p : (el (vecs E))) (j : (el (vecs E))) (v : (el (vecs E))) (w : (el (vecs E)))
+  (D : (MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E))
+  (DD : (Pi (z : (el (vecs (normedProduct K (fieldNormed K) (fieldNormed K))))) -> (Pi (a : (el (vecs (normedProduct K (fieldNormed K) (fieldNormed K))))) -> (Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))))
+  (t : (TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E (variationSet K E W (acceleration K E G) p j v w) (variationMap K E ex p j v w) D DD)) ;
 open normed_signs K ;
+let hE := (snd (fst fl)) ;
 
 Schema curve_starts (l : W p) : p =_E (variationMap K E ex p j v w) ((timeLine K 0) 0) :=
   calc p
     =_E p +_E 0 \Scaling_E j                              by line_at_start refl
     =_E (variationMap K E ex p j v w) ((timeLine K 0) 0)
-        by (start_values em complete hE B uc o
-          (acceleration_smooth (snd (snd hE)) o h)
-          (acceleration_spray h)
-          i
-          t
+        by (start_values em fl o (acceleration_smooth (snd (snd hE)) o h) (acceleration_spray h) i t
           (fn (s r : Scalar) (m : (variationSet K E W (acceleration K E G) p j v w) ((timeLine K s) r)) =>
             at_time_to m)
           (fn (s r : Scalar) (m : (ExpSet K E W (acceleration K E G) (p +_E s \Scaling_E j)) (r \Scaling_E (v +_E s \Scaling_E w))) =>
             at_time_from m)
-          (fn (s : Scalar) => path_of_times)
-          (transport (z. W z) (line_at_start j p (refl 0)) l)) ;
+          (fn (s : Scalar) => path_of_times) (transport (z. W z) (line_at_start j p (refl 0)) l)) ;
 Schema velocity_starts (sx : IsSmooth K (normedProduct K E E) E (FlowSet K E W (acceleration K E G)) ex) (l : W p)
     : v =_E (D ((timeLine K 0) 0)) (vpair K (fieldNormed K) (fieldNormed K) 0 1) :=
   calc v
     =_E v +_E 0 \Scaling_E w                                          by line_at_start refl
     =_E (D ((timeLine K 0) 0)) (vpair K (fieldNormed K) (fieldNormed K) 0 1)
-        by (variation_velocity_start em complete hE B uc o
-          (acceleration_smooth (snd (snd hE)) o h)
-          (acceleration_spray h)
-          i
-          t
+        by (variation_velocity_start em fl o (acceleration_smooth (snd (snd hE)) o h) (acceleration_spray h) i t
           (fn (s r : Scalar) (m : (variationSet K E W (acceleration K E G) p j v w) ((timeLine K s) r)) =>
             at_time_to m)
           (fn (s r : Scalar) (m : (ExpSet K E W (acceleration K E G) (p +_E s \Scaling_E j)) (r \Scaling_E (v +_E s \Scaling_E w))) =>
             at_time_from m)
-          (fn (s : Scalar) => path_of_times)
-          sx
-          (transport (z. W z) (line_at_start j p (refl 0)) l)) ;
+          (fn (s : Scalar) => path_of_times) sx (transport (z. W z) (line_at_start j p (refl 0)) l)) ;
 Schema field_starts (l : W p) : (D ((timeLine K 0) 0)) (vpair K (fieldNormed K) (fieldNormed K) 1 0) =_E j :=
-  (variation_field_start em complete hE B uc o
-    (acceleration_smooth (snd (snd hE)) o h)
-    (acceleration_spray h)
-    i
-    t
+  (variation_field_start em fl o (acceleration_smooth (snd (snd hE)) o h) (acceleration_spray h) i t
     (fn (s r : Scalar) (m : (variationSet K E W (acceleration K E G) p j v w) ((timeLine K s) r)) =>
       at_time_to m)
     (fn (s r : Scalar) (m : (ExpSet K E W (acceleration K E G) (p +_E s \Scaling_E j)) (r \Scaling_E (v +_E s \Scaling_E w))) =>
       at_time_from m)
-    (fn (s : Scalar) => path_of_times)
-    l) ;
+    (fn (s : Scalar) => path_of_times) l) ;
 Schema second_starts (sx : IsSmooth K (normedProduct K E E) E (FlowSet K E W (acceleration K E G)) ex) (l : W p)
     : ((DD ((timeLine K 0) 0)) (vpair K (fieldNormed K) (fieldNormed K) 1 0)) (vpair K (fieldNormed K) (fieldNormed K) 0 1) =_E w :=
-  (variation_mixed_start em complete hE B uc o
-    (acceleration_smooth (snd (snd hE)) o h)
-    (acceleration_spray h)
-    i
-    t
+  (variation_mixed_start em fl o (acceleration_smooth (snd (snd hE)) o h) (acceleration_spray h) i t
     (fn (s r : Scalar) (m : (variationSet K E W (acceleration K E G) p j v w) ((timeLine K s) r)) =>
       at_time_to m)
     (fn (s r : Scalar) (m : (ExpSet K E W (acceleration K E G) (p +_E s \Scaling_E j)) (r \Scaling_E (v +_E s \Scaling_E w))) =>
       at_time_from m)
-    (fn (s : Scalar) => path_of_times)
-    sx
-    l) ;
+    (fn (s : Scalar) => path_of_times) sx l) ;
 # J(0) = j, and the covariant derivative of J at 0 is w + G(p)(v, j)
 Schema exponential_variation_start (sx : IsSmooth K (normedProduct K E E) E (FlowSet K E W (acceleration K E G)) ex)
     (l : W p)
@@ -727,15 +684,15 @@ Schema exponential_variation_start (sx : IsSmooth K (normedProduct K E E) E (Flo
       =_E (D ((timeLine K 0) 0)) (vpair K (fieldNormed K) (fieldNormed K) 1 0)
           by direction_at
       =_E j
-          by field_starts em complete hE B uc o h i t l)
+          by field_starts em fl o h i t l)
     (calc (variedDerivative K E G (variationMap K E ex p j v w) D DD) 0
       =_E (variedSecond K E (normedProduct K (fieldNormed K) (fieldNormed K)) DD (timeLine K 0) (vpair K (fieldNormed K) (fieldNormed K) 1 0) (vpair K (fieldNormed K) (fieldNormed K) 0 1)) 0 +_E (pathSymbol K E G (variedPoint K E (normedProduct K (fieldNormed K) (fieldNormed K)) (variationMap K E ex p j v w) (timeLine K 0)) (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K 0) (vpair K (fieldNormed K) (fieldNormed K) 0 1)) (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K 0) (vpair K (fieldNormed K) (fieldNormed K) 1 0))) 0
           by varied_derivative_at
       =_E w +_E ((G p) v) j
           by (derivative_at_start
-            (curve_starts em complete hE B uc o h i t l)
-            (velocity_starts em complete hE B uc o h i t sx l)
-            (field_starts em complete hE B uc o h i t l)
-            (second_starts em complete hE B uc o h i t sx l)))) ;
+            (curve_starts em fl o h i t l)
+            (velocity_starts em fl o h i t sx l)
+            (field_starts em fl o h i t l)
+            (second_starts em fl o h i t sx l)))) ;
 
 End ;
