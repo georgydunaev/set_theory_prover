@@ -53,6 +53,7 @@ They need Poly/ML (`apt-get install -y polyml libpolyml-dev strace`). Run one la
 - **Do not commit generated pages**; only the site run does. The website is committed in its own repository.
 - **Write portable Standard ML.** Characters come by name from `program/shared/libs/`, HTML tags from `program/shared/html/htmltags.ML`.
 - **Explain a choice that is not obvious** in a `[WHY]` comment, once, and link to it from elsewhere. Delete commented-out code; git keeps it.
+- **In a trusted core, say how a claim is known** where a reader would doubt it: `[HOW I KNOW]`, then the file and a quoted name or phrase in it, or "Not checked". Only a few; a test or theorem is better. `tests/test_how_i_know.py` looks the names up.
 - **Do not join two things into one** (tools, libraries, formats, systems) without asking the operator (2026-12-30).
 
 ## Where to read and write what

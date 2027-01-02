@@ -388,6 +388,7 @@ FAST_TESTS="
   test_book_citations
   test_formula_names
   test_head_comments
+  test_how_i_know
   test_linked_comments
   test_rule_comments
   test_program_layout

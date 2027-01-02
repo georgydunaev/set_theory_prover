@@ -99,6 +99,10 @@ checked directly after Formation, because the introduction rules of a universe m
 - The rules are assumptions. The type checker does not show that they are consistent, complete, or true in
   MKTD3 or another system; the output says `rule` for what is assumed and `theorem` for what is proved.
 
+[HOW I KNOW] Not proved: that this type checker is right. Evidence: the cheating files of tests/test_obt.py, such as "test_a_definition_assumes_nothing"
+and "test_a_rule_uses_declared_symbols". The version written as a theory file gives the same verdicts (tests/test_obt_type_checker_verdicts.py), but it was
+written after this one, so it could share a mistake. This stands here and not in the code, because the verdicts are kept under a hash of its text: a comment there would make every `.obt` file be checked again.
+
 ## Invariants
 
 - The file loads nothing: it is independent of every pedestal.

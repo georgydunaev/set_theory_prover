@@ -14,8 +14,8 @@ datatype 'a expression =
   | EQuote     of 'a
   | EAnti of 'a expression expression
 ;
-", but the implementation of nested functions on it is signinficantly complicated
-by neccessity to have the maximal number of steps for ANY each such function,
+", but the implementation of nested functions on it is significantly complicated
+by the necessity to have the maximal number of steps for each such function,
 what in its turn will lead to change of all infrastructure of the proof assistant.
 
 Using METAPROGAMMING allows to implement similar functions up to arbitrary finite
@@ -264,7 +264,7 @@ and String_Expre_dStr = Char_List
 *)
 
 (**
-For simplicity, all strings are constants, not expessions.
+For simplicity, all strings are constants, not expressions.
 **)
 
 

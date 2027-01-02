@@ -19,7 +19,8 @@ struct
   exception EvalFuelExhausted of int
 
   (* [WHY] Constructor computation is shared; callers own traversal order and
-     fuel. This function performs no recursive evaluation or type checking. *)
+     fuel. This function performs no recursive evaluation or type checking.
+     [HOW I KNOW] A step keeps the value of a typed term, on paper: docs/reference/models/mktd3_model.tex, "lem:reduction". *)
   fun iotaStep term =
     case term of
       Fst (Pair (a, _)) => SOME a

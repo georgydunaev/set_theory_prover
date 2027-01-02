@@ -138,9 +138,9 @@ datatype
   | UVariable
   | UTyVariable
   | Us_Variable      of 'Huge_Col_EXPRESSION (** special case **)
-  | UType (** the stored type of all availible large collections' expressions **)
-  | UTerm (** the stored type of all availible large terms' expressions **)
-  | ULOE  (** the stored type of all availible large objects' expressions **)
+  | UType (** the stored type of all available large collections' expressions **)
+  | UTerm (** the stored type of all available large terms' expressions **)
+  | ULOE  (** the stored type of all available large objects' expressions **)
 ;
 
 
@@ -186,7 +186,7 @@ the constructors.
   ...
 "
 This is done so the type of an expression
-is immediately availible at any time and requires no
+is immediately available at any time and requires no
 additional calculations.
 **)
 ;
@@ -577,7 +577,7 @@ datatype
   | TpHolds      of 'Stmt_EXPRESSION
   (** Other names: "Der", "True", etc **)
   (** Closure operator (it just bounds all variables as universal quantifier)**)
-  (**========(Explicit Substituion, Variant 3)=========
+  (**========(Explicit Substitution, Variant 3)=========
   | TpSubst3 of 'K_Truth_FUNEX * 'VALUE
   **)
   (**

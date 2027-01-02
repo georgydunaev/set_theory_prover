@@ -13,7 +13,9 @@ struct
 
   (* Strict: no parameters; Schema: type parameters (R5) or symbol parameters (R7), labelled
      "Schema" ("Axm" becomes "Axm Schema"); MKTD3 only, with the first
-     violation. The records of the first three kinds are MKTD2 records. *)
+     violation. The records of the first three kinds are MKTD2 records.
+     [HOW I KNOW] Not proved: that the rules of MKTD2 derive whatever is Strict here (docs/reference/models/mktd2_categorical_semantics.tex,
+     "\section{Status}"). *)
   datatype membership = Strict | Schema | MKTD3Only of string
 
   fun classifyRecord (th : VerifiedTheorems.TheoremRecord) : membership =

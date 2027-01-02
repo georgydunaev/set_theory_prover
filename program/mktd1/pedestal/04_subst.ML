@@ -609,7 +609,8 @@ val _ = Ctx.Expression.setIsFree Ctx_Expression_isFree;
 (* [WHY] D6 (docs/decided/decisions.txt "model-differences"): a context is a set
    of formulas, as in the model; two contexts agree when every formula of one occurs in the other
    (structural equality, no alpha-renaming).  The list order and repetitions do not matter.
-   Sound for classical sequents, which have exchange and contraction. *)
+   Sound for classical sequents, which have exchange and contraction.
+   [HOW I KNOW] tests/sml_slices/slice_aa_contexts_as_sets.ML, "MP refuses contexts with different formulas". *)
 fun ctx_list_same_set (l1 : Truth.Expression.Expression list) (l2 : Truth.Expression.Expression list) : bool =
   List.all (fn x => List.exists (fn y => x = y) l2) l1 andalso
   List.all (fn y => List.exists (fn x => x = y) l1) l2;
@@ -642,7 +643,7 @@ I cannot have classes containing them be inserted in formula.
 
 fun TyVariable_eq v1 v2 = (v1=v2);
 
-(** Necessary, not just an optimistion:
+(** Necessary, not just an optimisation:
 When we dive into a scope of a bound variable need to use
 a function cleans substitutions list from a substitution of a particular variable
 because it should not be done inside of the scope of a variable.

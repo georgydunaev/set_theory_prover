@@ -15,7 +15,8 @@ struct
 
   (* Locally nameless: a bound variable is the number of binders between it and its own, a free
      variable is a name. So alpha-equivalent formulas are equal, and putting a term without
-     bound variables in place of a name can never be captured by a binder. *)
+     bound variables in place of a name can never be captured by a binder.
+     [HOW I KNOW] docs/reference/models/nbgt_model.tex, "lem:subst"; tests/nbgt_pedestal.ML, "instantiation does not capture". *)
   datatype term = Bound of int | Free of string | App of string * term list
   datatype form = Bot | In of term * term | Eq of term * term | Imp of form * form | All of form
 
@@ -231,7 +232,10 @@ end;
 
 (* Hilbert style: a theorem has no hypotheses. Seven logical axiom schemas (each a function from
    formulas, names and terms to an instance) and two rules, modus ponens and generalisation, after the
-   axioms and rules of logic of the MKTD1A outline. *)
+   axioms and rules of logic of the MKTD1A outline.
+   [HOW I KNOW] Every theorem holds in every model of the axioms, on paper: docs/reference/models/nbgt_model.tex, "[Soundness]".
+   Of a checker written as a theory file, not of this file, it is machine-checked that it reports only what the rules
+   prove: program/obt/checkers/nbgt_checker_correct.obt, "checker_correct". *)
 signature NBGT_PEDESTAL =
 sig
   type thm                                                  (* |- p *)

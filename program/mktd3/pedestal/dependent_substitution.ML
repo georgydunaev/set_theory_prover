@@ -71,7 +71,8 @@ struct
       if List.exists (fn u => u = base) used then loop 1 else base
     end
 
-  (* Capture-avoiding substitution: t [x := replacement] *)
+  (* Capture-avoiding substitution: t [x := replacement]
+     [HOW I KNOW] tests/sml_slices/slice_r_mktd3_instantiation.ML, "replacements avoid capture beneath binders". *)
   fun subst (x: string) (replacement: Term) (t: Term) : Term =
     case t of
       Var y => if x = y then replacement else Var y
@@ -213,7 +214,9 @@ struct
            x or y must bind both. Taking the first pair for x alone ignored that y may be bound
            again further in: with renaming [(B, P), (A, P)] both Var A and Var B matched Var P,
            so Pi A B (A -> B) was alpha-equal to Pi P P (P -> P) and a closed term of type
-           False type-checked. *)
+           False type-checked.
+           [HOW I KNOW] tests/sml_slices/slice_m_mktd3_alpha.ML, "the closed term of type False is rejected",
+           "a free variable is not equal to a bound one". *)
         let
           fun look [] = x = y
             | look ((x', y') :: rest) =
