@@ -15,6 +15,7 @@
 use "commuting_operators.obt";
 use "spectral_sum_laws.obt";
 use "bounded_below_semigroup.obt";
+use "vector_steps.obt" ;
 
 Section (K : OrderedField) ;
 open scalar_signs K ;
@@ -68,9 +69,9 @@ Schema defect_of_sum (x z p q : Vec) (Y : Op) (y : SymmetricOperator E Y) (k : C
     let b := (inner (Q z) p)
     let m := (inner (Q x) (Y p))
     have i : inner (Q (Y x)) p =_C m by eq_trans Complex (inner (Q (Y x)) p) (inner (Y (Q x)) p) m (eq_map Vec Complex (v. inner v p) (Q (Y x)) (Y (Q x)) (k x)) ((y (Q x)) p)
-    have j : inner (Q (Y x - z)) p =_C m -_C b by eq_trans Complex (inner (Q (Y x - z)) p) (inner (Q (Y x) - Q z) p) (m -_C b) (eq_map Vec Complex (v. inner v p) (Q (Y x - z)) (Q (Y x) - Q z) (group_hom_sub (vectors E) (vectors E) (v. Q v) (v. w. (fst q0) v w) (Y x) z)) (eq_trans Complex (inner (Q (Y x) - Q z) p) (inner (Q (Y x)) p -_C b) (m -_C b) (inner_sub_left E (Q (Y x)) (Q z) p) (eq_map Complex Complex (v. v -_C b) (inner (Q (Y x)) p) m i))
+    have j : inner (Q (Y x - z)) p =_C m -_C b by eq_trans Complex (inner (Q (Y x - z)) p) (inner (Q (Y x) - Q z) p) (m -_C b) (eq_map Vec Complex (v. inner v p) (Q (Y x - z)) (Q (Y x) - Q z) (group_hom_sub (vectors E) (vectors E) (v. Q v) (v. w. (fst q0) v w) (Y x) z)) (eq_trans Complex (inner (Q (Y x) - Q z) p) (inner (Q (Y x)) p -_C b) (m -_C b) (ip_sub_left E (Q (Y x)) (Q z) p) (eq_map Complex Complex (v. v -_C b) (inner (Q (Y x)) p) m i))
     show a -_C b =_C inner (Q x) (q - Y p) +_C inner (Q (Y x - z)) p by eq_trans Complex (a -_C b) (a -_C m +_C (m -_C b)) (inner (Q x) (q - Y p) +_C inner (Q (Y x - z)) p) (calc a -_C b =_C a -_C m +_C (m -_C b) by algebra)
-      (eq_map2 Complex Complex Complex (v. w. v +_C w) (a -_C m) (inner (Q x) (q - Y p)) (m -_C b) (inner (Q (Y x - z)) p) (eq_sym Complex (inner (Q x) (q - Y p)) (a -_C m) (inner_sub_right E (Q x) q (Y p))) (eq_sym Complex (inner (Q (Y x - z)) p) (m -_C b) j))
+      (eq_map2 Complex Complex Complex (v. w. v +_C w) (a -_C m) (inner (Q x) (q - Y p)) (m -_C b) (inner (Q (Y x - z)) p) (eq_sym Complex (inner (Q x) (q - Y p)) (a -_C m) (ip_sub_right E (Q x) q (Y p))) (eq_sym Complex (inner (Q (Y x - z)) p) (m -_C b) j))
   qed ;
 Schema defect_below (x z p q : Vec) (g : G x z) (g' : G p q) (e : Real) (e1 : pos E e) : sqabs (inner (Q x) q -_C inner (Q z) p) <=_R e :=
   proof

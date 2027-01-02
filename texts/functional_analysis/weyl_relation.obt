@@ -17,6 +17,7 @@ use "weyl_law.obt" ;
 use "closed_generator.obt" ;
 use "unitary_exponential.obt" ;
 use "unitary_core.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
@@ -151,11 +152,10 @@ Schema moved_slope_by (s d e : Scalar) (d0 : 0 < d) (f : d + d + (d + d) = e) (x
   ((V s) x -_E h \Scaling_E ((V s) y -_E s \Scaling_E (J ((V s) x)))))) :=
   (exists_elim (r1. n1. exists_elim (q. l. exists_elim (t. m. moved_slope_flat em K E J jl jb Co Si cs U V u v w s d e d0 f x y q t l m r1 n1)
     (short_enough K (|s|) (fabs_nonneg K s) d d0)) (short_enough K (|x|_E) (norm_nonneg K E x) d d0)) n) ;
-Schema quarter_part_pos (e : Scalar) (e0 : 0 < e) : 0 < half * (half * e) := (fhalf_of_pos K (half * e) (fhalf_of_pos K e e0)) ;
 Schema weyl_moved_slope (s : Scalar) (x y : Vec E) (k : HasSlope0 K E U x y) : HasSlope0 K E U ((V s) x) ((V s) y -_E s \Scaling_E (J ((V s) x))) :=
   (fn (e : Scalar) (e0 : 0 < e) => moved_slope_by em K E J jl jb Co Si cs U V u v w s (half * (half * e)) e
-    (quarter_part_pos em K E J jl jb Co Si cs U V u v w e e0) (four_quarters K e) x y
-    (k (half * (half * e)) (quarter_part_pos em K E J jl jb Co Si cs U V u v w e e0))) ;
+    (fquarter_positive K e e0) (four_quarters K e) x y
+    (k (half * (half * e)) (fquarter_positive K e e0))) ;
 End ;
 
 # ---- limits along 1, 1/2, 1/3, ... ----
@@ -239,10 +239,8 @@ Section (em : ExcludedMiddle) (E : InnerProductSpace) (h : HilbertSpace E) (n : 
   (i : el (additive (cf_ring (field_of E)))) (u : IsImaginaryNumber E i) ;
 open inner_signs E ;
 let N := (normedFrom E n nq) ;
-Schema i_squared_acts (x : Vec) : i \Scaling (i \Scaling x) = - x := (eq_trans Vec (i \Scaling (i \Scaling x)) (complex (-_R 1_R) \Scaling x) (- x)
-  (imaginary_twice E i u x) (scaled_minus_one Reals N x)) ;
 Schema opposite_of_twice (x y : Vec) (e : x = i \Scaling y) : - (i \Scaling x) = y :=
-  (calc - (i \Scaling x) = - (i \Scaling (i \Scaling y)) by e = - (- y) by i_squared_acts em E h n nq i u y = y by algebra) ;
+  (calc - (i \Scaling x) = - (i \Scaling (i \Scaling y)) by e = - (- y) by imaginary_squared_scales E i u y = y by algebra) ;
 Section (one : complex 1_R =_C rone (cf_ring (field_of E))) (cc : CountableChoice (Path Reals (normedFrom E n nq))) (us : UniqueChoice Real Vec)
   (uc : UniqueChoice (Sigma (t : Real) * el (vectors E)) (el (vectors E)))
   (Co Si : (Pi (r : Real) -> Real)) (cs : IsCosineSine Reals Co Si) (U V : (Pi (t : Real) -> Operator E)) (gU : IsUnitaryFlow E n nq U)
@@ -274,7 +272,7 @@ Schema back_slope (p y r : Vec) (e : p = i \Scaling y) (s : HasSlope0 Reals N V 
   (transport Vec (z. HasSlope0 Reals N V z (- (i \Scaling r))) (- (i \Scaling p)) y (opposite_of_twice em E h n nq i u p y e)
     (minus_slope em E h n nq i u one cc us uc Co Si cs U V gU gV w (i \Scaling p) (i \Scaling r) (imaginary_slope E n nq V gV i u one p r s))) ;
 Schema commutator_value (x r : Vec) : i \Scaling (i \Scaling (- (i \Scaling r) + i \Scaling x)) = i \Scaling r - i \Scaling x :=
-  (calc i \Scaling (i \Scaling (- (i \Scaling r) + i \Scaling x)) = - (- (i \Scaling r) + i \Scaling x) by i_squared_acts em E h n nq i u
+  (calc i \Scaling (i \Scaling (- (i \Scaling r) + i \Scaling x)) = - (- (i \Scaling r) + i \Scaling x) by imaginary_squared_scales E i u
   (- (i \Scaling r) + i \Scaling x) = i \Scaling r - i \Scaling x by algebra) ;
 Schema commutation_from_slopes (x y z t : Vec) (a : HasSlope0 Reals N U x y) (b : HasSlope0 Reals N V x z) (c : HasSlope0 Reals N V y (- (i \Scaling t))) : P
   (i \Scaling z) (i \Scaling t - i \Scaling x) :=

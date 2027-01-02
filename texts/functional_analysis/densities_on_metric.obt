@@ -40,7 +40,6 @@ Schema falling_to_limit (X : Large) (s : (Pi (n : Nat) -> NumFun K X)) (z : Fall
     <= (s n) x by falling_steps z x n k <= e by h))) ((snd z) x e e0)) ;
 Schema falling_below_first (X : Large) (s : (Pi (n : Nat) -> NumFun K X)) (z : FallsToZero K X s) (x : X) (n : Nat) : (s n) x <= (s zero) x :=
   (nat_rec (n. (s n) x <= (s zero) x) fle_refl (n. h. fle_trans (snd ((fst z) n x)) h) n) ;
-Schema fle_sub_by_sum (x y z : Scalar) (h : x <= y + z) : x - y <= z := (fle_of_sub (transport (z'. 0 <= z') (calc (y + z) - x = z - (x - y) by algebra) (fsub_nonneg h))) ;
 Schema part_from_near (o v : Scalar) (h : |v - o| <= half * o) : half * o <= v :=
   proof
     have l : o - v <= half * o by (calc o - v = -(v - o) by algebra <= | -(v - o)| by fle_abs <= |v - o| by fle_of_eq (fabs_neg (v - o)) <= half * o by h)
@@ -52,8 +51,8 @@ End ;
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (X : (LargeType 0)) (d : (Pi (x y : X) -> rel (ring K))) (m : IsMetric K X d) (cv : CountableChoice X) ;
 open normed_signs K ;
 Schema distance_is_continuous (a : X) : IsContinuousAtAll K X d (fn (x : X) => (d a) x) :=
-  (fn (x : X) (e : Scalar) (e0 : 0 < e) => exists_intro e (both e0 (fn (z : X) (n : (d x) z <= e) => fabs_le (fle_trans (fle_sub_by_sum ((snd (snd m)) a x z)) n)
-    (fle_trans (fle_of_eq (calc -((d a) z - (d a) x) = (d a) x - (d a) z by algebra)) (fle_trans (fle_sub_by_sum ((snd (snd m)) a z x)) (fle_trans (fle_of_eq ((fst (snd m)) z x)) n)))))) ;
+  (fn (x : X) (e : Scalar) (e0 : 0 < e) => exists_intro e (both e0 (fn (z : X) (n : (d x) z <= e) => fabs_le (fle_trans (fsub_le_of_le_add ((snd (snd m)) a x z)) n)
+    (fle_trans (fle_of_eq (calc -((d a) z - (d a) x) = (d a) x - (d a) z by algebra)) (fle_trans (fsub_le_of_le_add ((snd (snd m)) a z x)) (fle_trans (fle_of_eq ((fst (snd m)) z x)) n)))))) ;
 # a bounded continuous function that is 1 for d(a, x) <= s and 0 for c (d(a, x) - s) >= 1
 Schema peak_test (a : X) (c s : Scalar) (c0 : 0 <= c) : IsTestOn K X d (fn (x : X) => fallingSpot K c ((d a) x - s)) :=
   (both (continuous_by_sequences em complete m cv (fn (u : (Pi (n : Nat) -> X)) (b : X) (l : MetricLimit K X d u b) =>

@@ -13,6 +13,8 @@
 #
 # [WHY] This is the uniqueness of the integral that translations keep, so neither a double integral nor the Fourier transform is needed.
 use "model_map_laws.obt" ;
+use "../common/number_steps.obt" ;
+use "vector_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -24,7 +26,6 @@ Schema swapped_level (k j p : RealMap) (r : Scalar) : j r * k r = k r * j r := (
 Schema minus_itself (x : Scalar) : x + (-x) * 1 = 0 := (calc x + (-x) * 1 = 0 by algebra) ;
 Schema level_of_sum (j p q b : Scalar) (h : j * p = p) (h0 : j * q = q) : j * (p + b * q) = p + b * q :=
   (calc j * (p + b * q) = j * p + b * (j * q) by algebra = p + b * (j * q) by h = p + b * q by h0) ;
-Schema level_of_product (j p q : Scalar) (h : j * p = p) : j * (p * q) = p * q := (calc j * (p * q) = j * p * q by algebra = p * q by h) ;
 Schema quadratic_sizes (x y d t : Scalar) : x * (y * (d * (t * t) * (d * (t * t)))) = x * y * (d * d) * (t * t * (t * t)) :=
   (calc x * (y * (d * (t * t) * (d * (t * t)))) = x * y * (d * d) * (t * t * (t * t)) by algebra) ;
 Schema short_step_support (N t r : Scalar) (t0 : 0 < t) (t1 : t <= 1) (l : N + 1 <= r) : N + |t| <= r :=
@@ -36,7 +37,7 @@ Schema all_times_small (u B : Scalar) (u0 : 0 <= u) (B0 : 0 <= B) (h : (Forall (
     (calc t * t * u <= B * (t * t * (t * t)) by h t (fst j) (fst (snd j)) = t * t * (B * t * t) by algebra <= t * t * e by fmul_le fsquare_nonneg
       (calc B * t * t <= B * t * 1 by fmul_le (fmul_nonneg B0 (fst (fst j))) (fst (snd j)) = B * t by algebra <= B * d by fmul_le B0
         (snd (snd j)) <= e by snd i)))
-    (positive_below_two (fzero_lt_one K) (fst i))) (short_enough B0 e0))) ;
+    (fsmaller_of_two (fzero_lt_one K) (fst i))) (short_enough B0 e0))) ;
 End ;
 
 Section (E : InnerProductSpace) ;
@@ -95,16 +96,14 @@ End ;
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
-Schema minus_scaled_one (x : Vec) : complex (-_R 1_R) \Scaling x = - x :=
-  (calc complex (-_R 1_R) \Scaling x = - (complex 1_R \Scaling x) by scale_real_neg = - x by scale_one) ;
 Schema back_from_multiple (a b : Vec) (t : Real) : a = (a + complex (-_R t) \Scaling b) + complex t \Scaling b :=
   (calc a = (a + (- (complex t \Scaling b))) + complex t \Scaling b by algebra =
     (a + complex (-_R t) \Scaling b) + complex t \Scaling b by sym scale_real_neg) ;
 Schema last_of_three (x a b d : Vec) (e : inner x a =_C inner x b) : inner x (a + (complex (-_R 1_R) \Scaling b + d)) =_C inner x d :=
   proof
-    have h : a + (complex (-_R 1_R) \Scaling b + d) = (a - b) + d by (calc a + (complex (-_R 1_R) \Scaling b + d) = a + ((- b) + d) by minus_scaled_one =
+    have h : a + (complex (-_R 1_R) \Scaling b + d) = (a - b) + d by (calc a + (complex (-_R 1_R) \Scaling b + d) = a + ((- b) + d) by scale_minus_one =
       (a - b) + d by algebra)
-    have k : inner x (a - b) =_C inner x b -_C inner x b by eq_trans (inner_sub_right x a b) (eq_map (w. w -_C inner x b) e)
+    have k : inner x (a - b) =_C inner x b -_C inner x b by eq_trans (ip_sub_right x a b) (eq_map (w. w -_C inner x b) e)
     show inner x (a + (complex (-_R 1_R) \Scaling b + d)) =_C inner x d by
       (calc inner x (a + (complex (-_R 1_R) \Scaling b + d)) =_C inner x ((a - b) + d) by h in Vec =_C inner x (a - b) +_C inner x d by ip_add_right
       =_C (inner x b -_C inner x b) +_C inner x d by k at inner x (a - b) =_C inner x d by algebra)
@@ -258,7 +257,7 @@ Schema model_products (f h : RealFun) (I : Real) (gf : Good f) (gh : Good h) (v 
   (exists_elim (j. i. eq_trans
     (product_to_level em hs gU a mm mm' gf gh (fst i) (fst (snd i)))
     (eq_trans
-      (product_of_level em hs gU a mm mm' cc cu g0 v0 gk0 l0 (good_times Reals f h gf gh) v (fst i) (fn (r : Real) => level_of_product ((fst (snd i)) r))
+      (product_of_level em hs gU a mm mm' cc cu g0 v0 gk0 l0 (good_times Reals f h gf gh) v (fst i) (fn (r : Real) => ring_factor_kept ((fst (snd i)) r))
         (snd (snd i)))
       (eq_map (w. complex I *_C w) (level_free em E hs n nq U gU Phi a S S' mm mm' j k0 p0 (fst i) gk0 g0 (snd (snd i)) l0))))
     (shared_level em hs gU a mm mm' cc cu g0 v0 gk0 l0 gf)) ;

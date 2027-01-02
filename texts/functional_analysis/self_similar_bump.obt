@@ -14,6 +14,7 @@ use "line_primitive.obt" ;
 use "half_powers.obt" ;
 use "hille_yosida_converse.obt" ;
 use "../integration/bump_laws.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -125,7 +126,7 @@ Schema between_two_zeros (g y d : Scalar) (h : |g - 0| <= d * y) (k : |0 - g| <=
   (calc |g| = half * (|g| + |g|) by sym fhalf_double K (|g|) at |g| <= half * d by fmul_le K (|g| + |g|) d half (fst (fhalf_pos K))
     (calc |g| + |g| <= d * y + d * (1 - y) by fle_add_both K (|g|) (d * y) (|g|) (d * (1 - y))
       (transport Scalar (z. z <= d * y) (|g - 0|) (|g|) (size_minus_zero em K complete g) h)
-        (transport Scalar (z. z <= d * (1 - y)) (|0 - g|) (|g|) (eq_trans Scalar (|0 - g|) (|g - 0|) (|g|) (distance_flipped K 0 g)
+        (transport Scalar (z. z <= d * (1 - y)) (|0 - g|) (|g|) (eq_trans Scalar (|0 - g|) (|g - 0|) (|g|) (fabs_sub_comm K 0 g)
           (size_minus_zero em K complete g)) k)
       = d by algebra)) ;
 Schema right_end (x : Scalar) (l : 0 <= x) : 1 <= x + x + 1 := (order_from_gap K 0 (x + x) 1 (x + x + 1) (fadd_nonneg K x x l l)

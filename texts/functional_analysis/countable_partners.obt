@@ -15,6 +15,7 @@
 use "hilbert_basis.obt" ;
 use "parseval.obt" ;
 use "../topology/countable_basis.obt" ;
+use "vector_steps.obt" ;
 
 Section (X : (LargeType 0)) ;
 let NumberedSets := (Pi (n : Nat) -> Sets X) ;
@@ -64,7 +65,7 @@ abbrevTerm basisPartners (B : Set) (x : Vec) : Set := (fn (b : Vec) => Both (B b
 # Counterexample: B = all vectors of R^2 and x = (1, 0).
 abbrevFm HasFewPartners (B : Set) (x : Vec) := Countable Vec (basisPartners E B x) ;
 Section (em : ExcludedMiddle) (cc : CountableChoice (Pi (n : Nat) -> Set)) (B : Set) ;
-Schema few_of_nothing : HasFewPartners E B 0 := (nothing_countable (fn (b : Vec) (h : (basisPartners E B 0) b) => (snd h) right_nothing)) ;
+Schema few_of_nothing : HasFewPartners E B 0 := (nothing_countable (fn (b : Vec) (h : (basisPartners E B 0) b) => (snd h) ip_zero_right)) ;
 Schema few_of_difference (x y : Vec) (h : HasFewPartners E B x) (k : HasFewPartners E B y) : HasFewPartners E B (x - y) :=
   (countable_part
     (fn (b : Vec) (p : (basisPartners E B (x - y)) b) => or_elim (z. or_right (both (fst p) (fn (z' : inner b y =_C 0_C) =>
@@ -113,7 +114,7 @@ Schema few_partners (em : ExcludedMiddle) (cc : CountableChoice (Pi (n : Nat) ->
       ((few_is_closed em cc (fst b) (fst h)) x (fn (e : Real) (p : pos E e) => exists_elim (y. q. exists_intro y (both (snd (fst q)) (snd q))) (k e p))))
     obtain (u : Vec) where p by part_exists em h cZ sZ x
     have e : x - u = 0 by (snd (snd b)) (x - u) ((fst (snd s)) x u m (fst (fst p)))
-      (fn (c : Vec) (k : B c) => product_turned ((snd p) c (both ((fst (snd b)) c k) (few_of_member em cc (fst b) k))))
+      (fn (c : Vec) (k : B c) => ip_zero_turned ((snd p) c (both ((fst (snd b)) c k) (few_of_member em cc (fst b) k))))
     show HasFewPartners E B x by transport (z. HasFewPartners E B z) (eq_sym (group_sub_zero e)) (snd (fst p))
   qed ;
 End ;

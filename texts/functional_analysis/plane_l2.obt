@@ -10,6 +10,7 @@ use "plane_bumps.obt" ;
 use "plane_example.obt" ;
 use "sign_operator.obt" ;
 use "../schroedinger/l2_translation_group.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -69,16 +70,13 @@ End ;
 
 Section (K : OrderedField) (E : NormedSpace K) (U : TimeFamily K E) (g : IsIsometricGroup K E U) ;
 open normed_signs K ;
-Schema half_step_less (e : Scalar) (e0 : 0 < e) : half * e < e :=
-  (flt_of_sub_pos K (half * e) e (transport Scalar (z. 0 < z) (half * e) (e - half * e)
-    (calc half * e = half * e + half * e - half * e by algebra = e - half * e by fhalf_sum K e at half * e + half * e) (fhalf_of_pos K e e0))) ;
 Schema isometric_continuous : StronglyContinuous K E U :=
   (fn (x : Vec E) (e : Scalar) (e0 : 0 < e) => exists_elim (r. k. exists_intro
     (d. Both (0 < d) (Forall (h : Scalar) (h0 : 0 <= h) (i : h <= d) -> IsNear K E e ((U h) x) x)) (half * r)
       (both (0 < half * r) (Forall (h : Scalar) (h0 : 0 <= h) (i : h <= half * r) -> IsNear K E e ((U h) x) x) (fhalf_of_pos K r (fst k))
         (fn (h : Scalar) (h0 : 0 <= h) (i : h <= half * r) => fst ((snd k) h
           (transport Scalar (z. z < r) h (|h|) (eq_sym Scalar (|h|) h (fabs_of_nonneg K h h0))
-          (fle_lt_trans K h (half * r) r i (half_step_less K E U g r (fst k))))))))
+          (fle_lt_trans K h (half * r) r i (fhalf_lt_self K r (fst k))))))))
     ((snd (snd (snd (snd g)))) x e e0)) ;
 Schema isometric_contraction (y : Scalar) : BoundedBy K E E (U y) 1 :=
   (fn (x : Vec E) => fle_of_eq K (|(U y) x|_E) (1 * |x|_E) (eq_trans Scalar (|(U y) x|_E) (|x|_E) (1 * |x|_E) ((fst (snd (snd (snd g)))) y x)

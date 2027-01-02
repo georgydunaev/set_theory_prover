@@ -19,6 +19,7 @@
 use "seminorm_extension.obt" ;
 use "union_of_spaces.obt" ;
 use "../common/dependent_choice.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (x : el V) -> el V)) (I : (LargeType 0)) (P : (Pi (n : Nat) (i : I) -> SizeOn K V m))
   (A : (Pi (n : Nat) -> Sets (el V))) ;
@@ -66,14 +67,10 @@ Schema finite_sum_on_part (s : SizeOn K V m) (g : IsFiniteSum K V m I p s) : IsP
     (fn (r r' : SizeOn K V m) (h : IsPartSize K V m D r) (k : IsPartSize K V m D r') => sum_of_part_sizes vl sD hp ad h k)) ;
 Schema finite_sum_nonneg (s : SizeOn K V m) (g : IsFiniteSum K V m I p s) (x : el V) (a : (A n) x) : 0 <= s x :=
   (part_size_nonneg vl sD (finite_sum_on_part vl sD hp ad g) (ad x a)) ;
-Schema bigger_multiple (a b C C' s s' : Scalar) (C0 : 0 <= C) (C0' : 0 <= C') (s0 : 0 <= s) (s0' : 0 <= s') (h : |a| <= C * s) (k : |b| <= C' * s')
-  : |a + b| <= (C + C') * (s + s') :=
-  (fle_trans fabs_triangle (fle_trans (fle_add_both h k) (fle_trans (fle_add_nonneg (C * s + C' * s') (fadd_nonneg (fmul_nonneg C0 s0') (fmul_nonneg C0' s0)))
-    (fle_of_eq (calc C * s + C' * s' + (C * s' + C' * s) = (C + C') * (s + s') by algebra))))) ;
 Schema part_bounded_sum (q r : SizeOn K V m) (h : Below q) (k : Below r) : Below (sumSize K V m q r) :=
   (exists_elim (s. g. exists_elim (C. c. exists_elim (s'. g'. exists_elim (C'. c'.
       part_bounded_by vl (finite_sum_add (fst g) (fst g')) (fadd_nonneg (fst c) (fst c'))
-        (fn (x : el V) (a : (A n) x) => bigger_multiple vl sD hp ad (fst c) (fst c') (finite_sum_nonneg vl sD hp ad (fst g) a)
+        (fn (x : el V) (a : (A n) x) => fabs_add_multiples_le (fst c) (fst c') (finite_sum_nonneg vl sD hp ad (fst g) a)
           (finite_sum_nonneg vl sD hp ad (fst g') a) ((snd c) x a) ((snd c') x a)))
     (snd g')) k) (snd g)) h) ;
 Schema part_bounded_zero : Below (zeroSize K V m) :=

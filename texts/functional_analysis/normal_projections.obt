@@ -14,6 +14,7 @@
 use "normal_function.obt";
 use "plane_projections.obt";
 use "calculus_exists.obt";
+use "vector_steps.obt" ;
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
@@ -27,7 +28,7 @@ Schema half_of_two_equal (y : Vec) : complex k \Scaling (y + y) = y := (eq_trans
 Section (i : Complex) (u : IsImaginaryNumber E i) (T T' : Op) (h : IsAdjointPair E T T') (X Y : Op) (sx : SymmetricOperator E X) (sy : SymmetricOperator E Y) (e : (Forall (x : Vec) -> T x = (sumWithImaginary E i X Y) x)) ;
 let j := (conj i) ;
 Schema adjoint_by_parts (x : Vec) : T' x = X x + j \Scaling Y x :=
-  (equal_from_products E (T' x) (X x + j \Scaling Y x) (fn (y : Vec) =>
+  (equal_by_all_products E (T' x) (X x + j \Scaling Y x) (fn (y : Vec) =>
     eq_trans Complex (inner (T' x) y) (inner x ((sumWithImaginary E i X Y) y)) (inner (X x + j \Scaling Y x) y)
       (eq_trans Complex (inner (T' x) y) (inner x (T y)) (inner x ((sumWithImaginary E i X Y) y)) (((adjoint_pair_turned E T T' h) x) y) (eq_map Vec Complex (z. inner x z) (T y) ((sumWithImaginary E i X Y) y) (e y)))
       (eq_sym Complex (inner (X x + j \Scaling Y x) y) (inner x ((sumWithImaginary E i X Y) y)) (((adjoint_pair_turned E (sumWithImaginary E i X Y) (sumWithImaginary E j X Y) (fn (x y : Vec) => adjoint_with_conjugate E X Y sx sy i u x y)) x) y)))) ;

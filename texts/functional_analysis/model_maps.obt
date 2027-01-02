@@ -15,6 +15,7 @@
 # [WHY] In L^2 of the line with U(t) x = x(r + t) this v is f times the integral of x. So on any space it behaves like f, and no Gauss function and no double integral is needed.
 use "moved_calculus.obt" ;
 use "orbit_averages.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (E : InnerProductSpace) (U : (Pi (t : (el (Rx E))) -> Operator E)) (Phi : (Pi (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> Operator E)) ;
 open inner_signs E ;
@@ -94,7 +95,7 @@ Schema assignment_linear (f : RealFun) (m : Real) (hf : IsBoundedBorel E f m) : 
   (symmetric_linear ((snd (snd (snd ops))) f m hf)) ;
 Schema assignment_zero (f : RealFun) (hf : IsBoundedBorel E f 0_R) (x : Vec) : (Phi f) x = 0 :=
   (square_definite (fle_zero Reals (sqnorm ((Phi f) x)) (square_nonneg E ((Phi f) x))
-    (transport (z. sqnorm ((Phi f) x) <=_R z) (zero_times_all Reals (sqnorm x)) ((snd (fst a)) f 0_R hf x)))) ;
+    (transport (z. sqnorm ((Phi f) x) <=_R z) (ring_zero_zero_mul Reals (sqnorm x)) ((snd (fst a)) f 0_R hf x)))) ;
 Schema assignment_near (f : RealFun) (m : Real) (hf : IsBoundedBorel E f m) (x y : Vec) (d e : Real) (l : m *_R d <=_R e) (h : IsNear Reals Nm d x y)
   : IsNear Reals Nm e ((Phi f) x) ((Phi f) y) :=
   (transport (z. n z <=_R e) (group_hom_sub (x. y. symmetric_additive ((snd (snd (snd ops))) f m hf) x y) x y)

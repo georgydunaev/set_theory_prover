@@ -15,6 +15,7 @@ use "smooth_test_functions.obt" ;
 use "line_tails.obt" ;
 use "../integration/tested_by_bumps.obt" ;
 use "../integration/point_null.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -54,7 +55,7 @@ Schema bump_total_near (x : RealMap) (e : Scalar) (n : (Forall (t : Scalar) -> |
   (G : Scalar) (i : Has (fn (t : Scalar) => |g t * (flat (R + 1)) t|) G)
   (y l : Scalar) (iy : Has (fn (t : Scalar) => g t * f t) y) (il : Has (fn (t : Scalar) => g t * x t) l) : |y - l| <= e * G :=
   (bounded_factor_size em K complete I w cc un uc (fn (t : Scalar) => f t - x t) (fn (t : Scalar) => g t * (flat (R + 1)) t) e
-    (fn (t : Scalar) => fle_eq distance_flipped refl (n t)) G (y - l) i
+    (fn (t : Scalar) => fle_eq fabs_sub_comm refl (n t)) G (y - l) i
     (integral_is_same em complete w (integral_is_difference em complete w iy il) (fn (t : Scalar) => eq_sym
         (or_elim (l. gap_on_plateau (plateau_one l))
           (l. gap_beyond (z t (fle_trans (fle_add_nonneg (fst (fzero_lt_one K))) l)) (zx t l)) (fle_total (|t|) (R + 1)))))) ;
@@ -178,13 +179,13 @@ Schema delta_total (f : RealMap) (bf : IsBump K Line f) (y : Scalar) (iy : HasIn
   (exists_elim (N. o. exists_elim (R. k. exists_elim (G. i. near_values_agree (fst (fst k)) (snd (fst k)) (fst (snd k)) (snd (snd k)) (fst i)
     (fst (fzero_lt_one K)) (snd i)
       (fn (x : el V) (e : Scalar) (n : (Forall (t : Scalar) -> |(val x) t - f t| <= e)) (zx : (Forall (t : Scalar) (l : R + 1 <= |t|) -> (val x) t = 0)) =>
-        (calc |f a - (val x) a| = |(val x) a - f a| by distance_flipped at |f a - (val x) a| <= e by n a = e * 1 by algebra)))
+        (calc |f a - (val x) a| = |(val x) a - f a| by fabs_sub_comm at |f a - (val x) a| <= e by n a = e * 1 by algebra)))
     (integral_near_values em complete cc un uc h av vl lin sz ts wd w lg gv bf (snd (fst k)) (snd (snd k)) iy)) o) bf) ;
 Schema notch_size (t : Scalar) : |notch t| <= 1 :=
-  (fabs_le (calc 1 - hat t <= 1 by drop_nonneg (fst (hat_range a t (fst (fzero_lt_one K)))))
-    (calc -(1 - hat t) = hat t - 1 by algebra <= hat t by drop_nonneg (fst (fzero_lt_one K)) <= 1 by snd (hat_range a t (fst (fzero_lt_one K))))) ;
+  (fabs_le (calc 1 - hat t <= 1 by fsub_le_self (fst (hat_range a t (fst (fzero_lt_one K)))))
+    (calc -(1 - hat t) = hat t - 1 by algebra <= hat t by fsub_le_self (fst (fzero_lt_one K)) <= 1 by snd (hat_range a t (fst (fzero_lt_one K))))) ;
 Schema notch_slope : BumpSlope K Line notch 1 := (fn (x y : Scalar) => (calc |1 - hat x -
-  (1 - hat y)| = |hat y - hat x| by algebra = |hat x - hat y| by distance_flipped at |hat y - hat x| <= 1 * |x - y| by (hat_slope a 1) x y)) ;
+  (1 - hat y)| = |hat y - hat x| by algebra = |hat x - hat y| by fabs_sub_comm at |hat y - hat x| <= 1 * |x - y| by (hat_slope a 1) x y)) ;
 Schema notch_bump (r : RealMap) (b : IsBump K Line r) : IsBump K Line (fn (t : Scalar) => notch t * r t) :=
   (lipschitz_times_bump K Line notch 1 (fst (fzero_lt_one K)) 1 (notch_slope em complete cc un uc h av vl lin sz ts wd v lg gv)
     (fn (t : Scalar) => notch_size em complete cc un uc h av vl lin sz ts wd v lg gv) r b) ;

@@ -11,6 +11,7 @@
 #
 # [WHY] weyl_corollary.obt proves that some domain exists. Here the domain is given, for example by smooth functions of compact support.
 use "weyl_corollary.obt" ;
+use "vector_steps.obt" ;
 
 Section (E : InnerProductSpace) (Gen : (Pi (v : el (vectors E)) -> prop)) ;
 open inner_signs E ;
@@ -30,7 +31,7 @@ Schema span_is_linear : IsLinearDomain E (x. S x) :=
   (both
     (fn (x y : Vec) (a : S x) (b : S y) => span_has_sum a b) (fn (c : Complex) (x : Vec) (a : S x) => span_has_multiple a)) ;
 Schema span_has_opposite (x : Vec) (p : S x) : S (- x) :=
-  (transport (v. S v) (opposite_multiple_value x) (span_has_multiple p)) ;
+  (transport (v. S v) (scale_minus_one x) (span_has_multiple p)) ;
 Schema span_kept_by_linear (T : Operator E) (l : IsLinearOperator E T) (g : (Forall (v : Vec) (h : Gen v) -> S (T v))) (v : Vec) (p : S v) : S (T v) :=
   (p (fn (v : Vec) => S (T v))
     (both

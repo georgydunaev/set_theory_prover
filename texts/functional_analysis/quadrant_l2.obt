@@ -7,6 +7,7 @@
 #   signs_agree_on       two such operators agree on T f, if V f = V' f
 #   sign_meets_translation     the operator commutes with the translations in a direction that keeps the set
 use "plane_l2.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -23,7 +24,7 @@ abbrevFm BelowAxis (x : Points) := snd x < 0 ;
 abbrevFm InCorner (x : Points) := Both (LeftOfAxis K x) (BelowAxis K x) ;
 Schema parts_under_sum (a b r : Scalar) (l : |a| + |b| < r) : Both (|a| < r) (|b| < r) :=
   (both (|a| < r) (|b| < r) (fle_lt_trans K (|a|) (|a| + |b|) r (fle_add_nonneg K (|a|) (|b|) (fabs_nonneg K b)) l)
-    (fle_lt_trans K (|b|) (|a| + |b|) r (second_bound_below_sum K (|a|) (|b|) (fabs_nonneg K a)) l)) ;
+    (fle_lt_trans K (|b|) (|a| + |b|) r (fle_add_before K (|a|) (|b|) (fabs_nonneg K a)) l)) ;
 Schema stays_negative (x y : Scalar) (l : |y - x| < -x) : y < 0 :=
   (flt_of_sub_pos K y 0 (transport Scalar (z. 0 < z) (-x - (y - x)) (0 - y) (calc -x - (y - x) = 0 - y by algebra)
     (fsub_pos K (y - x) (-x) (fle_lt_trans K (y - x) (|y - x|) (-x) (fle_abs K (y - x)) l)))) ;

@@ -16,6 +16,7 @@ use "quotient_space.obt";
 use "class_group.obt";
 use "functionals.obt";
 use "../analysis/approximate_solution.obt";
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (E : (NormedSpace K)) (U : (Pi (x : el (vecs E)) -> prop)) (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (v : el V) -> el V)) (p : (Pi (x : el (vecs E)) -> el V)) ;
 open normed_signs K ;
@@ -130,9 +131,6 @@ Schema coset_norm_multiple_below (c : Scalar) (v : el V) : N ((m c) v) <= |c| * 
       ((snd (n v)) e (fst s))))
     (short_enough K (|c|) (fabs_nonneg K c) d d0)))) ;
 
-Schema inverse_size (c : Scalar) (c0 : c ≠ 0) : |c| * |inv c| = 1 :=
-  (eq_trans Scalar (|c| * |inv c|) (|c * inv c|) 1 (eq_sym Scalar (|c * inv c|) (|c| * |inv c|) (fabs_mul K c (inv c)))
-    (eq_trans Scalar (|c * inv c|) (|1|) 1 (eq_map Scalar Scalar (z. |z|) (c * inv c) 1 (finv_right K c c0)) (fabs_of_nonneg K 1 (fst (fzero_lt_one K))))) ;
 
 Schema coset_undone (c : Scalar) (c0 : c ≠ 0) (v : el V) : Id (el V) ((m (inv c)) ((m c) v)) v :=
   (eq_trans (el V) ((m (inv c)) ((m c) v)) ((m (inv c * c)) v) v (eq_sym (el V) ((m (inv c * c)) v) ((m (inv c)) ((m c) v)) (coset_product_scalars K E U V m p k (inv c) c v))
@@ -149,7 +147,7 @@ Schema coset_norm_multiple_above (c : Scalar) (v : el V) : |c| * N v <= N ((m c)
     (o. (fle_eq K (|c| * N ((m (inv c)) ((m c) v))) (|c| * N v) (|c| * (|inv c| * N ((m c) v))) (N ((m c) v))
       (eq_map (el V) Scalar (z. |c| * N z) ((m (inv c)) ((m c) v)) v (coset_undone K E U V m p k N n c (size_not_zero K E U V m p k N n c o) v))
       (eq_trans Scalar (|c| * (|inv c| * N ((m c) v))) (|c| * |inv c| * N ((m c) v)) (N ((m c) v)) (calc |c| * (|inv c| * N ((m c) v)) = |c| * |inv c| * N ((m c) v) by algebra)
-        (eq_trans Scalar (|c| * |inv c| * N ((m c) v)) (1 * N ((m c) v)) (N ((m c) v)) (eq_map Scalar Scalar (z. z * N ((m c) v)) (|c| * |inv c|) 1 (inverse_size K E U V m p k N n c (size_not_zero K E U V m p k N n c o))) (calc 1 * N ((m c) v) = N ((m c) v) by algebra)))
+        (eq_trans Scalar (|c| * |inv c| * N ((m c) v)) (1 * N ((m c) v)) (N ((m c) v)) (eq_map Scalar Scalar (z. z * N ((m c) v)) (|c| * |inv c|) 1 (fabs_mul_finv K c (size_not_zero K E U V m p k N n c o))) (calc 1 * N ((m c) v) = N ((m c) v) by algebra)))
       (fmul_le K (N ((m (inv c)) ((m c) v))) (|inv c| * N ((m c) v)) (|c|) (fabs_nonneg K c) (coset_norm_multiple_below K E U V m p k N n (inv c) ((m c) v)))))
     (fzero_or_pos K (|c|) (fabs_nonneg K c))) ;
 

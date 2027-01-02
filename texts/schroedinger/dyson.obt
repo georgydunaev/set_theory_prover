@@ -19,6 +19,7 @@ use "../functional_analysis/continuous_curve.obt";
 use "../functional_analysis/exponential_terms.obt";
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (E : (NormedSpace K)) (complete : (SupremumLaw K)) ;
 open normed_signs K ;
@@ -179,7 +180,7 @@ Schema integrand_grows (S : TimeFamily K E) (x : Vec E) (C : Scalar) (C0 : 0 <= 
         (fmul_le K ((M * q - M * p) * expTerm K (M * p) n) (expTerm K (M * q) (succ n) - expTerm K (M * p) (succ n)) C C0
           (exp_growth K (M * p) (M * q) (fmul_nonneg K M p M0 p0) (fmul_le K p q M M0 pq) n))))) ;
 Schema difference_below_first (x y : Scalar) (y0 : 0 <= y) : x - y <= x :=
-  (fle_eq K (x - y) (x - y) (x - 0) x (refl (x - y)) (calc x - 0 = x by algebra) (sub_falls K E x 0 y y0)) ;
+  (fle_eq K (x - y) (x - y) (x - 0) x (refl (x - y)) (calc x - 0 = x by algebra) (fsub_le_sub_left K x 0 y y0)) ;
 Schema integral_term_bound (S : TimeFamily K E) (k : ContinuousFamily K E complete P lP sP cP c V lV M M0 v b b0 S)
   (x : Vec E) (C : Scalar) (C0 : 0 <= C) (n : Nat)
   (h : TermBound K E complete P lP sP cP c V lV M M0 v b b0 C n (fn (s : Scalar) => (S s) x))

@@ -8,6 +8,7 @@
 # For the first derivatives in x of the kernel of a Schroedinger operator, chapter 3 of the author's thesis (#19).
 use "row_steps.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (P S : TimeFamily K E) (W : Fun K E E) (cP : IsContraction K E P) (M : (rel (ring K))) (M0 : (fle K (rzero (ring K)) M)) (bW : BoundedBy K E E W M) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : (IsDecay K M d))
   (bS : (Forall (r : (rel (ring K))) (r0 : (fle K (rzero (ring K)) r)) -> BoundedBy K E E (S r) (finv K (d r)))) (t : (rel (ring K))) ;
@@ -65,7 +66,7 @@ Schema rest_time_split (t s : Scalar) : (t - s - half * s) + half * s = t - s :=
 Schema whole_time_split (t s : Scalar) : time_ (half * s) (t - s - half * s) = t := (eq_trans (calc time_ (half * s) (t - s - half * s) = (half * s + half * s) + (t - s) by algebra) (eq_trans (eq_map (z. z + (t - s)) (fhalf_sum s)) (calc s + (t - s) = t by algebra))) ;
 Schema rest_time_nonneg (t s : Scalar) (s0 : 0 < s) (l : s <= half * t) : 0 <= t - s - half * s :=
   (fsub_nonneg (fle_trans (fle_trans (fle_of_eq (calc half * s = half * s + 0 by algebra)) (fle_trans (fle_add_both fle_refl (fst (fhalf_of_pos s0))) (fle_of_eq (fhalf_sum s))))
-    (fle_trans l (fle_trans (fle_of_eq (eq_trans (calc half * t = half * t + half * t - half * t by algebra) (eq_map (z. z - half * t) (fhalf_sum t)))) (sub_falls E t l))))) ;
+    (fle_trans l (fle_trans (fle_of_eq (eq_trans (calc half * t = half * t + half * t - half * t by algebra) (eq_map (z. z - half * t) (fhalf_sum t)))) (fsub_le_sub_left t l))))) ;
 Schema wide_weight_holds : IsWideWeight K E (x. y. g x y) D F V rho (fn (t : Scalar) (x y : X) => N * g (row x t) (row y t)) :=
   (fn (t s : Scalar) (s0 : 0 < s) (l : s <= half * t) (x y : X) =>
     (transport (z. g (row x z) (row y (t - s)) <= N * g (row x t) (row y t)) (first_time_split complete ig act w pos kV kh av bt syP s)

@@ -13,6 +13,7 @@
 # functions on the plane, with a sign that changes on a half line; G puts this sign into V.
 use "quadrant_l2.obt" ;
 use "self_similar_exists.obt" ;
+use "vector_steps.obt" ;
 
 Section (E : InnerProductSpace) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (i : rel (cf_ring (field_of E))) (u : IsImaginaryNumber E i)
   (one : Id (rel (cf_ring (field_of E))) ((cf_real (field_of E)) (rone (ring (cf_reals (field_of E))))) (rone (cf_ring (field_of E)))) ;
@@ -323,7 +324,7 @@ Schema left_opposite_values (f : PlaneMap) (a : IsTame K f) (z : (Forall (x y : 
     (fn (x : Points) => plane_multiple_value K (-1) f x) (fn (x : Points) (h : 0 <= fst x) => zero_right_of_axis K f z x h)) ;
 Schema opposite_class (f : PlaneMap) (a : IsTame K f) : Id (el G) (Tp (opposite f)) (gneg G (Tp f)) :=
   (eq_trans (el G) (Tp (opposite f)) ((m (complex (-1))) (Tp f)) (gneg G (Tp f))
-    (plane_class_scales em Z complete rpart ipart join p I w mv Ar area cc un uc l G m B Q R s q T t (-1) f a) (opposite_multiple_value Space (Tp f))) ;
+    (plane_class_scales em Z complete rpart ipart join p I w mv Ar area cc un uc l G m B Q R s q T t (-1) f a) (scale_minus_one Space (Tp f))) ;
 Schema left_opposite_map (f : PlaneMap) (a : IsTame K f) (z : (Forall (x y : Scalar) (h : 0 <= x) -> f x y = 0)) : Id (el G) (H1 (Phi f)) (gneg G (Phi f)) :=
   (eq_trans (el G) (H1 (Tp f)) (Tp (opposite f)) (gneg G (Tp f)) (left_opposite_values em Z complete rpart ipart join p I w mv Ar area cc un uc l G m B Q R s q T t n nq V1 V2 V3 v1 v2 v3 H1 H2 H3 j1 j2 j3 f a z) (opposite_class em Z complete rpart ipart join p I w mv Ar area cc un uc l G m B Q R s q T t n nq V1 V2 V3 v1 v2 v3 H1 H2 H3 j1 j2 j3 f a)) ;
 Section (U W : (Pi (c : (rel (ring (cf_reals Z)))) -> Map G G)) (jU : IsTranslationFamily Z

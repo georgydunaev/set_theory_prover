@@ -21,6 +21,7 @@ use "line_primitive.obt" ;
 use "../integration/continuous_measurable.obt" ;
 use "../integration/integral_unique.obt" ;
 use "../analysis/cosine_laws.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (I : (Pi (f : NumFun K (el (vecs (fieldNormed K)))) -> rel (ring K))) ;
 open normed_signs K ;
@@ -41,9 +42,6 @@ open normed_signs K ;
 let Line := (fieldNormed K) ;
 let RealMap := (Pi (t : Scalar) -> Scalar) ;
 let Everywhere := (fn (f : RealMap) => (Forall (a b : Scalar) -> CurveContinuous K Line f a b)) ;
-Schema size_below_ends (a b t : Scalar) (l : a <= t) (l' : t <= b) : |t| <= |a| + |b| :=
-  (fabs_le (calc t <= b by l' <= |b| by fle_abs <= |b| + |a| by fle_add_nonneg fabs_nonneg = |a| + |b| by algebra)
-    (calc -t <= -a by fle_neg l <= |a| by fneg_le_abs <= |a| + |b| by fle_add_nonneg fabs_nonneg)) ;
 Schema within_one (t a : Scalar) (l : |t - a| <= 1) : Both (a - 1 <= t) (t <= a + 1) :=
   (both
     (fle_eq (calc -(t - a) + (t - 1) = a - 1 by algebra) (calc 1 + (t - 1) = t by algebra)
@@ -167,7 +165,7 @@ Section (g : (Pi (t : rel (ring K)) -> rel (ring K))) (j : J) (a b : rel (ring K
 let r := (|a| + |b|) ;
 Schema flat_on_part (x : el V) (z : ((testPart K V m ev J S) j) x) (t : Scalar) : (val x) t * (g t * (flat r) t) = g t * (val x) t :=
   (or_elim
-    (o. (calc (val x) t * (g t * (flat r) t) = (val x) t * (g t * 1) by plateau_one (size_below_ends (fst (fst (ab t o))) (fst (snd (ab t o)))) = g t *
+    (o. (calc (val x) t * (g t * (flat r) t) = (val x) t * (g t * 1) by plateau_one (fabs_le_ends (fst (fst (ab t o))) (fst (snd (ab t o)))) = g t *
       (val x) t by algebra))
     (o. (calc (val x) t * (g t * (flat r) t) = 0 * (g t * (flat r) t) by ((z zero) t) o = g t * 0 by algebra = g t * (val x) t by sym ((z zero) t) o))
       (em ((S j) t))) ;

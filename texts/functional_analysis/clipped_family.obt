@@ -18,12 +18,11 @@
 use "half_powers.obt";
 use "continuous_functions.obt";
 use "operator_cone.obt";
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open scalar_signs K ;
 let x - y := (rsub Ring x y) ;
-Schema opposite_before_itself (c : Scalar) (c0 : 0 <= c) : - c <= c :=
-  (fle_trans K (- c) 0 c (fle_eq K (- c) (- c) (- 0) 0 (refl (- c)) (calc - 0 = 0 by algebra) (fle_neg K 0 c c0)) c0) ;
 Schema step_starts_later (b r s a d : Scalar) (d1 : d <= 1) (j : a <= s) (m : s - r <= d) (k : IsWithinOne K b a) : - (b + 1 + 1) <= r :=
   (fle_trans K (- (b + 1 + 1)) (a - 1) r
     (fle_eq K (- (b + 1) + (- 1)) (- (b + 1 + 1)) (a + (- 1)) (a - 1) (calc - (b + 1) + (- 1) = - (b + 1 + 1) by algebra) (refl (a - 1)) (fle_add K (- (b + 1)) a (- 1) (fst k)))
@@ -61,14 +60,14 @@ Section (P : Fam) (p : IsProjectionFamily E P) (c : Real) (c0 : 0_R <=_R c) ;
 let D := (windowOf E P c) ;
 let l0 := (gneg R c) ;
 Schema window_symmetric : SymmetricOperator E D := (step_symmetric E P p l0 c) ;
-Schema window_twice (x : Vec) : D (D x) = D x := (step_twice E P p l0 c (opposite_before_itself Reals c c0) x) ;
+Schema window_twice (x : Vec) : D (D x) = D x := (step_twice E P p l0 c (fneg_le_self Reals c c0) x) ;
 Schema window_contracts (x : Vec) : sqnorm (D x) <=_R sqnorm x := (step_contracts E D (window_symmetric E P p c c0) (fn (x : Vec) => window_twice E P p c c0 x) x) ;
 Schema window_commutes (r : Real) (x : Vec) : D ((P r) x) = (P r) (D x) :=
   (eq_sym Vec ((P r) (D x)) (D ((P r) x)) ((step_commutes E (P r) ((fst p) r) P (fn (s : Real) (x : Vec) => family_commutes E P p r s x) l0 c) x)) ;
 Schema window_below (r : Real) (l : r <=_R l0) (x : Vec) (h : D x = x) : (P r) x = 0 :=
-  (transport Vec (v. (P r) v = 0) (D x) x h (step_of_later E P p l0 c r (opposite_before_itself Reals c c0) l x)) ;
+  (transport Vec (v. (P r) v = 0) (D x) x h (step_of_later E P p l0 c r (fneg_le_self Reals c c0) l x)) ;
 Schema window_above (r : Real) (l : c <=_R r) (x : Vec) (h : D x = x) : (P r) x = x :=
-  (transport Vec (v. (P r) v = v) (D x) x h (step_kept E P p l0 c r (opposite_before_itself Reals c c0) l x)) ;
+  (transport Vec (v. (P r) v = v) (D x) x h (step_kept E P p l0 c r (fneg_le_self Reals c c0) l x)) ;
 # a step inside the window stays as it is
 Schema step_in_window (r s : Real) (i : l0 <=_R r) (l : r <=_R s) (j : s <=_R c) (x : Vec) : D ((familyStep E P r s) x) = (familyStep E P r s) x :=
   proof
@@ -114,7 +113,7 @@ Schema clipped_step (r s : Real) (x : Vec) (h : D x = x) : (familyStep E Q r s) 
 Schema clipped_step_inside (r s : Real) (i : l0 <=_R r) (l : r <=_R s) (j : s <=_R c) (x : Vec) : (familyStep E Q r s) x = (familyStep E P r s) x :=
   (eq_map2 Vec Vec Vec (v. w. vsub E v w) ((Q s) x) ((P s) x) ((Q r) x) ((P r) x) ((snd (snd q)) s (fle_trans Reals l0 r s i l) j x) ((snd (snd q)) r i (fle_trans Reals r s c l j) x)) ;
 Schema clipped_window (x : Vec) : (familyStep E Q l0 c) x = D x :=
-  (clipped_step_inside E P p c c0 Q q l0 c (fle_refl Reals l0) (opposite_before_itself Reals c c0) (fle_refl Reals c) x) ;
+  (clipped_step_inside E P p c c0 Q q l0 c (fle_refl Reals l0) (fneg_le_self Reals c c0) (fle_refl Reals c) x) ;
 End ;
 End ;
 End ;
@@ -147,7 +146,7 @@ Schema clipped_value_exists (r : Real) (x : Vec) : (Exists (y : Vec) * Both (IsC
       (i. give 0 (both (Forall (l : r <_Reals l0) -> 0 = 0) (Both (Forall (l : c <_Reals r) -> 0 = x) (Forall (l : l0 <=_R r) (m : r <=_R c) -> 0 = (P r) x))
           (fn (l : r <_Reals l0) => refl 0)
           (both (Forall (l : c <_Reals r) -> 0 = x) (Forall (l : l0 <=_R r) (m : r <=_R c) -> 0 = (P r) x)
-            (fn (l : c <_Reals r) => false_elim (0 = x) (never_both Reals l0 r (fle_trans Reals l0 c r (opposite_before_itself Reals c c0) (fst l)) i))
+            (fn (l : c <_Reals r) => false_elim (0 = x) (never_both Reals l0 r (fle_trans Reals l0 c r (fneg_le_self Reals c c0) (fst l)) i))
             (fn (l : l0 <=_R r) (m : r <=_R c) => false_elim (0 = (P r) x) (never_both Reals l0 r l i))))
         (fn (z : Vec) (k : V z) => (fst k) i))
       (fle_or_lt Reals l0 r)

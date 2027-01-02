@@ -19,6 +19,7 @@ use "lie_trotter.obt";
 use "../functional_analysis/curve_integral_exists.obt";
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -72,7 +73,7 @@ Schema semigroup_near (h : Scalar) (h0 : 0 <= h) (e : Scalar) (x y : Vec E) (n :
     (near_through K E (P h) (lP h) 1 (fst (fzero_lt_one K)) (c h h0) e x y n)) ;
 Schema time_left (t s : Scalar) (h : s <= t) : 0 <= t - s := (fsub_nonneg K s t h) ;
 Schema time_left_below (t s : Scalar) (h : 0 <= s) : t - s <= t :=
-  (fle_eq K (t - s) (t - s) (t - 0) t (refl (t - s)) (calc t - 0 = t by algebra) (sub_falls K E t 0 s h)) ;
+  (fle_eq K (t - s) (t - s) (t - 0) t (refl (t - s)) (calc t - 0 = t by algebra) (fsub_le_sub_left K t 0 s h)) ;
 
 # s -> P(t - s) g(s) is continuous on [0, t], if g is
 Schema continuous_moved (g : Path K E) (t : Scalar) (k : CurveContinuous K E g 0 t) : CurveContinuous K E

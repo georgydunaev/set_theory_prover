@@ -18,6 +18,7 @@
 use "class_group.obt" ;
 use "real_estimates.obt" ;
 use "../analysis/approximate_solution.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (P : type) ;
 open normed_signs K ;
@@ -95,8 +96,6 @@ Schema values_norm_sum (a b : El) : N (gadd G a b) <= N a + N b :=
 Schema values_multiple_below (c : Scalar) (a : El) : N ((m c) a) <= |c| * N a :=
   ((snd (snd (n ((m c) a)))) (|c| * N a) (fmul_nonneg fabs_nonneg (fst (n a)))
     (fn (t : P) => (calc |v ((m c) a) t| = |c * v a t| by mults c a t = |c| * |v a t| by fabs_mul <= |c| * N a by fmul_le fabs_nonneg ((fst (snd (n a))) t)))) ;
-Schema size_times_inverse (c : Scalar) (c0 : c ≠ 0) : |c| * |inv c| = 1 :=
-  (calc |c| * |inv c| = |c * inv c| by sym fabs_mul = |1| by finv_right c0 = 1 by fabs_of_nonneg (fst (fzero_lt_one K))) ;
 Schema values_undone (c : Scalar) (c0 : c ≠ 0) (a : El) : Id El ((m (inv c)) ((m c) a)) a :=
   (eq_trans (eq_sym (values_product w))
     (eq_trans (eq_map (z. (m z) a) (finv_left c0)) (values_one w a))) ;
@@ -105,7 +104,7 @@ Schema values_multiple_above (c : Scalar) (a : El) : |c| * N a <= N ((m c) a) :=
     (e. (fle_eq (eq_sym (calc |c| * N a = 0 * N a by e = 0 by algebra)) refl (fst (n ((m c) a)))))
     (o. (fn (c0 : c ≠ 0) => fle_eq
         (eq_map (z. |c| * N z) (values_undone w n c0 a))
-        (calc |c| * (|inv c| * N ((m c) a)) = |c| * |inv c| * N ((m c) a) by algebra = 1 * N ((m c) a) by size_times_inverse w n c0 = N ((m c) a) by algebra)
+        (calc |c| * (|inv c| * N ((m c) a)) = |c| * |inv c| * N ((m c) a) by algebra = 1 * N ((m c) a) by fabs_mul_finv c0 = N ((m c) a) by algebra)
         (fmul_le (fabs_nonneg c) (values_multiple_below w n (inv c) ((m c) a))))
       (fn (e : c = 0) => (snd o) (eq_sym (eq_trans (eq_map (z. |z|) e) fabs_zero))))
     (fzero_or_pos (fabs_nonneg c))) ;

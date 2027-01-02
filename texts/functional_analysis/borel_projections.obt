@@ -17,6 +17,7 @@
 # [WHY] W is a predicate and not a function, so f comes from excluded middle and unique choice (indicator_exists).
 use "../common/natural_successor.obt";
 use "borel_calculus.obt";
+use "vector_steps.obt" ;
 
 # ---- sums with one term 1 ----
 
@@ -203,7 +204,7 @@ Schema constant_projection (b : Real) (f : RealFun) (hf : IsBoundedMeasurable E 
 Schema projection_of_nothing (Q : Op) (hQ : IsSpectralProjection em E sup P p uc v nc cc un ur M mi (fn (r : Real) => False) Q) (x : Vec) : Q x = 0 :=
   proof
     obtain (f : RealFun) where a by hQ
-    show Q x = 0 by eq_trans Vec (Q x) (complex 0_R \Scaling x) 0 (constant_projection em E sup P p uc v nc cc un ur M mi 0_R f (indicator_bounded em E sup cc un ur (fn (r : Real) => False) f (fst a) (fst (snd a))) (fn (r : Real) => nothing_indicated em E sup cc un ur f (fst a) r) Q (snd (snd a)) x) (nothing_of_it E x)
+    show Q x = 0 by eq_trans Vec (Q x) (complex 0_R \Scaling x) 0 (constant_projection em E sup P p uc v nc cc un ur M mi 0_R f (indicator_bounded em E sup cc un ur (fn (r : Real) => False) f (fst a) (fst (snd a))) (fn (r : Real) => nothing_indicated em E sup cc un ur f (fst a) r) Q (snd (snd a)) x) (real_zero_scales E x)
   qed ;
 # See the head of the file.
 Schema projection_of_all (Q : Op) (hQ : IsSpectralProjection em E sup P p uc v nc cc un ur M mi (fn (r : Real) => Not False) Q) (x : Vec) : Q x = x :=
@@ -244,7 +245,7 @@ Section (Q : (Pi (n : Nat) -> Op)) (q : (Forall (n : Nat) -> IsBorelFunctionOf e
 Schema partial_sum_operator (n : Nat) : IsBorelFunctionOf em E sup P p uc v nc cc un ur M mi (G n) (fn (x : Vec) => projectionSum em E sup P p uc v nc cc un ur M mi Q n x) :=
   (nat_rec (n. IsBorelFunctionOf em E sup P p uc v nc cc un ur M mi (G n) (fn (x : Vec) => projectionSum em E sup P p uc v nc cc un ur M mi Q n x))
     (borel_operator_same em E sup P p uc v nc cc un ur M mi (fn (r : Real) => 0_R) (fn (r : Real) => 0_R) 1_R 1_R (partial_sum_measurable em E sup P p uc v nc cc un ur M mi W d F i h zero) (partial_sum_measurable em E sup P p uc v nc cc un ur M mi W d F i h zero) (fn (r : Real) => refl 0_R) (fn (x : Vec) => complex 0_R \Scaling x) (fn (x : Vec) => 0)
-      (continuous_borel_operator em E sup P p uc v nc cc un ur M mi (fn (r : Real) => 0_R) (bounded_continuous_constant E 0_R) (fn (x : Vec) => complex 0_R \Scaling x) (fn (c : Real) => function_of_constant E P c p 0_R)) (fn (x : Vec) => nothing_of_it E x))
+      (continuous_borel_operator em E sup P p uc v nc cc un ur M mi (fn (r : Real) => 0_R) (bounded_continuous_constant E 0_R) (fn (x : Vec) => complex 0_R \Scaling x) (fn (c : Real) => function_of_constant E P c p 0_R)) (fn (x : Vec) => real_zero_scales E x))
     (n. k. borel_operator_sum em E sup P p uc v nc cc un ur M mi (G n) (F n) 1_R 1_R (partial_sum_measurable em E sup P p uc v nc cc un ur M mi W d F i h n) (indicator_bounded em E sup cc un ur (W n) (F n) (i n) (h n)) (fn (x : Vec) => projectionSum em E sup P p uc v nc cc un ur M mi Q n x) (Q n) k (q n)) n) ;
 Schema sums_converge (S : Op) (hS : IsBorelFunctionOf em E sup P p uc v nc cc un ur M mi f S) (x : Vec) (e : Real) (e0 : pos E e) : Eventually (n. dsq E (projectionSum em E sup P p uc v nc cc un ur M mi Q n x) (S x) <=_R e) :=
   (borel_operators_converge em E sup P p uc v nc cc un ur M mi G f 1_R (fn (n : Nat) => partial_sum_measurable em E sup P p uc v nc cc un ur M mi W d F i h n) (fn (r : Real) => partial_sums_tend em E sup P p uc v nc cc un ur M mi W d F i h f j r) (fn (n : Nat) => (fn (x : Vec) => projectionSum em E sup P p uc v nc cc un ur M mi Q n x)) (fn (n : Nat) => partial_sum_operator em E sup P p uc v nc cc un ur M mi W d F i h f j Q q n) S hS x e e0) ;

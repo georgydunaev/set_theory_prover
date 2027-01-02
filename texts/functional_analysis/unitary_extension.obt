@@ -15,13 +15,12 @@
 # [WHY] W is a relation and not a map, because an L^2 function has many representatives: the map in the notes goes from functions to vectors.
 use "friedrichs_form.obt";
 use "adjoint_between_spaces.obt";
+use "../common/number_steps.obt" ;
+use "vector_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
 Schema two_halves_added (a e : Scalar) : a + half * e + half * e = a + e := (eq_trans Scalar (a + half * e + half * e) (a + (half * e + half * e)) (a + e) (calc a + half * e + half * e = a + (half * e + half * e) by algebra) (eq_map Scalar Scalar (z. a + z) (half * e + half * e) e (fhalf_sum K e))) ;
-Schema positive_below_two (a b : Scalar) (a0 : 0 < a) (b0 : 0 < b) : (Exists (d : Scalar) * Both (0 < d) (Both (d <= a) (d <= b))) :=
-  (or_elim (a <= b) (b <= a) (Exists (d : Scalar) * Both (0 < d) (Both (d <= a) (d <= b))) (h. exists_intro (d. Both (0 < d) (Both (d <= a) (d <= b))) a (both (0 < a) (Both (a <= a) (a <= b)) a0 (both (a <= a) (a <= b) (fle_refl K a) h)))
-    (h. exists_intro (d. Both (0 < d) (Both (d <= a) (d <= b))) b (both (0 < b) (Both (b <= a) (b <= b)) b0 (both (b <= a) (b <= b) h (fle_refl K b)))) (fle_total K a b)) ;
 End ;
 
 Section (H : AbelianGroup) ;
@@ -44,9 +43,6 @@ Schema length_above_near (x : Vec) (e : Real) (p : pos E e) : (Exists (d : Real)
       (eq_trans Real (sqabs (inner y y -_C inner x x)) (sqabs (gneg C (inner y y -_C inner x x))) (sqabs (inner x x -_C inner y y)) (eq_sym Real (sqabs (gneg C (inner y y -_C inner x x))) (sqabs (inner y y -_C inner x x)) (square_abs_neg E (inner y y -_C inner x x)))
         (eq_map Complex Real (z. sqabs z) (gneg C (inner y y -_C inner x x)) (inner x x -_C inner y y) (group_neg_sub C (inner y y) (inner x x)))) (refl (e *_R e)) ((snd s) y y h h)))))
     (inner_product_continuous E x x (e *_R e) (fmul_pos Reals e e p p))) ;
-# products do not change by the factor 1
-Schema product_times_one (x z : Vec) : complex 1_R *_C inner x z =_C inner x z :=
-  (eq_trans Complex (complex 1_R *_C inner x z) (inner x (complex 1_R \Scaling z)) (inner x z) (eq_sym Complex (inner x (complex 1_R \Scaling z)) (complex 1_R *_C inner x z) (ip_scale_right E (complex 1_R) x z)) (eq_map Vec Complex (t. inner x t) (complex 1_R \Scaling z) z (scale_one E z))) ;
 Schema difference_times (a b e : Complex) (h : e *_C a =_C a) (k : e *_C b =_C b) : e *_C (a -_C b) =_C a -_C b :=
   (eq_trans Complex (e *_C (a -_C b)) (e *_C a -_C e *_C b) (a -_C b) (numbers_difference_scaled (cf_ring (field_of E)) a b e) (eq_map2 Complex Complex Complex (s. t. s -_C t) (e *_C a) a (e *_C b) b h k)) ;
 Schema product_with_nothing_left (x z : Vec) (o : sqnorm x =_R 0_R) : inner x z =_C 0_C := (eq_trans Complex (inner x z) (inner 0 z) 0_C (eq_map Vec Complex (t. inner t z) x 0 (square_definite E x o)) (group_hom_zero (vectors E) C (t. inner t z) (t. w. ip_add_left E t w z))) ;
@@ -80,7 +76,7 @@ Schema products_from_lengths (x z : Vec) (y w : VecF) (lx : sqnorm x =_R lengthF
       (eq_map2 Real Real Real (s. t. s +_R t) (sqnorm x) (lengthF y) (sqnorm (c \Scaling z)) (lengthF (timesF c w)) lx (lz c)))
     show inner x z =_C innerF y w by or_elim (sqnorm x =_R 0_R) (Not (sqnorm x =_R 0_R)) (inner x z =_C innerF y w)
       (o. eq_trans Complex (inner x z) 0_C (innerF y w) (product_with_nothing_left E x z o) (eq_sym Complex (innerF y w) 0_C (product_with_nothing_left Other y w (eq_trans Real (lengthF y) (sqnorm x) 0_R (eq_sym Real (sqnorm x) (lengthF y) lx) o))))
-      (n. group_sub_zero C (inner x z) (innerF y w) (scalar_zero E (inner x z -_C innerF y w) x q (difference_times E (inner x z) (innerF y w) (complex 1_R) (product_times_one E x z) (product_times_one Other y w)) n)) (em (sqnorm x =_R 0_R))
+      (n. group_sub_zero C (inner x z) (innerF y w) (scalar_zero E (inner x z -_C innerF y w) x q (difference_times E (inner x z) (innerF y w) (complex 1_R) (ctimes_one_ip E x z) (ctimes_one_ip Other y w)) n)) (em (sqnorm x =_R 0_R))
   qed ;
 End ;
 
@@ -144,7 +140,7 @@ Schema extends_length_below (x : Vec) (y : VecF) (a : G x y) : sqnorm x <=_R len
       have r0 : pos E r by fhalf_of_pos Reals e e0
       obtain (d : Real) where hd by square_continuous E x r r0
       obtain (d' : Real) where hd' by length_above_near Other y r r0
-      obtain (t : Real) where ht by positive_below_two Reals d d' (fst hd) (fst hd')
+      obtain (t : Real) where ht by fsmaller_of_two Reals d d' (fst hd) (fst hd')
       obtain (v : Vec) where h' by a t (fst ht)
       obtain (u : VecF) where h by h'
       have k : sqnorm x <=_R sqnorm v +_R r by (snd hd) v (fle_trans Reals (dsq E v x) t d (fst (snd h)) (fst (snd ht)))

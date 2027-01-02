@@ -20,6 +20,7 @@ use "nets_of_numbers.obt" ;
 use "curve_integral.obt" ;
 use "seminorm_from_bounds.obt" ;
 use "real_estimates.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -46,7 +47,7 @@ Schema slope_from_three (P Q s' s d : Scalar) (d0 : 0 <= d) (e : Scalar) (e0 : 0
   (h2 : |Q - d * s| <= d * (half * (half * e))) (h3 : |s - s'| <= half * (half * e)) : |P - d * s'| <= d * e :=
   (calc |P - d * s'| <= |P - Q| + |Q - d * s'| by distance_between K P Q (d * s') <= |P - Q| + (|Q - d * s| + |d * s - d * s'|) by fle_add_both K (|P - Q|)
     (|P - Q|) (|Q - d * s'|) (|Q - d * s| + |d * s - d * s'|) (fle_refl K (|P - Q|)) (distance_between K Q (d * s) (d * s'))
-    = |Q - P| + (|Q - d * s| + |d * s - d * s'|) by distance_flipped K P Q at |P - Q| = |Q - P| + (|Q - d * s| + |d * (s - s')|) by algebra
+    = |Q - P| + (|Q - d * s| + |d * s - d * s'|) by fabs_sub_comm K P Q at |P - Q| = |Q - P| + (|Q - d * s| + |d * (s - s')|) by algebra
     = |Q - P| + (|Q - d * s| + |d| * |s - s'|) by fabs_mul K d (s - s') = |Q - P| + (|Q - d * s| + d * |s - s'|) by fabs_of_nonneg K d d0
     <= d * (half * (half * e)) + (d * (half * (half * e)) + d * (half * (half * e))) by fle_add_both K (|Q - P|) (d * (half * (half * e)))
       (|Q - d * s| + d * |s - s'|) (d * (half * (half * e)) + d * (half * (half * e))) h1

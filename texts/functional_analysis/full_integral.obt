@@ -11,6 +11,7 @@
 # [WHY] The definition speaks of all large intervals. So sums and shifts only need a larger N, and no integral has to be extended by 0.
 use "curve_integral_exists.obt" ;
 use "continuous_curve.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (E : NormedSpace K) ;
 open normed_signs K ;
@@ -22,12 +23,10 @@ Schema full_intro (u : Path K E) (v : Vec E) (N : Scalar) (N0 : 0 <= N) (h : (Fo
   : IsFullIntegral K E u v :=
   (exists_intro (N. Both (0 <= N) (Forall (a b : Scalar) (l : a <= -N) (k : N <= b) -> IsCurveIntegral K E u a b v)) N
     (both (0 <= N) (Forall (a b : Scalar) (l : a <= -N) (k : N <= b) -> IsCurveIntegral K E u a b v) N0 h)) ;
-Schema ends_ordered (N : Scalar) (N0 : 0 <= N) : -N <= N := (fle_trans K (-N) 0 N (fneg_nonpos K N N0) N0) ;
 Schema wide_left (a M N : Scalar) (l : a <= -M) (k : N <= M) : a <= -N := (fle_trans K a (-M) (-N) l (fle_neg K N M k)) ;
 Schema beyond_right (N t : Scalar) (l : N <= t) : N <= |t| := (fle_trans K N t (|t|) l (fle_abs K t)) ;
 Schema beyond_left (N t : Scalar) (l : t <= -N) : N <= |t| :=
   (fle_trans K N (-t) (|t|) (transport Scalar (z. z <= -t) (-(-N)) N (calc -(-N) = N by algebra) (fle_neg K t (-N) l)) (fle_max_right K t (-t))) ;
-Schema step_shifted (p q r : Scalar) : q - r - (p - r) = q - p := (calc q - r - (p - r) = q - p by algebra) ;
 Schema interval_shift_low (a p r : Scalar) (l : a + r <= p) : a <= p - r :=
   (transport Scalar (z. z <= p - r) (a + r - r) a (calc a + r - r = a by algebra) (fle_add K (a + r) p (-r) l)) ;
 Schema interval_shift_high (b q r : Scalar) (l : q <= b + r) : q - r <= b :=
@@ -38,11 +37,11 @@ Schema primitive_moved_by (u F : Path K E) (a b a' b' r : Scalar) (l : a + r <= 
     exists_elim (d. i. exists_intro (d. Both (0 < d) (SlopeNear K E (fn (t : Scalar) => F (t - r)) a' b' (u (x - r)) e x d)) d
       (both (0 < d) (SlopeNear K E (fn (t : Scalar) => F (t - r)) a' b' (u (x - r)) e x d) (fst i)
         (fn (p q : Scalar) (ap : a' <= p) (pq : p <= q) (qb : q <= b') (j : |p - x| < d) (j' : |q - x| < d) =>
-          transport Scalar (z. IsNear K E (z * e) (F (q - r) -_E F (p - r)) (z \Scaling_E (u (x - r)))) (q - r - (p - r)) (q - p) (step_shifted K E p q r)
+          transport Scalar (z. IsNear K E (z * e) (F (q - r) -_E F (p - r)) (z \Scaling_E (u (x - r)))) (q - r - (p - r)) (q - p) (ring_sub_shift K p q r)
             ((snd i) (p - r) (q - r) (interval_shift_low K E a p r (fle_trans K (a + r) a' p l ap)) (fle_add K p q (-r) pq)
               (interval_shift_high K E b q r (fle_trans K q b' (b + r) qb m))
-              (transport Scalar (z. |z| < d) (p - x) (p - r - (x - r)) (eq_sym Scalar (p - r - (x - r)) (p - x) (step_shifted K E x p r)) j)
-              (transport Scalar (z. |z| < d) (q - x) (q - r - (x - r)) (eq_sym Scalar (q - r - (x - r)) (q - x) (step_shifted K E x q r)) j')))))
+              (transport Scalar (z. |z| < d) (p - x) (p - r - (x - r)) (eq_sym Scalar (p - r - (x - r)) (p - x) (ring_sub_shift K x p r)) j)
+              (transport Scalar (z. |z| < d) (q - x) (q - r - (x - r)) (eq_sym Scalar (q - r - (x - r)) (q - x) (ring_sub_shift K x q r)) j')))))
     (h (x - r) (interval_shift_low K E a x r (fle_trans K (a + r) a' x l ax)) (interval_shift_high K E b x r (fle_trans K x b' (b + r) xb m)) e e0)) ;
 End ;
 
@@ -62,10 +61,10 @@ Schema trimmed_ends (u F : Path K E) (a b N : Scalar) (N0 : 0 <= N) (l : a <= -N
   : F b -_E F a =_E F N -_E F (-N) :=
   (eq_trans (Vec E) (F b -_E F a) (F N -_E F a) (F N -_E F (-N))
     (eq_map (Vec E) (Vec E) (v. v -_E F a) (F b) (F N) (flat_part em K complete E u F N b k
-      (primitive_within K E u F a b N b (fle_trans K a (-N) N l (ends_ordered K E N N0)) (fle_refl K b) h)
+      (primitive_within K E u F a b N b (fle_trans K a (-N) N l (fneg_le_self K N N0)) (fle_refl K b) h)
       (fn (r : Scalar) (ar : N <= r) (rb : r <= b) => z r (beyond_right K E N r ar))))
     (eq_map (Vec E) (Vec E) (v. F N -_E v) (F a) (F (-N)) (eq_sym (Vec E) (F (-N)) (F a)
-      (flat_part em K complete E u F a (-N) l (primitive_within K E u F a b a (-N) (fle_refl K a) (fle_trans K (-N) N b (ends_ordered K E N N0) k) h)
+      (flat_part em K complete E u F a (-N) l (primitive_within K E u F a b a (-N) (fle_refl K a) (fle_trans K (-N) N b (fneg_le_self K N N0) k) h)
       (fn (r : Scalar) (ar : a <= r) (rb : r <= -N) => z r (beyond_left K E N r rb)))))) ;
 Schema full_exists (B : IsBanach K E) (cc : CountableChoice (Path K E)) (uc : UniqueChoice Scalar (Vec E)) (u : Path K E)
   (c : (Forall (a b : Scalar) -> CurveContinuous K E u a b))
@@ -73,17 +72,17 @@ Schema full_exists (B : IsBanach K E) (cc : CountableChoice (Path K E)) (uc : Un
   (exists_elim (v. i. exists_intro (v. IsFullIntegral K E u v) v (full_intro K E u v N N0 (fn (a b : Scalar) (l : a <= -N) (k : N <= b) =>
       exists_elim (F. f. exists_intro (F. Both (IsCurvePrimitive K E u F a b) (v =_E F b -_E F a)) F (both (IsCurvePrimitive K E u F a b) (v =_E F b -_E F a) f
           (eq_trans (Vec E) v (F N -_E F (-N)) (F b -_E F a)
-            (curve_integral_unique em K E complete u u (-N) N (ends_ordered K E N N0) v (F N -_E F (-N)) i
+            (curve_integral_unique em K E complete u u (-N) N (fneg_le_self K N N0) v (F N -_E F (-N)) i
               (exists_intro (F'. Both (IsCurvePrimitive K E u F' (-N) N) (F N -_E F (-N) =_E F' N -_E F' (-N))) F
                 (both (IsCurvePrimitive K E u F (-N) N) (F N -_E F (-N) =_E F N -_E F (-N)) (primitive_within K E u F a b (-N) N l k f)
                   (refl (F N -_E F (-N)))))
               (fn (r : Scalar) (ar : -N <= r) (rb : r <= N) => refl (u r)))
             (eq_sym (Vec E) (F b -_E F a) (F N -_E F (-N)) (trimmed_ends em K complete E u F a b N N0 l k f z)))))
-        (curve_primitive_exists em K E complete B cc uc u a b (fle_trans K a (-N) b l (fle_trans K (-N) N b (ends_ordered K E N N0) k)) (c a b)))))
-    (curve_integral_exists em K E complete B cc uc u (-N) N (ends_ordered K E N N0) (c (-N) N))) ;
+        (curve_primitive_exists em K E complete B cc uc u a b (fle_trans K a (-N) b l (fle_trans K (-N) N b (fneg_le_self K N N0) k)) (c a b)))))
+    (curve_integral_exists em K E complete B cc uc u (-N) N (fneg_le_self K N N0) (c (-N) N))) ;
 Schema full_unique (u : Path K E) (v w : Vec E) (h : IsFullIntegral K E u v) (k : IsFullIntegral K E u w) : v =_E w :=
   (exists_elim (N. n. exists_elim (M. m. curve_integral_unique em K E complete u u (-(max N M)) (max N M)
-      (ends_ordered K E (max N M) (fle_trans K 0 N (max N M) (fst n) (fle_max_left K N M))) v w
+      (fneg_le_self K (max N M) (fle_trans K 0 N (max N M) (fst n) (fle_max_left K N M))) v w
       ((snd n) (-(max N M)) (max N M) (fle_neg K N (max N M) (fle_max_left K N M)) (fle_max_left K N M))
       ((snd m) (-(max N M)) (max N M) (fle_neg K M (max N M) (fle_max_right K N M)) (fle_max_right K N M))
       (fn (r : Scalar) (ar : -(max N M) <= r) (rb : r <= max N M) => refl (u r))) k) h) ;
@@ -137,7 +136,7 @@ Schema full_bound (u : Path K E) (v : Vec E) (N k : Scalar) (N0 : 0 <= N) (z : Z
       (eq_sym (Vec E) v (F N -_E F (-N)) (eq_trans (Vec E) v (F (max N M) -_E F (-(max N M))) (F N -_E F (-N)) (snd f)
         (trimmed_ends em K complete E u F (-(max N M)) (max N M) N N0 (fle_neg K N (max N M) (fle_max_left K N M)) (fle_max_left K N M) (fst f) z)))
       (transport Scalar (y. |F N -_E F (-N)|_E <= y) ((N - (-N)) * k) ((N + N) * k) (doubled_length em K complete E N k)
-        (flat_bound em K E complete u F k (-N) N (ends_ordered K E N N0) (primitive_within K E u F (-(max N M)) (max N M) (-N) N
+        (flat_bound em K E complete u F k (-N) N (fneg_le_self K N N0) (primitive_within K E u F (-(max N M)) (max N M) (-N) N
           (fle_neg K N (max N M) (fle_max_left K N M)) (fle_max_left K N M) (fst f)) (fn (r : Scalar) (ar : -N <= r) (rb : r <= N) => b r))))
     ((snd m) (-(max N M)) (max N M) (fle_neg K M (max N M) (fle_max_right K N M)) (fle_max_right K N M))) h) ;
 End ;

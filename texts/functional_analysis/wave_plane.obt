@@ -9,6 +9,8 @@
 #
 # [WHY] It is the example of Nelson (plane_example.obt) with x added to the second operator, so that the operators no longer commute, but fulfil the relation of position and momentum.
 use "copy_class.obt" ;
+use "../common/number_steps.obt" ;
+use "vector_steps.obt" ;
 
 Section (K : OrderedField) (E : NormedSpace K) ;
 open normed_signs K ;
@@ -36,13 +38,13 @@ let Ex v := (ExchangesNear E n nq W G v) ;
 Schema product_exchanged_above (d : Real) (d0 : pos E d) (z : (Forall (y : Real) (l : y <=_R d) -> w y =_R 0_R)) : Ex (Phi pr) :=
   (exchanges_from E n nq W gW G r (Phi pr) d d0 (fn (t : Real) (t0 : 0_R <=_R t) (k : t <=_R d) => exchanged_above E n nq W gW G r Phi Ar m H mW q pr
     (good_product_tame Reals a w g g') t
-    (fn (x y : Real) (l : y <=_R 0_R) => multiple_of_zero_value Reals (a x) (w y) (z y (fle_trans Reals y 0_R d l (fst d0))))
-    (fn (x y : Real) (l : y <=_R 0_R) => multiple_of_zero_value Reals (a x) (w (y +_R t)) (z (y +_R t) (step_stays_below Reals N y t d l k))))) ;
+    (fn (x y : Real) (l : y <=_R 0_R) => ring_zero_factor_right Reals (a x) (w y) (z y (fle_trans Reals y 0_R d l (fst d0))))
+    (fn (x y : Real) (l : y <=_R 0_R) => ring_zero_factor_right Reals (a x) (w (y +_R t)) (z (y +_R t) (step_stays_below Reals N y t d l k))))) ;
 Schema product_exchanged_below (z : (Forall (y : Real) (l : 0_R <=_R y) -> w y =_R 0_R)) : Ex (Phi pr) :=
   (exchanges_from E n nq W gW G r (Phi pr) 1_R (fzero_lt_one Reals) (fn (t : Real) (t0 : 0_R <=_R t)
     (k : t <=_R 1_R) => exchanged_below E n nq W gW G r Phi Ar m H mW q pr (good_product_tame Reals a w g g') t
-    (fn (x y : Real) (l : 0_R <=_R y) => multiple_of_zero_value Reals (a x) (w y) (z y l))
-    (fn (x y : Real) (l : 0_R <=_R y) => multiple_of_zero_value Reals (a x) (w (y +_R t)) (z (y +_R t) (fadd_nonneg Reals y t l t0))))) ;
+    (fn (x y : Real) (l : 0_R <=_R y) => ring_zero_factor_right Reals (a x) (w y) (z y l))
+    (fn (x y : Real) (l : 0_R <=_R y) => ring_zero_factor_right Reals (a x) (w (y +_R t)) (z (y +_R t) (fadd_nonneg Reals y t l t0))))) ;
 Section (F : (Pi (x : el (Rx E)) -> el (Rx E))) (h : IsHump (cf_reals (field_of E)) F) (em : ExcludedMiddle) (complete : SupremumLaw (cf_reals (field_of E)))
   (b : Averages (cf_reals (field_of E)) F F) (Co Si : (Pi (x : el (Rx E)) -> el (Rx E))) (cs : IsCosineSine (cf_reals (field_of E)) Co Si) ;
 Schema side_product_exchanged (k : (sideClass em Reals complete F h b Co Si cs) w) : Ex (Phi pr) :=
@@ -187,7 +189,7 @@ let J := (fn (v : Vec) => i \Scaling v) ;
 Schema waves_outside (s : Real) (x : Vec) : (Vz s) x = (M s) (((reflectedGroup E n nq W G) s) x) :=
   (eq_sym Vec ((M s) (G ((W s) (G x)))) (G ((M s) ((W s) (G x)))) (cG s ((W s) (G x)))) ;
 Schema imaginary_squared (x : Vec) : J (J x) = - x := (eq_trans Vec (i \Scaling (i \Scaling x)) (complex (-_R 1_R) \Scaling x) (- x) (imaginary_twice E i u x)
-  (opposite_multiple_value E x)) ;
+  (scale_minus_one E x)) ;
 # See the head of the file.
 Schema wave_example_no_weyl (qm : (Forall (f : PlaneMap) (t : Tame f) (z : (Forall (x y : Real) (l : 0_R <=_R x) -> f x y =_R 0_R)) -> H (Phi f) = - Phi f))
   (nz : (Forall (f : PlaneMap) (t : Tame f) (e : Phi f = 0) (x y : Real) -> f x y =_R 0_R)) (w : HasWeylRelation Reals N J Co Si U M) : Not

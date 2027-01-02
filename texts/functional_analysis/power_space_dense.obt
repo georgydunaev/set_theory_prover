@@ -12,6 +12,7 @@ use "power_simple_dense.obt" ;
 use "listed_functions_dense.obt" ;
 use "functional_on_pairs.obt" ;
 use "square_space_dense.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (X : (Pi (t : rel (ring K)) -> rel (ring K))) (ex : IsRealExponential K X)
   (pw : (Pi (x a : rel (ring K)) -> rel (ring K))) (p : IsPowerFunction K X pw) (a b : rel (ring K)) (a0 : flt K (rzero (ring K)) a) (b0 : flt K (rzero (ring K)) b) (e1 : Id (rel (ring K)) (radd (ring K) a b) (rone (ring K)))
@@ -51,7 +52,7 @@ Schema bump_has_power (u : NumFun K (Vec F)) (bu : IsBump K F u) : In u :=
   (exists_elim (B. h. bounded_has_power em complete ex p a0 b0 e1 P0 Q0 pa qb w cc (bump_products F) all (fn (c : Scalar) => bump_constant_measurable em complete w cc (all Nat) (all (Vec F))) (exists_intro (J u) (integral_is_simple em complete w bu)) (snd h)) (bump_bounded bu)) ;
 Schema bump_near_in_power (u v : NumFun K (Vec F)) (bu : IsBump K F u) (bv : IsBump K F v) (B d e : Scalar) (B0 : 0 <= B) (hu : (Forall (x : Vec F) -> |u x| <= B)) (hv : (Forall (x : Vec F) -> |v x| <= B))
     (n : MeanNear K (Vec F) Bump J u v d) (l : pw (B + B) (P * b) * d <= e) : Close u v e :=
-  (power_near_from_mean em complete ex p a0 b0 e1 P0 Q0 pa qb w cc (bump_products F) all (fn (c : Scalar) => bump_constant_measurable em complete w cc (all Nat) (all (Vec F))) (has_power_gap em complete ex p a0 b0 e1 P0 Q0 pa qb w cc (bump_products F) all (fn (c : Scalar) => bump_constant_measurable em complete w cc (all Nat) (all (Vec F))) (bump_has_power em complete ex p a0 b0 e1 P0 Q0 pa qb w cc all bu) (bump_has_power em complete ex p a0 b0 e1 P0 Q0 pa qb w cc all bv)) (fadd_nonneg B0 B0) (fn (x : Vec F) => fle_trans gap_of_sizes (fle_add_both (hu x) (hv x))) n l) ;
+  (power_near_from_mean em complete ex p a0 b0 e1 P0 Q0 pa qb w cc (bump_products F) all (fn (c : Scalar) => bump_constant_measurable em complete w cc (all Nat) (all (Vec F))) (has_power_gap em complete ex p a0 b0 e1 P0 Q0 pa qb w cc (bump_products F) all (fn (c : Scalar) => bump_constant_measurable em complete w cc (all Nat) (all (Vec F))) (bump_has_power em complete ex p a0 b0 e1 P0 Q0 pa qb w cc all bu) (bump_has_power em complete ex p a0 b0 e1 P0 Q0 pa qb w cc all bv)) (fadd_nonneg B0 B0) (fn (x : Vec F) => fle_trans fabs_sub_le (fle_add_both (hu x) (hv x))) n l) ;
 Schema bump_near_function (f : NumFun K (Vec F)) (h : In f) (e : Scalar) (e0 : 0 < e) : (Exists (u : NumFun K (Vec F)) * Both (Both (Bump u) (In u)) (Close f u e)) :=
   (simple_near_in_power em complete ex p a0 b0 e1 P0 Q0 pa qb w cc (bump_products F) all (fn (c : Scalar) => bump_constant_measurable em complete w cc (all Nat) (all (Vec F))) (plateaus_cut em complete J) (fn (n : Nat) (x : Vec F) => plateau_le_one (psum K (fn (i : Nat) => 1) n) x) h e0) ;
 Section (M : NormedSpace K) (R : (Pi (f : NumFun K (el (vecs F))) (x : el (vecs M)) -> prop)) (m : IsPowerSpace K pw (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => IsBump K F f) J P M R) (bs : (Pi (j : Nat) -> el (vecs F))) ;

@@ -12,6 +12,8 @@
 use "group_calculus.obt" ;
 use "weyl_law.obt" ;
 use "unitary_extension.obt" ;
+use "../common/number_steps.obt" ;
+use "vector_steps.obt" ;
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
@@ -47,39 +49,28 @@ End ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
-Schema times_minus_one (s : Scalar) : s * (-1) = -s := (calc s * (-1) = -s by algebra) ;
 End ;
 
 Section (E : InnerProductSpace) (i : (el (additive (cf_ring (field_of E))))) (u : IsImaginaryNumber E i) ;
 open inner_signs E ;
 Schema rearranged_parts (a b c d : Vec) : (a + b) + (c + d) = (a + d) + (c + b) := (calc (a + b) + (c + d) = (a + d) + (c + b) by algebra) ;
-Schema undo_imaginary (y : Vec) : conj i \Scaling (i \Scaling y) = y :=
-  (calc conj i \Scaling (i \Scaling y) = (conj i *_C i) \Scaling y by scale_product = complex 1_R \Scaling y by snd u in Complex = y by scale_one) ;
-Schema scale_swap (a b : Complex) (x : Vec) : a \Scaling (b \Scaling x) = b \Scaling (a \Scaling x) :=
-  (calc a \Scaling (b \Scaling x) = (a *_C b) \Scaling x by scale_product = (b *_C a) \Scaling x by rmul_comm
-    (cf_ring (field_of E)) a b in Complex = b \Scaling (a \Scaling x) by sym scale_product) ;
-Schema minus_one_scaled (x : Vec) : complex (-_R 1_R) \Scaling x = - x :=
-  (calc complex (-_R 1_R) \Scaling x = - (complex 1_R \Scaling x) by scale_real_neg = - x by scale_one) ;
-Schema scale_of_minus (a : Complex) (x : Vec) : a \Scaling (- x) = - (a \Scaling x) :=
-  (calc a \Scaling (- x) = a \Scaling (complex (-_R 1_R) \Scaling x) by sym minus_one_scaled u = complex (-_R 1_R) \Scaling (a \Scaling x) by scale_swap u = -
-    (a \Scaling x) by minus_one_scaled u) ;
 Schema imaginary_is_injective (a b : Vec) (e : i \Scaling a = i \Scaling b) : a = b :=
-  (eq_trans (eq_sym (undo_imaginary u))
-    (eq_trans (eq_map (z. conj i \Scaling z) e) (undo_imaginary u b))) ;
+  (eq_trans (eq_sym (imaginary_forth_back u))
+    (eq_trans (eq_map (z. conj i \Scaling z) e) (imaginary_forth_back u b))) ;
 # (k + s i) (p + i q) = (k p - s q) + i (s p + k q)
 Schema turned_vector (k s : Real) (p q : Vec) : complex k \Scaling (p + i \Scaling q) + complex s \Scaling (i \Scaling (p + i \Scaling q)) =
   (complex k \Scaling p + complex (-_R s) \Scaling q) + i \Scaling (complex s \Scaling p + complex k \Scaling q) :=
   proof
     have e1 : complex k \Scaling (p + i \Scaling q) = complex k \Scaling p + i \Scaling (complex k \Scaling q) by eq_trans
-      scale_sum_of_vectors (eq_map (z. complex k \Scaling p + z) (scale_swap u (complex k) i q))
+      scale_sum_of_vectors (eq_map (z. complex k \Scaling p + z) (multiples_swapped (complex k) i q))
     have e2 : complex s \Scaling (i \Scaling (i \Scaling q)) = complex (-_R s) \Scaling q by eq_trans
       (eq_map (z. complex s \Scaling z) (imaginary_twice u q))
-      (eq_trans real_multiples_combine (eq_map Real Vec (z. complex z \Scaling q) (s *_R (-_R 1_R)) (-_R s) (times_minus_one Reals s)))
+      (eq_trans real_scales_combine (eq_map Real Vec (z. complex z \Scaling q) (s *_R (-_R 1_R)) (-_R s) (ring_mul_minus_one Reals s)))
     have e3 : complex s \Scaling (i \Scaling (p + i \Scaling q)) = i \Scaling (complex s \Scaling p) + complex (-_R s) \Scaling q by eq_trans
       (eq_map (z. complex s \Scaling z) (scale_sum_of_vectors i p (i \Scaling q)))
       (eq_trans
         scale_sum_of_vectors
-        (eq_map2 (a. b. a + b) (scale_swap u (complex s) i p) e2))
+        (eq_map2 (a. b. a + b) (multiples_swapped (complex s) i p) e2))
     show complex k \Scaling (p + i \Scaling q) + complex s \Scaling (i \Scaling (p + i \Scaling q)) =
       (complex k \Scaling p + complex (-_R s) \Scaling q) + i \Scaling (complex s \Scaling p + complex k \Scaling q) by
       eq_trans
@@ -216,11 +207,11 @@ Schema wave_backwards (s : Real) (x : Vec) : (V (-_R s)) x = (Phi (co s)) x - i 
     have e2 : (Phi (si (-_R s))) x = - ((Phi (si s)) x) by eq_trans
       (assignment_same (fst c) (sine_wave_borel em hs u uc un ur cc uf ug cs (-_R s)) (fn (r : Real) => sine_of_opposite cs s r))
       (eq_trans ((snd (fst (fst (fst (fst c))))) (si s) 1_R (-_R 1_R) (sine_wave_borel em hs u uc un ur cc uf ug cs) x)
-        (minus_one_scaled u ((Phi (si s)) x)))
+        (scale_minus_one ((Phi (si s)) x)))
     show (V (-_R s)) x = (Phi (co s)) x - i \Scaling ((Phi (si s)) x) by eq_trans ((snd c) (-_R s) x)
       (eq_map2 (a. b. a + b) e1
         (eq_trans (eq_map (z. i \Scaling z) e2)
-          (scale_of_minus u i ((Phi (si s)) x))))
+          (scale_neg_vector i ((Phi (si s)) x))))
   qed ;
 End ;
 Section (Phi Psi : Assign) (c : IsGroupCalculus E i Co Si Phi V) (d : IsGroupCalculus E i Co Si Psi V) ;

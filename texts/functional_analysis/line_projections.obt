@@ -12,6 +12,7 @@
 use "line_measure.obt";
 use "plane_projections.obt";
 use "half_line_projections.obt";
+use "vector_steps.obt" ;
 
 Section (em : ExcludedMiddle) (E : InnerProductSpace) (sup : SupremumLaw (cf_reals (field_of E))) (cc : CountableChoice (Pi (n : Nat) -> (Pi (r : (el (Rx E))) -> (el (Rx E))))) (un : UniqueChoice Nat (el (Rx E))) (ur : UniqueChoice (el (Rx E)) (el (Rx E))) ;
 open inner_signs E ;
@@ -75,7 +76,7 @@ Schema line_set_projection_of_complement (W : RealSet) (Q : Op) (q : (Pr W) Q) :
         let v := (fn (r : Real) => (-_R 1_R) *_R h r)
         have hu : IsBoundedBorel E u 1_R by both (IsBorelFunction E u) (Forall (r : Real) -> fabs Reals (u r) <=_R 1_R) (continuous_is_borel E u (bounded_continuous_constant E 1_R)) (fn (r : Real) => size_of_one_or_nothing em Reals (fn (n : Nat) => 0_R) 1_R (or_right (1_R =_R 0_R) (1_R =_R 1_R) (refl 1_R)))
         have hv : IsBoundedBorel E v (fabs Reals (-_R 1_R) *_R 1_R) by bounded_borel_product E (fn (r : Real) => -_R 1_R) h (fabs Reals (-_R 1_R)) 1_R (both (IsBorelFunction E (fn (r : Real) => -_R 1_R)) (Forall (r : Real) -> fabs Reals (-_R 1_R) <=_R fabs Reals (-_R 1_R)) (continuous_is_borel E (fn (r : Real) => -_R 1_R) (bounded_continuous_constant E (-_R 1_R))) (fn (r : Real) => fle_refl Reals (fabs Reals (-_R 1_R)))) b
-        have p : (Phi v) x = - (Q x) by eq_trans Vec ((Phi v) x) (complex (-_R 1_R) \Scaling (Phi h) x) (- (Q x)) ((snd (fst ops)) h 1_R (-_R 1_R) b x) (eq_trans Vec (complex (-_R 1_R) \Scaling (Phi h) x) (complex (-_R 1_R) \Scaling Q x) (- (Q x)) (eq_map Vec Vec (z. complex (-_R 1_R) \Scaling z) ((Phi h) x) (Q x) ((snd i) x)) (opposite_by_one E (Q x)))
+        have p : (Phi v) x = - (Q x) by eq_trans Vec ((Phi v) x) (complex (-_R 1_R) \Scaling (Phi h) x) (- (Q x)) ((snd (fst ops)) h 1_R (-_R 1_R) b x) (eq_trans Vec (complex (-_R 1_R) \Scaling (Phi h) x) (complex (-_R 1_R) \Scaling Q x) (- (Q x)) (eq_map Vec Vec (z. complex (-_R 1_R) \Scaling z) ((Phi h) x) (Q x) ((snd i) x)) (scale_minus_one E (Q x)))
         show (Phi (fn (r : Real) => 1_R +_R (-_R 1_R) *_R h r)) x = vsub E x (Q x) by eq_trans Vec ((Phi (fn (r : Real) => u r +_R v r)) x) ((Phi u) x + (Phi v) x) (vsub E x (Q x)) ((fst (fst ops)) u v 1_R (fabs Reals (-_R 1_R) *_R 1_R) hu hv x) (eq_map2 Vec Vec Vec (y. z. y + z) ((Phi u) x) x ((Phi v) x) (- (Q x)) ((fst (snd (snd ops))) x) p)
       qed)) q) ;
 Schema line_set_projection_same (W V : RealSet) (a : (Forall (r : Real) (a : W r) -> V r)) (b : (Forall (r : Real) (a : V r) -> W r)) (Q S : Op) (q : (Pr W) Q) (q' : (Pr V) S) (x : Vec) : Q x = S x :=

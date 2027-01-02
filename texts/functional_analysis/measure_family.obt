@@ -17,11 +17,13 @@
 use "line_measure.obt";
 use "half_powers.obt";
 use "half_line_projections.obt";
+use "../common/number_steps.obt" ;
+use "vector_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
 Schema count_grows (n : Nat) : fnat K n <= fnat K (succ n) := (fle_add_nonneg K (fnat K n) 1 (fst (fzero_lt_one K))) ;
-Schema half_powers_fall (r : Scalar) (n : Nat) : r + halfPower K (succ n) <= r + halfPower K n := (fle_add_both K r r (halfPower K (succ n)) (halfPower K n) (fle_refl K r) (half_at_most_itself K (halfPower K n) (fst (half_power_positive K n)))) ;
+Schema half_powers_fall (r : Scalar) (n : Nat) : r + halfPower K (succ n) <= r + halfPower K n := (fle_add_both K r r (halfPower K (succ n)) (halfPower K n) (fle_refl K r) (fhalf_le_self K (halfPower K n) (fst (half_power_positive K n)))) ;
 Schema below_after_step (r t h : Scalar) (l : h < t - r) : r + h < t :=
   (transport Scalar (z. r + h < z) (t - r + r) t (calc t - r + r = t by algebra) (transport Scalar (z. z < t - r + r) (h + r) (r + h) (calc h + r = r + h by algebra) (flt_add K h (t - r) r l))) ;
 Schema counts_exceed (em : ExcludedMiddle) (complete : SupremumLaw K) (t : Scalar) : (Exists (n : Nat) * t < fnat K n) :=
@@ -34,7 +36,6 @@ End ;
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
 Schema differences_from_one (x a b : Vec) : vsub E (vsub E x a) (vsub E b a) = vsub E x b := (calc (x - a) - (b - a) = x - b by algebra) ;
-Schema rest_of_rest (x y : Vec) : vsub E x (vsub E x y) = y := (calc x - (x - y) = y by algebra) ;
 Section (D : Operator E) (d : SymmetricOperator E D) (i : (Forall (x : Vec) -> D (D x) = D x)) ;
 let Still := (fn (r : Real) => D) ;
 Schema one_projection_is_family : IsProjectionFamily E Still := (both (Forall (r : Real) -> SymmetricOperator E D) (Forall (r s : Real) (l : r <=_R s) (x : Vec) -> D (D x) = D x) (fn (r : Real) => d) (fn (r s : Real) (l : r <=_R s) (x : Vec) => i x)) ;
@@ -197,7 +198,7 @@ Schema family_reaches_nothing : FadesAtEach E (familyMirror E P) :=
       let y := ((P (-_R count n)) x)
       have p : Q x = vsub E x y by high_projection em E sup cc un ur Pr m co P hP n Q (fst q) x
       have a : sqnorm y <=_R e by fle_eq Reals (dsq E (Q x) (S x)) (sqnorm y) e e
-        (eq_trans Real (dsq E (Q x) (S x)) (dsq E x (vsub E x y)) (sqnorm y) (eq_trans Real (dsq E (Q x) (S x)) (dsq E (vsub E x y) x) (dsq E x (vsub E x y)) (eq_map2 Vec Vec Real (y. z. dsq E y z) (Q x) (vsub E x y) (S x) x p w) (dsq_sym E (vsub E x y) x)) (eq_map Vec Real (z. sqnorm z) (vsub E x (vsub E x y)) y (rest_of_rest E x y))) (refl e) (snd q)
+        (eq_trans Real (dsq E (Q x) (S x)) (dsq E x (vsub E x y)) (sqnorm y) (eq_trans Real (dsq E (Q x) (S x)) (dsq E (vsub E x y) x) (dsq E x (vsub E x y)) (eq_map2 Vec Vec Real (y. z. dsq E y z) (Q x) (vsub E x y) (S x) x p w) (dsq_sym E (vsub E x y) x)) (eq_map Vec Real (z. sqnorm z) (vsub E x (vsub E x y)) y (vsub_vsub E x y))) (refl e) (snd q)
       show (Exists (r : Real) * (Forall (s : Real) (l : r <=_R s) -> sqnorm ((P (-_R s)) x) <=_R e)) by exists_intro (r. (Forall (s : Real) (l : r <=_R s) -> sqnorm ((P (-_R s)) x) <=_R e)) (count n)
         (fn (s : Real) (l : count n <=_R s) => fle_trans Reals (sqnorm ((P (-_R s)) x)) (sqnorm y) e (family_part_smaller em E sup cc un ur Pr m co P hP (-_R s) (-_R count n) (fle_neg Reals (count n) s l) x) a)
     qed) ;

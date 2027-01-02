@@ -9,12 +9,12 @@ use "square_space.obt" ;
 use "mean_space_dense.obt" ;
 use "../integration/measurable_products.obt" ;
 use "../integration/l2_dense.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
-Schema gap_within_sizes (a b : Scalar) : |a - b| <= |a| + |b| := (fle_trans (fle_of_eq (eq_map (z. |z|) (calc a - b = a + (-(b)) by algebra))) (fle_trans (fabs_triangle a (-(b))) (fle_add_both fle_refl (fle_of_eq fabs_neg)))) ;
 Schema square_gap_below (u s Q : Scalar) (h : |u| <= Q) (k : |s| <= Q) : (u - s) * (u - s) <= (Q + Q) * |u - s| :=
-  (calc (u - s) * (u - s) <= |(u - s) * (u - s)| by fle_abs = |u - s| * |u - s| by fabs_mul <= (Q + Q) * |u - s| by fmul_le_right fabs_nonneg (calc |u - s| <= |u| + |s| by gap_within_sizes <= Q + Q by fle_add_both h k)) ;
+  (calc (u - s) * (u - s) <= |(u - s) * (u - s)| by fle_abs = |u - s| * |u - s| by fabs_mul <= (Q + Q) * |u - s| by fmul_le_right fabs_nonneg (calc |u - s| <= |u| + |s| by fabs_sub_le <= Q + Q by fle_add_both h k)) ;
 Schema size_with_nothing (S r Q : Scalar) (h : |S + r * 0 - 0| <= Q) : |S| <= Q := (transport (z. |z| <= Q) (calc S + r * 0 - 0 = S by algebra) h) ;
 Schema term_within_size (c p Q : Scalar) (h : |c| <= Q) (p0 : 0 <= p) : |c * p - 0 * p| <= Q * p :=
   (calc |c * p - 0 * p| = |c * p| by algebra = |c| * |p| by fabs_mul = |c| * p by fabs_of_nonneg p0 <= Q * p by fmul_le_right p0 h) ;

@@ -11,6 +11,7 @@
 # [WHY] The multiplications by the bounded functions cos(tx) and sin(tx) on L^2 exist (../integration/l2_multiplier.obt), so no theory of complex multipliers is needed.
 use "wave_plane.obt" ;
 use "circle_space.obt" ;
+use "vector_steps.obt" ;
 
 Section (K : OrderedField) (E : NormedSpace K) (T : TimeFamily K E) (l : FamilyLinear K E T) (c : IsContraction K E T) ;
 open normed_signs K ;
@@ -71,12 +72,10 @@ Schema waves_linear (t : Real) : IsLinearOperator E (M t) :=
     (fn (d : Complex) (x : Vec) => (calc (Cq t) (d \Scaling x) + i \Scaling (Sq t) (d \Scaling x) = d \Scaling (Cq t) x + i \Scaling (Sq t) (d \Scaling x) by
       (snd (lC t)) d x
       = d \Scaling (Cq t) x + i \Scaling (d \Scaling (Sq t) x) by (snd (lS t)) d x
-      = d \Scaling (Cq t) x + d \Scaling (i \Scaling (Sq t) x) by numbers_swap E i d ((Sq t) x)
+      = d \Scaling (Cq t) x + d \Scaling (i \Scaling (Sq t) x) by multiples_swapped E i d ((Sq t) x)
       = d \Scaling ((Cq t) x + i \Scaling (Sq t) x) by sym scale_sum_of_vectors E d ((Cq t) x) (i \Scaling (Sq t) x)))) ;
 Schema waves_start (zC : (Forall (x : Vec) -> (Cq 0_R) x = x)) (zS : (Forall (x : Vec) -> (Sq 0_R) x = 0)) (x : Vec) : (M 0_R) x = x :=
-  (calc (Cq 0_R) x + i \Scaling (Sq 0_R) x = x + i \Scaling (Sq 0_R) x by zC x = x + i \Scaling 0 by zS x = x + 0 by multiple_of_none E i = x by algebra) ;
-Schema imaginary_double (x : Vec) : i \Scaling (i \Scaling x) = - x := (eq_trans Vec (i \Scaling (i \Scaling x)) (complex (-_R 1_R) \Scaling x) (- x)
-  (imaginary_twice E i u x) (opposite_multiple_value E x)) ;
+  (calc (Cq 0_R) x + i \Scaling (Sq 0_R) x = x + i \Scaling (Sq 0_R) x by zC x = x + i \Scaling 0 by zS x = x + 0 by scale_zero_vector E i = x by algebra) ;
 Schema four_waves (a b p q : Vec) : a - b + (p + q) = a + p + (q + (- b)) := (calc a - b + (p + q) = a + p + (q + (- b)) by algebra) ;
 Schema waves_add (aC : (Forall (s t : Real) (x : Vec) -> (Cq (s +_R t)) x = (Cq s) ((Cq t) x) - (Sq s) ((Sq t) x)))
   (aS : (Forall (s t : Real) (x : Vec) -> (Sq (s +_R t)) x = (Sq s) ((Cq t) x) + (Cq s) ((Sq t) x))) (s t : Real) (x : Vec) : (M (s +_R t)) x = (M s) ((M t) x)
@@ -92,7 +91,7 @@ Schema waves_add (aC : (Forall (s t : Real) (x : Vec) -> (Cq (s +_R t)) x = (Cq 
       (calc (M s) (a + i \Scaling b) = (M s) a + (M s) (i \Scaling b) by (fst (waves_linear E i u Cq Sq lC lS s)) a (i \Scaling b)
         = (M s) a + i \Scaling ((M s) b) by (snd (waves_linear E i u Cq Sq lC lS s)) i b
         = (M s) a + (i \Scaling (Cq s) b + i \Scaling (i \Scaling (Sq s) b)) by scale_sum_of_vectors E i ((Cq s) b) (i \Scaling (Sq s) b)
-        = (M s) a + (i \Scaling (Cq s) b + (- (Sq s) b)) by imaginary_double E i u Cq Sq lC lS ((Sq s) b))
+        = (M s) a + (i \Scaling (Cq s) b + (- (Sq s) b)) by imaginary_squared_scales E i u ((Sq s) b))
     show (M (s +_R t)) x = (M s) ((M t) x) by eq_trans Vec ((M (s +_R t)) x) ((Cq s) a - (Sq s) b + (i \Scaling (Sq s) a + i \Scaling (Cq s) b))
       ((M s) ((M t) x)) k
       (eq_trans Vec ((Cq s) a - (Sq s) b + (i \Scaling (Sq s) a + i \Scaling (Cq s) b)) ((Cq s) a + i \Scaling (Sq s) a + (i \Scaling (Cq s) b + (- (Sq s) b)))

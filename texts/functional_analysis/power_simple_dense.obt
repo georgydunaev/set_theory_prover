@@ -12,6 +12,7 @@ use "../integration/dominated_convergence.obt" ;
 use "../integration/simple_mean_dense.obt" ;
 use "../integration/l2_dense.obt" ;
 use "../analysis/cluster_sequence.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -19,7 +20,6 @@ Schema cut_level_step (c q y : Scalar) (y0 : 0 <= y) (h : |q - 1| <= half) (m : 
   ((fn (l : half <= q) => (calc y = (half + half) * y by eq_trans (calc y = 1 * y by algebra) (eq_map (z. z * y) (eq_sym (fhalf_and_half K))) = half * ((1 + 1) * y) by algebra <= half * c by fmul_le (fst (fhalf_pos K)) m = c * half by algebra
       <= c * q by fmul_le (fle_trans (fmul_nonneg (fadd_nonneg (fst (fzero_lt_one K)) (fst (fzero_lt_one K))) y0) m) l))
     (le_from (abs_low h) (calc q - half = q + half - (half + half) by algebra = q + half - 1 by fhalf_and_half = half - (-(q - 1)) by algebra))) ;
-Schema gap_of_sizes (x y : Scalar) : |x - y| <= |x| + |y| := (fle_trans (fle_of_eq (eq_map (z. |z|) (calc x - y = x + (-(y)) by algebra))) (fle_trans (fabs_triangle x (-(y))) (fle_add_both fle_refl (fle_of_eq fabs_neg)))) ;
 # If q(n) tends to 1, then n q(n) gets above each number.
 Schema levels_rise (em : ExcludedMiddle) (complete : SupremumLaw K) (q : (Pi (n : Nat) -> Scalar)) (t : TendsTo K q 1) (y : Scalar) (y0 : 0 <= y) : Eventually (n. y <= fnat K n * q n) :=
   (exists_elim (M. m. eventually_map (n. l. cut_level_step y0 (fst l) (snd l))
@@ -103,7 +103,7 @@ Schema clipped_integrable : IsIntegrable K Y L I u := (exists_intro (I u) (integ
 Schema clipped_power : In u := (bounded_has_power em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co u (clipped_integrable em complete ex p a0 b0 e1 P0 Q0 pa qb w cc pr all co cut q1 h lr) (fnat K n) (fn (x : Y) => clipped_size em complete ex p a0 b0 e1 P0 Q0 pa qb w cc pr all co cut q1 h)) ;
 Schema clipped_closer (x : Y) : |part n x - u x| <= |part n x - r x| :=
   (fle_trans (fle_of_eq (eq_map (z. |z - u x|) (eq_sym (clip_inside (clip_bounded (cut_level_nonneg em complete ex p a0 b0 e1 P0 Q0 pa qb w cc pr all co cut q1 h n x) (f x)))))) (clip_moves_less (cut_level_nonneg em complete ex p a0 b0 e1 P0 Q0 pa qb w cc pr all co cut q1 h))) ;
-Schema clipped_gap_size (x : Y) : |part n x - u x| <= fnat K n + fnat K n := (fle_trans gap_of_sizes (fle_add_both (cut_part_size em complete ex p a0 b0 e1 P0 Q0 pa qb w cc pr all co cut q1 h n x) (clipped_size em complete ex p a0 b0 e1 P0 Q0 pa qb w cc pr all co cut q1 h n (r x) x))) ;
+Schema clipped_gap_size (x : Y) : |part n x - u x| <= fnat K n + fnat K n := (fle_trans fabs_sub_le (fle_add_both (cut_part_size em complete ex p a0 b0 e1 P0 Q0 pa qb w cc pr all co cut q1 h n x) (clipped_size em complete ex p a0 b0 e1 P0 Q0 pa qb w cc pr all co cut q1 h n (r x) x))) ;
 Schema clipped_power_near (d e : Scalar) (m : MeanNear K Y L I (part n) r d) (l : pw (fnat K n + fnat K n) (P * b) * d <= e) : Close (part n) u e :=
   (power_near_from_mean em complete ex p a0 b0 e1 P0 Q0 pa qb w cc pr all co (has_power_gap em complete ex p a0 b0 e1 P0 Q0 pa qb w cc pr all co (cut_part_power em complete ex p a0 b0 e1 P0 Q0 pa qb w cc pr all co cut q1 h) (clipped_power em complete ex p a0 b0 e1 P0 Q0 pa qb w cc pr all co cut q1 h lr)) (fadd_nonneg (natural_nonneg em complete) (natural_nonneg em complete)) (fn (x : Y) => clipped_gap_size em complete ex p a0 b0 e1 P0 Q0 pa qb w cc pr all co cut q1 h lr)
     (mean_near_closer em complete ex p a0 b0 e1 P0 Q0 pa qb w cc pr all co (cut_part_integrable em complete ex p a0 b0 e1 P0 Q0 pa qb w cc pr all co cut q1 h) (clipped_integrable em complete ex p a0 b0 e1 P0 Q0 pa qb w cc pr all co cut q1 h lr) (fn (x : Y) => clipped_closer em complete ex p a0 b0 e1 P0 Q0 pa qb w cc pr all co cut q1 h lr) m) l) ;

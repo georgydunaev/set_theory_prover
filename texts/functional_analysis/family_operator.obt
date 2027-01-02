@@ -11,6 +11,7 @@
 #
 # [WHY] The notes write the operator as the integral of r for the measure. Here it is functionGraph P f of function_graph.obt for f(r) = r, which needs only the family.
 use "calculus_unique.obt";
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -31,7 +32,7 @@ Schema cut_at_low (e a : Scalar) : e + (-1) * |e + (-1) * a| <= e :=
     (fle_eq K (-(|e + (-1) * a|)) (-(|e + (-1) * a|)) (-0) 0 (refl (-(|e + (-1) * a|))) (calc -0 = 0 by algebra) (fle_neg K 0 (|e + (-1) * a|) (fabs_nonneg K (e + (-1) * a)))))) ;
 Schema cut_at_same (e a : Scalar) (h : a <= e) : e + (-1) * |e + (-1) * a| = a :=
   proof
-    have k : |e + (-1) * a| = e + (-1) * a by fabs_of_nonneg K (e + (-1) * a) (remainder_from_bound K e a h)
+    have k : |e + (-1) * a| = e + (-1) * a by fabs_of_nonneg K (e + (-1) * a) (fnonneg_gap_multiple K e a h)
     show e + (-1) * |e + (-1) * a| = a by calc e + (-1) * |e + (-1) * a| = e + (-1) * (e + (-1) * a) by k = a by algebra
   qed ;
 Schema nothing_from_small (t s : Scalar) (s0 : 0 <= s) (h : (Forall (e : Scalar) (e0 : 0 < e) -> half * t <= e * s)) : t <= 0 :=
@@ -42,10 +43,6 @@ Schema shift_leaves_error (u r e : Scalar) (h : u <= r + e) : u + (-r) <= e :=
   (fle_eq K (u + (-r)) (u + (-r)) (r + e + (-r)) e (refl (u + (-r))) (calc r + e + (-r) = e by algebra) (fle_add_both K u (r + e) (-r) (-r) h (fle_refl K (-r)))) ;
 Schema above_after_shift (u r e : Scalar) (h : r - e <= u) : r + (-1) * u <= e :=
   (fle_eq K (r - e + (e - u)) (r + (-1) * u) (u + (e - u)) e (calc r - e + (e - u) = r + (-1) * u by algebra) (calc u + (e - u) = e by algebra) (fle_add_both K (r - e) u (e - u) (e - u) h (fle_refl K (e - u)))) ;
-Schema one_side_moved (r u e : Scalar) (h : r <= u + e) : r - e <= u :=
-  (fle_eq K (r + (-e)) (r - e) (u + e + (-e)) u (calc r + (-e) = r - e by algebra) (calc u + e + (-e) = u by algebra) (fle_add_both K r (u + e) (-e) (-e) h (fle_refl K (-e)))) ;
-Schema less_small (r e : Scalar) (e0 : 0 < e) : r - e <= r :=
-  (fle_eq K (r + (-e)) (r - e) (r + 0) r (calc r + (-e) = r - e by algebra) (calc r + 0 = r by algebra) (fle_add_both K r r (-e) 0 (fle_refl K r) (fle_eq K (-e) (-e) (-0) 0 (refl (-e)) (calc -0 = 0 by algebra) (fle_neg K 0 e (fst e0))))) ;
 Schema number_below_cut (c r : Scalar) (c0 : 0 <= c) : r <= c + 1 + |r| :=
   (fle_eq K (0 + r) r (c + 1 + |r|) (c + 1 + |r|) (calc 0 + r = r by algebra) (refl (c + 1 + |r|)) (fle_add_both K 0 (c + 1) r (|r|) (fadd_nonneg K c 1 c0 (fst (fzero_lt_one K))) (fle_abs K r))) ;
 Schema cut_below_shift (c r e : Scalar) (c0 : 0 <= c) (e0 : 0 < e) : -(c + 1 + |r|) <= r + e :=
@@ -164,7 +161,7 @@ Schema window_value_high (w : (P r) x = 0) : Cross E y (D (complex r \Scaling x 
     have wy : (P r) y = 0 by eq_trans Vec ((P r) (D x)) (D ((P r) x)) 0 (eq_sym Vec (D ((P r) x)) ((P r) (D x)) (window_commutes E P p c c0 r x)) (eq_trans Vec (D ((P r) x)) (D 0) 0 (eq_map Vec Vec (t. D t) ((P r) x) 0 w) (symmetric_at_zero E D (window_symmetric E P p c c0)))
     have a : Cross E y (T y) <=_R 0_R by nonpositive_from_small em E sup P p uc v nc T y (fn (e : Real) (e0 : pos E e) =>
       low_where_moving em E sup P p uc v nc c c0 y (window_twice E P p c c0 x) f kf T hT e e e0 (fn (r' s u : Real) (i : r' <=_R u) (j : u <=_R s) (m : s -_R r' <=_R e) => or_elim (r <=_R u +_R e) ((familyStep E P r' s) y = 0) (Or (f u <=_R e) ((familyStep E P r' s) y = 0))
-        (o. or_left (f u <=_R e) ((familyStep E P r' s) y = 0) (above_after_shift Reals (cut u) r e (clip_at_least Reals n u (r -_R e) (one_side_moved Reals r u e o) (fle_trans Reals (r -_R e) r n (less_small Reals r e e0) (number_below_cut Reals c r c0)))))
+        (o. or_left (f u <=_R e) ((familyStep E P r' s) y = 0) (above_after_shift Reals (cut u) r e (clip_at_least Reals n u (r -_R e) (fsub_le_of_le_sum Reals r u e o) (fle_trans Reals (r -_R e) r n (fsub_pos_le Reals r e e0) (number_below_cut Reals c r c0)))))
         (o. or_right (f u <=_R e) ((familyStep E P r' s) y = 0) o) (tag_high_or_still em E sup P p uc v r y e r' s u i j m wy)))
     have b : D (complex r \Scaling x + complex one' \Scaling z) = T y by eq_trans Vec (D (complex r \Scaling x + complex one' \Scaling z)) (D (complex r \Scaling x) + complex one' \Scaling (D z)) (T y) (symmetric_with_multiple E D (window_symmetric E P p c c0) (complex r \Scaling x) z one')
       (eq_map2 Vec Vec Vec (s. t. s + complex one' \Scaling t) (D (complex r \Scaling x)) (complex r \Scaling y) (D z) (K y) (symmetric_multiples E D (window_symmetric E P p c c0) (complex r) x) (cut_acts em E sup P p uc v nc r c c0 x z g K hK))

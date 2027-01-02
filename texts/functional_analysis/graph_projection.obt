@@ -17,11 +17,11 @@
 use "pair_space.obt";
 use "essential_selfadjoint.obt";
 use "bounded_below_semigroup.obt";
+use "../common/number_steps.obt" ;
+use "vector_steps.obt" ;
 
 Section (K : OrderedField) ;
 open scalar_signs K ;
-Schema part_below_sum (a b : Scalar) (b0 : 0 <= b) : a <= a + b := (calc a = a + 0 by algebra <= a + b by fle_add_both K a a 0 b (fle_refl K a) b0) ;
-Schema other_below_sum (a b : Scalar) (a0 : 0 <= a) : b <= a + b := (calc b = 0 + b by algebra <= a + b by fle_add_both K 0 a b b a0 (fle_refl K b)) ;
 End ;
 
 Section (G : AbelianGroup) ;
@@ -49,8 +49,8 @@ let PV := (el (vectors (PairSpace E))) ;
 Schema pair_distance_by_parts (p q : PV) : dsq (PairSpace E) q p =_R dsq E (fst q) (fst p) +_R dsq E (snd q) (snd p) := (refl (dsq E (fst q) (fst p) +_R dsq E (snd q) (snd p))) ;
 Schema near_pairs (G : Relation E) (p q : PV) (e : Real) (a : G (fst q) (snd q)) (h : dsq E (fst q) (fst p) +_R dsq E (snd q) (snd p) <=_R e) : PairNear E G (fst p) (snd p) e :=
   (pair_near_by E G (fst p) (snd p) (fst q) (snd q) e a
-    (fle_trans Reals (dsq E (fst q) (fst p)) (dsq E (fst q) (fst p) +_R dsq E (snd q) (snd p)) e (part_below_sum Reals (dsq E (fst q) (fst p)) (dsq E (snd q) (snd p)) (square_nonneg E (snd q - snd p))) h)
-    (fle_trans Reals (dsq E (snd q) (snd p)) (dsq E (fst q) (fst p) +_R dsq E (snd q) (snd p)) e (other_below_sum Reals (dsq E (fst q) (fst p)) (dsq E (snd q) (snd p)) (square_nonneg E (fst q - fst p))) h)) ;
+    (fle_trans Reals (dsq E (fst q) (fst p)) (dsq E (fst q) (fst p) +_R dsq E (snd q) (snd p)) e (fle_add_nonneg Reals (dsq E (fst q) (fst p)) (dsq E (snd q) (snd p)) (square_nonneg E (snd q - snd p))) h)
+    (fle_trans Reals (dsq E (snd q) (snd p)) (dsq E (fst q) (fst p) +_R dsq E (snd q) (snd p)) e (fle_add_before Reals (dsq E (fst q) (fst p)) (dsq E (snd q) (snd p)) (square_nonneg E (fst q - fst p))) h)) ;
 Schema near_pair_from_point (G : Relation E) (p : PV) (e : Real) (h : (Exists (q : PV) * PointNear (PairSpace E) (graphPairs E G) p e q)) : PairNear E G (fst p) (snd p) e :=
   (exists_elim (q. a. near_pairs E G p q e (fst a) (transport Real (r. r <=_R e) (dsq (PairSpace E) q p) (dsq E (fst q) (fst p) +_R dsq E (snd q) (snd p)) (pair_distance_by_parts E p q) (snd a))) h) ;
 Schema graph_pairs_closed (G : Relation E) (c : GraphIsClosed E G) : ClosedSet (PairSpace E) (graphPairs E G) :=
@@ -138,7 +138,7 @@ open inner_signs E ;
 # Theorem 2.11 ii), first part, the other direction
 Schema dense_from_closable (n : IsClosableGraph E G) : DenseDomain E (AdjointGraph E G) :=
   (domain_dense_from_perp em E h (AdjointGraph E G) (adjoint_graph_linear E G) (fn (w : Vec) (a : (PerpOf E (DomainOf E (AdjointGraph E G))) w) => n w (double_adjoint_is_closure E em h G l 0 w
-    (fn (x z : Vec) (g : (AdjointGraph E G) x z) => eq_trans Complex (inner 0 z) 0_C (inner w x) (inner_zero_left E z) (eq_sym Complex (inner w x) 0_C (a x (exists_intro (z. (AdjointGraph E G) x z) z g))))))) ;
+    (fn (x z : Vec) (g : (AdjointGraph E G) x z) => eq_trans Complex (inner 0 z) 0_C (inner w x) (ip_zero_left E z) (eq_sym Complex (inner w x) 0_C (a x (exists_intro (z. (AdjointGraph E G) x z) z g))))))) ;
 # Corollary 2.32, the domain
 Schema square_of_value (x y z : Vec) (e : inner z z =_C inner y x) (k : inner (x + y) x =_C 0_C) : Both (x = 0) (z = 0) :=
   (both (x = 0) (z = 0) (square_definite E x (fst (pair_squares_zero E (mkPair (vectors E) (vectors E) x z) (eq_trans Complex (inner x x +_C inner z z) (inner x x +_C inner y x) 0_C (eq_map Complex Complex (r. inner x x +_C r) (inner z z) (inner y x) e) (eq_trans Complex (inner x x +_C inner y x) (inner (x + y) x) 0_C (eq_sym Complex (inner (x + y) x) (inner x x +_C inner y x) (ip_add_left E x y x)) k))))) (square_definite E z (snd (pair_squares_zero E (mkPair (vectors E) (vectors E) x z) (eq_trans Complex (inner x x +_C inner z z) (inner x x +_C inner y x) 0_C (eq_map Complex Complex (r. inner x x +_C r) (inner z z) (inner y x) e) (eq_trans Complex (inner x x +_C inner y x) (inner (x + y) x) 0_C (eq_sym Complex (inner (x + y) x) (inner x x +_C inner y x) (ip_add_left E x y x)) k)))))) ;

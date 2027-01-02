@@ -12,6 +12,7 @@
 # [WHY] The notes ask for a compact set with the projection 1. A compact set lies in such an interval, and the closed interval from -b to b is compact and contains it, so this says the same.
 use "measure_operator.obt";
 use "spectral_mapping.obt";
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -76,7 +77,7 @@ abbrevTerm evenInterval (b : Real) : RealSet := (lineInterval em E (fst hs) cc u
 let I b := (evenInterval em E hs i u uc un ur cc co uf ug b) ;
 Section (Pr : Relates) (m : IsLineMeasure em E (fst hs) cc un ur Pr) (A : Relation E) (k : IsLineMeasureOf em E hs i u uc un ur cc co uf ug A Pr) (b : Real) (b0 : 0_R <=_R b) ;
 Schema interval_is_window (P : (Pi (r : Real) -> Op)) (hP : IsHalfLineFamily em E (fst hs) cc un ur Pr P) (Q : Op) (q : (Pr (I b)) Q) (x : Vec) : Q x = (windowOf E P b) x :=
-  (projection_of_interval em E (fst hs) cc un ur Pr m co P hP (gneg R b) b (opposite_before_itself Reals b b0) Q q x) ;
+  (projection_of_interval em E (fst hs) cc un ur Pr m co P hP (gneg R b) b (fneg_le_self Reals b b0) Q q x) ;
 # See the head of the file.
 Schema support_gives_bounded (Q : Op) (q : (Pr (I b)) Q) (h : (Forall (x : Vec) -> Q x = x)) : (Exists (T : Op) * Both (IsTheGraphOf E A T) (Both (SymmetricOperator E T) (FormWithin E T b))) :=
   (exists_elim (P. hP. whole_window_operator em E (fst hs) P uc A (fst (fst k)) (snd (fst k)) (half_lines_are_spectral em E hs i u uc un ur cc co uf ug Pr m P hP A k) (snd hs) (family_of_measure_fades em E (fst hs) cc un ur Pr m co P hP) b b0

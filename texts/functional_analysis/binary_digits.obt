@@ -17,21 +17,21 @@
 use "operator_sign.obt";
 use "spectral_parts.obt";
 use "splitting_sequence.obt";
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open scalar_signs K ;
 let x - y := (rsub Ring x y) ;
 let |x| := (fabs K x) ;
-Schema doubled_nonneg (a : Scalar) (h : 0 <= a) : 0 <= a + a := (fadd_nonneg K a a h h) ;
 Schema doubled_above_half (a q : Scalar) (h : 0 <= a - half * q) : 0 <= a + a - q :=
   (fle_eq K 0 0 (a - half * q + (a - half * q)) (a + a - q) (refl 0)
-    (calc a - half * q + (a - half * q) = a + a - (half + half) * q by algebra = a + a - 1 * q by fhalf_and_half K = a + a - q by algebra) (doubled_nonneg K (a - half * q) h)) ;
+    (calc a - half * q + (a - half * q) = a + a - (half + half) * q by algebra = a + a - 1 * q by fhalf_and_half K = a + a - q by algebra) (fdouble_nonneg K (a - half * q) h)) ;
 Schema doubled_below_half (a q : Scalar) (h : a - half * q <= 0) : 0 <= q - (a + a) :=
   (fle_eq K 0 0 (- (a - half * q) + (- (a - half * q))) (q - (a + a)) (refl 0)
     (calc - (a - half * q) + (- (a - half * q)) = (half + half) * q - (a + a) by algebra = 1 * q - (a + a) by fhalf_and_half K = q - (a + a) by algebra)
-    (doubled_nonneg K (- (a - half * q)) (fle_eq K (- 0) 0 (- (a - half * q)) (- (a - half * q)) (calc - 0 = 0 by algebra) (refl (- (a - half * q))) (fle_neg K (a - half * q) 0 h)))) ;
+    (fdouble_nonneg K (- (a - half * q)) (fle_eq K (- 0) 0 (- (a - half * q)) (- (a - half * q)) (calc - 0 = 0 by algebra) (refl (- (a - half * q))) (fle_neg K (a - half * q) 0 h)))) ;
 Schema doubled_from_one (a q : Scalar) (h : 0 <= q - a) : 0 <= q - (a + a - q) :=
-  (fle_eq K 0 0 (q - a + (q - a)) (q - (a + a - q)) (refl 0) (calc q - a + (q - a) = q - (a + a - q) by algebra) (doubled_nonneg K (q - a) h)) ;
+  (fle_eq K 0 0 (q - a + (q - a)) (q - (a + a - q)) (refl 0) (calc q - a + (q - a) = q - (a + a - q) by algebra) (fdouble_nonneg K (q - a) h)) ;
 Schema near_middle (a q : Scalar) (h : 0 <= a) (k : 0 <= q - a) : |a - half * q| <= 1 * q := (fabs_le K (a - half * q) (1 * q)
     (fle_of_sub K (a - half * q) (1 * q) (fle_eq K 0 0 (q - a + half * (a + (q - a))) (1 * q - (a - half * q)) (refl 0) (calc q - a + half * (a + (q - a)) = 1 * q - (a - half * q) by algebra)
       (fadd_nonneg K (q - a) (half * (a + (q - a))) k (fmul_nonneg K half (a + (q - a)) (fst (fhalf_pos K)) (fadd_nonneg K a (q - a) h k)))))
@@ -144,7 +144,7 @@ Schema co_value (y : Vec) : formValue E D' y =_R q y -_R formValue E D y :=
     =_R q y -_R formValue E D y by form_value_identity E y) ;
 Schema rest_positive : IsPositive E D :=
   (positive_from_parts E G D pR (rest_symmetric E X b G pR cR up down) (digit_with_rest E X b G pR cR up down)
-    (fn (x : Vec) => transport Real (r. 0_R <=_R r) (a (P x) +_R a (P x)) (formValue E D (P x)) (eq_sym Real (formValue E D (P x)) (a (P x) +_R a (P x)) (value_where_zero E X b G pR cR up down (P x) (digit_of_rest_zero E X b G pR cR up down x))) (doubled_nonneg Reals (a (P x)) (form_value_nonneg E X (fst b) (P x))))
+    (fn (x : Vec) => transport Real (r. 0_R <=_R r) (a (P x) +_R a (P x)) (formValue E D (P x)) (eq_sym Real (formValue E D (P x)) (a (P x) +_R a (P x)) (value_where_zero E X b G pR cR up down (P x) (digit_of_rest_zero E X b G pR cR up down x))) (fdouble_nonneg Reals (a (P x)) (form_value_nonneg E X (fst b) (P x))))
     (fn (x : Vec) => transport Real (r. 0_R <=_R r) (a (G x) +_R a (G x) -_R q (G x)) (formValue E D (G x)) (eq_sym Real (formValue E D (G x)) (a (G x) +_R a (G x) -_R q (G x)) (value_where_one E X b G pR cR up down (G x) ((snd pR) x)))
       (doubled_above_half Reals (a (G x)) (q (G x)) (transport Real (r. 0_R <=_R r) (formValue E (lessHalf E X) (G x)) (a (G x) -_R fhalf Reals *_R q (G x)) (less_half_value E X b (G x)) (up x))))) ;
 Schema co_rest_positive : IsPositive E D' :=

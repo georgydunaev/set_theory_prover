@@ -18,6 +18,7 @@
 # Premises: a Hilbert space with a scalar i, excluded middle, unique choice, and functions Co and Si, which exist by cosine_sine_exist (cosine_sine.obt).
 use "bounded_functions.obt";
 use "unitary_exponential.obt";
+use "vector_steps.obt" ;
 
 Section (K : OrderedField) ;
 open scalar_signs K ;
@@ -66,7 +67,6 @@ End ;
 Section (E : InnerProductSpace) (i : (el (additive (cf_ring (field_of E))))) ;
 open inner_signs E ;
 let Op := (Operator E) ;
-Schema four_regrouped (a b c d : Vec) : a + b + (c + d) = a + c + (b + d) := (calc a + b + (c + d) = a + c + (b + d) by algebra) ;
 Schema linear_same (S T : Op) (l : IsLinearOperator E S) (e : (Forall (x : Vec) -> T x = S x)) : IsLinearOperator E T :=
   (both (Forall (x y : Vec) -> T (x + y) = T x + T y) (Forall (b : Complex) (x : Vec) -> T (b \Scaling x) = b \Scaling (T x))
     (fn (x y : Vec) => eq_trans Vec (T (x + y)) (S (x + y)) (T x + T y) (e (x + y)) (eq_trans Vec (S (x + y)) (S x + S y) (T x + T y) ((fst l) x y) (eq_map2 Vec Vec Vec (v. w. v + w) (S x) (T x) (S y) (T y) (eq_sym Vec (T x) (S x) (e x)) (eq_sym Vec (T y) (S y) (e y)))))
@@ -78,10 +78,10 @@ Schema imaginary_sum_linear : IsLinearOperator E T :=
     (fn (x y : Vec) => eq_trans Vec (T (x + y)) (G x + G y + (i \Scaling (H x) + i \Scaling (H y))) (T x + T y)
       (eq_map2 Vec Vec Vec (v. w. v + w) (G (x + y)) (G x + G y) (i \Scaling (H (x + y))) (i \Scaling (H x) + i \Scaling (H y)) (symmetric_additive E G sG x y)
         (eq_trans Vec (i \Scaling (H (x + y))) (i \Scaling (H x + H y)) (i \Scaling (H x) + i \Scaling (H y)) (eq_map Vec Vec (v. i \Scaling v) (H (x + y)) (H x + H y) (symmetric_additive E H sH x y)) (scale_sum_of_vectors E i (H x) (H y))))
-      (four_regrouped E i (G x) (G y) (i \Scaling (H x)) (i \Scaling (H y))))
+      (vectors_paired E (G x) (G y) (i \Scaling (H x)) (i \Scaling (H y))))
     (fn (b : Complex) (x : Vec) => eq_trans Vec (T (b \Scaling x)) (b \Scaling (G x) + b \Scaling (i \Scaling (H x))) (b \Scaling (T x))
       (eq_map2 Vec Vec Vec (v. w. v + w) (G (b \Scaling x)) (b \Scaling (G x)) (i \Scaling (H (b \Scaling x))) (b \Scaling (i \Scaling (H x))) (symmetric_multiples E G sG b x)
-        (eq_trans Vec (i \Scaling (H (b \Scaling x))) (i \Scaling (b \Scaling (H x))) (b \Scaling (i \Scaling (H x))) (eq_map Vec Vec (v. i \Scaling v) (H (b \Scaling x)) (b \Scaling (H x)) (symmetric_multiples E H sH b x)) (scalars_swap E i b (H x))))
+        (eq_trans Vec (i \Scaling (H (b \Scaling x))) (i \Scaling (b \Scaling (H x))) (b \Scaling (i \Scaling (H x))) (eq_map Vec Vec (v. i \Scaling v) (H (b \Scaling x)) (b \Scaling (H x)) (symmetric_multiples E H sH b x)) (multiples_swapped E i b (H x))))
       (eq_sym Vec (b \Scaling (T x)) (b \Scaling (G x) + b \Scaling (i \Scaling (H x))) (scale_sum_of_vectors E b (G x) (i \Scaling (H x)))))) ;
 # a linear operator that commutes with G and H commutes with G + i H
 Schema imaginary_sum_moved (D : Op) (l : IsLinearOperator E D) (x : Vec) (a : D (G x) = G (D x)) (b : D (H x) = H (D x)) : D (T x) = T (D x) :=
@@ -452,8 +452,6 @@ Schema graph_exponential_exists : (Exists (V : (Pi (t : Real) -> Operator E)) * 
 Section (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (one : complex 1_R =_C rone (cf_ring (field_of E))) ;
 let N := (normedFrom E n nq) ;
 Section (V : (Pi (t : (el (Rx E))) -> Operator E)) (k : (Forall (t : (el (Rx E))) -> IsGraphExponential em E hs uc A sa o P f i u Co Si cs t (V t))) ;
-Schema imaginary_there_and_back (y : Vec) : conj i \Scaling (i \Scaling y) = y :=
-  (eq_trans Vec (conj i \Scaling (i \Scaling y)) ((conj i *_C i) \Scaling y) y (scale_product E (conj i) i y) (eq_trans Vec ((conj i *_C i) \Scaling y) (complex 1_R \Scaling y) y (eq_map Complex Vec (z. z \Scaling y) (conj i *_C i) (complex 1_R) (snd u)) (scale_one E y))) ;
 Schema graph_exponential_flow : IsUnitaryFlow E n nq V := (whole_exponential_flow em E (fst hs) P p uc v (snd hs) i u Co Si cs n nq V k (identity_graph_selfadjoint em E hs uc A sa o P f i u Co Si cs)) ;
 Schema graph_exponential_slope (x z : Vec) (a : A x z) : HasSlope0 Reals N V x (conj i \Scaling z) :=
   (whole_exponential_slope em E (fst hs) P p uc v (snd hs) i u Co Si cs n nq V k (identity_graph_selfadjoint em E hs uc A sa o P f i u Co Si cs) x z (value_in_identity_graph em E (fst hs) P uc A sa o (fst (fst f)) x z a)) ;
@@ -462,7 +460,7 @@ Schema whole_exponential_is_group_of : IsGroupOf E one A sa i u n nq V :=
   proof
     let B := (generatorGraph E n nq V (graph_exponential_flow em E hs uc A sa o P f i u Co Si cs n nq one V k) i u one)
     have s1 : (Forall (x y : Vec) (a : A x (i \Scaling y)) -> HasSlope0 Reals N V x y) by (fn (x y : Vec) (a : A x (i \Scaling y)) =>
-      transport Vec (z. HasSlope0 Reals N V x z) (conj i \Scaling (i \Scaling y)) y (imaginary_there_and_back em E hs uc A sa o P f i u Co Si cs n nq one V k y) (graph_exponential_slope em E hs uc A sa o P f i u Co Si cs n nq one V k x (i \Scaling y) a))
+      transport Vec (z. HasSlope0 Reals N V x z) (conj i \Scaling (i \Scaling y)) y (imaginary_forth_back E i u y) (graph_exponential_slope em E hs uc A sa o P f i u Co Si cs n nq one V k x (i \Scaling y) a))
     have up : (Forall (x z : Vec) (a : A x z) -> B x z) by (fn (x z : Vec) (a : A x z) =>
       relation_same_value E B x (i \Scaling (conj i \Scaling z)) z (imaginary_back E i u z) (generator_pair E n nq V (graph_exponential_flow em E hs uc A sa o P f i u Co Si cs n nq one V k) i u one x (conj i \Scaling z) (graph_exponential_slope em E hs uc A sa o P f i u Co Si cs n nq one V k x z a)))
     have s2 : (Forall (x y : Vec) (a : HasSlope0 Reals N V x y) -> A x (i \Scaling y)) by (fn (x y : Vec) (a : HasSlope0 Reals N V x y) =>

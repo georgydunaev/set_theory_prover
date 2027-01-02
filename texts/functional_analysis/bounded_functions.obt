@@ -14,6 +14,7 @@
 #
 # [WHY] The pieces S D(c) x of f(A) x form nested sets as in function_exists.obt, so completeness gives the value, and no sequence is chosen.
 use "function_graph.obt";
+use "../common/number_steps.obt" ;
 
 Section (em : ExcludedMiddle) (E : InnerProductSpace) (P : (Pi (r : (el (Rx E))) -> Operator E)) (p : IsProjectionFamily E P) (c : (el (Rx E))) (c0 : (fle (cf_reals (field_of E)) (gzero (Rx E)) c)) (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) (sup : SupremumLaw (cf_reals (field_of E))) (uc : UniqueChoice (Sigma (r : (el (Rx E))) * (el (vectors E))) (el (vectors E))) ;
 open inner_signs E ;
@@ -167,7 +168,7 @@ Schema piece_value_intro (x : Vec) (e c : Real) (S : Op) (hc : Both (0_R <=_R c)
     (exists_intro (S. Both (Both (0_R <=_R c) (Forall (b : Real) (l : c <=_R b) -> dsq E x ((windowOf E P b) x) <=_R e)) (Both (IsFunctionOf E P f c S) (S ((windowOf E P c) x) = y))) S
       (both (Both (0_R <=_R c) (Forall (b : Real) (l : c <=_R b) -> dsq E x ((windowOf E P b) x) <=_R e)) (Both (IsFunctionOf E P f c S) (S ((windowOf E P c) x) = y)) hc (both (IsFunctionOf E P f c S) (S ((windowOf E P c) x) = y) i j)))) ;
 Schema later_window (b c : Real) (b0 : 0_R <=_R b) (l : b <=_R c) (x : Vec) : (windowOf E P c) ((windowOf E P b) x) = (windowOf E P b) x :=
-  (step_in_window E P p c (fle_trans Reals 0_R b c b0 l) (gneg R b) b (fle_neg Reals b c l) (opposite_before_itself Reals b b0) l x) ;
+  (step_in_window E P p c (fle_trans Reals 0_R b c b0 l) (gneg R b) b (fle_neg Reals b c l) (fneg_le_self Reals b b0) l x) ;
 # two pieces at x, the second with the larger window
 Schema ordered_pieces_near (x : Vec) (t e : Real) (l : t *_R (m *_R m) <=_R e) (b c : Real) (b0 : 0_R <=_R b) (bc : b <=_R c) (nb : dsq E x ((windowOf E P b) x) <=_R quarterReal E t) (nc' : dsq E x ((windowOf E P c) x) <=_R quarterReal E t)
     (S T : Op) (i : IsFunctionOf E P f b S) (j : IsFunctionOf E P f c T) : dsq E (S ((windowOf E P b) x)) (T ((windowOf E P c) x)) <=_R e :=

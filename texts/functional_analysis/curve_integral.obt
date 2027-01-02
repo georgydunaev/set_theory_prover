@@ -21,6 +21,7 @@ use "../analysis/mean_value.obt";
 use "../analysis/norm_topology.obt";
 use "../analysis/map_pair.obt";
 use "banach_steinhaus.obt";
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
@@ -87,9 +88,6 @@ Schema growth_joins (G : Path K E) (H(t : Scalar) : Scalar) (p q r : Scalar) (h 
 Schema near_scaled_number (c : Scalar) (c0 : 0 <= c) (e : Scalar) (x y : Vec E) (h : IsNear K E e x y) : IsNear K E (c * e) (c x) (c y) :=
   (transport Scalar (z. IsNear K E (z * e) (c x) (c y)) (|c|) c (fabs_of_nonneg K c c0) (near_scaled K E c e x y h)) ;
 
-Schema sub_falls (c p q : Scalar) (h : p <= q) : c - q <= c - p :=
-  (fle_eq K (p + (c - p - q)) (c - q) (q + (c - p - q)) (c - p) (calc p + (c - p - q) = c - q by algebra) (calc q + (c - p - q) = c - p by algebra)
-    (fle_add K p q (c - p - q) h)) ;
 
 Schema slope_closer (F : Path K E) (a b : Scalar) (w : Vec E) (e r d d' : Scalar) (l : d' <= d) (h : SlopeNear K E F a b w e r d)
     : SlopeNear K E F a b w e r d' :=
@@ -172,8 +170,8 @@ Schema slope_mirrored (F : Path K E) (a b c a' b' : Scalar) (l : a <= c - b') (m
       (near_replaced K E ((c - p - (c - q)) * e) (F (c - p) -_E F (c - q)) (-_E (F (c - q)) -_E (-_E (F (c - p))))
         ((c - p - (c - q)) \Scaling_E w) ((c - p - (c - q)) \Scaling_E w)
         (calc F (c - p) -_E F (c - q) =_E -_E (F (c - q)) -_E (-_E (F (c - p))) by algebra) (refl ((c - p - (c - q)) \Scaling_E w))
-        (h (c - q) (c - p) (fle_trans K a (c - b') (c - q) l (sub_falls K E c q b' qb)) (sub_falls K E c p q pq)
-          (fle_trans K (c - p) (c - a') b (sub_falls K E c a' p ap) m)
+        (h (c - q) (c - p) (fle_trans K a (c - b') (c - q) l (fsub_le_sub_left K c q b' qb)) (fsub_le_sub_left K c p q pq)
+          (fle_trans K (c - p) (c - a') b (fsub_le_sub_left K c a' p ap) m)
           (mirror_distance K E c q r d j) (mirror_distance K E c p r d i))))) ;
 Schema primitive_mirrored (u F : Path K E) (a b c a' b' : Scalar) (l : a <= c - b') (m : c - a' <= b) (h : IsCurvePrimitive K E u F a b)
     : IsCurvePrimitive K E (fn (t : Scalar) => u (c - t)) (fn (t : Scalar) => -_E (F (c - t))) a' b' :=
@@ -182,7 +180,7 @@ Schema primitive_mirrored (u F : Path K E) (a b c a' b' : Scalar) (l : a <= c - 
       (d. i. (exists_intro (d. Both (0 < d) (SlopeNear K E (fn (t : Scalar) => -_E (F (c - t))) a' b' (u (c - r)) e r d)) d
         (both (0 < d) (SlopeNear K E (fn (t : Scalar) => -_E (F (c - t))) a' b' (u (c - r)) e r d) (fst i)
           (slope_mirrored K E F a b c a' b' l m (u (c - r)) e r d (snd i)))))
-      (h (c - r) (fle_trans K a (c - b') (c - r) l (sub_falls K E c r b' rb)) (fle_trans K (c - r) (c - a') b (sub_falls K E c a' r ar) m) e e0))) ;
+      (h (c - r) (fle_trans K a (c - b') (c - r) l (fsub_le_sub_left K c r b' rb)) (fle_trans K (c - r) (c - a') b (fsub_le_sub_left K c a' r ar) m) e e0))) ;
 
 # c u(c t) has the primitive F(c t), for c >= 0
 Schema stretched_distance (c : Scalar) (c0 : 0 <= c) (p r d d' : Scalar) (d0 : 0 < d) (n : (c + 1) * d' <= d) (h : |p - r| < d') : |c * p - c * r| < d :=

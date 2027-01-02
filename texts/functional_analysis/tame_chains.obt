@@ -14,6 +14,7 @@
 # [WHY] In K^(n+1) = K^n × K the direction 0 is the last coordinate, and i + 1 is the direction i of K^n. So a word splits into a word and a number.
 use "self_similar_bump.obt" ;
 use "shift_slopes.obt" ;
+use "../common/number_steps.obt" ;
 
 Section ;
 let Word := (List Nat) ;
@@ -45,8 +46,6 @@ abbrevFm IsTameLine (c : Derivatives K) (r : Scalar) := (Both (IsDerivativeChain
   (Both (Forall (k : Nat) (t : Scalar) (l : r <= |t|) -> (c k) t = 0)
   (Forall (n : Nat) -> (Exists (C : Scalar) * Both (0 <= C) (Forall (k j : Nat) (l : Id Nat n (nadd k j)) (t : Scalar) -> |(c k) t| <= C))))) ;
 Schema tame_size_sum (x y C D : Scalar) (h : |x| <= C) (k : |y| <= D) : |x + y| <= C + D := (fle_trans fabs_triangle (fle_add_both h k)) ;
-Schema tame_size_product (x y C D : Scalar) (h : |x| <= C) (k : |y| <= D) : |x * y| <= C * D :=
-  (fle_trans (fle_of_eq fabs_mul) (fmul_le_both fabs_nonneg h fabs_nonneg k)) ;
 Schema tame_size_zero (x : Scalar) (e : x = 0) : |x| <= 0 := (fle_of_eq (eq_trans (eq_map (z. |z|) e) fabs_zero)) ;
 Schema either_part_far (x y r r' : Scalar) (l : r + r' <= x + y) : Or (r <= x) (r' <= y) :=
   (or_elim (o. or_left o) (o. or_right (order_from_gap (calc r + r' <= x + y by l <= r + y by fle_add_both o fle_refl) (calc r + y - (r + r') = y - r' by algebra))) (fle_total r x)) ;
@@ -177,7 +176,7 @@ Schema inner_count_fits (n j : Nat) (a : (List Nat)) (l : Id Nat n (nadd (len a)
 Schema product_of_tame : IsTameChain K Longer next GC (r + r') :=
   (both (product_is_chain em complete h h') (both (fn (a : (List Nat)) (z : Vec Longer) (l : r + r' <= |z|_Longer) => product_far em complete h h' l)
     (fn (n : Nat) => exists_elim (C. i. exists_elim (D. k. exists_intro (C * D) (both (fmul_nonneg (fst i) (fst k))
-      (fn (a : (List Nat)) (j : Nat) (l : Id Nat n (nadd (len a) j)) (z : Vec Longer) => tame_size_product
+      (fn (a : (List Nat)) (j : Nat) (l : Id Nat n (nadd (len a) j)) (z : Vec Longer) => fabs_mul_le
         ((snd i) (outerWord a) (nadd (innerCount a) j) (outer_word_fits em complete h h' l) (fst z))
         ((snd k) (innerCount a) (nadd (len (outerWord a)) j) (inner_count_fits em complete h h' l) (snd z)))))
       ((snd (snd h')) n)) ((snd (snd h)) n)))) ;

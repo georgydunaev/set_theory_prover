@@ -15,18 +15,19 @@ use "half_powers.obt";
 use "spectral_integral.obt";
 use "borel_functions.obt";
 use "unitary_exponential.obt";
+use "../common/number_steps.obt" ;
+use "vector_steps.obt" ;
 
 Section (K : OrderedField) ;
 open scalar_signs K ;
 let x - y := (rsub Ring x y) ;
 Schema quarter_below_itself (e : Scalar) (e0 : 0 <= e) : fquarter K e <= e :=
-  (fle_trans K (fquarter K e) (half * e) e (half_at_most_itself K (half * e) (fmul_nonneg K half e (fst (fhalf_pos K)) e0)) (half_at_most_itself K e e0)) ;
-Schema square_of_difference_same (a b : Scalar) : (a + (-1) * b) * (a + (-1) * b) = (a - b) * (a - b) := (calc (a + (-1) * b) * (a + (-1) * b) = (a - b) * (a - b) by algebra) ;
+  (fle_trans K (fquarter K e) (half * e) e (fhalf_le_self K (half * e) (fmul_nonneg K half e (fst (fhalf_pos K)) e0)) (fhalf_le_self K e e0)) ;
 End ;
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
-Schema added_opposite (x y : Vec) : x + complex (gneg R 1_R) \Scaling y = vsub E x y := (eq_map Vec Vec (z. x + z) (complex (gneg R 1_R) \Scaling y) (- y) (opposite_by_one E y)) ;
+Schema added_opposite (x y : Vec) : x + complex (gneg R 1_R) \Scaling y = vsub E x y := (eq_map Vec Vec (z. x + z) (complex (gneg R 1_R) \Scaling y) (- y) (scale_minus_one E y)) ;
 End ;
 
 Section (em : ExcludedMiddle) (E : InnerProductSpace) (sup : SupremumLaw (cf_reals (field_of E))) (P : (Pi (r : (el (Rx E))) -> Operator E)) (p : IsProjectionFamily E P) (uc : UniqueChoice (Sigma (r : (el (Rx E))) * (el (vectors E))) (el (vectors E))) (v : FadesAway E P) (nc : NestedComplete E)
@@ -60,7 +61,7 @@ Schema isometry_of_values (x : Vec) : (M x) (fn (r : Real) => (g r -_R h r) *_R 
     let hD := (difference_whole em E sup P p uc v nc cc un ur M mi g h kg kh G H hG hH)
     have a : (M x) (fn (r : Real) => d r *_R d r) =_R sqnorm (D x) by integral_of_square em E sup P p uc v nc cc un ur M mi g h kg kh G H hG hH x d kd D hD
     have b : (M x) (fn (r : Real) => d r *_R d r) =_R (M x) (fn (r : Real) => (g r -_R h r) *_R (g r -_R h r)) by
-      snd (simple_same Reals Real L (M x) (vector_integral_simple em E sup P p uc v nc cc un ur M mi x) (fn (r : Real) => d r *_R d r) (bounded_continuous_product E d d kd kd) (fn (r : Real) => (g r -_R h r) *_R (g r -_R h r)) (fn (r : Real) => square_of_difference_same Reals (g r) (h r)))
+      snd (simple_same Reals Real L (M x) (vector_integral_simple em E sup P p uc v nc cc un ur M mi x) (fn (r : Real) => d r *_R d r) (bounded_continuous_product E d d kd kd) (fn (r : Real) => (g r -_R h r) *_R (g r -_R h r)) (fn (r : Real) => ring_sub_square_form Reals (g r) (h r)))
     show (M x) (fn (r : Real) => (g r -_R h r) *_R (g r -_R h r)) =_R dsq E (G x) (H x) by eq_trans Real ((M x) (fn (r : Real) => (g r -_R h r) *_R (g r -_R h r))) (sqnorm (D x)) (dsq E (G x) (H x))
       (eq_trans Real ((M x) (fn (r : Real) => (g r -_R h r) *_R (g r -_R h r))) ((M x) (fn (r : Real) => d r *_R d r)) (sqnorm (D x)) (eq_sym Real ((M x) (fn (r : Real) => d r *_R d r)) ((M x) (fn (r : Real) => (g r -_R h r) *_R (g r -_R h r))) b) a)
       (eq_map Vec Real (z. sqnorm z) (D x) (vsub E (G x) (H x)) (added_opposite E (G x) (H x)))
@@ -70,7 +71,7 @@ Schema near_functions_near_values (x : Vec) (e : Real) (n : SquareNear Reals Rea
     obtain t where ht by n
     let w := (vector_integral_simple em E sup P p uc v nc cc un ur M mi x)
     let s := (fn (r : Real) => (g r -_R h r) *_R (g r -_R h r))
-    have ks : L s by fst (simple_same Reals Real L (M x) w (fn (r : Real) => d r *_R d r) (bounded_continuous_product E d d (difference_bounded_continuous em E sup P p uc v nc cc un ur M mi g h kg kh G H hG hH) (difference_bounded_continuous em E sup P p uc v nc cc un ur M mi g h kg kh G H hG hH)) s (fn (r : Real) => square_of_difference_same Reals (g r) (h r)))
+    have ks : L s by fst (simple_same Reals Real L (M x) w (fn (r : Real) => d r *_R d r) (bounded_continuous_product E d d (difference_bounded_continuous em E sup P p uc v nc cc un ur M mi g h kg kh G H hG hH) (difference_bounded_continuous em E sup P p uc v nc cc un ur M mi g h kg kh G H hG hH)) s (fn (r : Real) => ring_sub_square_form Reals (g r) (h r)))
     have a : (M x) s <=_R t by integral_is_monotone em Reals sup Real L (M x) w s ((M x) s) (integral_is_simple em Reals sup Real L (M x) w s ks) s t (fst ht) (fn (r : Real) => fle_refl Reals (s r))
     show dsq E (G x) (H x) <=_R e by fle_eq Reals ((M x) s) (dsq E (G x) (H x)) e e (isometry_of_values em E sup P p uc v nc cc un ur M mi g h kg kh G H hG hH x) (refl e) (fle_trans Reals ((M x) s) t e a (snd ht))
   qed ;

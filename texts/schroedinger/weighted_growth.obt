@@ -10,6 +10,7 @@ use "heat_solution.obt" ;
 use "../functional_analysis/energy_growth.obt" ;
 use "../functional_analysis/energy_of_limits.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (E : NormedSpace K) ;
 open normed_signs K ;
@@ -70,7 +71,7 @@ Schema grows_from_start (t : Real) (t0 : pos E t) (m : Real) (m0 : 0_R <=_R m) (
     (bound_near_start Reals L m L0 m0 e e0)) ;
 # See the head of the file.
 Schema weighted_orbit_grows (t : Real) (t0 : 0_R <=_R t) : sqnorm (G ((S t) x)) <=_R X (c *_R t) *_R sqnorm (G x) :=
-  (or_elim (a. below_all_small (fn (e : Real) (e0 : pos E e) => grows_from_start E hs n nq H M dm im S g X ex G lG b b0 bG c c0 rate M0 x t a (n (G x) +_R 1_R)
+  (or_elim (a. fle_of_all_room (fn (e : Real) (e0 : pos E e) => grows_from_start E hs n nq H M dm im S g X ex G lG b b0 bG c c0 rate M0 x t a (n (G x) +_R 1_R)
         (fadd_nonneg Reals (n (G x)) 1_R (snd (nq (G x))) (fst (fzero_lt_one Reals))) fle_refl (X (c *_R t)) (fst ((snd (fst ex)) (c *_R t))) fle_refl e e0))
     (a. transport (r. sqnorm (G ((S r) x)) <=_R X (c *_R r) *_R sqnorm (G x)) (eq_sym a) (fle_of_eq
       (eq_trans (eq_map (v. sqnorm (G v)) ((fst (fst (snd (fst g)))) x))

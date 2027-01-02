@@ -12,6 +12,7 @@
 # for functions of one operator holds for T: the functions h(T) are the functions r -> h(f(r) + i g(r)) of C, also for bounded Borel functions h. There is no measure on the plane then.
 use "one_operator.obt";
 use "normal_parts.obt";
+use "vector_steps.obt" ;
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
@@ -53,7 +54,7 @@ Schema unscaled_function (x : Vec) : (Phi (fn (r : Real) => m *_R inner' r)) x =
     let U := ((intoUnit E X sx w) x)
     have p : (Phi two) x = U + U by eq_trans Vec ((Phi two) x) ((Phi f) x + (Phi f) x) (U + U) (cc_sum E M Phi c f f hf hf x) (eq_map Vec Vec (z. z + z) ((Phi f) x) U (a x))
     have q : (Phi less) x = - x by eq_trans Vec ((Phi less) x) (complex (-_R 1_R) \Scaling x) (- x) (eq_trans Vec ((Phi less) x) (complex (-_R 1_R) \Scaling (Phi (fn (r : Real) => 1_R)) x) (complex (-_R 1_R) \Scaling x) (cc_multiple E M Phi c (fn (r : Real) => 1_R) (-_R 1_R) hOne x)
-      (eq_map Vec Vec (z. complex (-_R 1_R) \Scaling z) ((Phi (fn (r : Real) => 1_R)) x) x (cc_one E M Phi c x))) (opposite_by_one E x)
+      (eq_map Vec Vec (z. complex (-_R 1_R) \Scaling z) ((Phi (fn (r : Real) => 1_R)) x) x (cc_one E M Phi c x))) (scale_minus_one E x)
     have r : (Phi inner') x = vsub E (U + U) x by eq_trans Vec ((Phi inner') x) ((Phi two) x + (Phi less) x) (vsub E (U + U) x) (cc_sum E M Phi c two less hTwo hLess x) (eq_map2 Vec Vec Vec (y. z. y + z) ((Phi two) x) (U + U) ((Phi less) x) (- x) p q)
     show (Phi (fn (r : Real) => m *_R inner' r)) x = X x by eq_trans Vec ((Phi (fn (r : Real) => m *_R inner' r)) x) (complex m \Scaling (Phi inner') x) (X x) (cc_multiple E M Phi c inner' m (bounded_continuous_sum E two less hTwo hLess) x)
       (eq_trans Vec (complex m \Scaling (Phi inner') x) (complex m \Scaling (vsub E (U + U) x)) (X x) (eq_map Vec Vec (z. complex m \Scaling z) ((Phi inner') x) (vsub E (U + U) x) r) (back_from_unit E X sx w m e x))

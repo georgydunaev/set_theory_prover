@@ -16,6 +16,7 @@
 # D(c) y of the value are given, and the domain is the set of all x for which these are the pieces of some y. No measure is needed.
 use "clipped_family.obt";
 use "unbounded_spectral_sums.obt";
+use "vector_steps.obt" ;
 
 Section (K : OrderedField) ;
 open scalar_signs K ;
@@ -67,7 +68,7 @@ Schema products_from_near (x y u v : Vec) (h : (Forall (e : Real) (e0 : pos E e)
         let i := (inner (vsub E x x') v)
         let j := (inner (vsub E y' y) u)
         have s : i +_C j =_C inner x v -_C inner y u by
-          (calc inner (vsub E x x') v +_C inner (vsub E y' y) u =_C inner x v -_C inner x' v +_C inner (vsub E y' y) u by inner_sub_left E x x' v =_C inner x v -_C inner x' v +_C (inner y' u -_C inner y u) by inner_sub_left E y' y u
+          (calc inner (vsub E x x') v +_C inner (vsub E y' y) u =_C inner x v -_C inner x' v +_C inner (vsub E y' y) u by ip_sub_left E x x' v =_C inner x v -_C inner x' v +_C (inner y' u -_C inner y u) by ip_sub_left E y' y u
             =_C inner x v -_C inner y' u +_C (inner y' u -_C inner y u) by fst h2 =_C inner x v -_C inner y u by algebra)
         have si : sqabs i <=_R e *_R e *_R a by fle_trans Reals (sqabs i) (dsq E x x' *_R a) (e *_R e *_R a) (cauchy_schwarz E (vsub E x x') v) (factor_le Reals (dsq E x x') (e *_R e) a a0 (fst (snd h2)))
         have sj : sqabs j <=_R e *_R e *_R b by fle_trans Reals (sqabs j) (dsq E y' y *_R b) (e *_R e *_R b) (cauchy_schwarz E (vsub E y' y) u) (factor_le Reals (dsq E y' y) (e *_R e) b b0 (dsq_near_flip E y y' (e *_R e) (snd (snd h2))))
@@ -88,7 +89,7 @@ Schema moved_across (D S : Op) (sD : SymmetricOperator E D) (tD : (Forall (x : V
   qed ;
 # <x, S D u> = <w, D u> for all u gives D w = S D x
 Schema adjoint_piece (D S : Op) (sD : SymmetricOperator E D) (sS : SymmetricOperator E S) (co : (Forall (x : Vec) -> D (S x) = S (D x))) (x w : Vec) (a : (Forall (u : Vec) -> inner x (S (D u)) =_C inner w (D u))) : D w = S (D x) :=
-  (equal_from_products E (D w) (S (D x)) (fn (u : Vec) =>
+  (equal_by_all_products E (D w) (S (D x)) (fn (u : Vec) =>
     eq_trans Complex (inner (D w) u) (inner w (D u)) (inner (S (D x)) u) ((sD w) u)
       (eq_trans Complex (inner w (D u)) (inner x (S (D u))) (inner (S (D x)) u) (eq_sym Complex (inner x (S (D u))) (inner w (D u)) (a u))
         (eq_trans Complex (inner x (S (D u))) (inner (S x) (D u)) (inner (S (D x)) u) (eq_sym Complex (inner (S x) (D u)) (inner x (S (D u))) ((sS x) (D u)))

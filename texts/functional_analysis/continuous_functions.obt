@@ -8,14 +8,13 @@
 # - continuous_function_of_symmetric: the same, from the operator A and its spectral family (spectral_theorem of spectral_sums.obt).
 use "continuous_curve.obt";
 use "function_exists.obt";
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open scalar_signs K ;
 let x - y := (rsub Ring x y) ;
-Schema strict_half (d : Scalar) (d0 : 0 < d) : half * d < d :=
-  (flt_eq K (0 + half * d) (half * d) (half * d + half * d) d (calc 0 + half * d = half * d by algebra) (fhalf_sum K d) (flt_add K 0 (half * d) (half * d) (fhalf_of_pos K d d0))) ;
 Schema closer_than (a b d : Scalar) (d0 : 0 < d) (k : a - b <= half * d) (l : b - a <= half * d) : |a - b| < d :=
-  (fle_lt_trans K (|a - b|) (half * d) d (fabs_le K (a - b) (half * d) k (fle_eq K (b - a) (- (a - b)) (half * d) (half * d) (calc b - a = - (a - b) by algebra) (refl (half * d)) l)) (strict_half K d d0)) ;
+  (fle_lt_trans K (|a - b|) (half * d) d (fabs_le K (a - b) (half * d) k (fle_eq K (b - a) (- (a - b)) (half * d) (half * d) (calc b - a = - (a - b) by algebra) (refl (half * d)) l)) (fhalf_lt_self K d d0)) ;
 Schema not_between_itself (a b : Scalar) (h : a <= b) (k : b < a) : False := ((snd (fle_lt_trans K a b a h k)) (refl a)) ;
 End ;
 

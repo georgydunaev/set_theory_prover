@@ -15,6 +15,7 @@ use "semigroup_generator.obt" ;
 use "../functional_analysis/plane_slopes.obt" ;
 use "../functional_analysis/rough_starts.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../functional_analysis/vector_steps.obt" ;
 
 Section (K : OrderedField) (E : NormedSpace K) ;
 open normed_signs K ;
@@ -59,7 +60,7 @@ Schema growing_smoothing (M0 : 0_R <=_R M) (t : Real) (t0 : pos E t) (x : Vec) :
   (exists_elim (z. a. exists_intro (complex (finv Reals (dm t)) \Scaling (raisedValue t x z)) (both (slope_from_raised hs im g (fst t0) (fst a)) (size_from_raised hs im g M0 t0 (snd a))))
     (smoothing_everywhere hs (damped_by_decay hs im g M0) t0 x)) ;
 Schema pairing_of_step (f a b z : Vec) (c : Real) : inner f (vsub E (vsub E a b) (complex c \Scaling z)) =_C inner f a -_C inner f b -_C complex c *_C inner f z :=
-  (calc inner f (vsub E (vsub E a b) (complex c \Scaling z)) =_C inner f (vsub E a b) -_C inner f (complex c \Scaling z) by inner_sub_right =_C (inner f a -_C inner f b) -_C inner f (complex c \Scaling z) by inner_sub_right
+  (calc inner f (vsub E (vsub E a b) (complex c \Scaling z)) =_C inner f (vsub E a b) -_C inner f (complex c \Scaling z) by ip_sub_right =_C (inner f a -_C inner f b) -_C inner f (complex c \Scaling z) by ip_sub_right
     =_C inner f a -_C inner f b -_C complex c *_C inner f z by ip_scale_right) ;
 # See the head of the file.
 Schema weak_from_strong (f : Vec) (u : (Pi (t : Real) -> Vec)) (t : Real) (z : Vec) (s : (Forall (e : Real) (e0 : pos E e) -> (Exists (h : Real) * Both (pos E h)

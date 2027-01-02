@@ -13,6 +13,7 @@ use "power_kernel.obt" ;
 use "operator_of_rows.obt" ;
 use "../integration/integrable_rows.obt" ;
 use "../integration/kernel_images.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (pw : (Pi (x a : rel (ring K)) -> rel (ring K))) (Y : (LargeType 0)) (L : (Pi (f : NumFun K Y) -> prop)) (I : (Pi (f : NumFun K Y) -> (rel (ring K)))) ;
 open normed_signs K ;
@@ -57,7 +58,7 @@ End ;
 # two rows with the same values on a dense list have the same values
 Schema listed_rows_agree (u : (Pi (j : Nat) -> NumFun K Y)) (iu : (Forall (j : Nat) -> HasPower K pw Y L I P (u j))) (dn : IsPowerDenseList em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV u) (C D : Scalar) (C0 : 0 <= C) (D0 : 0 <= D) (r s : NumFun K Y) (br : IsPowerBoundedRow K pw Y L I Q C r) (bs : IsPowerBoundedRow K pw Y L I Q D s)
     (c : (Pi (j : Nat) -> Scalar)) (ir : (Forall (j : Nat) -> Is (fn (x : Y) => r x * u j x) (c j))) (is : (Forall (j : Nat) -> Is (fn (x : Y) => s x * u j x) (c j))) (f : NumFun K Y) (v : Vec M) (hf : R f v) (t t' : Scalar) (i : Is (fn (x : Y) => r x * f x) t) (i' : Is (fn (x : Y) => s x * f x) t') : t = t' :=
-  (group_sub_zero (small_is_zero em (fadd_nonneg C0 D0) (fn (e : Scalar) (e0 : 0 < e) => exists_elim (j. l. (calc |t - t'| = |(t - c j) - (t' - c j)| by algebra <= |t - c j| + |t' - c j| by gap_of_sizes
+  (group_sub_zero (small_is_zero em (fadd_nonneg C0 D0) (fn (e : Scalar) (e0 : 0 < e) => exists_elim (j. l. (calc |t - t'| = |(t - c j) - (t' - c j)| by algebra <= |t - c j| + |t' - c j| by fabs_sub_le
       <= C * e + D * e by fle_add_both (fle_trans (bounded_row_gap em complete ex p a0 b0 e1 P0 Q0 pa qb w cc pr all co m hV C0 br hf (hV (u j) (iu j)) i (ir j)) (fmul_le C0 l)) (fle_trans (bounded_row_gap em complete ex p a0 b0 e1 P0 Q0 pa qb w cc pr all co m hV D0 bs hf (hV (u j) (iu j)) i' (is j)) (fmul_le D0 l))
       = (C + D) * e by algebra)) (dn v e e0)))) ;
 End ;

@@ -18,6 +18,7 @@ use "weighted_eigenvectors.obt";
 use "multiplication_form.obt";
 use "half_powers.obt";
 use "compact_basis.obt";
+use "vector_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -196,7 +197,7 @@ Schema first_only_orthogonal : GeneratesOrthogonal E M Phi c rpart ipart join p 
       (eq_sym Nat (nadd (succ n) k) (succ (nadd n k)) (nadd_succ_left n k))
       (eq_trans Complex (inner (S (first n)) (S' 0)) (inner (S (first n)) 0) 0_C
         (eq_map Vec Complex (z. inner (S (first n)) z) (S' 0) 0 (algebra_at_nothing E M Phi c rpart ipart join p i u i0 i1 S' b))
-        (right_nothing E (S (first n))))) ;
+        (ip_zero_right E (S (first n))))) ;
 Schema first_only_generates (g : IsCyclicVector E Alg psi) : GeneratesAll E M Phi c rpart ipart join p i u i0 i1 first :=
   (fn (y : Vec) (h : (Forall (n : Nat) (S : Op) (a : Alg S) -> inner y (S (first n)) =_C 0_C)) =>
     proof

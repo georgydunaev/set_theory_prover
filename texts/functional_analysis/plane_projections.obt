@@ -11,6 +11,7 @@
 # - curve_is_plane_measure: curveProjection is a projection valued measure (IsPlaneMeasure), and its strips have the projections of the operators Phi f and Phi g.
 use "plane_measure.obt";
 use "pulled_calculus.obt";
+use "vector_steps.obt" ;
 
 Section (K : OrderedField) ;
 open scalar_signs K ;
@@ -111,7 +112,7 @@ Schema curve_projection_of_complement (W : PlaneSet) (Q : Op) (q : (Pr W) Q) : (
         let v := (fn (r : Real) => (-_R 1_R) *_R h r)
         have hu : IsBoundedBorel E u 1_R by both (IsBorelFunction E u) (Forall (r : Real) -> fabs Reals (u r) <=_R 1_R) (continuous_is_borel E u (bounded_continuous_constant E 1_R)) (fn (r : Real) => size_of_one_or_nothing em Reals (fn (n : Nat) => 0_R) 1_R (or_right (1_R =_R 0_R) (1_R =_R 1_R) (refl 1_R)))
         have hv : IsBoundedBorel E v (fabs Reals (-_R 1_R) *_R 1_R) by bounded_borel_product E (fn (r : Real) => -_R 1_R) h (fabs Reals (-_R 1_R)) 1_R (both (IsBorelFunction E (fn (r : Real) => -_R 1_R)) (Forall (r : Real) -> fabs Reals (-_R 1_R) <=_R fabs Reals (-_R 1_R)) (continuous_is_borel E (fn (r : Real) => -_R 1_R) (bounded_continuous_constant E (-_R 1_R))) (fn (r : Real) => fle_refl Reals (fabs Reals (-_R 1_R)))) b
-        have p : (Phi v) x = - (Q x) by eq_trans Vec ((Phi v) x) (complex (-_R 1_R) \Scaling (Phi h) x) (- (Q x)) ((snd (fst ops)) h 1_R (-_R 1_R) b x) (eq_trans Vec (complex (-_R 1_R) \Scaling (Phi h) x) (complex (-_R 1_R) \Scaling Q x) (- (Q x)) (eq_map Vec Vec (z. complex (-_R 1_R) \Scaling z) ((Phi h) x) (Q x) ((snd i) x)) (opposite_by_one E (Q x)))
+        have p : (Phi v) x = - (Q x) by eq_trans Vec ((Phi v) x) (complex (-_R 1_R) \Scaling (Phi h) x) (- (Q x)) ((snd (fst ops)) h 1_R (-_R 1_R) b x) (eq_trans Vec (complex (-_R 1_R) \Scaling (Phi h) x) (complex (-_R 1_R) \Scaling Q x) (- (Q x)) (eq_map Vec Vec (z. complex (-_R 1_R) \Scaling z) ((Phi h) x) (Q x) ((snd i) x)) (scale_minus_one E (Q x)))
         show (Phi (fn (r : Real) => 1_R +_R (-_R 1_R) *_R h r)) x = vsub E x (Q x) by eq_trans Vec ((Phi (fn (r : Real) => u r +_R v r)) x) ((Phi u) x + (Phi v) x) (vsub E x (Q x)) ((fst (fst ops)) u v 1_R (fabs Reals (-_R 1_R) *_R 1_R) hu hv x) (eq_map2 Vec Vec Vec (y. z. y + z) ((Phi u) x) x ((Phi v) x) (- (Q x)) ((fst (snd (snd ops))) x) p)
       qed)) q) ;
 Schema curve_projection_same (W V : PlaneSet) (a : (Forall (s t : Real) (a : (W s) t) -> (V s) t)) (b : (Forall (s t : Real) (a : (V s) t) -> (W s) t)) (Q S : Op) (q : (Pr W) Q) (q' : (Pr V) S) (x : Vec) : Q x = S x :=

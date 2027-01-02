@@ -12,6 +12,7 @@
 use "slope_defects.obt" ;
 use "line_exponential.obt" ;
 use "curve_moments.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (O : (Pi (a : (rel (ring K))) -> prop)) ;
 open normed_signs K ;
@@ -33,9 +34,7 @@ Schema two_from_unit_length (a : Scalar) : (1 + 1) * (a + 1) - (1 + 1) * a = 1 +
 Schema square_of_twice (a m : Scalar) : (a + 1 - a) * (m * (1 + 1) * (m * (1 + 1))) = (1 + 1 + (1 + 1)) * (m * m) :=
   (calc (a + 1 - a) * (m * (1 + 1) * (m * (1 + 1))) = (1 + 1 + (1 + 1)) * (m * m) by algebra) ;
 Schema unit_weighted (e d g : Scalar) (u : e * d = 1) : g = e * (d * g) := (calc g = 1 * g by algebra = e * d * g by sym u = e * (d * g) by algebra) ;
-Schema unit_as_multiple (e : Scalar) : (-1) * e = -e := (calc (-1) * e = -e by algebra) ;
 Schema opposite_unit_multiple (e : Scalar) : e = (-(-1)) * e := (calc e = (-(-1)) * e by algebra) ;
-Schema one_as_multiple (e : Scalar) : e = 1 * e := (calc e = 1 * e by algebra) ;
 Schema square_as_sums (x e h : Scalar) : (-(x * x)) * ((-e) * e + e * (-e)) + ((-(1 + 1 + (1 + 1))) * x * (e * h) + (1 + 1) * (h * h))
   = (x * e + (-1) * h) * (x * e + (-1) * h) + (x * e + (-1) * h) * (x * e + (-1) * h) :=
     (calc (-(x * x)) * ((-e) * e + e * (-e)) + ((-(1 + 1 + (1 + 1))) * x * (e * h) + (1 + 1) * (h * h))
@@ -104,7 +103,7 @@ Schema weighted_unit_exists (r : Scalar) (e d : RealMap) (w : IsWeightPair K r e
   (Exists (k : RealMap) * Both (Good k) (I (fn (t : Scalar) => e t * k t) = 1)) :=
   proof
     let s := (1 + 1)
-    have ab : a <= a + 1 by fst (above_by_one O a)
+    have ab : a <= a + 1 by fst (flt_add_one a)
     obtain (g : RealMap) where u1 by unit_hump_with_bound em complete O h av (fadd_pos_right (fst (fzero_lt_one K)) fzero_lt_one) (two_from_unit_length a)
     obtain (G : RealMap) where u by u1
     show (Exists (k : RealMap) * Both (Good k) (I (fn (t : Scalar) => e t * k t) = 1)) by exists_intro (fn (t : Scalar) => d t * g t)
@@ -116,14 +115,14 @@ Section (dd : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone 
 let E t := (lineDecay K dd i t) ;
 Schema decay_weight_pair : IsWeightPair K 1 (fn (t : Scalar) => E t) (fn (t : Scalar) => E (-t)) :=
   (both (both (fn (a b : Scalar) => primitive_same_both
-      (fn (t : Scalar) => eq_sym unit_as_multiple) (fn (t : Scalar) => refl) (line_decay_primitive i a b))
+      (fn (t : Scalar) => eq_sym ring_minus_one_mul) (fn (t : Scalar) => refl) (line_decay_primitive i a b))
     (fn (a b : Scalar) => primitive_same_both
-      (fn (t : Scalar) => one_as_multiple) (fn (t : Scalar) => refl) (line_growth_primitive i em a b))) (fn (t : Scalar) => line_decay_inverse)) ;
+      (fn (t : Scalar) => ring_one_times_sym) (fn (t : Scalar) => refl) (line_growth_primitive i em a b))) (fn (t : Scalar) => line_decay_inverse)) ;
 Schema growth_weight_pair : IsWeightPair K (-1) (fn (t : Scalar) => E (-t)) (fn (t : Scalar) => E t) :=
   (both (both (fn (a b : Scalar) => primitive_same_both
       (fn (t : Scalar) => opposite_unit_multiple) (fn (t : Scalar) => refl) (line_growth_primitive i em a b))
     (fn (a b : Scalar) => primitive_same_both
-      (fn (t : Scalar) => eq_sym unit_as_multiple) (fn (t : Scalar) => refl) (line_decay_primitive i a b)))
+      (fn (t : Scalar) => eq_sym ring_minus_one_mul) (fn (t : Scalar) => refl) (line_decay_primitive i a b)))
     (fn (t : Scalar) => eq_trans rmul_comm (line_decay_inverse i t))) ;
 let Four := (1 + 1 + (1 + 1)) ;
 # See the head of the file.
@@ -139,7 +138,7 @@ Schema growth_small_units (up : IsOpenAbove K O) (o : Scalar) (oo : O o) (F : (P
     obtain (g : RealMap) where u1 by unit_hump_with_bound em complete O h av s0 (two_from_unit_length a)
     obtain (G : RealMap) where u by u1
     have oa : O a by up o a oo (fst ap)
-    have ab : a <= a + 1 by fst (above_by_one O a)
+    have ab : a <= a + 1 by fst (flt_add_one a)
     let w := (growth_weight_pair em complete cc us j)
     let k := (fn (t : Scalar) => E t * g t)
     have l : (Forall (t : Scalar) (l : a <= t) -> |E t| <= m) by (fn (t : Scalar) (l : a <= t) => fle_trans

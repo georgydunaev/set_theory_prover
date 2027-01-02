@@ -17,6 +17,7 @@
 # so neither the multiplication form nor a separable space is needed.
 use "function_domain.obt";
 use "measure_operator.obt";
+use "../common/number_steps.obt" ;
 
 Section (E : InnerProductSpace) (Phi : (Pi (h : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> Operator E)) (g : (Pi (r : (el (Rx E))) -> (el (Rx E)))) ;
 open inner_signs E ;
@@ -57,7 +58,7 @@ Schema bounded_function_graph (m : Real) (bg : (Forall (r : Real) -> fabs Reals 
     let G := (borelGraph E Phi o l g hg)
     have hb : IsBoundedBorel E g m by both (IsBorelFunction E g) (Forall (r : Real) -> fabs Reals (g r) <=_R m) hg bg
     have one : IsBoundedBorel E (fn (r : Real) => 1_R) (fabs Reals 1_R) by continuous_bounded_borel E (fn (r : Real) => 1_R) (bounded_continuous_constant E 1_R) (fabs Reals 1_R) (fn (r : Real) => fle_refl Reals (fabs Reals 1_R))
-    have v : G x ((Phi g) x) by transport Vec (y. G y ((Phi g) x)) ((Phi (fn (r : Real) => 1_R)) x) x ((fst (snd (snd o))) x) (value_where_bounded E Phi o l g hg (fn (r : Real) => 1_R) g (fabs Reals 1_R) m one hb (fn (r : Real) => one_as_factor Reals (g r)) x)
+    have v : G x ((Phi g) x) by transport Vec (y. G y ((Phi g) x)) ((Phi (fn (r : Real) => 1_R)) x) x ((fst (snd (snd o))) x) (value_where_bounded E Phi o l g hg (fn (r : Real) => 1_R) g (fabs Reals 1_R) m one hb (fn (r : Real) => ring_times_one_sym Reals (g r)) x)
     show Both (Forall (a : G x z) -> (Phi g) x = z) (Forall (a : (Phi g) x = z) -> G x z) by both (Forall (a : G x z) -> (Phi g) x = z) (Forall (a : (Phi g) x = z) -> G x z)
       (fn (a : G x z) => dsq_definite E ((Phi g) x) z (fzero_of_small Reals (dsq E ((Phi g) x) z) (square_nonneg E (vsub E ((Phi g) x) z)) (e. e0. eventually_true (dsq E ((Phi g) x) z <=_R e)
         (values_reach_graph E Phi o l g hg (fn (n : Nat) => g) (fn (n : Nat) => m) (fn (n : Nat) => hb) (fn (n : Nat) (r : Real) => fle_refl Reals (fabs Reals (g r))) (fn (r : Real) => tends_constant Reals (g r)) x z a e e0))))

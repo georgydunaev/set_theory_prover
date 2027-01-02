@@ -20,6 +20,7 @@
 use "compact_basis.obt";
 use "spectral_sums.obt";
 use "../common/natural_successor.obt";
+use "vector_steps.obt" ;
 
 Section ;
 Schema after_next (a m : Nat) (h : IsAfter a m) : IsAfter a (succ m) := (exists_elim (j. e. exists_intro (j. Id Nat (succ m) (nadd a j)) (succ j) (eq_map Nat Nat (z. succ z) m (nadd a j) e)) h) ;
@@ -62,7 +63,7 @@ Schema difference_cancels (r q : Real) (z : Complex) (e : complex r *_C z =_C co
     (eq_trans Complex ((complex r -_C complex q) *_C z) (complex r *_C z -_C complex q *_C z) 0_C (ring_sub_mul (cf_ring (field_of E)) (complex r) (complex q) z)
       (eq_trans Complex (complex r *_C z -_C complex q *_C z) (complex q *_C z -_C complex q *_C z) 0_C (eq_map Complex Complex (y. y -_C complex q *_C z) (complex r *_C z) (complex q *_C z) e) (group_neg_right C (complex q *_C z))))) ;
 Schema eigenvectors_orthogonal (r q : Real) (n : r ≠_R q) (u w : Vec) (a : T u = complex r \Scaling u) (b : T w = complex q \Scaling w) : inner u w =_C 0_C :=
-  (inverse_times E (r -_R q) (fn (e : r -_R q =_R 0_R) => n (group_sub_zero R r q e)) (inner u w) (one_times_inner E u w) (difference_cancels E T t r q (inner u w)
+  (inverse_times E (r -_R q) (fn (e : r -_R q =_R 0_R) => n (group_sub_zero R r q e)) (inner u w) (ctimes_one_ip E u w) (difference_cancels E T t r q (inner u w)
     (eq_trans Complex (complex r *_C inner u w) (inner (T u) w) (complex q *_C inner u w)
       (eq_sym Complex (inner (T u) w) (complex r *_C inner u w) (eq_trans Complex (inner (T u) w) (inner (complex r \Scaling u) w) (complex r *_C inner u w) (eq_map Vec Complex (z. inner z w) (T u) (complex r \Scaling u) a) (real_moves_left E r u w)))
       (eq_trans Complex (inner (T u) w) (inner u (T w)) (complex q *_C inner u w) ((t u) w)
@@ -76,11 +77,11 @@ Section (r : Real) ;
 let shiftedValue := (fn (z : Vec) => vsub E (T z) (complex r \Scaling z)) ;
 let Values := (fn (w : Vec) => (Exists (z : Vec) * w = shiftedValue z)) ;
 Schema product_with_value (x z : Vec) : inner x (shiftedValue z) =_C inner (T x) z -_C inner (complex r \Scaling x) z :=
-  (eq_trans Complex (inner x (shiftedValue z)) (inner x (T z) -_C inner x (complex r \Scaling z)) (inner (T x) z -_C inner (complex r \Scaling x) z) (inner_sub_right E x (T z) (complex r \Scaling z))
+  (eq_trans Complex (inner x (shiftedValue z)) (inner x (T z) -_C inner x (complex r \Scaling z)) (inner (T x) z -_C inner (complex r \Scaling x) z) (ip_sub_right E x (T z) (complex r \Scaling z))
     (eq_map2 Complex Complex Complex (a. b. a -_C b) (inner x (T z)) (inner (T x) z) (inner x (complex r \Scaling z)) (inner (complex r \Scaling x) z) (eq_sym Complex (inner (T x) z) (inner x (T z)) ((t x) z))
       (eq_trans Complex (inner x (complex r \Scaling z)) (complex r *_C inner x z) (inner (complex r \Scaling x) z) (ip_scale_right E (complex r) x z) (eq_sym Complex (inner (complex r \Scaling x) z) (complex r *_C inner x z) (real_moves_left E r x z))))) ;
 Schema eigen_from_perp (x : Vec) (o : (PerpOf E Values) x) : T x = complex r \Scaling x :=
-  (equal_from_products E (T x) (complex r \Scaling x) (fn (z : Vec) => group_sub_zero C (inner (T x) z) (inner (complex r \Scaling x) z)
+  (equal_by_all_products E (T x) (complex r \Scaling x) (fn (z : Vec) => group_sub_zero C (inner (T x) z) (inner (complex r \Scaling x) z)
     (eq_trans Complex (inner (T x) z -_C inner (complex r \Scaling x) z) (inner x (shiftedValue z)) 0_C (eq_sym Complex (inner x (shiftedValue z)) (inner (T x) z -_C inner (complex r \Scaling x) z) (product_with_value E T t r x z))
       (o (shiftedValue z) (exists_intro (z'. shiftedValue z = shiftedValue z') z (refl (shiftedValue z))))))) ;
 Schema perp_from_eigen (x : Vec) (e : T x = complex r \Scaling x) : (PerpOf E Values) x :=
@@ -120,7 +121,7 @@ Schema eigen_part_projects (n : Nat) : IsSymmetricProjection E (A n) := (or_elim
 Schema eigen_part_value (n : Nat) (x : Vec) : T ((A n) x) = complex (l n) \Scaling ((A n) x) :=
   (or_elim (New n) (Old n) (T ((A n) x) = complex (l n) \Scaling ((A n) x)) (c. (fst (snd (snd c))) ((A n) x) ((snd (fst (snd c))) x))
     (c. eq_trans Vec (T ((A n) x)) 0 (complex (l n) \Scaling ((A n) x)) (eq_trans Vec (T ((A n) x)) (T 0) 0 (eq_map Vec Vec (z. T z) ((A n) x) 0 ((snd c) x)) (symmetric_at_zero E T t))
-      (eq_sym Vec (complex (l n) \Scaling ((A n) x)) 0 (eq_trans Vec (complex (l n) \Scaling ((A n) x)) (complex (l n) \Scaling 0) 0 (eq_map Vec Vec (z. complex (l n) \Scaling z) ((A n) x) 0 ((snd c) x)) (multiple_of_nothing E (complex (l n)))))) (a n)) ;
+      (eq_sym Vec (complex (l n) \Scaling ((A n) x)) 0 (eq_trans Vec (complex (l n) \Scaling ((A n) x)) (complex (l n) \Scaling 0) 0 (eq_map Vec Vec (z. complex (l n) \Scaling z) ((A n) x) 0 ((snd c) x)) (scale_zero_vector E (complex (l n)))))) (a n)) ;
 Schema rest_of_nothing (m : Nat) : (restFrom E A m) 0 = 0 :=
   (nat_rec (m. (restFrom E A m) 0 = 0) (refl 0) (m. i. nothing_remains E ((restFrom E A m) 0) ((A m) 0) 0 i (symmetric_at_zero E (A m) (fst (eigen_part_projects E T t em l A a m)))) m) ;
 # an eigenvector of another eigenvalue is not changed
@@ -154,13 +155,12 @@ Schema rest_kills_earlier (m : Nat) : (Forall (k : Nat) -> Kills m k) :=
         (after_or_same k m h))) m) ;
 
 # ---- the sum ----
-Schema move_a_term (x y z : Vec) : x - y - z = x - (y + z) := (calc x - y - z = x - (y + z) by algebra) ;
 Schema value_after_rest (m : Nat) (x : Vec) : T ((restFrom E A m) x) = T x - partSum E A l m x :=
   (nat_rec (m. T ((restFrom E A m) x) = T x - partSum E A l m x) (calc T x = T x - 0 by algebra)
     (m. i. eq_trans Vec (T (vsub E ((restFrom E A m) x) ((A m) x))) (T ((restFrom E A m) x) - T ((A m) x)) (T x - (partSum E A l m x + complex (l m) \Scaling ((A m) x))) (symmetric_sub E T t ((restFrom E A m) x) ((A m) x))
       (eq_trans Vec (T ((restFrom E A m) x) - T ((A m) x)) (T x - partSum E A l m x - complex (l m) \Scaling ((A m) x)) (T x - (partSum E A l m x + complex (l m) \Scaling ((A m) x)))
         (eq_map2 Vec Vec Vec (y. z. vsub E y z) (T ((restFrom E A m) x)) (T x - partSum E A l m x) (T ((A m) x)) (complex (l m) \Scaling ((A m) x)) i (eigen_part_value E T t em l A a m x))
-        (move_a_term E T t em l A a (T x) (partSum E A l m x) (complex (l m) \Scaling ((A m) x))))) m) ;
+        (vectors_sub_sub E (T x) (partSum E A l m x) (complex (l m) \Scaling ((A m) x))))) m) ;
 Section (v : Sequence E) (g : IsEigenSystem E T l v) (s : IsSpectralSum E T l v) ;
 Schema rest_orthogonal_to_earlier (m k : Nat) (h : IsAfter (succ k) m) (x : Vec) : inner (v k) ((restFrom E A m) x) =_C 0_C :=
   (eq_trans Complex (inner (v k) ((restFrom E A m) x)) (inner ((restFrom E A m) (v k)) x) 0_C (eq_sym Complex (inner ((restFrom E A m) (v k)) x) (inner (v k) ((restFrom E A m) x)) (((fst (rest_projects E T t em l A a m)) (v k)) x))
@@ -173,7 +173,7 @@ Schema sum_of_orthogonal (y : Vec) (m : Nat) : (Forall (o : (Forall (k : Nat) (h
     (m. i. (fn (o : (Forall (k : Nat) (h : IsAfter (succ k) (succ m)) -> inner (v k) y =_C 0_C)) =>
       (calc eigenSum E l v m y + complex (l m) \Scaling (inner (v m) y \Scaling v m) = 0 + complex (l m) \Scaling (inner (v m) y \Scaling v m) by i (fn (k : Nat) (h : IsAfter (succ k) m) => o k (after_next (succ k) m h))
         = 0 + complex (l m) \Scaling (0_C \Scaling v m) by o m (exists_intro (j. Id Nat (succ m) (nadd (succ m) j)) zero (refl (succ m))) in Complex
-        = 0 + complex (l m) \Scaling 0 by no_times_vector E (v m) = 0 + 0 by multiple_of_nothing E (complex (l m)) = 0 by algebra))) m) ;
+        = 0 + complex (l m) \Scaling 0 by zero_scales E (v m) = 0 + 0 by scale_zero_vector E (complex (l m)) = 0 by algebra))) m) ;
 Schema rest_not_longer (m : Nat) (x : Vec) : sqnorm ((restFrom E A m) x) <=_R sqnorm x := (step_contracts E (restFrom E A m) (fst (rest_projects E T t em l A a m)) (snd (rest_projects E T t em l A a m)) x) ;
 Schema no_early_terms (m : Nat) (x : Vec) : eigenSum E l v m ((restFrom E A m) x) = 0 :=
   ((sum_of_orthogonal E T t em l A a v g s ((restFrom E A m) x) m) (fn (k : Nat) (h : IsAfter (succ k) m) => rest_orthogonal_to_earlier E T t em l A a v g s m k h x)) ;

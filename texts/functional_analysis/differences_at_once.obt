@@ -13,6 +13,7 @@
 # the derivatives of h -> Q(c(h)) are in S again, so they are continuous in z without a further proof.
 use "taylor_differences.obt" ;
 use "function_space_complete.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (E Y : NormedSpace K) ;
 open normed_signs K ;
@@ -50,7 +51,7 @@ Schema powers_from_bound (b : Bounds) (q : MapHere) (t : HasTaylorBound K E Y b 
       (exists_elim (P. k. (taylor_small em complete (fst r0) (fle_trans (fle_of_eq (calc fnat K n * r = r * fnat K n by algebra)) (fle_trans (fmul_le_right fnat_nonneg l) (snd (snd j)))) (fst (t S S0 n)) (fst k) (snd k))) ((snd (t S S0 n)) v lv)))))) (small_factor K (fnat K n) 1 fnat_nonneg fzero_lt_one)) ;
 Schema up_to_from_sum (S : Scalar) (q : MapHere) (g : (Pi (k : Nat) -> Scalar)) (g0 : (Forall (k : Nat) -> 0 <= g k)) (f : (Forall (k : Nat) -> HasPowerDifferences em K complete E Y k (g k) S q)) (n : Nat) : HasPowerDifferencesUpTo em K complete E Y n (upToSum K g n) S q :=
   (nat_rec (n. HasPowerDifferencesUpTo em K complete E Y n (upToSum K g n) S q) (fn (v : Vec E) (lv : |v|_E <= S) => (power_differences_size (f zero) lv))
-    (n. i. (both (power_differences_larger (below_second_summand E Y (up_to_sum_nonneg em complete E Y g0 n)) (f (succ n))) ((up_to_larger em K complete E Y (upToSum K g n) (upToSum K g (succ n)) S (fle_add_nonneg (upToSum K g n) (g0 (succ n))) q n) i))) n) ;
+    (n. i. (both (power_differences_larger (fle_add_before (up_to_sum_nonneg em complete E Y g0 n)) (f (succ n))) ((up_to_larger em K complete E Y (upToSum K g n) (upToSum K g (succ n)) S (fle_add_nonneg (upToSum K g n) (g0 (succ n))) q n) i))) n) ;
 Schema degree_multiple (g : Scalar) (n : Nat) (P : MapHere) (h : HasDegreeBelow (vecs E) (vecs Y) (fn (w : Vec E) => (Id Nat zero zero)) n P) : HasDegreeBelow (vecs E) (vecs Y) (fn (w : Vec E) => (Id Nat zero zero)) n (fn (w : Vec E) => g \Scaling_Y P w) :=
   ((degree_of_image (vecs E) (vecs Y) (vecs Y) (fn (w : Vec E) => (Id Nat zero zero)) (fn (w b1 : Vec E) (o : (Id Nat zero zero)) (e : (Id Nat zero zero)) => refl) (fn (x : Vec Y) => g \Scaling_Y x) (fn (x y : Vec Y) => (scaled_add g x y)) n) P h) ;
 Schema multiple_of_near_maps (g : Scalar) (g0 : 0 <= g) (x y : Vec Y) (r C C1 : Scalar) (r0 : 0 <= r) (n : Nat) (l : |x -_Y y|_Y <= powered K r C n) (m : g * C <= C1) : |g \Scaling_Y x -_Y g \Scaling_Y y|_Y <= powered K r C1 n :=

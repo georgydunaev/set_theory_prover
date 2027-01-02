@@ -57,10 +57,9 @@ Schema doubled_time_continuous : CurveContinuous K Line (fn (s : Scalar) => 1 * 
 Schema mixed_rate_continuous : CurveContinuous K Line mixed 0 t :=
   (curves_add_continuous em (curves_add_continuous em (constant_curve_continuous em K Line (m0 * 1) 0 t) (rate_multiple_continuous em complete (half * m1) (doubled_time_continuous em complete m0 m1 m2 c i)))
     (rate_multiple_continuous em complete m2 c)) ;
-Schema half_gathered (x : Scalar) : half * x + half * x = x := (fhalf_sum x) ;
 Schema rate_simpler (s w : Scalar) : (m0 * 1 + (half * m1) * (1 * s + s * 1)) + w = (m0 + m1 * s) + w :=
   (eq_trans (calc (m0 * 1 + (half * m1) * (1 * s + s * 1)) + w = (m0 + (half * (m1 * s) + half * (m1 * s))) + w by algebra)
-    (eq_map (z. (m0 + z) + w) (half_gathered em complete m0 m1 m2 c i (m1 * s)))) ;
+    (eq_map (z. (m0 + z) + w) (fhalf_sum (m1 * s)))) ;
 Schema mixed_rate_total (b0 : (Forall (s : Scalar) (s0 : 0 <= s) (l : s <= t) -> 0 <= (m0 + m1 * s) + m2 * q s)) : IsTotalOfRate K (fn (s : Scalar) => (m0 + m1 * s) + m2 * q s) t ((m0 * t + half * (m1 * (t * t))) + m2 * T) :=
   (transport (z. IsTotalOfRate K (fn (s : Scalar) => (m0 + m1 * s) + m2 * q s) t z) (calc (m0 * (t - 0) + (half * m1) * (t * t - 0 * 0)) + m2 * T = (m0 * t + half * (m1 * (t * t))) + m2 * T by algebra)
     (smaller_total (fn (s : Scalar) (s0 : 0 < s) (l : s < t) => (fle_of_eq (eq_sym (rate_simpler em complete m2 c i))))

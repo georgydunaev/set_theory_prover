@@ -22,6 +22,7 @@
 use "selfadjoint_extension.obt" ;
 use "selfadjoint_inverse.obt" ;
 use "hilbert_basis.obt" ;
+use "vector_steps.obt" ;
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
@@ -53,15 +54,12 @@ Section (M N : Set) (W : Relation E) (i : IsIsometryOnto E M N W) ;
 Schema lengths_kept (x z : Vec) (g : W x z) : sqnorm z =_R sqnorm x :=
   (creal_injective E (sqnorm z) (sqnorm x) (eq_trans Complex (complex (sqnorm z)) (inner z z) (complex (sqnorm x)) (square_real E z)
     (eq_trans Complex (inner z z) (inner x x) (complex (sqnorm x)) ((snd (snd i)) x z x z g g) (eq_sym Complex (complex (sqnorm x)) (inner x x) (square_real E x))))) ;
-Schema vectors_equal_by_products (x x' : Vec) (a : inner x x' =_C inner x x) (b : inner x' x =_C inner x x) (c : inner x' x' =_C inner x x) : x = x' :=
-  (group_sub_zero (vectors E) x x' (ip_definite E (x - x') (calc inner (x - x') (x - x') =_C inner x x -_C inner x x' -_C (inner x' x -_C inner x' x') by product_of_differences E x x' x x'
-    =_C inner x x -_C inner x x -_C (inner x' x -_C inner x' x') by a at inner x x' =_C inner x x -_C inner x x -_C (inner x x -_C inner x' x') by b at inner x' x =_C inner x x -_C inner x x -_C (inner x x -_C inner x x) by c at inner x' x' =_C 0_C by algebra))) ;
 Schema second_single (x z z' : Vec) (g : W x z) (g' : W x z') : z = z' :=
-  (vectors_equal_by_products E M N W i z z' (eq_trans Complex (inner z z') (inner x x) (inner z z) ((snd (snd i)) x z x z' g g') (eq_sym Complex (inner z z) (inner x x) ((snd (snd i)) x z x z g g)))
+  (equal_by_products E z z' (eq_trans Complex (inner z z') (inner x x) (inner z z) ((snd (snd i)) x z x z' g g') (eq_sym Complex (inner z z) (inner x x) ((snd (snd i)) x z x z g g)))
     (eq_trans Complex (inner z' z) (inner x x) (inner z z) ((snd (snd i)) x z' x z g' g) (eq_sym Complex (inner z z) (inner x x) ((snd (snd i)) x z x z g g)))
     (eq_trans Complex (inner z' z') (inner x x) (inner z z) ((snd (snd i)) x z' x z' g' g') (eq_sym Complex (inner z z) (inner x x) ((snd (snd i)) x z x z g g)))) ;
 Schema first_single (x x' z : Vec) (g : W x z) (g' : W x' z) : x = x' :=
-  (vectors_equal_by_products E M N W i x x' (eq_trans Complex (inner x x') (inner z z) (inner x x) (eq_sym Complex (inner z z) (inner x x') ((snd (snd i)) x z x' z g g')) ((snd (snd i)) x z x z g g))
+  (equal_by_products E x x' (eq_trans Complex (inner x x') (inner z z) (inner x x) (eq_sym Complex (inner z z) (inner x x') ((snd (snd i)) x z x' z g g')) ((snd (snd i)) x z x z g g))
     (eq_trans Complex (inner x' x) (inner z z) (inner x x) (eq_sym Complex (inner z z) (inner x' x) ((snd (snd i)) x' z x z g' g)) ((snd (snd i)) x z x z g g))
     (eq_trans Complex (inner x' x') (inner z z) (inner x x) (eq_sym Complex (inner z z) (inner x' x') ((snd (snd i)) x' z x' z g' g')) ((snd (snd i)) x z x z g g))) ;
 Section (A : Set) (b : IsBasisIn E M A) ;
@@ -133,25 +131,23 @@ Section (em : ExcludedMiddle) (E : InnerProductSpace) (h : HilbertSpace E) ;
 open inner_signs E ;
 let Set := (Subset (vectors E)) ;
 Schema twice_perp_subspace (M : Set) : SubspaceOf E (PerpOf E (PerpOf E M)) := (perp_subspace (vectors E) C (cf_conj (field_of E)) (scale_of E) (RingMul (cf_ring (field_of E))) (form_of E) (fst (space_laws E)) (PerpOf E M)) ;
-Schema in_twice_perp (M : Set) (x : Vec) (i : M x) : (PerpOf E (PerpOf E M)) x := (fn (v : Vec) (o : (PerpOf E M) v) => product_turned E v x (o x i)) ;
+Schema in_twice_perp (M : Set) (x : Vec) (i : M x) : (PerpOf E (PerpOf E M)) x := (fn (v : Vec) (o : (PerpOf E M) v) => ip_zero_turned E v x (o x i)) ;
 Section (M N : Set) (cM : Included (vectors E) (PerpOf E (PerpOf E M)) M) (cN : Included (vectors E) (PerpOf E (PerpOf E N)) N) (A B : Set) (a : IsBasisIn E M A) (b : IsBasisIn E N B) (Q : Relation E) (r : IsMatching E A B Q) ;
 let Ext := (fromBases E Q) ;
-Schema unit_with_itself (x : Vec) (n : sqnorm x =_R 1_R) : inner x x =_C complex 1_R := (eq_trans Complex (inner x x) (complex (sqnorm x)) (complex 1_R) (eq_sym Complex (complex (sqnorm x)) (inner x x) (square_real E x)) (eq_map Real Complex (t. complex t) (sqnorm x) 1_R n)) ;
 Schema matching_keeps : RelationKeepsProducts E Q :=
   (fn (x z x' z' : Vec) (g : Q x z) (g' : Q x' z') => or_elim (x = x') (Not (x = x')) (inner z z' =_C inner x x')
     (e. (eq_trans Complex (inner z z') (complex 1_R) (inner x x')
-      (eq_trans Complex (inner z z') (inner z z) (complex 1_R) (eq_map Vec Complex (t. inner z t) z' z ((fst (snd (snd r))) x' z' z g' (transport Vec (t. Q t z) x x' e g))) (unit_with_itself em E h M N cM cN A B a b Q r z ((fst (fst b)) z (snd ((fst r) x z g)))))
-      (eq_sym Complex (inner x x') (complex 1_R) (eq_trans Complex (inner x x') (inner x x) (complex 1_R) (eq_map Vec Complex (t. inner x t) x' x (eq_sym Vec x x' e)) (unit_with_itself em E h M N cM cN A B a b Q r x ((fst (fst a)) x (fst ((fst r) x z g))))))))
+      (eq_trans Complex (inner z z') (inner z z) (complex 1_R) (eq_map Vec Complex (t. inner z t) z' z ((fst (snd (snd r))) x' z' z g' (transport Vec (t. Q t z) x x' e g))) (unit_ip E z ((fst (fst b)) z (snd ((fst r) x z g)))))
+      (eq_sym Complex (inner x x') (complex 1_R) (eq_trans Complex (inner x x') (inner x x) (complex 1_R) (eq_map Vec Complex (t. inner x t) x' x (eq_sym Vec x x' e)) (unit_ip E x ((fst (fst a)) x (fst ((fst r) x z g))))))))
     (n. (eq_trans Complex (inner z z') 0_C (inner x x') ((snd (fst b)) z z' (snd ((fst r) x z g)) (snd ((fst r) x' z' g')) (fn (e : z = z') => n ((snd (snd (snd r))) x x' z' (transport Vec (t. Q x t) z z' e g) g')))
       (eq_sym Complex (inner x x') 0_C ((snd (fst a)) x x' (fst ((fst r) x z g)) (fst ((fst r) x' z' g')) n))))
     (em (x = x'))) ;
-Schema product_with_zero (x : Vec) : inner x 0 =_C 0_C := (group_hom_zero (vectors E) C (t. inner x t) (t. u. ip_add_right E x t u)) ;
 Schema extension_first (x z : Vec) (g : Ext x z) : M x :=
   (cM x (fn (v : Vec) (o : (PerpOf E M) v) => eq_trans Complex (inner x v) (inner z 0) 0_C
-    (g 0 v (fn (p q : Vec) (i : Q q p) => eq_trans Complex (inner v q) 0_C (inner 0 p) (o q ((fst (snd a)) q (fst ((fst r) q p i)))) (eq_sym Complex (inner 0 p) 0_C (inner_zero_left E p)))) (product_with_zero em E h M N cM cN A B a b Q r z))) ;
+    (g 0 v (fn (p q : Vec) (i : Q q p) => eq_trans Complex (inner v q) 0_C (inner 0 p) (o q ((fst (snd a)) q (fst ((fst r) q p i)))) (eq_sym Complex (inner 0 p) 0_C (ip_zero_left E p)))) (ip_zero_right E z))) ;
 Schema extension_second (x z : Vec) (g : Ext x z) : N z :=
   (cN z (fn (v : Vec) (o : (PerpOf E N) v) => eq_trans Complex (inner z v) (inner x 0) 0_C
-    (eq_sym Complex (inner x 0) (inner z v) (g v 0 (fn (p q : Vec) (i : Q q p) => eq_trans Complex (inner 0 q) 0_C (inner v p) (inner_zero_left E q) (eq_sym Complex (inner v p) 0_C (o p ((fst (snd b)) p (snd ((fst r) q p i)))))))) (product_with_zero em E h M N cM cN A B a b Q r x))) ;
+    (eq_sym Complex (inner x 0) (inner z v) (g v 0 (fn (p q : Vec) (i : Q q p) => eq_trans Complex (inner 0 q) 0_C (inner v p) (ip_zero_left E q) (eq_sym Complex (inner v p) 0_C (o p ((fst (snd b)) p (snd ((fst r) q p i)))))))) (ip_zero_right E x))) ;
 Schema extension_lengths (x z : Vec) (g : Ext x z) : sqnorm z =_R sqnorm x :=
   (creal_injective E (sqnorm z) (sqnorm x) (eq_trans Complex (complex (sqnorm z)) (inner z z) (complex (sqnorm x)) (square_real E z)
     (eq_trans Complex (inner z z) (inner x x) (complex (sqnorm x)) ((extension_keeps E Q (matching_keeps em E h M N cM cN A B a b Q r)) x z x z g g) (eq_sym Complex (complex (sqnorm x)) (inner x x) (square_real E x))))) ;
@@ -165,7 +161,7 @@ Schema reach_has_basis (x : Vec) (i : A x) : Reach x := (exists_elim (z. g. exis
 Schema rest_in_first (x u : Vec) (i : M x) (j : Reach u) : M (x - u) :=
   (cM (x - u) ((fst (snd (twice_perp_subspace em E h M))) x u (in_twice_perp em E h M x i) (in_twice_perp em E h M u (exists_elim (z. g. extension_first em E h M N cM cN A B a b Q r u z g) j)))) ;
 Schema extension_total (x : Vec) (i : M x) : (Exists (z : Vec) * Ext x z) :=
-  (exists_elim (u. p. (transport Vec (t. Reach t) u x (eq_sym Vec x u (group_sub_zero (vectors E) x u ((snd (snd a)) (x - u) (rest_in_first em E h M N cM cN A B a b Q r x u i (fst p)) (fn (c : Vec) (d : A c) => product_turned E (x - u) c ((snd p) c (reach_has_basis em E h M N cM cN A B a b Q r c d)))))) (fst p)))
+  (exists_elim (u. p. (transport Vec (t. Reach t) u x (eq_sym Vec x u (group_sub_zero (vectors E) x u ((snd (snd a)) (x - u) (rest_in_first em E h M N cM cN A B a b Q r x u i (fst p)) (fn (c : Vec) (d : A c) => ip_zero_turned E (x - u) c ((snd p) c (reach_has_basis em E h M N cM cN A B a b Q r c d)))))) (fst p)))
     (part_exists em E h Reach (reach_closed em E h M N cM cN A B a b Q r) (reach_subspace em E h M N cM cN A B a b Q r) x)) ;
 End ;
 
@@ -194,7 +190,7 @@ Schema isometric_iff_equal_bases (zorn : ZornLaw (Subset (vectors E))) (M N : Se
 # ---- the deficiency spaces ----
 Schema upper_space_closed (G : Relation E) (s : Complex) : Included (vectors E) (PerpOf E (PerpOf E (upperDefect E G s))) (upperDefect E G s) :=
   (fn (w : Vec) (p : (PerpOf E (PerpOf E (upperDefect E G s))) w) => upper_defect_from_perp E G s w (fn (v : Vec) (i : (ValuesOf E (ShiftedGraph E G (conj s))) v) =>
-    p v (fn (u : Vec) (j : (upperDefect E G s) u) => product_turned E u v (upper_defect_perp_values em E h G s u j v i)))) ;
+    p v (fn (u : Vec) (j : (upperDefect E G s) u) => ip_zero_turned E u v (upper_defect_perp_values em E h G s u j v i)))) ;
 # Theorem 2.24 of the notes: the deficiency spaces have bases of the same cardinality exactly if there is a self-adjoint extension.
 Schema equal_indices (zorn : ZornLaw (Subset (vectors E))) (G : Relation E) (l : IsGraphSubspace E G) (y : SymmetricGraph E G) (s : Complex) (n : imaginarySquare E s ≠_R 0_R) (n' : imaginarySquare E (conj s) ≠_R 0_R)
     : Both (Forall (i : (Exists (S : Relation E) * IsSelfAdjointExtension E G S)) -> HaveEqualBases E (lowerDefect E G s) (upperDefect E G s)) (Forall (i : HaveEqualBases E (lowerDefect E G s) (upperDefect E G s)) -> (Exists (S : Relation E) * IsSelfAdjointExtension E G S)) :=

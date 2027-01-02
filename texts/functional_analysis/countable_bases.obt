@@ -15,6 +15,7 @@ use "unit_vector_exchange.obt" ;
 use "equal_bases.obt" ;
 use "../common/dependent_choice.obt" ;
 use "../topology/countable_basis.obt" ;
+use "vector_steps.obt" ;
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
@@ -51,7 +52,7 @@ Schema partner_exists (V V' : Op) (h : IsIsometryPair E M V V') (a : Vec) (m : A
         (d. false_elim (no (exists_intro b (both c d)))) (em (inner (V b) a =_C 0_C)))
       have z : V' a = 0 by (snd (snd bB)) (V' a) ((snd (snd (snd h))) a ((fst (snd bA)) a m)) o
       have k : inner a a =_C 0_C by eq_trans (eq_sym (isometry_keeps (isometry_pair_turned h)))
-        (eq_trans (eq_map (r. inner (V' a) r) z) (right_nothing E (V' a)))
+        (eq_trans (eq_map (r. inner (V' a) r) z) (ip_zero_right E (V' a)))
       show False by unit_not_null ((fst (fst bA)) a m) k
     qed)) ;
 Schema pair_added (V V' : Op) (h : IsIsometryPair E M V V') (F : Relation E) (l : (Forall (x y : Vec) (g : F x y) -> Both (Both (A x) (B y)) (V y = x)))

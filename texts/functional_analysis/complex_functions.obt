@@ -16,6 +16,8 @@
 # [WHY] f is given by its two parts, as the scalars of E are an abstract field with a conjugation, in which each number need not be named by its parts.
 use "imaginary_number.obt";
 use "spectral_mapping.obt";
+use "../common/number_steps.obt" ;
+use "vector_steps.obt" ;
 
 Section (R : CommutativeRing) ;
 open ring_signs R ;
@@ -57,7 +59,7 @@ Schema length_of_parts : sqnorm ((sumWithImaginary E i G H) x) =_R sqnorm (G x) 
   proof
     let v := (i \Scaling (H x))
     have a : sqnorm v =_R sqnorm (H x) by eq_trans Real (sqnorm v) (sqabs i *_R sqnorm (H x)) (sqnorm (H x)) (square_scale E i (H x)) (eq_trans Real (sqabs i *_R sqnorm (H x)) (1_R *_R sqnorm (H x)) (sqnorm (H x)) (eq_map Real Real (z. z *_R sqnorm (H x)) (sqabs i) 1_R (square_of_imaginary E i u)) (rone_left (ring Reals) (sqnorm (H x))))
-    show sqnorm (G x + v) =_R sqnorm (G x) +_R sqnorm (H x) by eq_trans Real (sqnorm (G x + v)) (sqnorm (G x) +_R sqnorm v +_R Cross E (G x) v) (sqnorm (G x) +_R sqnorm (H x)) (sum_with_cross Reals (sqnorm (G x + v)) (sqnorm (G x)) (sqnorm v))
+    show sqnorm (G x + v) =_R sqnorm (G x) +_R sqnorm (H x) by eq_trans Real (sqnorm (G x + v)) (sqnorm (G x) +_R sqnorm v +_R Cross E (G x) v) (sqnorm (G x) +_R sqnorm (H x)) (ring_sum_with_rest Reals (sqnorm (G x + v)) (sqnorm (G x)) (sqnorm v))
       (eq_trans Real (sqnorm (G x) +_R sqnorm v +_R Cross E (G x) v) (sqnorm (G x) +_R sqnorm v +_R 0_R) (sqnorm (G x) +_R sqnorm (H x)) (eq_map Real Real (z. sqnorm (G x) +_R sqnorm v +_R z) (Cross E (G x) v) 0_R (parts_do_not_cross E G H sg sh i u k x))
         (eq_trans Real (sqnorm (G x) +_R sqnorm v +_R 0_R) (sqnorm (G x) +_R sqnorm v) (sqnorm (G x) +_R sqnorm (H x)) (group_zero_right R (sqnorm (G x) +_R sqnorm v)) (eq_map Real Real (z. sqnorm (G x) +_R z) (sqnorm v) (sqnorm (H x)) a)))
   qed ;
@@ -82,8 +84,6 @@ Schema value_below_length (K : Op) (m : Real) (m0 : 0_R <=_R m) (x : Vec) (b : s
     have d : Cross E x (K x) <=_R s +_R s by fle_trans Reals (Cross E x (K x)) (fabs Reals (Cross E x (K x))) (s +_R s) (fle_abs Reals (Cross E x (K x))) (cross_bound E x (K x) s (fmul_nonneg Reals m q m0 q0) a)
     show fhalf Reals *_R Cross E x (K x) <=_R s by transport Real (z. fhalf Reals *_R Cross E x (K x) <=_R z) (fhalf Reals *_R (s +_R s)) s (fhalf_double Reals s) (fmul_le Reals (Cross E x (K x)) (s +_R s) (fhalf Reals) (fst (fhalf_pos Reals)) d)
   qed ;
-# (a + i b) + (a' + i b') and (a + i b)(a' + i b')
-Schema regrouped_sum (a b d e : Vec) : (a + b) + (d + e) = (a + d) + (b + e) := (calc (a + b) + (d + e) = (a + d) + (b + e) by algebra) ;
 Schema regrouped_product (a b d e : Vec) : (a + b) + (d + e) = (a + e) + (b + d) := (calc (a + b) + (d + e) = (a + e) + (b + d) by algebra) ;
 Schema product_with_imaginary (G H : Op) (sg : SymmetricOperator E G) (sh : SymmetricOperator E H) (G' H' : Op) (i : Complex) (u : IsImaginaryNumber E i) (x : Vec)
     : (sumWithImaginary E i G H) ((sumWithImaginary E i G' H') x) = (G (G' x) + complex (-_R 1_R) \Scaling (H (H' x))) + i \Scaling (G (H' x) + H (G' x)) :=
@@ -226,7 +226,7 @@ Schema complex_function_sum : IsComplexFunctionOf em E sup P p c w (fn (r : Real
       complex_function_intro em E sup P p c w (fn (r : Real) => g r +_R g' r) (fn (r : Real) => h r +_R h' r) i (fn (x : Vec) => G x + G' x) (fn (x : Vec) => H x + H' x) (fn (x : Vec) => T x + S x)
         (function_of_sum E P c g g' G G' (fst (fst t2)) (fst (fst s2)) p) (function_of_sum E P c h h' H H' (snd (fst t2)) (snd (fst s2)) p)
         (fn (x : Vec) => eq_trans Vec (T x + S x) ((G x + i \Scaling (H x)) + (G' x + i \Scaling (H' x))) ((G x + G' x) + i \Scaling (H x + H' x)) (eq_map2 Vec Vec Vec (v. z. v + z) (T x) (G x + i \Scaling (H x)) (S x) (G' x + i \Scaling (H' x)) ((snd t2) x) ((snd s2) x))
-          (eq_trans Vec ((G x + i \Scaling (H x)) + (G' x + i \Scaling (H' x))) ((G x + G' x) + (i \Scaling (H x) + i \Scaling (H' x))) ((G x + G' x) + i \Scaling (H x + H' x)) (regrouped_sum E (G x) (i \Scaling (H x)) (G' x) (i \Scaling (H' x)))
+          (eq_trans Vec ((G x + i \Scaling (H x)) + (G' x + i \Scaling (H' x))) ((G x + G' x) + (i \Scaling (H x) + i \Scaling (H' x))) ((G x + G' x) + i \Scaling (H x + H' x)) (vectors_paired E (G x) (i \Scaling (H x)) (G' x) (i \Scaling (H' x)))
             (eq_map Vec Vec (v. (G x + G' x) + v) (i \Scaling (H x) + i \Scaling (H' x)) (i \Scaling (H x + H' x)) (eq_sym Vec (i \Scaling (H x + H' x)) (i \Scaling (H x) + i \Scaling (H' x)) (scale_sum_of_vectors E i (H x) (H' x))))))
   qed ;
 # (g + i h)(g' + i h') = (g g' - h h') + i (g h' + h g')

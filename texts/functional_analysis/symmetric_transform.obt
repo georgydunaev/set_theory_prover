@@ -11,6 +11,7 @@
 # [WHY] The formula of Plancherel follows from it in plancherel.obt.
 use "moved_factor.obt" ;
 use "bell_in_space.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (cc : CountableChoice (Path K (fieldNormed K)))
   (us : UniqueChoice (rel (ring K)) (el (vecs (fieldNormed K)))) (uo : UniqueChoice (OrderAndTime K) (rel (ring K))) (V : AbelianGroup)
@@ -27,7 +28,6 @@ let RealMap := (Pi (t : Scalar) -> Scalar) ;
 abbrevTerm tameSize (y : el V) : Scalar := ((p (succ (succ zero))) y + (p (succ zero)) y) ;
 Schema size_not_negative (n : Nat) (x : el V) : 0 <= (p n) x := (fle_trans K 0 (|(((ev (x)) (n)) (0))|) ((p n) x) (fabs_nonneg K (((ev (x)) (n)) (0)))
   (element_bound em K complete cc us uo V m vl ev p sp sz x n 0)) ;
-Schema second_from_sum (a b : Scalar) (h : 0 <= a) : b <= a + b := (calc b <= b + a by fle_add_nonneg K b a h = a + b by algebra) ;
 Schema first_weight (t : Scalar) : (Wt zero) t = 1 := (refl 1) ;
 Schema second_weight (t : Scalar) : (Wt (succ zero)) t = 1 + |t| := (calc (1 + |t|) * 1 = 1 + |t| by algebra) ;
 Schema below_first_weight (D z t : Scalar) (h : z <= D) : z <= D * (Wt zero) t := (calc z <= D by h = D * 1 by algebra) ;
@@ -43,7 +43,7 @@ Schema difference_regrouped (a a' z B : Scalar) (h : |a + (-1) * a' + (-1) * z| 
   (calc |a - a' - z| = |a + (-1) * a' + (-1) * z| by algebra <= B by h) ;
 Schema two_limits (I J z S P M v e : Scalar) (h : |z - J| <= (S * v + S * v) * P + (S * v + S * v) * P) (k : |z - I| <= M * v + M * v)
   (l : ((S * P + S * P) + (S * P + S * P) + (M + M)) * v <= e) : |I - J| <= e :=
-  (calc |I - J| <= |I - z| + |z - J| by distance_between K I z J = |z - I| + |z - J| by distance_flipped K I z at |I - z| <= M * v + M * v +
+  (calc |I - J| <= |I - z| + |z - J| by distance_between K I z J = |z - I| + |z - J| by fabs_sub_comm K I z at |I - z| <= M * v + M * v +
     ((S * v + S * v) * P + (S * v + S * v) * P) by
     fle_add_both K (|z - I|) (M * v + M * v) (|z - J|) ((S * v + S * v) * P + (S * v + S * v) * P) k h =
       ((S * P + S * P) + (S * P + S * P) + (M + M)) * v by algebra <= e by l) ;
@@ -61,7 +61,7 @@ Schema element_tame (y : el V) : FallsAndMoves K ((ev y) zero) (tameSize em K co
       (fn (t : Scalar) => element_bound em K complete cc us uo V m vl ev p sp sz y (succ zero) t)
       <= (tameSize em K complete cc us uo V m vl ev p sp sz y) * |p' - q| by fmul_le_right K ((p (succ zero)) y)
         (tameSize em K complete cc us uo V m vl ev p sp sz y) (|p' - q|) (fabs_nonneg K (p' - q))
-        (second_from_sum em K complete cc us uo V m vl ev p sp sz ((p (succ (succ zero))) y) ((p (succ zero)) y)
+        (fle_add_before K ((p (succ (succ zero))) y) ((p (succ zero)) y)
         (size_not_negative em K complete cc us uo V m vl ev p sp sz (succ (succ zero)) y)))) ) ;
 Section (w : (Pi (t : rel (ring K)) -> rel (ring K))) (tw : IsTameKernel K w) (x y : el V) ;
 # Example: w = cos, y t = e^(-t^2/2) and r = 0: c t = 0.
@@ -256,7 +256,7 @@ Schema total_slope (a b : Scalar) : IsCurvePrimitive K Line (fn (t : Scalar) => 
       (product_curve_moves em K complete cc us uo V m vl ev p sp sz w tw x y C wC H tot r s)
       (fmul_le_right K (moveSize em K complete cc us uo V m vl ev p sp sz w tw x y C wC H tot)
         ((slopeSize em K complete cc us uo V m vl ev p sp sz w tw x y C wC H tot) + (moveSize em K complete cc us uo V m vl ev p sp sz w tw x y C wC H tot))
-        (|r - s|) (fabs_nonneg K (r - s)) (second_from_sum em K complete cc us uo V m vl ev p sp sz
+        (|r - s|) (fabs_nonneg K (r - s)) (fle_add_before K
         (slopeSize em K complete cc us uo V m vl ev p sp sz w tw x y C wC H tot) (moveSize em K complete cc us uo V m vl ev p sp sz w tw x y C wC H tot)
         (slope_size_nonneg em K complete cc us uo V m vl ev p sp sz w tw x y C wC H tot))))) ;
 # ---- both sides are limits of the same growth ----

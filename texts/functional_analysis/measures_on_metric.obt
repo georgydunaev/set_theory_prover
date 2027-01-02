@@ -107,7 +107,6 @@ Schema measure_in_limit (F : (Pi (n : Nat) -> NumFun K X)) (b : (Forall (n : Nat
       (fn (x : X) (o : Not False) (n : Nat) => transport (z. |(F n) x| <= z) (calc D = D * 1 by algebra) (l n x)) f (fn (x : X) (o : Not False) => t x))) ;
 End ;
 Section (J : (Pi (f : NumFun K X) -> rel (ring K))) (w : IsSignedOn K X d J) ;
-Schema rests_joined (a b c e : Scalar) : (a + b) - (c + e) = (a - c) + (b - e) := (calc (a + b) - (c + e) = (a - c) + (b - e) by algebra) ;
 Schema signed_sum_on (f g : NumFun K X) (b : Test f) (c : Test g) : J (fn (x : X) => f x + g x) = J f + J g :=
   (exists_elim (M. a. exists_elim (N. h. (calc J (fn (x : X) => f x + g x) = M (fn (x : X) => f x + g x) - N (fn (x : X) => f x + g x) by (snd h) (fn (x : X) => f x + g x) (sum_test em complete m cv b c)
     = (M f + M g) - N (fn (x : X) => f x + g x) by measure_sum em complete m cv cc un uc (fst (fst h)) b c = (M f + M g) - (N f + N g) by measure_sum em complete m cv cc un uc (snd (fst h)) b c

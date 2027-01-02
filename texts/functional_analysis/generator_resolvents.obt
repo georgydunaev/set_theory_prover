@@ -17,6 +17,7 @@ use "curve_integral_exists.obt";
 use "resolvent_steps.obt";
 use "../analysis/contraction.obt";
 use "../analysis/scaled_signs.obt";
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
@@ -269,24 +270,9 @@ Schema twice_step_near (M : Path K E) (m : IsTwicePrimitive K E F b M) (h q e k 
       (moved_twice em K E complete T l g c w b F f M m q h q0 h0 hb)
       (calc M (h + q) -_E M q +_E h \Scaling_E (-_E (F q)) =_E M (h + q) -_E M h +_E M h -_E M q +_E h \Scaling_E (-_E (F q)) by algebra))) ;
 
-Schema four_below (d1 d2 d3 d4 : Scalar) (p1 : 0 < d1) (p2 : 0 < d2) (p3 : 0 < d3) (p4 : 0 < d4)
-    : (Exists (d : Scalar) * Both (0 < d) (Both (Both (d <= d1) (d <= d2)) (Both (d <= d3) (d <= d4)))) :=
-  (exists_elim
-    (x. i. (exists_elim
-      (y. j. (exists_elim
-        (d. k. (exists_intro (d. Both (0 < d) (Both (Both (d <= d1) (d <= d2)) (Both (d <= d3) (d <= d4)))) d
-          (both (0 < d) (Both (Both (d <= d1) (d <= d2)) (Both (d <= d3) (d <= d4))) (fst k)
-            (both (Both (d <= d1) (d <= d2)) (Both (d <= d3) (d <= d4))
-              (both (d <= d1) (d <= d2) (fle_trans K d x d1 (fst (snd k)) (fst (snd i))) (fle_trans K d x d2 (fst (snd k)) (snd (snd i))))
-              (both (d <= d3) (d <= d4) (fle_trans K d y d3 (snd (snd k)) (fst (snd j))) (fle_trans K d y d4 (snd (snd k)) (snd (snd j))))))))
-        (smaller_above K x y 0 (fst i) (fst j))))
-      (smaller_above K d3 d4 0 p3 p4)))
-    (smaller_above K d1 d2 0 p1 p2)) ;
 
 Schema within_rest (h q : Scalar) (n : q <= b - h) : h + q <= b :=
   (fle_eq K (q + h) (h + q) (b - h + h) b (calc q + h = h + q by algebra) (calc b - h + h = b by algebra) (fle_add K q (b - h) h n)) ;
-Schema second_below_sum (h q : Scalar) (h0 : 0 <= h) : q <= h + q :=
-  (fle_eq K (0 + q) q (h + q) (h + q) (calc 0 + q = q by algebra) (refl (h + q)) (fle_add K 0 h q h0)) ;
 
 Schema twice_slope_from (M : Path K E) (m : IsTwicePrimitive K E F b M) (h : Scalar) (h0 : 0 <= h) (hb : h < b) (e k r : Scalar) (i : k + k <= half * e) (j : h * r <= half * e)
     (s1 : (Exists (d : Scalar) * Both (0 < d) (Forall (q : Scalar) (q0 : 0 <= q) (i : q <= d) (j : h + q <= b) -> IsNear K E (q * k) (M (h + q) -_E M h) (q \Scaling_E (F h)))))
@@ -305,9 +291,9 @@ Schema twice_slope_from (M : Path K E) (m : IsTwicePrimitive K E F b M) (h : Sca
                       ((snd n1) q q0 (fle_trans K q d d1 qd (fst (fst (snd n)))) hq)
                       ((snd n2) q q0 (fle_trans K q d d2 qd (snd (fst (snd n)))) qb)
                       ((snd n3) q q0 (fle_trans K q d d3 qd (fst (snd (snd n)))) qb)))
-                    (fle_trans K q (h + q) b (second_below_sum em K E complete T l g c w b F f h q h0) hq)))
+                    (fle_trans K q (h + q) b (fle_add_before K h q h0) hq)))
                   (within_rest em K E complete T l g c w b F f h q (fle_trans K q d (b - h) qd (snd (snd (snd n))))))))))
-          (four_below em K E complete T l g c w b F f d1 d2 d3 (b - h) (fst n1) (fst n2) (fst n3) (fsub_pos K h b hb))))
+          (fsmaller_of_four K d1 d2 d3 (b - h) (fst n1) (fst n2) (fst n3) (fsub_pos K h b hb))))
         s3))
       s2))
     s1) ;
@@ -360,9 +346,9 @@ Schema orbit_primitive_slope (h : Scalar) (h0 : 0 <= h) (hb : h < b) : HasSlope0
                 ((fn (hq : h + q <= b) =>
                     (orbit_step_near em K E complete T l g c w b F f h q e q0 h0 hq
                       ((snd n1) q q0 (fle_trans K q d d1 qd (fst (fst (snd n)))) hq)
-                      ((snd n2) q q0 (fle_trans K q d d2 qd (snd (fst (snd n)))) (fle_trans K q (h + q) b (second_below_sum em K E complete T l g c w b F f h q h0) hq))))
+                      ((snd n2) q q0 (fle_trans K q d d2 qd (snd (fst (snd n)))) (fle_trans K q (h + q) b (fle_add_before K h q h0) hq))))
                   (within_rest em K E complete T l g c w b F f h q (fle_trans K q d (b - h) qd (snd (snd (snd n))))))))))
-          (four_below em K E complete T l g c w b F f d1 d2 (b - h) (b - h) (fst n1) (fst n2) (fsub_pos K h b hb) (fsub_pos K h b hb))))
+          (fsmaller_of_four K d1 d2 (b - h) (b - h) (fst n1) (fst n2) (fsub_pos K h b hb) (fsub_pos K h b hb))))
         (step_from_zero em K E complete T l g c w b F f (fle_trans K 0 h b h0 (fst hb)) (fn (t : Scalar) => (T t) w) F (fst f) (snd f) (half * e) e20)))
       (step_right em K E complete T l g c w b F f (fn (t : Scalar) => (T t) w) F (fst f) h h0 (fst hb) (half * e) e20)))
     (fmul_pos K half e (fhalf_pos K) e0))) ;
@@ -382,7 +368,7 @@ Schema primitive_steps (h r s : Scalar) (r0 : 0 <= r) (sr : s <= r) (rh : r <= h
       (flat_bound em K E complete (fn (t : Scalar) => (T t) w) F (|w|_E) r h rh (primitive_within K E (fn (t : Scalar) => (T t) w) F 0 b r h r0 hb (fst f))
         (fn (t : Scalar) (rt : r <= t) (th : t <= h) =>
           (fle_eq K (|(T t) w|_E) (|(T t) w|_E) (1 * |w|_E) (|w|_E) (refl (|(T t) w|_E)) (calc 1 * |w|_E = |w|_E by algebra) ((c t (fle_trans K 0 r t r0 rt)) w)))))
-    (fmul_le_right K (h - r) (h - s) (|w|_E) (norm_nonneg K E w) (sub_falls K E h s r sr))) ;
+    (fmul_le_right K (h - r) (h - s) (|w|_E) (norm_nonneg K E w) (fsub_le_sub_left K h s r sr))) ;
 
 Schema twice_drift (M : Path K E) (m : IsTwicePrimitive K E F b M) (h p q k : Scalar) (p0 : 0 <= p) (pq : p <= q) (qh : q <= h) (hb : h <= b) (n : (h - p) * |w|_E <= k)
     : |M q +_E q \Scaling_E (-_E (F h)) -_E (M p +_E p \Scaling_E (-_E (F h)))|_E <= (q - p) * k :=
@@ -434,9 +420,6 @@ Schema near_from_halves (h W : Scalar) (A B C X Y : Vec E) (first : |B -_E C|_E 
     (quarters_of_square K E h W)
     (norm_sum_below K E (A -_E B) (B -_E C) ((h - half * h) * ((h - half * h) * W)) ((half * h - 0) * (h * W)) second first)) ;
 
-Schema half_part_nonneg (h : Scalar) (h0 : 0 <= h) : 0 <= half * h := fmul_nonneg K half h (fst (fhalf_pos K)) h0 ;
-Schema half_part_below (h : Scalar) (h0 : 0 <= h) : half * h <= h :=
-  (fle_eq K (half * h) (half * h) (half * h + half * h) h (refl (half * h)) (fhalf_sum K h) (fle_add_nonneg K (half * h) (half * h) (half_part_nonneg K E h h0))) ;
 
 End ;
 
@@ -448,9 +431,9 @@ open normed_signs K ;
 Schema twice_primitive_near (M : Path K E) (m : IsTwicePrimitive K E F b M) (h : Scalar) (h0 : 0 <= h) (hb : h <= b)
     : IsNear K E (threeQuarters K E * (h * h * |w|_E)) (M h) (h \Scaling_E (F h)) :=
   (near_from_halves K E h (|w|_E) (M h +_E h \Scaling_E (-_E (F h))) (M (half * h) +_E (half * h) \Scaling_E (-_E (F h))) (M 0 +_E 0 \Scaling_E (-_E (F h))) (M h) (h \Scaling_E (F h))
-    (twice_drift em K E complete T l g c w b F f M m h 0 (half * h) (h * |w|_E) (fle_refl K 0) (half_part_nonneg K E h h0) (half_part_below K E h h0) hb
+    (twice_drift em K E complete T l g c w b F f M m h 0 (half * h) (h * |w|_E) (fle_refl K 0) (fhalf_nonneg K h h0) (fhalf_le_self K h h0) hb
       (fle_of_eq K ((h - 0) * |w|_E) (h * |w|_E) (calc (h - 0) * |w|_E = h * |w|_E by algebra)))
-    (twice_drift em K E complete T l g c w b F f M m h (half * h) h ((h - half * h) * |w|_E) (half_part_nonneg K E h h0) (half_part_below K E h h0) (fle_refl K h) hb
+    (twice_drift em K E complete T l g c w b F f M m h (half * h) h ((h - half * h) * |w|_E) (fhalf_nonneg K h h0) (fhalf_le_self K h h0) (fle_refl K h) hb
       (fle_refl K ((h - half * h) * |w|_E)))
     (twice_vectors K E h (M h) (F h) (M 0) (snd m))) ;
 

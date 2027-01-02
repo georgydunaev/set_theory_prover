@@ -14,18 +14,19 @@
 #
 # [WHY] The notes use that the spectrum is compact. Here values_stay_apart goes along the interval by real induction (interval_chain), as the other files do.
 use "functions_on_spectrum.obt";
+use "../common/number_steps.obt" ;
+use "vector_steps.obt" ;
 
 Section (K : OrderedField) ;
 open scalar_signs K ;
 let x - y := (rsub Ring x y) ;
 Schema opposite_adds (m : Scalar) : - m + m = 0 := (calc - m + m = 0 by algebra) ;
-Schema times_nothing (a : Scalar) : a * 0 = 0 := (calc a * 0 = 0 by algebra) ;
 Schema square_made_small (m : Scalar) (m0 : 0 < m) : (Exists (e : Scalar) * Both (0 < e) (e * e < m)) :=
   proof
     obtain e where he by small_factor K 1 (half * m) (fst (fzero_lt_one K)) (fhalf_of_pos K m m0)
     have e0 : 0 <= e by fst (fst he)
     have a : e * e <= half * m by fle_trans K (e * e) (e * 1) (half * m) (fmul_le K e 1 e e0 (fst (snd he))) (snd (snd he))
-    show (Exists (e : Scalar) * Both (0 < e) (e * e < m)) by exists_intro (e. Both (0 < e) (e * e < m)) e (both (0 < e) (e * e < m) (fst he) (fle_lt_trans K (e * e) (half * m) m a (strict_half K m m0)))
+    show (Exists (e : Scalar) * Both (0 < e) (e * e < m)) by exists_intro (e. Both (0 < e) (e * e < m)) e (both (0 < e) (e * e < m) (fst he) (fle_lt_trans K (e * e) (half * m) m a (fhalf_lt_self K m m0)))
   qed ;
 Schema not_both_bounds (m n q : Scalar) (q0 : 0 < q) (l : n < m) (h : m * q <= n * q) : False :=
   ((snd (fle_lt_trans K m n m (fle_cancel_left_factor K q m n (fst q0) (fn (k : q = 0) => (snd q0) (eq_sym Scalar q 0 k)) (fle_eq K (m * q) (q * m) (n * q) (q * n) (calc m * q = q * m by algebra) (calc n * q = q * n by algebra) h)) l)) (refl m)) ;
@@ -66,13 +67,6 @@ Section (E : InnerProductSpace) ;
 open inner_signs E ;
 let Op := (Operator E) ;
 Schema opposite_vector_adds (x : Vec) : - x + x = 0 := (calc - x + x = 0 by algebra) ;
-# complex(-m) x = - (m x)
-Schema opposite_multiple (m : Real) (x : Vec) : complex (-_R m) \Scaling x = - (complex m \Scaling x) :=
-  (equal_after_adding E (complex (-_R m) \Scaling x) (- (complex m \Scaling x)) (complex m \Scaling x)
-    (eq_trans Vec (complex (-_R m) \Scaling x + complex m \Scaling x) 0 (- (complex m \Scaling x) + complex m \Scaling x)
-      (eq_trans Vec (complex (-_R m) \Scaling x + complex m \Scaling x) (complex ((-_R m) +_R m) \Scaling x) 0 (eq_sym Vec (complex ((-_R m) +_R m) \Scaling x) (complex (-_R m) \Scaling x + complex m \Scaling x) (sum_of_real_multiples E (-_R m) m x))
-        (eq_trans Vec (complex ((-_R m) +_R m) \Scaling x) (complex 0_R \Scaling x) 0 (eq_map Real Vec (z. complex z \Scaling x) ((-_R m) +_R m) 0_R (opposite_adds Reals m)) (nothing_of_it E x)))
-      (eq_sym Vec (- (complex m \Scaling x) + complex m \Scaling x) 0 (opposite_vector_adds E (complex m \Scaling x))))) ;
 # |b y| >= (h + h) |y| and |u - b y| <= h/2 |y| give |u| >= h |y|
 Schema still_long (em : ExcludedMiddle) (u y : Vec) (b h : Real) (h0 : pos E h) (k : h +_R h <=_R fabs Reals b) (n : dsq E u (complex b \Scaling y) <=_R fhalf Reals *_R h *_R (fhalf Reals *_R h) *_R sqnorm y) : h *_R h *_R sqnorm y <=_R sqnorm u :=
   proof
@@ -81,11 +75,11 @@ Schema still_long (em : ExcludedMiddle) (u y : Vec) (b h : Real) (h0 : pos E h) 
     have g0 : pos E g by fhalf_of_pos Reals h h0
     show G by or_elim G (sqnorm u <_Reals h *_R h *_R sqnorm y) G (i. i)
       (i. or_elim (sqnorm y =_R 0_R) (Not (sqnorm y =_R 0_R)) G
-        (z. fle_trans Reals (h *_R h *_R sqnorm y) 0_R (sqnorm u) (fle_of_eq Reals (h *_R h *_R sqnorm y) 0_R (eq_trans Real (h *_R h *_R sqnorm y) (h *_R h *_R 0_R) 0_R (eq_map Real Real (z. h *_R h *_R z) (sqnorm y) 0_R z) (times_nothing Reals (h *_R h)))) (square_nonneg E u))
+        (z. fle_trans Reals (h *_R h *_R sqnorm y) 0_R (sqnorm u) (fle_of_eq Reals (h *_R h *_R sqnorm y) 0_R (eq_trans Real (h *_R h *_R sqnorm y) (h *_R h *_R 0_R) 0_R (eq_map Real Real (z. h *_R h *_R z) (sqnorm y) 0_R z) (ring_mul_zero Reals (h *_R h)))) (square_nonneg E u))
         (z. proof
           have y0 : pos E (sqnorm y) by both (0_R <=_R sqnorm y) (Not (0_R =_R sqnorm y)) (square_nonneg E y) (fn (o : 0_R =_R sqnorm y) => z (eq_sym Real 0_R (sqnorm y) o))
           have a : fabs Reals b <=_R g +_R h by number_from_multiple E u y b h g (fst h0) (fst g0) y0 (fst i) n
-          have l : (g +_R h) <_Reals (h +_R h) by flt_add Reals g h h (strict_half Reals h h0)
+          have l : (g +_R h) <_Reals (h +_R h) by flt_add Reals g h h (fhalf_lt_self Reals h h0)
           show G by false_elim G ((snd (fle_lt_trans Reals (h +_R h) (g +_R h) (h +_R h) (fle_trans Reals (h +_R h) (fabs Reals b) (g +_R h) k a) l)) (refl (h +_R h)))
         qed)
         (em (sqnorm y =_R 0_R)))
@@ -125,7 +119,7 @@ Schema step_not_shorter (d : Real) (n : NearOnSteps E P f c d (fhalf Reals *_R g
         have b : g *_R g *_R sqnorm y <=_R sqnorm (T y) by still_long E em (T y) y (f a) g g0 (k a (snd ha)) (n r s a (fst (fst ha)) (snd (fst ha)) j (spectral_point_within em E sup P p c w a (snd ha)) x)
         have b' : sqnorm y <=_R i *_R i *_R sqnorm (D (T x)) by transport Vec (v. sqnorm y <=_R i *_R i *_R sqnorm v) (T y) (D (T x)) ((step_commutes E T (fst (fst h)) P (snd (fst h)) r s) x) (over_inverse Reals g (sqnorm y) (sqnorm (T y)) g0 b)
         show G by transport Vec (v. sqnorm v <=_R i *_R i *_R sqnorm (D (T x))) y (stepError E P r s 0_R (T x) x)
-          (eq_sym Vec (stepError E P r s 0_R (T x) x) y (eq_trans Vec (vsub E y (complex 0_R \Scaling (D (T x)))) (vsub E y 0) y (eq_map Vec Vec (v. vsub E y v) (complex 0_R \Scaling (D (T x))) 0 (nothing_of_it E (D (T x)))) (less_nothing E y))) b'
+          (eq_sym Vec (stepError E P r s 0_R (T x) x) y (eq_trans Vec (vsub E y (complex 0_R \Scaling (D (T x)))) (vsub E y 0) y (eq_map Vec Vec (v. vsub E y v) (complex 0_R \Scaling (D (T x))) 0 (real_zero_scales E (D (T x)))) (less_nothing E y))) b'
       qed)
       (q. proof
         have o : (Forall (y : Vec) -> (familyStep E P r s) y = 0) by (fn (y : Vec) => no_point_no_step em E sup P p c w r s l q y)
@@ -158,7 +152,7 @@ Schema far_values_resolvent (hs : HilbertSpace E) (uc : UniqueChoice Vec Vec) (B
   proof
     have o : HasLowerBound E (shiftOf E T (complex m)) (g *_R g) by both (pos E (g *_R g)) (Forall (x : Vec) -> g *_R g *_R sqnorm x <=_R sqnorm (vsub E (complex m \Scaling x) (T x))) (fmul_pos Reals g g g0 g0)
       (fn (x : Vec) => transport Real (z. g *_R g *_R sqnorm x <=_R z) (dsq E (T x) (complex m \Scaling x)) (dsq E (complex m \Scaling x) (T x)) (dsq_sym E (T x) (complex m \Scaling x))
-        (transport Vec (v. g *_R g *_R sqnorm x <=_R sqnorm (T x + v)) (complex (-_R m) \Scaling x) (- (complex m \Scaling x)) (opposite_multiple E m x)
+        (transport Vec (v. g *_R g *_R sqnorm x <=_R sqnorm (T x + v)) (complex (-_R m) \Scaling x) (- (complex m \Scaling x)) (scale_real_neg E m x)
           (not_shorter em E sup P p c w (fn (r : Real) => f r +_R (-_R m)) (fn (x : Vec) => T x + complex (-_R m) \Scaling x) (lowered_function em E sup P p c w f T h (-_R m)) g g0 k x)))
     show InResolventOf E T (complex m) by (snd (selfadjoint_resolvent_by_bound em E uc hs T (symmetric_is_operator E T (fst (fst h))) B b (fst (fst h)) (complex m))) (exists_intro (m'. HasLowerBound E (shiftOf E T (complex m)) m') (g *_R g) o)
   qed ;

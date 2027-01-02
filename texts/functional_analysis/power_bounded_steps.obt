@@ -16,6 +16,7 @@
 use "largest_value_norm.obt" ;
 use "../analysis/fixed_point.obt" ;
 use "spectral_radius.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
@@ -105,12 +106,11 @@ Schema shrinks_by_mean (h : Scalar) (h0 : 0 < h) (m : (Pi (x : Vec E) -> Scalar)
       = |q| * m x + |1 - q| * m z by largest_multiple K E (PowersOf K E (J h)) M (step_powers_norming K E complete uf (x. y. G x y) M J j h h0) m l (1 - q) z
       = q * m x + |1 - q| * m z by fabs_of_nonneg K q (fst q0)
       = q * m x + (1 - q) * m z by fabs_of_nonneg K (1 - q) (fsub_nonneg K q 1 q1))) ;
-Schema step_quotient (h h' : Scalar) (h0' : 0 < h') : h * inv h' * h' = h := (calc h * inv h' * h' = h * (inv h' * h') by algebra = h * 1 by finv_left K h' (fpos_ne_zero K h' h0') = h by algebra) ;
 Schema step_quotient_small (h h' : Scalar) (h0' : 0 < h') (o : h <= h') : h * inv h' <= 1 := (calc h * inv h' <= h' * inv h' by fmul_le_right K h h' (inv h') (fst (finv_pos K h' h0')) o = 1 by finv_right K h' (fpos_ne_zero K h' h0')) ;
 # nor under J(h') for h' >= h
 Schema larger_step_shrinks (h h' : Scalar) (h0 : 0 < h) (h0' : 0 < h') (o : h <= h') (m : (Pi (x : Vec E) -> Scalar)) (l : IsLargestValue K E (PowersOf K E (J h)) m) (x : Vec E) : m ((J h') x) <= m x :=
   (exists_elim (y. p. (shrinks_by_mean K E complete uf (x. y. G x y) M J j h h0 m l (h * inv h') (fmul_pos K h (inv h') h0 (finv_pos K h' h0')) (step_quotient_small K E complete uf (x. y. G x y) M J j h h' h0' o) x ((J h') x) y (fst p)
-      (mean_of_two K E (h * inv h') h h' (step_quotient K E complete uf (x. y. G x y) M J j h h' h0') x y ((J h') x) (snd p)))) ((fst ((fst (snd (snd j))) h' h0')) x)) ;
+      (mean_of_two K E (h * inv h') h h' (fdivide_mul K h h' h0') x y ((J h') x) (snd p)))) ((fst ((fst (snd (snd j))) h' h0')) x)) ;
 End ;
 
 Section (K : OrderedField) (E : (NormedSpace K)) (complete : SupremumLaw K) (uf : UniqueChoice (el (vecs E)) (rel (ring K))) (G(x : el (vecs E))(y : el (vecs E)) : prop) (M : rel (ring K)) (J : TimeFamily K E) (j : IsPowerBounded K E (x. y. G x y) M J)

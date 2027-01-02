@@ -14,6 +14,7 @@
 # Premises: em (excluded middle), H (E is a Hilbert space, so the real scalars have suprema), and cc (countable choice for pairs of a point y and a vector).
 use "uniform_boundedness.obt";
 use "hilbert_is_banach.obt";
+use "../common/number_steps.obt" ;
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
@@ -81,8 +82,6 @@ End ;
 Section (R : CommutativeRing) ;
 open ring_signs R ;
 
-Schema move_last (a b c : F) : a * b * c = a * c * b :=
-  calc a * b * c = a * c * b by algebra ;
 
 End ;
 
@@ -99,7 +98,7 @@ Schema along_bounded (n : Map (vectors E) R) (nq : NormOf E n) (z u : Vec)
         (n z *_Reals n x *_Reals n u)
         (n z *_Reals n u *_Reals norm (normedFrom E n nq) x)
         (refl (norm (normedFrom E n nq) ((alongVector E z u) x)))
-        (move_last (ring Reals) (n z) (n x) (n u))
+        (ring_swap_last (ring Reals) (n z) (n x) (n u))
         (along_norm E n nq z x u)))) ;
 # |<z, z> u| = |z|^2 |u|
 Schema along_itself (n : Map (vectors E) R) (nq : NormOf E n) (z u : Vec)
@@ -122,15 +121,10 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 
-Schema undo_factor (t : Scalar) (n : t ≠ 0) (a : Scalar) : inv t * (t * a) = a :=
-  calc inv t * (t * a)
-    = inv t * t * a  by sym rmul_assoc Ring (inv t) t a
-    = 1 * a          by eq_map (el Group) (el Group) (z. z * a) (inv t * t) 1 (finv_left K t n) at inv t * t * a
-    = a              by rone_left Ring a ;
 Schema cancel_positive (t : Scalar) (p : 0 < t) (a b : Scalar) (h : t * a <= t * b) : a <= b :=
   (fle_eq K (inv t * (t * a)) a (inv t * (t * b)) b
-    (undo_factor K t (fpos_ne_zero K t p) a)
-    (undo_factor K t (fpos_ne_zero K t p) b)
+    (finv_undo K t (fpos_ne_zero K t p) a)
+    (finv_undo K t (fpos_ne_zero K t p) b)
     (fmul_le K (t * a) (t * b) (inv t) (fst (finv_pos K t p)) h)) ;
 # t^2 w <= C t gives t <= C / w
 Schema square_absorbed (t w : Scalar) (w0 : 0 < w) (C : Scalar) (C0 : 0 <= C) (h : t * t * w <= C * t) (t0 : 0 <= t)

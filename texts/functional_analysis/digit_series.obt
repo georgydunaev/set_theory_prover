@@ -11,6 +11,8 @@
 # - series_acts: if Phi (g n) = G(n), and the digit sums of the G(n) converge to A, then Phi f = A.
 use "digit_functions.obt";
 use "../integration/series.obt";
+use "../common/number_steps.obt" ;
+use "vector_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -26,7 +28,6 @@ Schema change_through (x y s t p : Scalar) (x0 : s <= x) (x1 : x <= s + p) (y0 :
     (fle_trans K (-(x - y)) (-(s - t) + p) (|s - t| + p) (fle_eq K (y + (-x)) (-(x - y)) (t + p + (-s)) (-(s - t) + p) (calc y + (-x) = -(x - y) by algebra) (calc t + p + (-s) = -(s - t) + p by algebra) (fle_add_both K y (t + p) (-x) (-s) y1 (fle_neg K s x x0))) (fle_add_both K (-(s - t)) (|s - t|) p p (fneg_le_abs K (s - t)) (fle_refl K p)))) ;
 Schema below_gap (x s p : Scalar) (h : x <= s + p) : x + (-1) * s <= p :=
   (fle_eq K (x + (-s)) (x + (-1) * s) (s + p + (-s)) p (calc x + (-s) = x + (-1) * s by algebra) (calc s + p + (-s) = p by algebra) (fle_add_both K x (s + p) (-s) (-s) h (fle_refl K (-s)))) ;
-Schema above_gap (x s : Scalar) (h : s <= x) : 0 <= x + (-1) * s := (fle_eq K (s + (-s)) 0 (x + (-s)) (x + (-1) * s) (calc s + (-s) = 0 by algebra) (calc x + (-s) = x + (-1) * s by algebra) (fle_add_both K s x (-s) (-s) h (fle_refl K (-s)))) ;
 Section (v : (Pi (n : Nat) -> Scalar)) (a : Scalar) (l : TendsTo K v a) ;
 Schema growing_below_limit (g : (Forall (n : Nat) -> v n <= v (succ n))) (N : Nat) : v N <= a :=
   (tends_le K (fn (j : Nat) => v N) (fn (j : Nat) => v (nadd N j)) (v N) a (tends_constant K (v N)) (tends_shift K v a N l) (fn (j : Nat) => growing_steps K v g N j)) ;
@@ -136,8 +137,8 @@ let later := (fn (g : Funs) (n : Nat) => g (succ n)) ;
 let p N := (powered Reals k 1_R N) ;
 let Acts g G := (Forall (n : Nat) (x : Vec) -> (Phi (g n)) x = (G n) x) ;
 Schema nothing_function_acts (x : Vec) : (Phi (fn (r : Real) => 0_R)) x = 0 :=
-  (eq_trans Vec ((Phi (fn (r : Real) => 0_R)) x) ((Phi (fn (r : Real) => 0_R *_R 1_R)) x) 0 (cc_same E M Phi c (fn (r : Real) => 0_R) (fn (r : Real) => 0_R *_R 1_R) (bounded_continuous_constant E 0_R) (fn (r : Real) => times_one_again Reals 0_R) x)
-    (eq_trans Vec ((Phi (fn (r : Real) => 0_R *_R 1_R)) x) (complex 0_R \Scaling (Phi (fn (r : Real) => 1_R)) x) 0 (cc_multiple E M Phi c (fn (r : Real) => 1_R) 0_R (bounded_continuous_constant E 1_R) x) (nothing_of_it E ((Phi (fn (r : Real) => 1_R)) x)))) ;
+  (eq_trans Vec ((Phi (fn (r : Real) => 0_R)) x) ((Phi (fn (r : Real) => 0_R *_R 1_R)) x) 0 (cc_same E M Phi c (fn (r : Real) => 0_R) (fn (r : Real) => 0_R *_R 1_R) (bounded_continuous_constant E 0_R) (fn (r : Real) => ring_times_one_sym Reals 0_R) x)
+    (eq_trans Vec ((Phi (fn (r : Real) => 0_R *_R 1_R)) x) (complex 0_R \Scaling (Phi (fn (r : Real) => 1_R)) x) 0 (cc_multiple E M Phi c (fn (r : Real) => 1_R) 0_R (bounded_continuous_constant E 1_R) x) (real_zero_scales E ((Phi (fn (r : Real) => 1_R)) x)))) ;
 Schema mixed_function_acts (f g : RealFun) (hf : L f) (hg : L g) (X Y : Op) (x : Vec) (a : (Phi f) x = X x) (b : (Phi g) x = Y x) : (Phi (fn (r : Real) => k *_R (f r +_R 1_R *_R g r))) x = (mixed E 1_R X Y) x :=
   (eq_trans Vec ((Phi (fn (r : Real) => k *_R (f r +_R 1_R *_R g r))) x) (complex k \Scaling (Phi (fn (r : Real) => f r +_R 1_R *_R g r)) x) ((mixed E 1_R X Y) x)
     (cc_multiple E M Phi c (fn (r : Real) => f r +_R 1_R *_R g r) k (bounded_continuous_sum E f (fn (r : Real) => 1_R *_R g r) hf (bounded_continuous_multiple E g hg 1_R)) x)
@@ -149,7 +150,7 @@ Schema difference_function_acts (f g : RealFun) (hf : L f) (hg : L g) (x : Vec) 
   (eq_trans Vec ((Phi (fn (r : Real) => f r +_R (-_R 1_R) *_R g r)) x) ((Phi f) x + (Phi (fn (r : Real) => (-_R 1_R) *_R g r)) x) (vsub E ((Phi f) x) ((Phi g) x)) (cc_sum E M Phi c f (fn (r : Real) => (-_R 1_R) *_R g r) hf (bounded_continuous_multiple E g hg (-_R 1_R)) x)
     (eq_map Vec Vec (v. (Phi f) x + v) ((Phi (fn (r : Real) => (-_R 1_R) *_R g r)) x) (-((Phi g) x))
       (eq_trans Vec ((Phi (fn (r : Real) => (-_R 1_R) *_R g r)) x) (complex (-_R 1_R) \Scaling (Phi g) x) (-((Phi g) x)) (cc_multiple E M Phi c g (-_R 1_R) hg x)
-        (eq_trans Vec (complex (-_R 1_R) \Scaling (Phi g) x) (-(complex 1_R \Scaling (Phi g) x)) (-((Phi g) x)) (opposite_multiple E 1_R ((Phi g) x)) (eq_map Vec Vec (v. -v) (complex 1_R \Scaling (Phi g) x) ((Phi g) x) (scale_one E ((Phi g) x))))))) ;
+        (eq_trans Vec (complex (-_R 1_R) \Scaling (Phi g) x) (-(complex 1_R \Scaling (Phi g) x)) (-((Phi g) x)) (scale_real_neg E 1_R ((Phi g) x)) (eq_map Vec Vec (v. -v) (complex 1_R \Scaling (Phi g) x) ((Phi g) x) (scale_one E ((Phi g) x))))))) ;
 Schema square_mass_below (d : RealFun) (hd : L d) (q : Real) (h : (Forall (r : Real) -> d r *_R d r <=_R q *_R 1_R)) (x : Vec) : (M x) (fn (r : Real) => d r *_R d r) <=_R q *_R sqnorm x :=
   proof
     let w := ((fst (fst c)) x)
@@ -169,7 +170,7 @@ Schema near_functions_near (f g : RealFun) (hf : L f) (hg : L g) (q : Real) (q1 
     let d := (fn (r : Real) => f r +_R (-_R 1_R) *_R g r)
     have hd : L d by bounded_continuous_sum E f (fn (r : Real) => (-_R 1_R) *_R g r) hf (bounded_continuous_multiple E g hg (-_R 1_R))
     have e : (Phi d) x = vsub E ((Phi f) x) ((Phi g) x) by difference_function_acts E M Phi c f g hf hg x
-    have b : (M x) (fn (r : Real) => d r *_R d r) <=_R q *_R sqnorm x by square_mass_below E M Phi c d hd q (fn (r : Real) => square_of_small Reals (d r) q (above_gap Reals (f r) (g r) (fst (h r))) (below_gap Reals (f r) (g r) q (snd (h r))) q1) x
+    have b : (M x) (fn (r : Real) => d r *_R d r) <=_R q *_R sqnorm x by square_mass_below E M Phi c d hd q (fn (r : Real) => square_of_small Reals (d r) q (fnonneg_gap_multiple Reals (f r) (g r) (fst (h r))) (below_gap Reals (f r) (g r) q (snd (h r))) q1) x
     have s : (M x) (fn (r : Real) => d r *_R d r) =_R dsq E ((Phi f) x) ((Phi g) x) by eq_trans Real ((M x) (fn (r : Real) => d r *_R d r)) (sqnorm ((Phi d) x)) (dsq E ((Phi f) x) ((Phi g) x)) (eq_sym Real (sqnorm ((Phi d) x)) ((M x) (fn (r : Real) => d r *_R d r)) (cc_length E M Phi c d hd x)) (eq_map Vec Real (v. sqnorm v) ((Phi d) x) (vsub E ((Phi f) x) ((Phi g) x)) e)
     show dsq E ((Phi f) x) ((Phi g) x) <=_R q *_R sqnorm x by transport Real (z. z <=_R q *_R sqnorm x) ((M x) (fn (r : Real) => d r *_R d r)) (dsq E ((Phi f) x) ((Phi g) x)) s b
   qed ;

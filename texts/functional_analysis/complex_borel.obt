@@ -14,12 +14,13 @@
 #
 # [WHY] A complex function is given by its two real parts, as in complex_functions.obt.
 use "domain_limit.obt";
+use "vector_steps.obt" ;
 
 Section (E : InnerProductSpace) (i : (el (additive (cf_ring (field_of E))))) (u : IsImaginaryNumber E i) ;
 open inner_signs E ;
 Schema sum_of_two_parts (t s a b a' b' : Vec) (h : t = a + i \Scaling b) (k : s = a' + i \Scaling b') : t + s = (a + a') + i \Scaling (b + b') :=
   (eq_trans Vec (t + s) ((a + i \Scaling b) + (a' + i \Scaling b')) ((a + a') + i \Scaling (b + b')) (eq_map2 Vec Vec Vec (v. z. v + z) t (a + i \Scaling b) s (a' + i \Scaling b') h k)
-    (eq_trans Vec ((a + i \Scaling b) + (a' + i \Scaling b')) ((a + a') + (i \Scaling b + i \Scaling b')) ((a + a') + i \Scaling (b + b')) (regrouped_sum E a (i \Scaling b) a' (i \Scaling b'))
+    (eq_trans Vec ((a + i \Scaling b) + (a' + i \Scaling b')) ((a + a') + (i \Scaling b + i \Scaling b')) ((a + a') + i \Scaling (b + b')) (vectors_paired E a (i \Scaling b) a' (i \Scaling b'))
       (eq_map Vec Vec (v. (a + a') + v) (i \Scaling b + i \Scaling b') (i \Scaling (b + b')) (eq_sym Vec (i \Scaling (b + b')) (i \Scaling b + i \Scaling b') (scale_sum_of_vectors E i b b'))))) ;
 End ;
 

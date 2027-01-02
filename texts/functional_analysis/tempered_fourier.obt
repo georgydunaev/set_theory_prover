@@ -21,6 +21,7 @@
 # [WHY] No factor (2 pi)^(-1/2) is used, so the inversion has the number j^2; it is 2 pi by two_pi_factor.obt.
 use "bell_in_space.obt" ;
 use "tempered_distributions.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (x : el V) -> el V)) (vl : VectorSpaceLaws K V (c. x. m c x))
   (ev : (Pi (x : el V) -> Derivatives K)) (p : (Pi (n : Nat) -> SizeOn K V m)) (sp : IsSmoothSpaceBy K V m ev (growingWeight K) (noPoint K))
@@ -90,7 +91,6 @@ Schema restored_tempered : Both (Tempered (restoredRe K V m C S L M)) (Tempered 
 End ;
 
 # ---- the inversion ----
-Schema equal_parts_subtracted (a b a' b' : Scalar) (e : a = a') (d : b = b') : a - b = a' - b' := (calc a - b = a' - b by e = a' - b' by d) ;
 Schema equal_parts_added (a b a' b' : Scalar) (e : a = a') (d : b = b') : a + b = a' + b' := (calc a + b = a' + b by e = a' + b' by d) ;
 Section (j : rel (ring K)) (j0 : flt K (rzero (ring K)) j) (sq : (Forall (x : el V) -> Id (el V) (gadd V (C (C x)) (S (S x))) (m (rmul (ring K) j j) x)))
   (co : (Forall (x : el V) -> Id (el V) (C (S x)) (S (C x)))) ;
@@ -128,7 +128,7 @@ Schema tempered_fourier_one_to_one (L M L' M' : SizeOn K V m) (h : Tempered L) (
     have v : Both (A' (C x) - D' (S x) = (j * j) * L' x) (D' (C x) + A' (S x) = (j * j) * M' x) by restored_after em vl sp sz lc ls tc ts j0 sq co (fst h')
       (fst k') x
     have first : (j * j) * L x = (j * j) * L' x by (eq_trans (eq_sym (fst u))
-      (eq_trans (equal_parts_subtracted em vl sp sz lc ls tc ts (e (C x)) (d (S x))) (fst v)))
+      (eq_trans (ring_sub_congr (e (C x)) (d (S x))) (fst v)))
     have second : (j * j) * M x = (j * j) * M' x by (eq_trans (eq_sym (snd u))
       (eq_trans (equal_parts_added em vl sp sz lc ls tc ts (d (C x)) (e (S x))) (snd v)))
     show Both (L x = L' x) (M x = M' x) by both (square_cancelled em vl sp sz lc ls tc ts j0 sq co first)
@@ -223,10 +223,9 @@ Schema cosine_steady : IsSteady K V m ev p C :=
 Schema sine_steady : IsSteady K V m ev p S :=
   (wave_transform_steady em complete cc us vl sp sz mt dd wb uo
     (sine_as_wave em complete cc us uo vl sp sz mt dd cs wS)) ;
-Schema angle_zero (t : Scalar) : 0 * t = 0 := (calc 0 * t = 0 by algebra) ;
-Schema sine_at_angle_zero (t : Scalar) : Si (0 * t) = 0 := (eq_trans (eq_map (z. Si z) (angle_zero em complete cc us uo vl sp sz mt dd cs wv wC wS t))
+Schema sine_at_angle_zero (t : Scalar) : Si (0 * t) = 0 := (eq_trans (eq_map (z. Si z) (ring_zero_mul t))
   (sine_of_zero cs)) ;
-Schema cosine_at_angle_zero (t : Scalar) : Co (0 * t) = 1 := (eq_trans (eq_map (z. Co z) (angle_zero em complete cc us uo vl sp sz mt dd cs wv wC wS t))
+Schema cosine_at_angle_zero (t : Scalar) : Co (0 * t) = 1 := (eq_trans (eq_map (z. Co z) (ring_zero_mul t))
   (cosine_of_zero cs)) ;
 Schema sine_part_bounded (t : Scalar) : |Si (0 * t)| <= 0 * ((growingWeight K) zero) t :=
   (fle_of_eq (calc |Si (0 * t)| = |0| by sine_at_angle_zero em complete cc us uo vl sp sz mt dd cs wv wC wS = 0 by fabs_zero = 0 *

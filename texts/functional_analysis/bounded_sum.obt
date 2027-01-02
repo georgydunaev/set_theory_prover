@@ -15,6 +15,7 @@
 # [WHY] symmetric_form_real needs a proof: <x, V x> is equal to its conjugate, but the laws of a ComplexField do not say that such a number z is real. As z^2 is a
 # real number r >= 0, z is a root of r or minus that root, and here the real numbers must be complete.
 use "bounded_below_semigroup.obt";
+use "vector_steps.obt" ;
 
 Section (K : OrderedField) ;
 open scalar_signs K ;
@@ -51,10 +52,10 @@ Schema sum_products (V : Operator E) (s : SymmetricOperator E V) (x v y w : Vec)
     : inner x w =_C inner v y :=
   calc inner x w
     =_C inner x w -_C inner x (V y) +_C inner x (V y)      by algebra
-    =_C inner x (vsub E w (V y)) +_C inner x (V y)         by sym inner_sub_right E x w (V y)
+    =_C inner x (vsub E w (V y)) +_C inner x (V y)         by sym ip_sub_right E x w (V y)
     =_C inner (vsub E v (V x)) y +_C inner x (V y)         by e
     =_C inner (vsub E v (V x)) y +_C inner (V x) y         by sym (s x) y
-    =_C inner v y -_C inner (V x) y +_C inner (V x) y      by inner_sub_left E v (V x) y
+    =_C inner v y -_C inner (V x) y +_C inner (V x) y      by ip_sub_left E v (V x) y
     =_C inner v y                                          by algebra ;
 
 # the reverse direction
@@ -65,7 +66,7 @@ Schema sum_products_back (V : Operator E) (s : SymmetricOperator E V) (w v x z :
     =_C inner w (z + V x) -_C inner w (V x)            by sym ip_add_right E w z (V x)
     =_C inner v x -_C inner w (V x)                    by e
     =_C inner v x -_C inner (V w) x                    by sym (s w) x
-    =_C inner (vsub E v (V w)) x                       by sym inner_sub_left E v (V w) x ;
+    =_C inner (vsub E v (V w)) x                       by sym ip_sub_left E v (V w) x ;
 
 Schema sum_symmetric (G : Relation E) (y : SymmetricGraph E G) (V : Operator E) (s : SymmetricOperator E V) : SymmetricGraph E (SumWith E G V) :=
   (fn (x v : Vec) (g : (SumWith E G V) x v) (x' w : Vec) (g' : (SumWith E G V) x' w) =>
@@ -107,7 +108,7 @@ Schema sum_value_real (V : Operator E) (x w : Vec) (a b : Real) (e : complex a =
     =_C complex a +_C complex b                          by creal_add E a b
     =_C inner x (vsub E w (V x)) +_C complex b           by e
     =_C inner x (vsub E w (V x)) +_C inner x (V x)       by f
-    =_C inner x w -_C inner x (V x) +_C inner x (V x)    by inner_sub_right E x w (V x)
+    =_C inner x w -_C inner x (V x) +_C inner x (V x)    by ip_sub_right E x w (V x)
     =_C inner x w                                        by algebra ;
 
 # <x, (A + V) x> >= -M |x|^2, if <x, A x> >= 0 and <x, V x> >= -M |x|^2
@@ -229,7 +230,7 @@ Schema product_real (x y : Vec) (h : conj (inner x y) =_C inner x y) : (Exists (
     (e. (exists_intro (b. complex b =_C inner x y) 0_R
         (calc complex 0_R
           =_C 0_C        by creal_zero E
-          =_C inner 0 y  by sym inner_zero_left E y
+          =_C inner 0 y  by sym ip_zero_left E y
           =_C inner x y  by sym square_definite E x e in Vec)))
     (n. (exists_elim
         (r. i. (or_elim (sqabs (inner x y -_C complex r) =_R 0_R) (sqabs (inner x y -_C complex (gneg R r)) =_R 0_R) (Exists (b : Real) * complex b =_C inner x y)

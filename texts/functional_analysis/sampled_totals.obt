@@ -7,6 +7,7 @@
 #   samples_below_total   the statement above
 use "total_growth.obt" ;
 use "continuous_curve.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -29,7 +30,7 @@ open normed_signs K ;
 let Line := (fieldNormed K) ;
 Section (e d : Scalar) (e0 : 0 <= e) (near : (Forall (p q : Scalar) (ap : 0 <= p) (pb : p <= t) (aq : 0 <= q) (qb : q <= t) (h : |q - p| < d) -> IsNear K Line e (B q) (B p))) ;
 Schema near_start_above (p q s : Scalar) (p0 : 0 <= p) (qt : q <= t) (l : q - p < d) (ps : p <= s) (sq : s <= q) : B p - e <= B s :=
-  (fle_eq (eq_refl_here (B p - e)) (calc (B s + e) + (-e) = B s by algebra) (fle_add_both (other_side_below (near p s p0 (fle_trans ps (fle_trans sq qt)) (fle_trans p0 ps) (fle_trans sq qt)
+  (fle_eq (eq_refl_here (B p - e)) (calc (B s + e) + (-e) = B s by algebra) (fle_add_both (fabs_sub_other (near p s p0 (fle_trans ps (fle_trans sq qt)) (fle_trans p0 ps) (fle_trans sq qt)
     (fle_lt_trans (fle_trans (fle_of_eq (fabs_of_nonneg (fsub_nonneg ps))) (fle_add_both sq (fle_refl (-p)))) l))) (fle_refl (-e)))) ;
 Schema one_sample_below (p q : Scalar) (p0 : 0 <= p) (pq : p <= q) (qt : q <= t) (l : q - p < d) : (q - p) * B p <= (F q - F p) + (q - p) * e :=
   (or_elim

@@ -10,6 +10,7 @@
 use "good_primitive.obt" ;
 use "whole_line_integral.obt" ;
 use "hilbert_is_banach.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (cc : CountableChoice (Path K (fieldNormed K)))
   (us : UniqueChoice (rel (ring K)) (el (vecs (fieldNormed K)))) ;
@@ -25,7 +26,7 @@ Schema ends_far_out (N : Scalar) (N0 : 0 <= N) : Both (-(N + 1) <= -N) (Both (N 
     have o : 0 <= 1 by fst (fzero_lt_one K)
     have l : N <= N + 1 by fle_add_nonneg o
     show Both (-(N + 1) <= -N) (Both (N <= N + 1) (Both (-(N + 1) <= 0) (1 <= N + 1))) by both (fle_neg l)
-      (both l (both (fneg_nonpos (fadd_nonneg N0 o)) (second_bound_below_sum N0)))
+      (both l (both (fneg_nonpos (fadd_nonneg N0 o)) (fle_add_before N0)))
   qed ;
 Schema square_integral_large (f : RealMap) (g : Good f) (o : (Forall (r : Scalar) (l : |r| <= 1) -> f r = 1)) (I : Scalar)
   (v : IsFullIntegral K Line (fn (r : Scalar) => f r * f r) I) : 1 <= I :=
@@ -36,7 +37,6 @@ Schema square_integral_large (f : RealMap) (g : Good f) (o : (Forall (r : Scalar
       eq_map (z. z * z) (eq_sym (o t (fle_eq (eq_sym (fabs_of_nonneg l)) refl l')))))
     (fst (snd (snd (ends_far_out em complete cc us (fst n))))) (snd (snd (snd (ends_far_out em complete cc us (fst n)))))
     ((snd n) (-(N + 1)) (N + 1) (fst (ends_far_out em complete cc us (fst n))) (fst (snd (ends_far_out em complete cc us (fst n)))))) v) g) ;
-Schema square_times_square (c x : Scalar) : c * c * (x * x) = c * x * (c * x) := (calc c * c * (x * x) = c * x * (c * x) by algebra) ;
 Schema inverse_squares_give_one (d I : Scalar) (d0 : 0 < d) (e : d * d = I) : inv d * inv d * I = 1 :=
   (calc inv d * inv d * I = inv d * inv d * (d * d) by sym e = (d * inv d) * (d * inv d) by algebra = 1 * (d * inv d) by finv_right (fpos_ne_zero d0)
     = 1 * 1 by finv_right (fpos_ne_zero d0) = 1 by algebra) ;
@@ -48,7 +48,7 @@ Schema divided_square_integral (k : RealMap) (d I : Scalar) (d0 : 0 < d) (e : d 
     have w : IsFullIntegral K Line (fn (r : Scalar) => inv d * inv d * (k r * k r)) 1 by
       transport (w. IsFullIntegral K Line (fn (r : Scalar) => inv d * inv d * (k r * k r)) w) (inverse_squares_give_one em complete cc us d0 e) m
     show IsFullIntegral K Line (fn (r : Scalar) => inv d * k r * (inv d * k r)) 1 by full_same em complete
-      (fn (r : Scalar) => square_times_square em complete cc us (inv d) (k r)) w
+      (fn (r : Scalar) => ring_squares_paired (inv d) (k r)) w
   qed ;
 Schema divided_unit (k : RealMap) (g : Good k) (o : (Forall (r : Scalar) (l : |r| <= 1) -> k r = 1)) (I : Scalar)
   (v : IsFullIntegral K Line (fn (r : Scalar) => k r * k r) I) : (Exists (f : RealMap) * Both (Good f)

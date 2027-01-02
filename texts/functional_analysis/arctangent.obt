@@ -15,6 +15,7 @@ use "quarter_tangent.obt" ;
 use "bump_copies.obt" ;
 use "domain_limit.obt" ;
 use "plane_slopes.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -146,7 +147,7 @@ Schema steady_error_backward (x y : Scalar) (l : y <= x) : |P y - P x - (y - x) 
   (size_rewritten
     levelled_form growth_factor_turned
     (transport (z. z <= (x - y) * (L * (x - y)))
-      (distance_flipped (P x + x * (-f x)) (P y + y * (-f x)))
+      (fabs_sub_comm (P x + x * (-f x)) (P y + y * (-f x)))
       (steady_level_growth em complete L0 st hP l (fn (t : Scalar) (u : y <= t) (v : t <= x) => time_before_end u v)))) ;
 # See the head of the file.
 Schema steady_primitive_error : HasQuadraticSlope K P f L :=

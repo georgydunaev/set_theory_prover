@@ -8,6 +8,7 @@ use "schroedinger_times.obt" ;
 use "../functional_analysis/orbit_averages.obt" ;
 use "../functional_analysis/whole_line_integral.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (E : NormedSpace K) ;
 open normed_signs K ;
@@ -120,7 +121,7 @@ Schema near_by_factor (x y : Vec) (e r s t w : Real) (s0 : 0_R <=_R s) (s1 : s <
 Schema factor_near_within (x : Vec) (e r w d1 d : Real) (r0 : 0_R <=_R r) (h : (M *_R n x) *_R w <=_R r) (k : ((g 1_R +_R g 1_R) +_R g 1_R) *_R r <=_R e) (d10 : pos E d1) (j : (Forall (h : Real) (l : flt Reals (fabs Reals h) d1) -> IsNear Reals N r ((W h) x) x))
     (dd : d <=_R fhalf Reals *_R d1) (dw : d <=_R w) (do : d <=_R 1_R) (s t : Real) (c : IsInSector Reals s t) (l : s <=_R d) (y : Vec) (y1 : IsNear Reals N r y x) : IsNear Reals N e (factor s t y) x :=
   (near_by_factor hs M0 im gW hW (sector_real c) (fle_trans l do) (fle_trans l dw) r0 h k y1
-    (j t (fle_lt_trans (fle_trans (sector_time_size c) (fle_trans l dd)) (half_under_itself d10)))) ;
+    (j t (fle_lt_trans (fle_trans (sector_time_size c) (fle_trans l dd)) (fhalf_lt_self d10)))) ;
 Schema factor_near_from (x : Vec) (e r w d1 : Real) (r0 : pos E r) (w0 : pos E w) (h : (M *_R n x) *_R w <=_R r) (k : ((g 1_R +_R g 1_R) +_R g 1_R) *_R r <=_R e) (d10 : pos E d1) (j : (Forall (h : Real) (l : flt Reals (fabs Reals h) d1) -> IsNear Reals N r ((W h) x) x)) :
     (Exists (d : Real) * Both (pos E d) (Exists (r : Real) * Both (pos E r) (Forall (s t : Real) (c : IsInSector Reals s t) (k : s <=_R d) (y : Vec) (y1 : IsNear Reals N r y x) -> IsNear Reals N e (factor s t y) x))) :=
   (near_zero_from r0 (fhalf_of_pos d10) w0 (fn (d : Real) (da : d <=_R fhalf Reals *_R d1) (db : d <=_R w) (do : d <=_R 1_R) (s t : Real) (c : IsInSector Reals s t) (l : s <=_R d) (y : Vec) (y1 : IsNear Reals N r y x) => factor_near_within hs M0 im gW hW (fst r0) h k d10 j da db do c l y1)) ;

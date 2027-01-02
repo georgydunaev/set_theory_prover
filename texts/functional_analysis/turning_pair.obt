@@ -13,6 +13,7 @@
 use "line_primitive.obt" ;
 use "line_factors.obt" ;
 use "curve_products.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -42,9 +43,8 @@ Schema step_size_bound (x y z h u D R G : Scalar) (h0 : 0 <= h) (D0 : 0 <= D) (l
   (calc |x - y| = |x - y - h * u + h * u| by algebra <= |x - y - h * u| + |h * u| by fabs_triangle = |x - y - h * u| + |h| * |u| by fabs_mul
     = |x - y - h * u| + h * |u| by fabs_of_nonneg h0 <= D * (h * h) + h * G by fle_add_both i (fmul_le h0 k) = D * h * h + h * G by algebra
     <= D * h * R + h * G by fle_add_both (fmul_le (fmul_nonneg D0 h0) l) fle_refl = (D * R + G) * h by algebra) ;
-Schema fabs_apart (q r : Scalar) : |q - r| <= |q| + |r| := (calc |q - r| <= |q| + | -r| by fabs_triangle = |q| + |r| by fabs_neg at | -r|) ;
 Schema double_radius (q r R : Scalar) (l : |q| <= R) (l' : |r| <= R) : q - r <= R + R :=
-  (calc q - r <= |q - r| by fle_abs <= |q| + |r| by fabs_apart <= R + R by fle_add_both l l') ;
+  (calc q - r <= |q - r| by fle_abs <= |q| + |r| by fabs_sub_le <= R + R by fle_add_both l l') ;
 Schema forward_change (g u : RealMap) (R D G : Scalar) (D0 : 0 <= D) (R0 : 0 <= R)
   (s : (Forall (r h : Scalar) (l : |r| <= R + R) (h0 : 0 <= h) (l' : h <= R + R) -> |g (r + h) - g r - h * u r| <= D * (h * h)))
   (b : (Forall (r : Scalar) (l : |r| <= R) -> |u r| <= G)) (q r : Scalar) (l : |q| <= R) (l' : |r| <= R) (o : r <= q) :
@@ -58,12 +58,9 @@ Schema steps_lipschitz (g u : RealMap) (s : HasShortSteps K g u) (b : IsBoundedN
     (both (fadd_nonneg (fmul_nonneg (fst i) (fadd_nonneg R0 R0)) (fst j)) (fn (q r : Scalar) (l : |q| <= R) (l' : |r| <= R) =>
       or_elim
         (o. forward_change (fst i) R0 (snd i) (snd j) l l' o)
-        (o. calc |g q - g r| = |g r - g q| by distance_flipped at |g q - g r|
+        (o. calc |g q - g r| = |g r - g q| by fabs_sub_comm at |g q - g r|
           <= (D * (R + R) + G) * |r - q| by forward_change (fst i) R0 (snd i) (snd j) l' l o
-          = (D * (R + R) + G) * |q - r| by distance_flipped at |r - q|) (fle_total r q)))) (b R R0)) (s (R + R) (fadd_nonneg R0 R0))) ;
-Schema interval_radius (a b r : Scalar) (l : a <= r) (l' : r <= b) : |r| <= |a| + |b| :=
-  (fabs_le (calc r <= b by l' <= |b| by fle_abs <= |b| + |a| by fle_add_nonneg fabs_nonneg = |a| + |b| by algebra)
-    (calc -r <= -a by fle_neg l <= | -a| by fle_abs = |a| by fabs_neg at | -a| <= |a| + |b| by fle_add_nonneg fabs_nonneg)) ;
+          = (D * (R + R) + G) * |q - r| by fabs_sub_comm at |r - q|) (fle_total r q)))) (b R R0)) (s (R + R) (fadd_nonneg R0 R0))) ;
 Schema interval_step (a b p q : Scalar) (l : a <= p) (l' : q <= b) : q - p <= |a| + |b| :=
   (calc q - p <= b - a by fle_add_both l' (fle_neg l) <= |b| + | -a| by fle_add_both fle_abs fle_abs = |b| + |a| by fabs_neg at | -a| = |a| + |b| by algebra) ;
 Schema below_sum_of_both (x D L z : Scalar) (z0 : 0 <= z) (L0 : 0 <= L) (h : x <= D * z) : x <= (D + L) * z :=
@@ -75,9 +72,9 @@ Schema short_steps_primitive (g u : RealMap) (s : HasShortSteps K g u) (k : IsLi
     (fn (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) => below_sum_of_both
       fsquare_nonneg (fst j)
       (calc |g q - g p - (q - p) * u p| = |g (p + (q - p)) - g p - (q - p) * u p| by eq_map (z. g z) (calc q = p + (q - p) by algebra) at g q
-        <= D * ((q - p) * (q - p)) by (snd i) p (q - p) (interval_radius ap (fle_trans pq qb)) (fsub_nonneg pq) (interval_step ap qb)))
+        <= D * ((q - p) * (q - p)) by (snd i) p (q - p) (fabs_le_ends ap (fle_trans pq qb)) (fsub_nonneg pq) (interval_step ap qb)))
     (fn (p r : Scalar) (ap : a <= p) (pb : p <= b) (ar : a <= r) (rb : r <= b) => below_sum_of_both_left fabs_nonneg (fst i)
-      ((snd j) p r (interval_radius ap pb) (interval_radius ar rb))))
+      ((snd j) p r (fabs_le_ends ap pb) (fabs_le_ends ar rb))))
     (k (|a| + |b|) R0)) (s (|a| + |b|) R0)) (fadd_nonneg fabs_nonneg fabs_nonneg)) ;
 End ;
 
@@ -86,10 +83,9 @@ open normed_signs K ;
 let Line := (fieldNormed K) ;
 let RealMap := (Pi (t : Scalar) -> Scalar) ;
 let Prim u F := (Forall (a b : Scalar) -> IsCurvePrimitive K Line u F a b) ;
-Schema numbers_same (x y : Scalar) (e : x - y = 0) : x = y := (calc x = x - y + y by algebra = 0 + y by e = y by algebra) ;
 Schema constant_of_slope_zero (F u : RealMap) (e : (Forall (t : Scalar) -> u t = 0)) (h : (Forall (a b : Scalar) -> IsCurvePrimitive K Line u F a b)) (t : Scalar) :
   F t = F 0 :=
-  (numbers_same em complete (fabs_definite (fle_antisym (calc |F t - F 0| <= 0 * |t - 0| by value_moves em complete h
+  (fsub_zero_eq (fabs_definite (fle_antisym (calc |F t - F 0| <= 0 * |t - 0| by value_moves em complete h
     (fn (t : Scalar) => fle_of_eq (eq_trans (eq_map (z. |z|) (e t)) fabs_zero)) = 0 by algebra) fabs_nonneg))) ;
 Section (Co Si : (Pi (t : rel (ring K)) -> rel (ring K))) (cs : IsCosineSine K Co Si) (w : rel (ring K)) ;
 let C t := (Co (w * t)) ;

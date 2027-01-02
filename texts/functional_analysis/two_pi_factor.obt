@@ -10,6 +10,7 @@
 # - inversion_with_two_pi: C(C x) + S(S x) = 2 pi x and C(S x) = S(C x);
 # - plancherel_with_two_pi: the integral of F(f) conj(F(g)) is 2 pi times the integral of f conj(g).
 use "gauss_square.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -44,7 +45,7 @@ Schema error_both_ways (u F : RealMap) (B : Scalar) (B0 : 0 <= B) (h : (Forall (
       = |F p - F q - (p - q) * u q| + |(p - q) * (u p - u q)| by fabs_neg K (F p - F q - (p - q) * u q) at | -(F p - F q - (p - q) * u q)|
       <= B * ((p - q) * (p - q)) + |p - q| * (B * |p - q|) by fle_add_both K (|F p - F q - (p - q) * u q|) (B * ((p - q) * (p - q))) (|(p - q) * (u p - u q)|)
         (|p - q| * (B * |p - q|)) (straight_step_error em K complete u F B q p B0 (h q p) l d)
-        (product_size_below K (p - q) (u p - u q) (|p - q|) (B * |p - q|) (fle_refl K (|p - q|)) (l p q))
+        (fabs_mul_le K (p - q) (u p - u q) (|p - q|) (B * |p - q|) (fle_refl K (|p - q|)) (l p q))
       = B * ((p - q) * (p - q)) + B * (|p - q| * |p - q|) by algebra = B * ((p - q) * (p - q)) + B * ((p - q) * (p - q)) by fabs_square K (p - q) = (B + B) *
         ((q - p) * (q - p)) by algebra)) (fle_total K p q)) ;
 Section (cc : CountableChoice (Path K (fieldNormed K))) (us : UniqueChoice (rel (ring K)) (el (vecs (fieldNormed K))))
@@ -73,7 +74,7 @@ Schema rest_size : S * inv (1 + 0) <= S := (calc S * inv (1 + 0) <= S * 1 by fmu
   (unit_inverse em K complete cc us Co Si cs h qt G G1 S S0 e1 p1 b1 l1 g0 ft E pE) = S by algebra) ;
 Schema primitive_small (x : Scalar) : |E x| <= S :=
   (or_elim (0 <= x) (x <= 0) (|E x| <= S) (d. (calc |E x| = |E x - E 0| by growth_from_zero em K complete cc us Co Si cs h qt G G1 S S0 e1 p1 b1 l1 g0 ft E pE x at E x <= S * inv (1 + 0) by right_rest em K complete G (fn (a b : Scalar) => curve_everywhere em K complete cc us Co Si cs h qt G G1 S S0 e1 p1 b1 l1 g0 ft a b) S ft E (fst pE) 0 0 x (fle_refl K 0) (fle_refl K 0) d <= S by rest_size em K complete cc us Co Si cs h qt G G1 S S0 e1 p1 b1 l1 g0 ft E pE))
-    (d. (calc |E x| = |E x - E 0| by growth_from_zero em K complete cc us Co Si cs h qt G G1 S S0 e1 p1 b1 l1 g0 ft E pE x at E x = |E 0 - E x| by distance_flipped K (E x) (E 0) at |E x - E 0| <= S * inv (1 + 0) by left_rest em K complete G (fn (a b : Scalar) => curve_everywhere em K complete cc us Co Si cs h qt G G1 S S0 e1 p1 b1 l1 g0 ft a b) S ft E (fst pE) 0 0 x (fle_refl K 0)
+    (d. (calc |E x| = |E x - E 0| by growth_from_zero em K complete cc us Co Si cs h qt G G1 S S0 e1 p1 b1 l1 g0 ft E pE x at E x = |E 0 - E x| by fabs_sub_comm K (E x) (E 0) at |E x - E 0| <= S * inv (1 + 0) by left_rest em K complete G (fn (a b : Scalar) => curve_everywhere em K complete cc us Co Si cs h qt G G1 S S0 e1 p1 b1 l1 g0 ft a b) S ft E (fst pE) 0 0 x (fle_refl K 0)
       (calc 0 <= 0 by fle_refl K 0 = -0 by algebra) d <= S by rest_size em K complete cc us Co Si cs h qt G G1 S S0 e1 p1 b1 l1 g0 ft E pE))
         (fle_total K 0 x)) ;
 Section (a M : rel (ring K)) (a0 : fle K (rzero (ring K)) a) (m : (Pi (t : rel (ring K)) -> rel (ring K))) (tp : IsTangentPart K m a M) (I : rel (ring K))
@@ -129,7 +130,7 @@ let P1 := ((p (succ zero)) G) ;
 let P2 := ((p (succ (succ zero))) G) ;
 Schema bell_size_nonneg (n : Nat) : 0 <= (p n) G := (size_not_negative em K complete cc us uo V m vl ev p sp sz n G) ;
 Schema first_size_below : P1 <= P1 + P2 := (fle_add_nonneg K P1 P2 (bell_size_nonneg em K complete cc us uo V m vl ev p sp sz T d mt dd ud Co Si cs C S wC wS h qt G bl gp (succ (succ zero)))) ;
-Schema second_size_below : P2 <= P1 + P2 := (second_in_total K P1 P2 (bell_size_nonneg em K complete cc us uo V m vl ev p sp sz T d mt dd ud Co Si cs C S wC wS h qt G bl gp (succ zero))) ;
+Schema second_size_below : P2 <= P1 + P2 := (fle_add_before K P1 P2 (bell_size_nonneg em K complete cc us uo V m vl ev p sp sz T d mt dd ud Co Si cs C S wC wS h qt G bl gp (succ zero))) ;
 Schema bell_total_square : (((ev (C G)) zero) (0)) * (((ev (C G)) zero) (0)) = fullTurn K h * ((((ev (G)) zero) (0)) * (((ev (G)) zero) (0))) :=
   (gauss_integral_square em K complete cc us Co Si cs h qt ((ev G) zero) ((ev G) (succ zero)) (P1 + P2)
     (fle_trans K 0 P1 (P1 + P2) (bell_size_nonneg em K complete cc us uo V m vl ev p sp sz T d mt dd ud Co Si cs C S wC wS h qt G bl gp (succ zero))

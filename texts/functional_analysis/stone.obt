@@ -17,6 +17,7 @@
 use "imaginary_number.obt";
 use "isometric_flow.obt";
 use "selfadjoint_semigroup.obt";
+use "vector_steps.obt" ;
 
 Section (R : CommutativeRing) ;
 open ring_signs R ;
@@ -59,13 +60,8 @@ Schema slope_real_part (x y : Vec) (s : HasSlope0 Reals N U x y) : Cross E x y =
     have b : 0_R <=_R Cross E x (- y) by slope_nonneg E x (- y) (fn (t : Real) (p : pos E t) (q : t <=_R 1_R) => squares_from_norms E n nq x (x + complex t \Scaling (- y)) (group_shrinks Reals N U (snd g) t p x y s))
     show Cross E x y =_R 0_R by zero_from_both Reals (Cross E x y) a (transport Real (z. 0_R <=_R z) (Cross E x (- y)) (gneg R (Cross E x y)) (group_hom_neg (vectors E) R (r. Cross E x r) (r. t. cross_add_right E x r t) y) b)
   qed ;
-Schema cross_add_left (x x' y : Vec) : Cross E (x + x') y =_R Cross E x y +_R Cross E x' y := (calc Cross E (x + x') y =_R Cross E y (x + x') by cross_flip E (x + x') y =_R Cross E y x +_R Cross E y x' by cross_add_right E y x x' =_R Cross E x y +_R Cross E y x' by cross_flip E y x =_R Cross E x y +_R Cross E x' y by cross_flip E y x') ;
-Schema cross_of_sums (x x' y y' : Vec) : Cross E (x + x') (y + y') =_R Cross E x y +_R Cross E x y' +_R (Cross E x' y +_R Cross E x' y') :=
-  (calc Cross E (x + x') (y + y') =_R Cross E (x + x') y +_R Cross E (x + x') y' by cross_add_right E (x + x') y y'
-    =_R (Cross E x y +_R Cross E x' y) +_R Cross E (x + x') y' by cross_add_left E n nq U g x x' y =_R (Cross E x y +_R Cross E x' y) +_R (Cross E x y' +_R Cross E x' y') by cross_add_left E n nq U g x x' y'
-    =_R Cross E x y +_R Cross E x y' +_R (Cross E x' y +_R Cross E x' y') by group_medial R (Cross E x y) (Cross E x' y) (Cross E x y') (Cross E x' y')) ;
 Schema slope_mixed (x x' y y' : Vec) (s : HasSlope0 Reals N U x y) (s' : HasSlope0 Reals N U x' y') : Cross E x y' +_R Cross E x' y =_R 0_R :=
-  (mixed_from_sums Reals (Cross E (x + x') (y + y')) (Cross E x y) (Cross E x y') (Cross E x' y) (Cross E x' y') (cross_of_sums E n nq U g x x' y y')
+  (mixed_from_sums Reals (Cross E (x + x') (y + y')) (Cross E x y) (Cross E x y') (Cross E x' y) (Cross E x' y') (cross_of_two_sums E x x' y y')
     (slope_real_part E n nq U g (x + x') (y + y') (slope0_sum Reals N U (fst (snd g)) x y x' y' s s')) (slope_real_part E n nq U g x y s) (slope_real_part E n nq U g x' y' s')) ;
 
 Section (i : Complex) (u : IsImaginaryNumber E i) (one : complex 1_R =_C rone (cf_ring (field_of E))) ;

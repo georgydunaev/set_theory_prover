@@ -18,6 +18,7 @@ use "../analysis/cosine_sine.obt" ;
 use "../functional_analysis/rate_totals.obt" ;
 use "../functional_analysis/square_space.obt" ;
 use "../functional_analysis/curve_integral_exists.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -45,7 +46,7 @@ Schema map_keeps_near (r d d1 : Scalar) (d0 : 0 < d) (l : d * L <= half * d1) (d
   (fle_lt_trans (or_elim
     (o. calc |s x - s r| = s x - s r by fabs_of_nonneg (fsub_nonneg (fst ((snd k) r x ar o xb))) <= (x - r) * L by snd ((snd k) r x ar o xb)
       <= d * L by fmul_le_right L0 (fle_trans fle_abs (fst n)))
-    (o. calc |s x - s r| = |s r - s x| by distance_flipped at |s x - s r| = s r - s x by fabs_of_nonneg (fsub_nonneg (fst ((snd k) x r ax o rb))) <= (r - x) * L by snd ((snd k) x r ax o rb)
+    (o. calc |s x - s r| = |s r - s x| by fabs_sub_comm at |s x - s r| = s r - s x by fabs_of_nonneg (fsub_nonneg (fst ((snd k) x r ax o rb))) <= (r - x) * L by snd ((snd k) x r ax o rb)
       <= d * L by fmul_le_right L0 (fle_trans (fle_eq (calc -(x - r) = r - x by algebra) (fabs_neg (x - r)) (fle_abs (-(x - r)))) (fst n)))
     (fle_total r x))
     (fle_lt_trans l (half_strict d10))) ;

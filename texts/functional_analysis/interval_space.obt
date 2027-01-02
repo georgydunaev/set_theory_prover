@@ -15,6 +15,8 @@
 use "volterra_estimate.obt" ;
 use "start_end_operators.obt" ;
 use "circle_space.obt" ;
+use "../common/number_steps.obt" ;
+use "vector_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -30,10 +32,7 @@ Schema ends_cancel (F1 G1 F0 G0 : Scalar) (h : F0 = 0) (k : G1 = 0) : F1 * G1 - 
 Schema start_removed (x y : Scalar) (h : y = 0) : x - y = x := (calc x - y = x - 0 by h = x by algebra) ;
 Schema near_square_bound (f q e : Scalar) (e0 : 0 <= e) (h : |q - f| <= e) : (f + (-1) * q) * (f + (-1) * q) <= e * e :=
   (calc (f + (-1) * q) * (f + (-1) * q) = (q - f) * (q - f) by algebra = |q - f| * |q - f| by sym fabs_square <= e * |q - f| by fmul_le_right fabs_nonneg h <= e * e by fmul_le e0 h) ;
-Schema number_minus_itself (x : Scalar) : x + (-1) * x = 0 := (calc x + (-1) * x = 0 by algebra) ;
 Schema end_added_back (x c : Scalar) : x = x + (-1) * c + c * 1 := (calc x = x + (-1) * c + c * 1 by algebra) ;
-Schema difference_squared (q f : Scalar) : (q + (-1) * f) * (q + (-1) * f) = (q - f) * (q - f) :=
-  (calc (q + (-1) * f) * (q + (-1) * f) = (q - f) * (q - f) by algebra) ;
 End ;
 
 Section (R : CommutativeRing) ;
@@ -52,7 +51,7 @@ Schema combined_parts (a b : Real) (x y z w : Vec) : x + i \Scaling y - (complex
   x + m1 \Scaling (complex a \Scaling z + m1 \Scaling (complex b \Scaling w)) + i \Scaling (y + m1 \Scaling (complex a \Scaling w + complex b \Scaling z)) :=
   proof
     have e : complex (-_R b) \Scaling w = m1 \Scaling (complex b \Scaling w) by eq_trans
-      (eq_map (r. r \Scaling w) (eq_trans (eq_map (r. complex r) (eq_trans (eq_sym (times_negative_one Reals b)) (rmul_comm (ring Reals) b (-_R 1_R))))
+      (eq_map (r. r \Scaling w) (eq_trans (eq_map (r. complex r) (eq_trans (eq_sym (ring_mul_minus_one Reals b)) (rmul_comm (ring Reals) b (-_R 1_R))))
       (creal_mul (-_R 1_R) b))) (eq_sym scale_product)
     have k : (Forall (v : Vec) -> - v = m1 \Scaling v) by (fn (v : Vec) => eq_sym (minus_one_reverses im))
     let p := (complex a \Scaling z + complex (-_R b) \Scaling w)
@@ -101,7 +100,7 @@ Schema equal_curves (f g : RealFun) (h : Cont f) (k : Cont g) (e : (Forall (t : 
       eq_map2 (r. s. r *_R s) (e1 t t0 t1) (e2 t t0 t1)))) (eq_sym (curve_products v cc' dc))))
     let r := (fn (t : Real) (t0 : 0_R <=_R t) (t1 : t <=_R 1_R) => refl (f t))
     let e' := (fn (t : Real) (t0 : 0_R <=_R t) (t1 : t <=_R 1_R) => eq_sym (e t t0 t1))
-    show V f = V g by same_products_equal (same f g f f h k h h r e') (same g f f f k h h h e' r) (same g g f f k k h h e' e')
+    show V f = V g by equal_by_products (same f g f f h k h h r e') (same g f f f k h h h e' r) (same g g f f k k h h e' e')
   qed ;
 Schema curve_square (f : RealFun) (h : Cont f) : sqnorm (V f) =_R I (Sq f) := (creal_injective (eq_trans square_real (curve_products v h h))) ;
 # See the head of the file.
@@ -120,7 +119,7 @@ Schema vector_of_nothing : V none = 0 :=
     (fn (t : Real) (t0 : 0_R <=_R t) (t1 : t <=_R 1_R) => ring_mul_zero (ring Reals) 0_R))
     (over_unit_constant complete cc us j 0_R)))) ;
 Schema real_curve_vector (f : RealFun) : V f = cv f none := (eq_sym (eq_trans (eq_map (r. V f + i \Scaling r) (vector_of_nothing v))
-  (eq_trans (eq_map (r. V f + r) (multiple_of_nothing E i)) (calc V f + 0 = V f by algebra)))) ;
+  (eq_trans (eq_map (r. V f + r) (scale_zero_vector E i)) (calc V f + 0 = V f by algebra)))) ;
 # the vectors V f + i V g
 # Example: V 1. Counterexample: a function with a jump at 1/2.
 abbrevTerm curveVectors : Subset (vectors E) := (fn (x : Vec) => (Exists (f g : RealFun) * Both (Both (Cont f) (Cont g)) (x = cv f g))) ;
@@ -195,7 +194,7 @@ End ;
 Schema start_curve (f F : RealFun) (p : IsStart f F) : Cont F := (primitive_curve em Reals complete f F (fst (fst p)) (snd (fst p))) ;
 Schema start_primitive_exists (f : RealFun) (c : Cont f) : (Exists (F : RealFun) * IsStart f F) :=
   (exists_elim (F. p. exists_intro (fn (t : Real) => F t +_R (-_R 1_R) *_R F a)
-    (both (both c (primitive_moved em complete ((-_R 1_R) *_R F a) (fst p))) (number_minus_itself (F a))))
+    (both (both c (primitive_moved em complete ((-_R 1_R) *_R F a) (fst p))) (ring_self_minus_self (F a))))
     (over_unit_primitive em Reals complete cc us I j f c)) ;
 # See the head of the file.
 # Example: z = V t and x = V 1 for a = 0.
@@ -253,7 +252,7 @@ Schema pairs_large : (Exists (m : Real) * ValuesLarge E Pp m) :=
     (fn (z x : Vec) (h : Pp z x) => exists_elim (f. a1. exists_elim (g. a2. exists_elim (F. a3. exists_elim (G. p.
     bound_brought_over (fst b) (fle_eq
       (eq_sym (eq_trans (eq_map (r. sqnorm r) (fst (snd p))) (curve_vector_length v (start_curve v st (fst (fst p))) (start_curve v st (snd (fst p))))))
-      (eq_trans (factor_before_sum B (I (Sq f)) (I (Sq g))) (eq_map (r. B *_R r)
+      (eq_trans (ring_factor_sum B (I (Sq f)) (I (Sq g))) (eq_map (r. B *_R r)
         (eq_sym (eq_trans (eq_map (r. sqnorm r) (snd (snd p))) (curve_vector_length v (fst (fst (fst (fst p)))) (fst (fst (snd (fst p)))))))))
       (fle_add_both ((snd b) f F (fst (fst (fst (fst p)))) (snd (fst (fst (fst p)))) (snd (fst (fst p))))
         ((snd b) g G (fst (fst (snd (fst p)))) (snd (fst (snd (fst p)))) (snd (snd (fst p))))))
@@ -340,7 +339,7 @@ Schema end_taken_out (F : RealFun) (Fc : Cont F) (r : Real) : V F = V (fn (t : R
       (curve_plus_multiple em E complete cc us I j i im V v G one Gc onec r r)
   qed ;
 Schema ended_primitive (f F : RealFun) (c : Cont f) (p : Prim f F) : Start1 f (fn (t : Real) => F t +_R mm *_R F 1_R) :=
-  (both (both c (primitive_moved em Reals complete f F (mm *_R F 1_R) p)) (number_minus_itself Reals (F 1_R))) ;
+  (both (both c (primitive_moved em Reals complete f F (mm *_R F 1_R) p)) (ring_self_minus_self Reals (F 1_R))) ;
 Section (J S : Operator E) (js : IsIntegrationFrom em E complete cc us I j i im V v mm mms 0_R From0 sp J)
   (sj : IsIntegrationFrom em E complete cc us I j i im V v 1_R ones 1_R From1 sp S) ;
 let lJ := (fst (fst js)) ;
@@ -434,7 +433,7 @@ Schema layers_exist : HasLayers em E J S t u D dD g uu un :=
     show (Exists (r y : Vec) (a : Real) * Both (Both (r = S y + complex a \Scaling u) (inner u y =_C complex a -_C complex 1_R))
       (Both (sqnorm r <=_R e *_R e) (a *_R a <=_R e *_R e))) by exists_intro (V q) (exists_intro (V q') (exists_intro (q 1_R)
       (both (both (smooth_curve_split un js sj c p) m1) (both m2 (fle_trans (fmul_le q0 z) (fmul_le_right (fst e0) z))))))
-  qed) a1) (falling_layer complete cc us j (fst k))) (positive_below_two (fmul_pos e0 e0) e0)) ;
+  qed) a1) (falling_layer complete cc us j (fst k))) (fsmaller_of_two (fmul_pos e0 e0) e0)) ;
 Section (w : Vec) (z : inner w u =_C 0_C) (n : (Forall (y : Vec) -> inner w (S y) =_C 0_C)) ;
 Schema beside_smooth_curves (q q' : RealFun) (c : Cont q') (p : Prim q' q) : inner w (V q) =_C 0_C :=
   (calc inner w (V q) =_C inner w (S (V q') + complex (q 1_R) \Scaling u) by smooth_curve_split un js sj c p in Vec =_C inner w (S (V q')) +_C inner w

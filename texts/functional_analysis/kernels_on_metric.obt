@@ -15,6 +15,7 @@
 # Example: k(x, y) = x y / (x^2 + y^2) with k(0, 0) = 0 on R x R.
 use "measures_on_metric.obt" ;
 use "near_partition.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (X : (LargeType 0)) (d : (Pi (x y : X) -> rel (ring K))) ;
 open normed_signs K ;
@@ -30,7 +31,6 @@ End ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
-Schema distance_gap (x y z : Scalar) (h : x <= y + z) : x - z <= y := (fle_of_sub (transport (z. 0 <= z) (calc (y + z) - x = y - (x - z) by algebra) (fsub_nonneg h))) ;
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (X : (LargeType 0)) (d : (Pi (x y : X) -> rel (ring K))) (m : IsMetric K X d) (cv : CountableChoice X)
@@ -53,8 +53,8 @@ Section (b : (Pi (j : Nat) -> X)) (dense : IsDenseOn K X d b) ;
 let weight n j x := (nearWeight K (fn (i : Nat) => (d x) (b i)) n j) ;
 Schema distances_tend (u : (Pi (n : Nat) -> X)) (a : X) (l : MetricLimit K X d u a) (j : Nat) : TendsTo K (fn (i : Nat) => (d (u i)) (b j)) ((d a) (b j)) :=
   (fn (e : Scalar) (e0 : 0 < e) => eventually_map (i. (d (u i)) a <= e) (i. |(d (u i)) (b j) - (d a) (b j)| <= e) (i. q. fabs_le
-      (fle_trans (distance_gap ((snd (snd m)) (u i) a (b j))) q)
-      (fle_trans (fle_of_eq (calc -((d (u i)) (b j) - (d a) (b j)) = (d a) (b j) - (d (u i)) (b j) by algebra)) (fle_trans (distance_gap ((snd (snd m)) a (u i) (b j))) (fle_trans (fle_of_eq ((fst (snd m)) a (u i))) q)))) (l e e0)) ;
+      (fle_trans (fsub_le_of_le_sum ((snd (snd m)) (u i) a (b j))) q)
+      (fle_trans (fle_of_eq (calc -((d (u i)) (b j) - (d a) (b j)) = (d a) (b j) - (d (u i)) (b j) by algebra)) (fle_trans (fsub_le_of_le_sum ((snd (snd m)) a (u i) (b j))) (fle_trans (fle_of_eq ((fst (snd m)) a (u i))) q)))) (l e e0)) ;
 Schema weight_test (n j : Nat) : Test (fn (x : X) => weight n j x) :=
   (both (continuous_by_sequences em complete m cv (fn (u : (Pi (n : Nat) -> X)) (a : X) (l : MetricLimit K X d u a) =>
       weight_tends K (fn (i j : Nat) => (d (u i)) (b j)) (fn (j : Nat) => (d a) (b j)) (fn (j : Nat) => distances_tend em complete m cv cc un uc dense l j) n j))

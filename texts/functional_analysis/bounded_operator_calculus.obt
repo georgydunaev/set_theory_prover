@@ -15,6 +15,7 @@
 # The limits here are limits of the vectors Psi f(n) x, which gives more than the weak limits of the notes. For complex functions g + i h see complex_borel.obt.
 use "spectrum_measure.obt";
 use "bounded_measure.obt";
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -26,7 +27,6 @@ Schema half_way_after (r c : Scalar) (l : r < c) : r + half * (c - r) < c :=
   (transport Scalar (z. r + half * (c - r) < z) (r + half * (c - r) + half * (c - r)) c (eq_trans Scalar (r + half * (c - r) + half * (c - r)) (r + (half * (c - r) + half * (c - r))) c (calc r + half * (c - r) + half * (c - r) = r + (half * (c - r) + half * (c - r)) by algebra)
     (eq_trans Scalar (r + (half * (c - r) + half * (c - r))) (r + (c - r)) c (eq_map Scalar Scalar (z. r + z) (half * (c - r) + half * (c - r)) (c - r) (fhalf_sum K (c - r))) (calc r + (c - r) = c by algebra)))
     (fabove K (r + half * (c - r)) (half * (c - r)) (fmul_pos K half (c - r) (fhalf_pos K) (fsub_pos K r c l)))) ;
-Schema flipped_bound (c r : Scalar) (b : -c <= r) : -r <= c := (fle_eq K (-r) (-r) (-(-c)) c (refl (-r)) (calc -(-c) = c by algebra) (fle_neg K (-c) r b)) ;
 End ;
 
 Section (E : InnerProductSpace) ;
@@ -60,7 +60,7 @@ Schema within_without_gap (em : ExcludedMiddle) (r : Real) (n : Not (HasGapAt E 
   proof
     have a : r <=_R c by or_elim (r <=_R c) (c <_Reals r) (r <=_R c) (l. l) (l. false_elim (r <=_R c) (n (gap_after_bound E T P q c k r l))) (fle_or_lt Reals r c)
     have b : gneg R c <=_R r by or_elim (gneg R c <=_R r) (r <_Reals gneg R c) (gneg R c <=_R r) (l. l) (l. false_elim (gneg R c <=_R r) (n (gap_before_bound E T P q c k r l))) (fle_or_lt Reals (gneg R c) r)
-    show fabs Reals r <=_R c by fabs_le Reals r c a (flipped_bound Reals c r b)
+    show fabs Reals r <=_R c by fabs_le Reals r c a (fneg_le_swap Reals c r b)
   qed ;
 End ;
 Schema operator_own_family (T : Operator E) (P : (Pi (r : Real) -> Operator E)) (q : IsSpectralFamilyOf E (GraphOf E T) P) : IsSpectralFamily E T P :=

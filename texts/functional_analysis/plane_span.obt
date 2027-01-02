@@ -8,6 +8,7 @@
 #
 # [WHY] F'(x) = 2 (F(2x + 1) - F(2x - 1)), so the derivative of F(s x - b) has the parts F(2 s x - (2 b - 1)) and F(2 s x - (2 b + 1)).
 use "plane_domains.obt" ;
+use "vector_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -35,7 +36,7 @@ let Dc s b s0 := (slopeOfCopy em Reals complete F h a s b s0) ;
 abbrevFm KeepsHalves := (Forall (b c : Real) (o : Ok b c) -> Both (Both (Ok (b +_R b +_R (-_R 1_R)) c) (Ok (b +_R b +_R 1_R) c))
   (Both (Ok b (c +_R c +_R (-_R 1_R))) (Ok b (c +_R c +_R 1_R)))) ;
 Schema span_opposite (v : Vec) (p : S v) : S (- v) :=
-  (transport Vec (w. S w) (complex (-_R 1_R) \Scaling v) (- v) (opposite_multiple_value E v)
+  (transport Vec (w. S w) (complex (-_R 1_R) \Scaling v) (- v) (scale_minus_one E v)
     ((snd (plane_span_linear E Phi Ar m F h Ok)) (complex (-_R 1_R)) v p)) ;
 Schema two_products_in_span (k s b t c s' b' t' c' : Real) (s0 : pos E s) (t0 : pos E t) (o : Ok b c) (s0' : pos E s') (t0' : pos E t') (o' : Ok b' c')
   (f : PlaneMap)
@@ -64,14 +65,10 @@ Section (W : (Pi (t : el (Rx E)) -> Operator E)) (gW : IsUnitaryFlow E n nq W) (
   (gU : IsUnitaryFlow E n nq U) (mU : MovesFirst E n nq Phi Ar m U) ;
 let Sl U := (slopesOf E n nq U) ;
 let Values := (hasValuesIn E n nq Phi Ar m W gW mW U gU mU S) ;
-Schema zero_multiple_vector (v : Vec) : complex 0_R \Scaling v = 0 := (group_hom_zero R (vectors E) (r. complex r \Scaling v)
-  (a. b. eq_trans Vec (complex (a +_R b) \Scaling v) ((complex a +_C complex b) \Scaling v) (complex a \Scaling v + complex b \Scaling v)
-    (eq_map Complex Vec (z. z \Scaling v) (complex (a +_R b)) (complex a +_C complex b) (creal_add E a b))
-      (scale_sum_of_scalars E (complex a) (complex b) v))) ;
 Schema zero_slope_from (T : (Pi (t : Real) -> Operator E)) (gT : IsUnitaryFlow E n nq T) (x y : Vec) (s : (Sl T) x y) : (Sl T) 0 0 :=
-  (transport Vec (v. (Sl T) v 0) (complex 0_R \Scaling x) 0 (zero_multiple_vector E n nq Phi Ar m F h em complete a Ok W gW mW U gU mU x)
+  (transport Vec (v. (Sl T) v 0) (complex 0_R \Scaling x) 0 (real_zero_scales E x)
     (transport Vec (v. (Sl T) (complex 0_R \Scaling x) v) (complex 0_R \Scaling y) 0
-    (zero_multiple_vector E n nq Phi Ar m F h em complete a Ok W gW mW U gU mU y) (slope_times_complex E n nq T gT (complex 0_R) x y s))) ;
+    (real_zero_scales E y) (slope_times_complex E n nq T gT (complex 0_R) x y s))) ;
 let one := (fzero_lt_one Reals) ;
 let F1 := (copyOf Reals F 1_R 0_R) ;
 let g1 := (copy_good_slope em Reals complete F h a 1_R 0_R one) ;

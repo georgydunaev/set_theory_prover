@@ -15,6 +15,7 @@
 # Used for the spectrum of a multiplication operator: ../integration/l2_multiplier_spectrum.obt.
 # Premises: em (excluded middle), h (E is a HilbertSpace), and uc (unique choice) for the inverse as a function.
 use "unbounded_selfadjoint.obt";
+use "vector_steps.obt" ;
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
@@ -63,7 +64,7 @@ Schema selfadjoint_large_perp (G : Relation E) (t : SelfAdjointGraph E G) (m : R
     (differences_injective E G (fst (snd (selfadjoint_graph_linear E G t))) m k w 0 0
       ((snd t) w 0 (fn (x z : Vec) (g : G x z) =>
           (eq_trans Complex (inner w z) 0_C (inner 0 x) (o z (exists_intro (r. G r z) x g))
-            (eq_sym Complex (inner 0 x) 0_C (inner_zero_left E x)))))
+            (eq_sym Complex (inner 0 x) 0_C (ip_zero_left E x)))))
       (fst (selfadjoint_graph_linear E G t)))) ;
 
 # x orthogonal to the domain is a value of T at 0
@@ -71,7 +72,7 @@ Schema selfadjoint_domain_perp (G : Relation E) (t : SelfAdjointGraph E G) (one 
     : OnlyZeroPerp E (DomainOf E G) :=
   (fn (w : Vec) (o : (PerpOf E (DomainOf E G)) w) =>
     (one w ((snd t) 0 w (fn (x z : Vec) (g : G x z) =>
-          (eq_trans Complex (inner 0 z) 0_C (inner w x) (inner_zero_left E z)
+          (eq_trans Complex (inner 0 z) 0_C (inner w x) (ip_zero_left E z)
             (eq_sym Complex (inner w x) 0_C (o x (exists_intro (r. G x r) z g)))))))) ;
 
 # if only 0 is orthogonal to M, then each vector is orthogonal to M^perp

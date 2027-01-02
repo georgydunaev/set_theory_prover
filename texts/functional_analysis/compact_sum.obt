@@ -16,6 +16,7 @@
 # In compact_basis.obt the v(n) are completed by an orthonormal basis of the kernel.
 use "compact_deflation.obt";
 use "../common/dependent_choice.obt";
+use "vector_steps.obt" ;
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
@@ -41,7 +42,7 @@ Schema later_orthogonal (n k : Nat) : inner (v (nadd (succ n) k)) (v n) =_C 0_C 
 Schema earlier_orthogonal (n k : Nat) : inner (v n) (v (nadd (succ n) k)) =_C 0_C :=
   (calc inner (v n) (v (nadd (succ n) k)) =_C conj (inner (v (nadd (succ n) k)) (v n)) by ip_hermitian E (v n) (v (nadd (succ n) k)) =_C conj 0_C by later_orthogonal E S l v t p next n k =_C 0_C by conj_nothing E) ;
 Schema unchanged_by_step (n : Nat) (x : Vec) (o : inner (v n) x =_C 0_C) : (S (succ n)) x = (S n) x :=
-  (calc (S (succ n)) x = (S n) x - complex (l n) \Scaling (inner (v n) x \Scaling v n) by next n x = (S n) x - complex (l n) \Scaling (0_C \Scaling v n) by o in Complex = (S n) x - complex (l n) \Scaling 0 by no_times_vector E (v n) = (S n) x - 0 by multiple_of_nothing E (complex (l n)) = (S n) x by algebra) ;
+  (calc (S (succ n)) x = (S n) x - complex (l n) \Scaling (inner (v n) x \Scaling v n) by next n x = (S n) x - complex (l n) \Scaling (0_C \Scaling v n) by o in Complex = (S n) x - complex (l n) \Scaling 0 by zero_scales E (v n) = (S n) x - 0 by scale_zero_vector E (complex (l n)) = (S n) x by algebra) ;
 Schema unchanged_till_then (j : Nat) : (Forall (k : Nat) -> (S j) (v (nadd j k)) = (S zero) (v (nadd j k))) :=
   (nat_rec (j. (Forall (k : Nat) -> (S j) (v (nadd j k)) = (S zero) (v (nadd j k)))) (fn (k : Nat) => refl ((S zero) (v (nadd zero k))))
     (j. h. (fn (k : Nat) => eq_trans Vec ((S (succ j)) (v (nadd (succ j) k))) ((S j) (v (nadd (succ j) k))) ((S zero) (v (nadd (succ j) k))) (unchanged_by_step E S l v t p next j (v (nadd (succ j) k)) (earlier_orthogonal E S l v t p next j k))
@@ -50,18 +51,17 @@ Schema chosen_is_eigen (n : Nat) : (S zero) (v n) = complex (l n) \Scaling v n :
 Schema chosen_system : IsEigenSystem E (S zero) l v :=
   (both (Forall (n : Nat) -> (S zero) (v n) = complex (l n) \Scaling v n) (Both (Forall (n : Nat) -> IsUnitOrNothing E (l n) (v n)) (Forall (n k : Nat) -> inner (v n) (v (nadd (succ n) k)) =_C 0_C)) (fn (n : Nat) => chosen_is_eigen E S l v t p next n)
     (both (Forall (n : Nat) -> IsUnitOrNothing E (l n) (v n)) (Forall (n k : Nat) -> inner (v n) (v (nadd (succ n) k)) =_C 0_C) (fn (n : Nat) => snd (snd (p n))) (fn (n k : Nat) => earlier_orthogonal E S l v t p next n k))) ;
-Schema move_one_term (a b c : Vec) : a - b - c = a - (b + c) := (calc a - b - c = a - (b + c) by algebra) ;
 Schema rest_after (m : Nat) (x : Vec) : (S m) x = (S zero) x - eigenSum E l v m x :=
   (nat_rec (m. (S m) x = (S zero) x - eigenSum E l v m x) (calc (S zero) x = (S zero) x - 0 by algebra)
     (m. h. eq_trans Vec ((S (succ m)) x) ((S zero) x - eigenSum E l v m x - complex (l m) \Scaling (inner (v m) x \Scaling v m)) ((S zero) x - eigenSum E l v (succ m) x)
       (eq_trans Vec ((S (succ m)) x) ((S m) x - complex (l m) \Scaling (inner (v m) x \Scaling v m)) ((S zero) x - eigenSum E l v m x - complex (l m) \Scaling (inner (v m) x \Scaling v m)) (next m x) (eq_map Vec Vec (z. z - complex (l m) \Scaling (inner (v m) x \Scaling v m)) ((S m) x) ((S zero) x - eigenSum E l v m x) h))
-      (move_one_term E S l v t p next ((S zero) x) (eigenSum E l v m x) (complex (l m) \Scaling (inner (v m) x \Scaling v m)))) m) ;
+      (vectors_sub_sub E ((S zero) x) (eigenSum E l v m x) (complex (l m) \Scaling (inner (v m) x \Scaling v m)))) m) ;
 
 # ---- the eigenvalues decrease ----
 
 Schema top_value_below (T : Operator E) (r c : Real) (w : Vec) (h : IsTopPair E T r w) (c0 : 0_R <=_R c) (b : (Forall (x : Vec) -> sqnorm (T x) <=_R c *_R sqnorm x)) : r *_R r <=_R c :=
   (or_elim (Both (sqnorm w =_R 1_R) (r ≠_R 0_R)) (Both (w = 0) (r =_R 0_R)) (r *_R r <=_R c)
-    (g. fle_eq Reals (sqnorm (T w)) (r *_R r) (c *_R sqnorm w) c (square_of_eigenvector E T r w (fst g) (fst h)) (eq_trans Real (c *_R sqnorm w) (c *_R 1_R) c (eq_map Real Real (z. c *_R z) (sqnorm w) 1_R (fst g)) (times_one Reals c)) (b w))
+    (g. fle_eq Reals (sqnorm (T w)) (r *_R r) (c *_R sqnorm w) c (square_of_eigenvector E T r w (fst g) (fst h)) (eq_trans Real (c *_R sqnorm w) (c *_R 1_R) c (eq_map Real Real (z. c *_R z) (sqnorm w) 1_R (fst g)) (ring_one_right Reals c)) (b w))
     (g. transport Real (z. z <=_R c) 0_R (r *_R r) (eq_sym Real (r *_R r) 0_R (ring_zero_factor (ring Reals) r r (snd g))) c0) (snd (snd h))) ;
 Schema step_below (n : Nat) (x : Vec) : sqnorm ((S (succ n)) x) <=_R l n *_R l n *_R sqnorm x :=
   (transport Vec (w. sqnorm w <=_R l n *_R l n *_R sqnorm x) ((deflated E (S n) (l n) (v n)) x) ((S (succ n)) x) (eq_sym Vec ((S (succ n)) x) ((deflated E (S n) (l n) (v n)) x) (next n x))
@@ -108,7 +108,7 @@ Section (T : Operator E) (t : SymmetricOperator E T) (l : (Pi (n : Nat) -> Real)
 Schema kernel_orthogonal (x : Vec) (z : T x = 0) (n : Nat) : inner (v n) x =_C 0_C := (orthogonal_to_zeros E T t (l n) (v n) ((fst g) n) ((fst (snd g)) n) x z) ;
 Schema sum_off_system (x : Vec) (o : (Forall (n : Nat) -> inner (v n) x =_C 0_C)) (m : Nat) : eigenSum E l v m x = 0 :=
   (nat_rec (m. eigenSum E l v m x = 0) (refl 0) (m. h. (calc eigenSum E l v m x + complex (l m) \Scaling (inner (v m) x \Scaling v m) = 0 + complex (l m) \Scaling (inner (v m) x \Scaling v m) by h = 0 + complex (l m) \Scaling (0_C \Scaling v m) by o m in Complex
-    = 0 + complex (l m) \Scaling 0 by no_times_vector E (v m) = 0 + 0 by multiple_of_nothing E (complex (l m)) = 0 by algebra)) m) ;
+    = 0 + complex (l m) \Scaling 0 by zero_scales E (v m) = 0 + 0 by scale_zero_vector E (complex (l m)) = 0 by algebra)) m) ;
 Schema value_small_off_system (x : Vec) (o : (Forall (n : Nat) -> inner (v n) x =_C 0_C)) (e : Real) (e0 : pos E e) : sqnorm (T x) <=_R e *_R sqnorm x :=
   (exists_elim (N. h. transport Vec (w. sqnorm w <=_R e *_R sqnorm x) (T x - eigenSum E l v N x) (T x) (eq_trans Vec (T x - eigenSum E l v N x) (T x - 0) (T x) (eq_map Vec Vec (w. T x - w) (eigenSum E l v N x) 0 (sum_off_system E T t l v g s x o N)) (calc T x - 0 = T x by algebra)) (h zero x)) (s e e0)) ;
 Schema kernel_from_orthogonal (x : Vec) (o : (Forall (n : Nat) -> inner (v n) x =_C 0_C)) : T x = 0 :=

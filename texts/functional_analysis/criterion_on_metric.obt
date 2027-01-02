@@ -16,6 +16,7 @@
 # in IsTestBase, so X need not be locally compact here; compact_support_base.obt has the class of the thesis.
 use "kernel_maps_on_metric.obt" ;
 use "densities_on_metric.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (X : (LargeType 0)) (d : (Pi (x y : X) -> rel (ring K))) (L : (Pi (f : NumFun K X) -> prop)) (J : (Pi (f : NumFun K X) -> rel (ring K))) (T : (Pi (f : NumFun K X) -> NumFun K X)) ;
 open normed_signs K ;
@@ -97,9 +98,8 @@ Schema kernels_in_order (x y : X) : (k x) y - (k' x) y <= 0 :=
       (integral_is_simple em complete w b)) x y) ;
 End ;
 End ;
-Schema below_if_no_gap (a b : Scalar) (h : a - b <= 0) : a <= b := (calc a = a - b + b by algebra <= 0 + b by fle_add_both h fle_refl = b by algebra) ;
 Schema one_kernel_only (k k' : (Pi (x y : X) -> Scalar)) (C C' : Scalar) (q : IsKernelOn K X d k C) (q' : IsKernelOn K X d k' C') (t : IsKernelFor K X d L J T k) (t' : IsKernelFor K X d L J T k') (x y : X) : (k x) y = (k' x) y :=
-  (fle_antisym (below_if_no_gap em complete m0 cv cc un uc base w T full uf (kernels_in_order em complete m0 cv cc un uc base w full uf q t q' t' x y)) (below_if_no_gap em complete m0 cv cc un uc base w T full uf (kernels_in_order em complete m0 cv cc un uc base w full uf q' t' q t x y))) ;
+  (fle_antisym (fle_of_sub_nonpos (kernels_in_order em complete m0 cv cc un uc base w full uf q t q' t' x y)) (fle_of_sub_nonpos (kernels_in_order em complete m0 cv cc un uc base w full uf q' t' q t x y))) ;
 End ;
 Section (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (x : el V) -> el V)) (ev : (Pi (x : el V) -> NumFun K X))
   (V' : AbelianGroup) (m' : (Pi (c : rel (ring K)) (y : el V') -> el V')) (mu : (Pi (y : el V') (f : NumFun K X) -> rel (ring K)))

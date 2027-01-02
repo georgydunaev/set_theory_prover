@@ -10,6 +10,7 @@
 # [WHY] reachedIn n F does not name the start. So a function that is reached in n + 1 steps is also reached in n steps, and one estimate gives both the Cauchy sequence
 # and the fixed point.
 use "self_similar_bump.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -25,11 +26,6 @@ abbrevTerm reachedIn (n : Nat) : (Pi (F : RealMap) -> prop) := nat_rec (n. (Pi (
 # Counterexample: F = 1.
 abbrevFm IsNearHumps (F : RealMap) := (Forall (e : Scalar) (e0 : 0 < e) ->
   (Exists (G : RealMap) * Both (IsHump K G) (Forall (x : Scalar) -> |F x - G x| <= e))) ;
-Schema above_minus_error (x y e : Scalar) (h : |x - y| <= e) : y <= x + e :=
-  (order_from_gap K (y - x) e y (x + e) (fle_trans K (y - x) (|x - y|) e
-  (transport Scalar (z. y - x <= z) (|y - x|) (|x - y|) (distance_flipped K y x) (fle_abs K (y - x))) h) (calc e - (y - x) = x + e - y by algebra)) ;
-Schema below_with_error (x y e : Scalar) (h : |x - y| <= e) : x <= y + e :=
-  (order_from_gap K (x - y) e x (y + e) (fle_trans K (x - y) (|x - y|) e (fle_abs K (x - y)) h) (calc e - (x - y) = y + e - x by algebra)) ;
 Schema unit_distance (x y : Scalar) (h : Both (0 <= x) (x <= 1)) (k : Both (0 <= y) (y <= 1)) : |x - y| <= 1 :=
   (fabs_le K (x - y) 1 (order_from_gap K (x + 0) (1 + y) (x - y) 1 (fle_add_both K x 1 0 y (snd h) (fst k)) (calc 1 + y - (x + 0) = 1 - (x - y) by algebra))
     (order_from_gap K (y + 0) (1 + x) (-(x - y)) 1 (fle_add_both K y 1 0 x (snd k) (fst h)) (calc 1 + x - (y + 0) = 1 - (-(x - y)) by algebra))) ;
@@ -46,25 +42,24 @@ Schema near_through_equal (x y a b e : Scalar) (h : |x - a| <= half * e) (k : |y
 Schema near_humps_unit (F : RealMap) (n : IsNearHumps K F) (x : Scalar) : Both (0 <= F x) (F x <= 1) :=
   (both (0 <= F x) (F x <= 1)
     (fle_with_room K 0 (F x) (fn (e : Scalar) (e0 : 0 < e) => exists_elim
-      (G. i. fle_trans K 0 (G x) (F x + e) (fst ((fst (fst i)) x)) (above_minus_error K (F x) (G x) e ((snd i) x))) (n e e0)))
+      (G. i. fle_trans K 0 (G x) (F x + e) (fst ((fst (fst i)) x)) (fabs_sub_other K (F x) (G x) e ((snd i) x))) (n e e0)))
     (fle_with_room K (F x) 1 (fn (e : Scalar) (e0 : 0 < e) => exists_elim
-      (G. i. fle_trans K (F x) (G x + e) (1 + e) (below_with_error K (F x) (G x) e ((snd i) x)) (fle_add K (G x) 1 e (snd ((fst (fst i)) x)))) (n e e0)))) ;
+      (G. i. fle_trans K (F x) (G x + e) (1 + e) (fabs_sub_upper K (F x) (G x) e ((snd i) x)) (fle_add K (G x) 1 e (snd ((fst (fst i)) x)))) (n e e0)))) ;
 Schema near_humps_far (F : RealMap) (n : IsNearHumps K F) (x : Scalar) (l : 1 <= x) : F x = 0 :=
   (equal_with_room K (F x) 0 (fn (e : Scalar) (e0 : 0 < e) => exists_elim
     (G. i. transport Scalar (z. |F x - z| <= 0 + e) (G x) 0 ((fst (fst (snd (fst i)))) x l)
     (transport Scalar (z. |F x - G x| <= z) e (0 + e) (calc e = 0 + e by algebra) ((snd i) x))) (n e e0))) ;
-Schema half_is_positive (e : Scalar) (e0 : 0 < e) : 0 < half * e := (fmul_pos K half e (fhalf_pos K) e0) ;
 Schema near_humps_even (F : RealMap) (n : IsNearHumps K F) (x : Scalar) : F (-x) = F x :=
   (equal_with_room K (F (-x)) (F x) (fn (e : Scalar) (e0 : 0 < e) => exists_elim
     (G. i. near_through_equal K (F (-x)) (F x) (G (-x)) (G x) e ((snd i) (-x)) ((snd i) x) (hump_even K G (fst i) x))
-    (n (half * e) (half_is_positive K e e0)))) ;
+    (n (half * e) (fhalf_of_pos K e e0)))) ;
 Schema near_humps_total (F : RealMap) (n : IsNearHumps K F) (x : Scalar) (l : 0 <= x) (m : x <= 1) : F x + F (x + (-1)) = 1 :=
   (equal_with_room K (F x + F (x + (-1))) 1 (fn (e : Scalar) (e0 : 0 < e) => exists_elim
     (G. i. transport Scalar (z. |F x + F (x + (-1)) - z| <= 0 + e) (G x + G (x + (-1))) 1 (hump_total K G (fst i) x l m)
     (calc |F x + F (x + (-1)) - (G x + G (x + (-1)))| = |F x - G x + (F (x + (-1)) - G (x + (-1)))| by algebra <= |F x - G x| + |F (x + (-1)) - G
       (x + (-1))| by fabs_triangle K (F x - G x) (F (x + (-1)) - G (x + (-1)))
       <= half * e + half * e by fle_add_both K (|F x - G x|) (half * e) (|F (x + (-1)) - G (x + (-1))|) (half * e) ((snd i) x)
-        ((snd i) (x + (-1))) = e by fhalf_sum K e = 0 + e by algebra)) (n (half * e) (half_is_positive K e e0)))) ;
+        ((snd i) (x + (-1))) = e by fhalf_sum K e = 0 + e by algebra)) (n (half * e) (fhalf_of_pos K e e0)))) ;
 Schema near_humps_lipschitz (F : RealMap) (n : IsNearHumps K F) (p q : Scalar) : |F p - F q| <= Four * |p - q| :=
   (fle_with_room K (|F p - F q|) (Four * |p - q|) (fn (e : Scalar) (e0 : 0 < e) => exists_elim
     (G. i. (calc |F p - F q| = |F p - G p + (G q - F q) + (G p - G q)| by algebra <= |F p - G p + (G q - F q)| + |G p - G q| by fabs_triangle K
@@ -72,8 +67,8 @@ Schema near_humps_lipschitz (F : RealMap) (n : IsNearHumps K F) (p q : Scalar) :
       <= half * e + half * e + Four * |p - q| by fle_add_both K (|F p - G p + (G q - F q)|) (half * e + half * e) (|G p - G q|) (Four * |p - q|)
         (fle_trans K (|F p - G p + (G q - F q)|) (|F p - G p| + |G q - F q|) (half * e + half * e) (fabs_triangle K (F p - G p) (G q - F q))
           (fle_add_both K (|F p - G p|) (half * e) (|G q - F q|) (half * e) ((snd i) p)
-          (transport Scalar (z. z <= half * e) (|F q - G q|) (|G q - F q|) (distance_flipped K (F q) (G q)) ((snd i) q)))) ((snd (snd (snd (fst i)))) p q)
-      = e + Four * |p - q| by fhalf_sum K e at half * e + half * e = Four * |p - q| + e by algebra)) (n (half * e) (half_is_positive K e e0)))) ;
+          (transport Scalar (z. z <= half * e) (|F q - G q|) (|G q - F q|) (fabs_sub_comm K (F q) (G q)) ((snd i) q)))) ((snd (snd (snd (fst i)))) p q)
+      = e + Four * |p - q| by fhalf_sum K e at half * e + half * e = Four * |p - q| + e by algebra)) (n (half * e) (fhalf_of_pos K e e0)))) ;
 Schema hump_near_humps (F : RealMap) (n : IsNearHumps K F) : IsHump K F :=
   (both (Forall (x : Scalar) -> Both (0 <= F x) (F x <= 1)) (Both (Both (Forall (x : Scalar) (h : 1 <= x) -> F x = 0) (Forall (x : Scalar) -> F (-x) = F x))
       (Both (Forall (x : Scalar) (l : 0 <= x) (m : x <= 1) -> F x + F (x + (-1)) = 1) (Forall (p q : Scalar) -> |F p - F q| <= Four * |p - q|)))
@@ -149,12 +144,12 @@ Schema limit_bound (w : Scalar) (n : Nat) (y : Scalar) (u : (Pi (k : Nat) -> Sca
     <= |u (nadd N n) - y| + |w - u (nadd N n)| by fabs_triangle K (u (nadd N n) - y) (w - u (nadd N n))
     <= halfPower K n + e by fle_add_both K (|u (nadd N n) - y|) (halfPower K n) (|w - u (nadd N n)|) e
       (transport Nat (m. |u m - y| <= halfPower K n) (nadd n N) (nadd N n) (nadd_comm n N) (h N))
-      (transport Scalar (z. z <= e) (|u (nadd N n) - w|) (|w - u (nadd N n)|) (distance_flipped K (u (nadd N n)) w) (i n)))) (l e e0))) ;
+      (transport Scalar (z. z <= e) (|u (nadd N n) - w|) (|w - u (nadd N n)|) (fabs_sub_comm K (u (nadd N n)) w) (i n)))) (l e e0))) ;
 Schema close_to_all (z w : Scalar) (h : (Forall (n : Nat) -> (Exists (y : Scalar) * Both (|z - y| <= halfPower K n) (|w - y| <= halfPower K n)))) : z = w :=
   (equal_with_room K z w (fn (e : Scalar) (e0 : 0 < e) => exists_elim (n. i. exists_elim
     (y. j. near_through_equal K z w y y e (fle_trans K (|z - y|) (halfPower K n) (half * e) (fst j) (fst i))
     (fle_trans K (|w - y|) (halfPower K n) (half * e) (snd j) (fst i)) (refl y))
-    (h n)) (half_powers_reach K em complete (half * e) (half_is_positive K e e0)))) ;
+    (h n)) (half_powers_reach K em complete (half * e) (fhalf_of_pos K e e0)))) ;
 Schema two_half_steps (x b c h : Scalar) (l : |x - c| <= half * h) (m : |c - b| <= half * h) : |x - b| <= h :=
   (calc |x - b| = |x - c + (c - b)| by algebra <= |x - c| + |c - b| by fabs_triangle K (x - c) (c - b) <= half * h + half * h by fle_add_both K (|x - c|)
     (half * h) (|c - b|) (half * h) l m = h by fhalf_sum K h) ;
@@ -178,9 +173,9 @@ Schema steady_is_cauchy (u : (Pi (n : Nat) -> Scalar)) (h : (Forall (N k : Nat) 
   (fn (e : Scalar) (e0 : 0 < e) => exists_elim (N. i. exists_intro (N. (Forall (k l : Nat) -> IsNear K Line e (u (nadd N k)) (u (nadd N l)))) N
     (fn (k l : Nat) => two_half_steps em K complete (u (nadd N k)) (u (nadd N l)) (u N) e
       (fle_trans K (|u (nadd N k) - u N|) (halfPower K N) (half * e) (h N k) (fst i))
-      (transport Scalar (z. z <= half * e) (|u (nadd N l) - u N|) (|u N - u (nadd N l)|) (distance_flipped K (u (nadd N l)) (u N))
+      (transport Scalar (z. z <= half * e) (|u (nadd N l) - u N|) (|u N - u (nadd N l)|) (fabs_sub_comm K (u (nadd N l)) (u N))
         (fle_trans K (|u (nadd N l) - u N|) (halfPower K N) (half * e) (h N l) (fst i)))))
-    (half_powers_reach K em complete (half * e) (half_is_positive K e e0))) ;
+    (half_powers_reach K em complete (half * e) (fhalf_of_pos K e e0))) ;
 Schema steady_limit (u : (Pi (n : Nat) -> Scalar)) (h : (Forall (N k : Nat) -> |u (nadd N k) - u N| <= halfPower K N)) :
   (Exists (w : Scalar) * (Forall (n : Nat) -> |w - u n| <= halfPower K n)) :=
   (exists_elim (w. l. exists_intro (w. (Forall (n : Nat) -> |w - u n| <= halfPower K n)) w (fn (n : Nat) => limit_bound em K complete w n (u n) u l (h n)))
@@ -223,7 +218,7 @@ Schema self_similar_exists : (Exists (F : RealMap) * Both (IsHump K F) (Averages
             (exists_intro (G. Both ((reachedIn K n) G) (Averages K G B)) G (both ((reachedIn K n) G) (Averages K G B) (fst j) b)) x))
           (fle_trans K (|A x - B x|) (half * halfPower K n) (halfPower K n)
             (averages_closer em K complete F A G B h a ((reached_is_hump em K complete n) G (fst j)) b (halfPower K n) (snd j) x)
-            (half_at_most_itself K (halfPower K n) (fst (half_power_positive K n))))))
+            (fhalf_le_self K (halfPower K n) (fst (half_power_positive K n))))))
         (l (succ n))) (average_of_hump em K complete cc us G ((reached_is_hump em K complete n) G (fst j)))) (l n))
     show (Exists (F : RealMap) * Both (IsHump K F) (Averages K F F)) by exists_intro (F. Both (IsHump K F) (Averages K F F)) F
       (both (IsHump K F) (Averages K F F) h

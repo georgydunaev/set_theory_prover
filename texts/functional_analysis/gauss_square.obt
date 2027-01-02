@@ -13,6 +13,7 @@
 # [WHY] The usual proof takes polar coordinates in the plane. Here the integral over the plane is replaced by one integral over the angle t, and the integral over the radius is the sum
 # E^2 + 2 B, whose derivative is 0. So no double integral is needed.
 use "quarter_tangent.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -30,9 +31,9 @@ Schema factor_errors_join (a a' b b' u v z P Q R N U : Scalar) (h1 : |a' - a - z
       (fle_trans K (|(a' - a - z * u) * b' + z * u * (b' - b)|) (|(a' - a - z * u) * b'| + |z * u * (b' - b)|) (P * (z * z) * N + |z| * U * (Q * |z|))
         (fabs_triangle K ((a' - a - z * u) * b') (z * u * (b' - b)))
         (fle_add_both K (|(a' - a - z * u) * b'|) (P * (z * z) * N) (|z * u * (b' - b)|) (|z| * U * (Q * |z|))
-          (product_size_below K (a' - a - z * u) b' (P * (z * z)) N h1 h2)
-          (product_size_below K (z * u) (b' - b) (|z| * U) (Q * |z|) (product_size_below K z u (|z|) U (fle_refl K (|z|)) h3) h4)))
-      (product_size_below K a (b' - b - z * v) N (R * (z * z)) h5 h6)
+          (fabs_mul_le K (a' - a - z * u) b' (P * (z * z)) N h1 h2)
+          (fabs_mul_le K (z * u) (b' - b) (|z| * U) (Q * |z|) (fabs_mul_le K z u (|z|) U (fle_refl K (|z|)) h3) h4)))
+      (fabs_mul_le K a (b' - b - z * v) N (R * (z * z)) h5 h6)
     = P * (z * z) * N + (|z| * |z|) * (U * Q) + N * (R * (z * z)) by algebra = P * (z * z) * N + (z * z) * (U * Q) + N * (R * (z * z)) by fabs_square K z =
       (P * N + U * Q + N * R) * (z * z) by algebra) ;
 Schema chain_split (e e' x k k' z s g r : Scalar) : r * e' - r * e - z * (r * (x * (s * g))) = r * (e' - e - (x * k' - x * k) * g) + r * (x * g) *
@@ -45,9 +46,9 @@ Schema chain_error_bound (e e' x k k' z s g r N M : Scalar) (h1 : |e' - e - (x *
       (r * (x * g) * (k' - k - z * s))
     <= |r| * (N * ((|x| * M) * (|x| * M)) * (z * z)) + |r| * (|x| * N) * (M * (z * z)) by fle_add_both K (|r * (e' - e - (x * k' - x * k) * g)|)
       (|r| * (N * ((|x| * M) * (|x| * M)) * (z * z))) (|r * (x * g) * (k' - k - z * s)|) (|r| * (|x| * N) * (M * (z * z)))
-        (product_size_below K r (e' - e - (x * k' - x * k) * g) (|r|) (N * ((|x| * M) * (|x| * M)) * (z * z)) (fle_refl K (|r|)) h1)
-        (product_size_below K (r * (x * g)) (k' - k - z * s) (|r| * (|x| * N)) (M * (z * z))
-          (product_size_below K r (x * g) (|r|) (|x| * N) (fle_refl K (|r|)) (product_size_below K x g (|x|) N (fle_refl K (|x|)) h2)) h3)
+        (fabs_mul_le K r (e' - e - (x * k' - x * k) * g) (|r|) (N * ((|x| * M) * (|x| * M)) * (z * z)) (fle_refl K (|r|)) h1)
+        (fabs_mul_le K (r * (x * g)) (k' - k - z * s) (|r| * (|x| * N)) (M * (z * z))
+          (fabs_mul_le K r (x * g) (|r|) (|x| * N) (fle_refl K (|r|)) (fabs_mul_le K x g (|x|) N (fle_refl K (|x|)) h2)) h3)
     = (|r| * (N * ((|x| * M) * (|x| * M))) + |r| * (|x| * N) * M) * (z * z) by algebra) ;
 Schema ends_regrouped (qa q0 pa p0 z g e : Scalar) : qa - q0 - (pa - p0) - z * ((-(g * e))) = qa + (-pa) + z * g * e - (q0 + (-p0) + z * g * 0) :=
   (calc qa - q0 - (pa - p0) - z * ((-(g * e))) = qa + (-pa) + z * g * e - (q0 + (-p0) + z * g * 0) by algebra) ;
@@ -94,8 +95,8 @@ Schema limit_errors_join (u v c I i N s : Scalar) (u0 : 0 <= u) (v0 : 0 <= v) (h
     <= (N * i + N * i) * (|I| + (N + N)) + ((s * i) + (s * i) + ((s * i) + (s * i))) + ((s * i) + (s * i)) by three_sizes K ((u + v - I) * (I + (u + v)))
       (u * u - c + (u * u - c) + (v * v - c + (v * v - c))) ((u - v) * (u - v)) ((N * i + N * i) * (|I| + (N + N))) ((s * i) + (s * i) + ((s * i) + (s * i)))
       ((s * i) + (s * i))
-        (product_size_below K (u + v - I) (I + (u + v)) (N * i + N * i) (|I| + (N + N)) l
-          (fle_trans K (|I + (u + v)|) (|I| + |u + v|) (|I| + (N + N)) (fabs_triangle K I (u + v)) (second_term_le K (|I|) (|u + v|) (N + N)
+        (fabs_mul_le K (u + v - I) (I + (u + v)) (N * i + N * i) (|I| + (N + N)) l
+          (fle_trans K (|I + (u + v)|) (|I| + |u + v|) (|I| + (N + N)) (fabs_triangle K I (u + v)) (fle_add_left K (|I|) (|u + v|) (N + N)
           (fle_trans K (|u + v|) (|u| + |v|) (N + N) (fabs_triangle K u v) (fle_add_both K (|u|) N (|v|) N un vn)))))
         (four_term_sum K (u * u - c) (u * u - c) (v * v - c) (v * v - c) (s * i) (s * i) (s * i) (s * i) h h k k) (squares_near K u v c (s * i) u0 v0 h k)
     = ((N + N) * (|I| + (N + N)) + (s + s + (s + s) + (s + s))) * i by limit_errors_collected K (|I| + (N + N)) N i s) ;
@@ -346,7 +347,7 @@ Schema square_and_wedge (x : Scalar) : E x * E x + (B x + B x) = a * (G 0 * G 0)
 Schema wedge_small (x : Scalar) : |B x| <= a * (|G x| * N) :=
   (exists_elim (F. j. (calc |B x| = |F a - F 0| by snd j <= (a - 0) * (|G x| * N) by flat_bound em K Line complete
     (fn (t : Scalar) => (wedgeSlice em K complete a M a0 m tp G E N N0 gn gt gm ge en eml ee x t)) F (|G x| * N) 0 a a0 (fst j)
-      (fn (t : Scalar) (l : 0 <= t) (l' : t <= a) => product_size_below K (G x) (G (x * m t)) (|G x|) N (fle_refl K (|G x|)) (gn (x * m t))) = a *
+      (fn (t : Scalar) (l : 0 <= t) (l' : t <= a) => fabs_mul_le K (G x) (G (x * m t)) (|G x|) N (fle_refl K (|G x|)) (gn (x * m t))) = a *
         (|G x| * N) by algebra)) (hB x)) ;
 # ---- the limit for large x ----
 Section (g0 : (Forall (t : rel (ring K)) -> fle K (rzero (ring K)) (G t))) (ft : FallsTwice K G N) (I : rel (ring K)) (gI : IsLineIntegral K G I)

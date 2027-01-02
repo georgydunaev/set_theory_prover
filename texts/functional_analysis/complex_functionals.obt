@@ -18,6 +18,7 @@
 use "functionals.obt";
 use "complex_normed_space.obt";
 use "complex_numbers.obt";
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -361,14 +362,9 @@ Schema part_below_square (z : ComplexPairs K) (b : Scalar) (b0 : 0 <= b) (h : cs
     (fle_trans K (re K z * re K z) (re K z * re K z + im K z * im K z) (b * b)
       (fle_add_nonneg K (re K z * re K z) (im K z * im K z) (fsquare_nonneg K (im K z)))
       h)) ;
-Schema undo_left (t : Scalar) (n : t ≠ 0) (a : Scalar) : inv t * (t * a) = a :=
-  calc inv t * (t * a)
-    = inv t * t * a  by sym rmul_assoc Ring (inv t) t a
-    = 1 * a          by eq_map (el Group) (el Group) (z. z * a) (inv t * t) 1 (finv_left K t n) at inv t * t * a
-    = a              by rone_left Ring a ;
 Schema cancel_positive_left (t : Scalar) (p : 0 < t) (a b : Scalar) (h : t * a <= t * b) : a <= b :=
-  (fle_eq K (inv t * (t * a)) a (inv t * (t * b)) b (undo_left K t (fpos_ne_zero K t p) a)
-    (undo_left K t (fpos_ne_zero K t p) b)
+  (fle_eq K (inv t * (t * a)) a (inv t * (t * b)) b (finv_undo K t (fpos_ne_zero K t p) a)
+    (finv_undo K t (fpos_ne_zero K t p) b)
     (fmul_le K (t * a) (t * b) (inv t) (fst (finv_pos K t p)) h)) ;
 Schema square_from_product (q : Scalar) (q0 : 0 <= q) (t : Scalar) (t0 : 0 <= t) (h : q * q <= q * t) : q <= t :=
   (or_elim (q = 0) (q ≠ 0) (q <= t)

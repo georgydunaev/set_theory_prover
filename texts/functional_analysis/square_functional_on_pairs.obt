@@ -11,6 +11,7 @@ use "columns_of_pairs.obt" ;
 use "square_space_dense.obt" ;
 use "functional_on_pairs.obt" ;
 use "../integration/cut_densities.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -20,7 +21,6 @@ Schema size_below_product_root (v c r t : Scalar) (v0 : 0 <= v) (n0 : 0 <= c * r
   (fle_trans (fle_abs v) (fabs_le_of_square n0 (fle_trans h (fle_of_eq (eq_trans (eq_map (z. c * c * z) (eq_sym e)) (calc c * c * (r * r) = (c * r) * (c * r) by algebra)))))) ;
 Schema square_from_parts (m C i p d q : Scalar) (h : |m| <= C * i) (k : i * i <= p * d) (p0 : 0 <= p) (l : d <= q) : m * m <= C * C * p * q :=
   (calc m * m = |m| * |m| by eq_sym (fabs_square m) <= (C * i) * (C * i) by fsquare_le fabs_nonneg h = (C * C) * (i * i) by algebra <= (C * C) * (p * q) by fmul_le fsquare_nonneg (fle_trans k (fmul_le p0 l)) = C * C * p * q by algebra) ;
-Schema factor_of_product (t a b : Scalar) (h : t * a = a) : t * (a * b) = a * b := (eq_trans (calc t * (a * b) = (t * a) * b by algebra) (eq_map (z. z * b) h)) ;
 Schema unit_cut_square_below (c u : Scalar) (c0 : 0 <= c) (c1 : c <= 1) : (c * u) * (c * u) <= u * u :=
   (calc (c * u) * (c * u) = (c * c) * (u * u) by algebra <= (1 * 1) * (u * u) by fmul_le_right fsquare_nonneg (fsquare_le c0 c1) = u * u by algebra) ;
 End ;
@@ -99,7 +99,7 @@ Section (cc : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs E)))) (c : Num
 Schema cut_of_bump (u : NumFun K Pt) (bu : Flat u) : Flat (fn (p : Pt) => c p * u p) := ((bump_products (normedProduct K E F)) c bc u bu) ;
 Schema cut_total_below (u : NumFun K Pt) (bu : Flat u) : Double (fn (p : Pt) => (c p * u p) * (c p * u p)) <= Double (fn (p : Pt) => u p * u p) :=
   (cut_squares_total em K complete Pt (fn (f : NumFun K Pt) => Flat f) (fn (f : NumFun K Pt) => Double f) (bump_product S T) (bump_products (normedProduct K E F)) c u bc bu c0 c1) ;
-Schema cut_factor (u : NumFun K Pt) (x : Vec E) (y : Vec F) : P x * (row (fn (p : Pt) => c p * u p) x) y = (row (fn (p : Pt) => c p * u p) x) y := (factor_of_product (e x y)) ;
+Schema cut_factor (u : NumFun K Pt) (x : Vec E) (y : Vec F) : P x * (row (fn (p : Pt) => c p * u p) x) y = (row (fn (p : Pt) => c p * u p) x) y := (ring_factor_kept (e x y)) ;
 Schema cut_functional_square (u : NumFun K Pt) (bu : Flat u) (t C : Scalar) (g : |t| <= C * I (fn (x : Vec E) => |col (fn (p : Pt) => c p * u p) x|_M)) : t * t <= C * C * I (fn (x : Vec E) => |P x| * |P x|) * Double (fn (p : Pt) => u p * u p) :=
   (cut_functional_at cc (cut_of_bump em complete S T m hV cc bc c0 c1 bp e bu) bp (fn (x : Vec E) (y : Vec F) => cut_factor em complete S T m hV cc bc c0 c1 bp e) g (cut_total_below em complete S T m hV cc bc c0 c1 bp e bu)) ;
 Schema cut_functional_bounded (G : (Pi (u : NumFun K Pt) -> Scalar)) (C : Scalar) (g : (Forall (u : NumFun K Pt) (bu : Flat u) -> |G u| <= C * I (fn (x : Vec E) => |col u x|_M))) :

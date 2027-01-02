@@ -16,6 +16,7 @@
 # [WHY] cos and sin are treated together. So each estimate is proved once.
 use "whole_line_integral.obt" ;
 use "smooth_multiplier.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -57,7 +58,7 @@ Schema products_stay_near (fs fr gs gr t e : Scalar) (t1 : t <= 1) (h : |fs - fr
   : |fs * gs - fr * gr| <= e :=
   (calc |fs * gs - fr * gr| = |(fs - fr) * gs + fr * (gs - gr)| by algebra <= |(fs - fr) * gs| + |fr * (gs - gr)| by fabs_triangle
     <= t * (|gr| + 1) + |fr| * t by fle_add_both
-      (product_size_below h (size_near k t1)) (product_size_below fle_refl k)
+      (fabs_mul_le h (size_near k t1)) (fabs_mul_le fle_refl k)
     = (|gr| + 1 + |fr|) * t by algebra <= e by n) ;
 Schema continuous_product_on (f g : RealMap) (a b : Scalar) (h : CurveContinuous K Line f a b) (k : CurveContinuous K Line g a b) : CurveContinuous K Line
   (fn (t : Scalar) => f t * g t) a b :=

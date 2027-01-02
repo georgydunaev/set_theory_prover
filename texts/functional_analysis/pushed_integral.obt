@@ -15,16 +15,16 @@
 # It takes the place of the truncation to |h| <= n, because "measurable" here only speaks of functions that are cut off by integrable ones.
 use "../integration/exhaustion.obt";
 use "../integration/dominated_convergence.obt";
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
 Schema falls_below_start (v : (Pi (n : Nat) -> Scalar)) (d : (Forall (n : Nat) -> v (succ n) <= v n)) (n k : Nat) : v (nadd n k) <= v n :=
   (nat_rec (k. v (nadd n k) <= v n) (fle_refl K (v n)) (k. h. fle_trans K (v (succ (nadd n k))) (v (nadd n k)) (v n) (d (nadd n k)) h) k) ;
 Schema never_above_first (v : (Pi (n : Nat) -> Scalar)) (d : (Forall (n : Nat) -> v (succ n) <= v n)) (n : Nat) : v n <= v zero := (nat_rec (n. v n <= v zero) (fle_refl K (v zero)) (n. h. fle_trans K (v (succ n)) (v n) (v zero) (d n) h) n) ;
-Schema size_of_nonneg (a e : Scalar) (a0 : 0 <= a) (h : a <= e) : |a| <= e := (fabs_le K a e h (fle_trans K (-a) 0 e (fle_eq K (-a) (-a) (-0) 0 (refl (-a)) (calc -0 = 0 by algebra) (fle_neg K 0 a a0)) (fle_trans K 0 a e a0 h))) ;
 Schema falling_tends (v : (Pi (n : Nat) -> Scalar)) (p : (Forall (n : Nat) -> 0 <= v n)) (d : (Forall (n : Nat) -> v (succ n) <= v n)) (l : (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (n : Nat) * v n <= e))) : TendsTo K v 0 :=
   (fn (e : Scalar) (e0 : 0 < e) => exists_elim (N. h. exists_intro (N. (Forall (k : Nat) -> |v (nadd N k) - 0| <= e)) N (fn (k : Nat) => transport Scalar (z. |z| <= e) (v (nadd N k)) (v (nadd N k) - 0) (calc v (nadd N k) = v (nadd N k) - 0 by algebra)
-    (size_of_nonneg K (v (nadd N k)) e (p (nadd N k)) (fle_trans K (v (nadd N k)) (v N) e (falls_below_start K v d N k) h)))) (l e e0)) ;
+    (fabs_le_of_nonneg K (v (nadd N k)) e (p (nadd N k)) (fle_trans K (v (nadd N k)) (v N) e (falls_below_start K v d N k) h)))) (l e e0)) ;
 Schema small_from_limit (v : (Pi (n : Nat) -> Scalar)) (l : TendsTo K v 0) (e : Scalar) (e0 : 0 < e) : (Exists (n : Nat) * v n <= e) :=
   (exists_elim (N. h. exists_intro (n. v n <= e) (nadd N zero) (fle_trans K (v (nadd N zero)) (|v (nadd N zero)|) e (fle_abs K (v (nadd N zero))) (transport Scalar (z. |z| <= e) (v (nadd N zero) - 0) (v (nadd N zero)) (calc v (nadd N zero) - 0 = v (nadd N zero) by algebra) (h zero)))) (l e e0)) ;
 End ;
@@ -70,7 +70,7 @@ Schema pushed_falls : SimpleFalls K Y M J :=
         (transport Scalar (t. TendsTo K (fn (n : Nat) => J (s n)) t) G 0 (integral_determined em K complete X L I w (fn (x : X) => 0) G 0 (fst g)
           (transport Scalar (t. IntegralIs K X L I (fn (x : X) => 0) t) (I (fn (x : X) => 0)) 0 (simple_zero_value K X L I w) (integral_is_simple em K complete X L I w (fn (x : X) => 0) (simple_zero K X L I w)))) (snd g)) e e0)
       (dominated_convergence em K complete X L I w cc un ux (fn (n : Nat) => after (s n)) (fn (n : Nat) => J (s n)) (fn (n : Nat) => p (s n) (h n)) none (null_empty K X L I w) (after (s zero)) (J (s zero)) (p (s zero) (h zero))
-        (fn (x : X) (t : Not (none x)) (n : Nat) => size_of_nonneg K ((s n) (phi x)) ((s zero) (phi x)) (fst ((fst z) n (phi x))) (never_above_first K (fn (n : Nat) => (s n) (phi x)) (fn (n : Nat) => snd ((fst z) n (phi x))) n))
+        (fn (x : X) (t : Not (none x)) (n : Nat) => fabs_le_of_nonneg K ((s n) (phi x)) ((s zero) (phi x)) (fst ((fst z) n (phi x))) (never_above_first K (fn (n : Nat) => (s n) (phi x)) (fn (n : Nat) => snd ((fst z) n (phi x))) n))
         (fn (x : X) => 0) (fn (x : X) (t : Not (none x)) => falling_tends K (fn (n : Nat) => (s n) (phi x)) (fn (n : Nat) => fst ((fst z) n (phi x))) (fn (n : Nat) => snd ((fst z) n (phi x))) ((snd z) (phi x))))) ;
 # See the head of the file.
 Schema pushed_is_integral : IsSimpleIntegral K Y M J :=

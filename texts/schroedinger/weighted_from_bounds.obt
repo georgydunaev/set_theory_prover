@@ -12,6 +12,7 @@
 use "euclidean_weighted.obt" ;
 use "gauss_exponents.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -29,7 +30,7 @@ Schema power_parts (x : Scalar) (x0 : 0 <= x) : pw x a * pw x b = x := (eq_trans
 Schema part_below_share (x w : Scalar) (x0 : 0 <= x) (l : x <= w) : x <= pw x a * pw w b :=
   (fle_trans (fle_of_eq (eq_sym (power_parts ex p a0 b0 e1 x0))) (fmul_le (real_power_nonneg excluded_middle ex p x0 a0) (power_increases excluded_middle ex p x0 l b0))) ;
 Schema power_of_sum_positive (x y : Scalar) (x0 : 0 <= x) (y0 : 0 <= y) (w0 : 0 < x + y) : pw (x + y) a <= pw x a + pw y a :=
-  (fmul_le_cancel_here (fieldNormed K) (power_stays_positive ex p b w0) (fle_trans (fle_of_eq (eq_trans (rmul_comm (pw (x + y) b) (pw (x + y) a)) (power_parts ex p a0 b0 e1 (fst w0))))
+  (fmul_le_cancel (power_stays_positive ex p b w0) (fle_trans (fle_of_eq (eq_trans (rmul_comm (pw (x + y) b) (pw (x + y) a)) (power_parts ex p a0 b0 e1 (fst w0))))
     (fle_trans (fle_add_both (part_below_share ex p a0 b0 e1 x0 (fle_add_nonneg y0)) (part_below_share ex p a0 b0 e1 y0 (fle_trans (fle_add_nonneg y x0) (fle_of_eq (calc y + x = x + y by algebra)))))
       (fle_of_eq (calc pw x a * pw (x + y) b + pw y a * pw (x + y) b = pw (x + y) b * (pw x a + pw y a) by algebra))))) ;
 Schema power_below_itself (x : Scalar) (x1 : 1 <= x) : pw x a <= x :=

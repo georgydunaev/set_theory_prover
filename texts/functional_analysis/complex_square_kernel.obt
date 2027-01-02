@@ -15,6 +15,7 @@
 # Idea of the second: the inequality of Cauchy and Schwarz for complex functions, from the real one by a rotation of f + i g.
 use "operator_of_square_kernel.obt" ;
 use "complex_operator_kernel.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -30,7 +31,6 @@ Schema total_from_near (G H a b P Q C e k : Scalar) (p : G <= a + C * e) (q : H 
 Schema second_square_below (a b c : Scalar) (h : a * a + b * b <= c) : b * b <= c := (fle_trans (fle_trans (fle_add_nonneg (b * b) (fsquare_nonneg a)) (fle_of_eq gcomm)) h) ;
 Schema from_rotation (T S W D : Scalar) (T0 : 0 <= T) (S0 : 0 <= S) (W0 : 0 <= W) (e : D = T) (h : D * D <= S * (T * W)) : T <= S * W :=
   (number_below_by_square T0 (fmul_nonneg S0 W0) (fle_trans (transport (z. z * z <= S * (T * W)) e h) (fle_of_eq (calc S * (T * W) = (S * W) * T by algebra)))) ;
-Schema size_with_gap (t s d : Scalar) (h : |t - s| <= d) : t <= s + d := (calc t = s + (t - s) by algebra <= s + d by fle_add_both fle_refl (fle_trans fle_abs h)) ;
 Schema pair_product_square (a b N P p q : Scalar) (N0 : 0 <= N) (P0 : 0 <= P) (p0 : 0 <= p) (q0 : 0 <= q) (h : |a| <= N * p) (k : |b| <= P * q) : (a - b) * (a - b) <= (N * N + P * P) * (p * p + q * q) :=
   (fle_trans (calc (a - b) * (a - b) = |a - b| * |a - b| by eq_sym fabs_square <= (N * p + P * q) * (N * p + P * q) by fmul_le_both fabs_nonneg (fle_trans (norm_sub_le K (fieldNormed K) a b) (fle_add_both h k)) fabs_nonneg (fle_trans (norm_sub_le K (fieldNormed K) a b) (fle_add_both h k))) mixed_square) ;
 End ;
@@ -60,7 +60,7 @@ abbrevFm IsNearRow (r f : NumFun K X) (a e : Scalar) := (Both (|V r|_M * |V r|_M
 Section (u : (Pi (j : Nat) -> NumFun K X)) (du : IsSquareDenseList em K complete X L I w cc cn un uc pr M R m V hV u) ;
 Schema row_near_listed (r : NumFun K X) (b : IsBoundedRow K X L I C r) (a : (Pi (j : Nat) -> Scalar)) (t : (Forall (j : Nat) -> Is (fn (x : X) => r x * (u j) x) (a j))) (e : Scalar) (e0 : 0 < e) (e1 : e <= 1) : (Exists (i : Nat) * IsNearRow em K complete X L I w cc cn un uc pr M R m V hV C C0 r (u i) (a i) e) :=
   (exists_elim (i. h. exists_intro i (both
-      (size_with_gap (fle_trans (row_value_gap em complete w cc cn un uc pr m hV C0 b (hV r (fst b)) (hV (u i) (simple_in_square em complete w cc cn un uc pr m hV ((fst du) i))) (size_of_vector em complete w cc cn un uc pr m hV (hV r (fst b))) (t i)) (fmul_le C0 h)))
+      (fabs_sub_upper (fle_trans (row_value_gap em complete w cc cn un uc pr m hV C0 b (hV r (fst b)) (hV (u i) (simple_in_square em complete w cc cn un uc pr m hV ((fst du) i))) (size_of_vector em complete w cc cn un uc pr m hV (hV r (fst b))) (t i)) (fmul_le C0 h)))
       (square_of_near_size (norm_nonneg (V (u i))) (fle_trans (norm_from_difference (V r) (V (u i))) (fle_add_both fle_refl h)) (row_length_below em complete w cc cn un uc pr m hV C0 b) (fst e0) e1)))
     ((snd du) (V r) e e0)) ;
 Section (r s : NumFun K X) (br : IsBoundedRow K X L I C r) (bs : IsBoundedRow K X L I C s) (a c : (Pi (j : Nat) -> (rel (ring K)))) (ta : (Forall (j : Nat) -> Is (fn (x : X) => r x * (u j) x) (a j))) (tc : (Forall (j : Nat) -> Is (fn (x : X) => s x * (u j) x) (c j)))
@@ -72,7 +72,7 @@ Schema pair_total_near (e : Scalar) (e0 : 0 < e) (e1 : e <= 1) : |V r|_M * |V r|
 Schema pair_total_below : |V r|_M * |V r|_M + |V s|_M * |V s|_M <= C * C :=
   (below_by_small (fadd_nonneg (fadd_nonneg (fadd_nonneg C0 C0) (fadd_nonneg C0 C0)) (fadd_nonneg (fadd_nonneg (fadd_nonneg C0 C0) (fst (fzero_lt_one K))) (fadd_nonneg (fadd_nonneg C0 C0) (fst (fzero_lt_one K)))))
     (fn (e : Scalar) (e0 : 0 < e) => exists_elim (d. o. fle_trans (pair_total_near C0 du br bs ta tc h (fst o) (snd (snd o))) (fle_add_both fle_refl (fmul_le_right
-      (fadd_nonneg (fadd_nonneg (fadd_nonneg C0 C0) (fadd_nonneg C0 C0)) (fadd_nonneg (fadd_nonneg (fadd_nonneg C0 C0) (fst (fzero_lt_one K))) (fadd_nonneg (fadd_nonneg C0 C0) (fst (fzero_lt_one K))))) (fst (snd o))))) (below_two e0 (fzero_lt_one K)))) ;
+      (fadd_nonneg (fadd_nonneg (fadd_nonneg C0 C0) (fadd_nonneg C0 C0)) (fadd_nonneg (fadd_nonneg (fadd_nonneg C0 C0) (fst (fzero_lt_one K))) (fadd_nonneg (fadd_nonneg C0 C0) (fst (fzero_lt_one K))))) (fst (snd o))))) (fsmaller_of_two e0 (fzero_lt_one K)))) ;
 Schema pair_is_bounded : IsComplexBoundedRow K X L I C r s :=
   (both (both (fst br) (fst bs)) (exists_intro (|V r|_M * |V r|_M) (exists_intro (|V s|_M * |V s|_M) (both (both (size_of_vector em complete w cc cn un uc pr m hV (hV r (fst br))) (size_of_vector em complete w cc cn un uc pr m hV (hV s (fst bs)))) (pair_total_below C0 du br bs ta tc h))))) ;
 End ;

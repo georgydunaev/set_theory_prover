@@ -13,6 +13,8 @@
 # [WHY] The formula of the notes is 1/2 (f(A) + g(A)) = lim 1/(2 pi i) int ((A - t - i e)^(-1) - (A - t + i e)^(-1)) dt. Both sides are multiplied by 2 pi i here, so no division is needed.
 # The notes compute the integral with the residue theorem; here it is a function of A by the arctangent, and the calculus keeps limits at each point.
 use "resolvent_integral.obt" ;
+use "../common/number_steps.obt" ;
+use "vector_steps.obt" ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (H : (Pi (t : rel (ring K)) -> rel (ring K))) (i : IsArctangent K H)
   (Co Si : (Pi (t : rel (ring K)) -> rel (ring K))) (cs : IsCosineSine K Co Si) (h : rel (ring K)) (qt : IsQuarterTurn K Co h)
@@ -25,7 +27,7 @@ Schema ends_together (L M x y : Scalar) (hb : TendsTo K (fn (n : Nat) => H (s n 
   (p : v = x) (q : w = y) (e : L - M = h * (x + y)) : Goal :=
   (transport (z. TendsTo K D z) (calc L - M = h * (x + y) by e = h * (v + y) by sym p = h * (v + w) by sym q)
     (tends_near (tends_difference hb ha)
-      (fn (n : Nat) => eq_sym number_step_two))) ;
+      (fn (n : Nat) => eq_sym ring_add_minus_one))) ;
 Schema right_side (t : Scalar) (l : r < t) : TendsTo K (fn (n : Nat) => H (s n * (t - r))) h := (right_values_tend em complete i cs qt g (fsub_pos l)) ;
 Schema left_side (t : Scalar) (l : t < r) : TendsTo K (fn (n : Nat) => H (s n * (t - r))) (-h) :=
   (left_values_tend em complete i cs qt g (flt_eq refl (calc r + (-r) = 0 by algebra) (flt_add (-r) l))) ;
@@ -97,8 +99,6 @@ Schema open_value_none (v w : Scalar) (e : v * v = v) (d : w = 0) : half * ((v +
 Schema square_of_one (v : Scalar) (e : v = 1) : v * v = v := (calc v * v = 1 * v by eq_map (z. z * v) e at v * v = v by algebra) ;
 Schema square_of_none (v : Scalar) (e : v = 0) : v * v = v := (calc v * v = 0 * v by eq_map (z. z * v) e at v * v = 0 by algebra = v by sym e) ;
 Schema closed_value (v w : Scalar) : v + w + (-1) * w = v := (calc v + w + (-1) * w = v by algebra) ;
-Schema factor_divided (h x : Scalar) (h0 : 0 < h) : inv h * (h * x) = x :=
-  (calc inv h * (h * x) = inv h * h * x by algebra = 1 * x by finv_left (fpos_ne_zero h0) = x by algebra) ;
 Schema size_of_unit_value (v : Scalar) (e : Or (v = 1) (v = 0)) : |v| <= 1 :=
   (or_elim (k. transport (z. |z| <= 1) (eq_sym k) (fle_of_eq (fabs_of_nonneg (fst (fzero_lt_one K)))))
     (k. transport (z. |z| <= 1) (eq_sym k) (fle_trans (fle_of_eq fabs_zero) (fst (fzero_lt_one K)))) e) ;
@@ -144,7 +144,7 @@ Schema opposite_bell_part (a : Real) (x : Vec) : (B' a) x = - ((B a) x) :=
     (calculus_same em sup sa c (bell_at_borel em sup sa c (-_R s) a)
       (fn (r : Real) => bell_at_opposite Reals s a r))
     (eq_trans
-      ((snd (fst (fst (fst c)))) (fn (r : Real) => bellAt Reals s a r) (fabs Reals s) (-_R 1_R) (bell_at_borel em sup sa c) x) (opposite_by_one E ((B a) x)))) ;
+      ((snd (fst (fst (fst c)))) (fn (r : Real) => bellAt Reals s a r) (fabs Reals s) (-_R 1_R) (bell_at_borel em sup sa c) x) (scale_minus_one E ((B a) x)))) ;
 Schema turned_opposite (k t : Vec) (l : t = - k) : j \Scaling t = - (j \Scaling k) :=
   (eq_trans (eq_map (v. j \Scaling v) l) (imaginary_of_opposite em sup sa c u)) ;
 Schema second_resolvent (a : Real) (x : Vec) : (S' a) x = (P a) x - (- (j \Scaling (B a) x)) :=
@@ -252,7 +252,7 @@ Schema polynomial_borel : IsBoundedBorel E Sq (fabs Reals hf *_R (mQ *_R mQ +_R 
   (borel_multiple em sup sa c hf
     (bounded_borel_sum (bounded_borel_product (quotient_borel sa c u nq i cs qt ab e0 z If Ig) (quotient_borel sa c u nq i cs qt ab e0 z If Ig))
       (borel_multiple em sup sa c minus (quotient_borel sa c u nq i cs qt ab e0 z If Ig)))) ;
-Schema sum_from_limit (r : Real) : Q r =_R f r +_R g r := (factor_divided (f r +_R g r) (fst qt)) ;
+Schema sum_from_limit (r : Real) : Q r =_R f r +_R g r := (finv_mul_cancel (f r +_R g r) (fst qt)) ;
 Schema closed_zero_or_one (r : Real) : f r *_R f r =_R f r := (or_elim (k. square_of_one Reals (f r) ((fst If) r k))
   (k. square_of_none Reals (f r) ((snd If) r k)) (em (W1 r))) ;
 Schema polynomial_value (r : Real) : Sq r =_R g r :=

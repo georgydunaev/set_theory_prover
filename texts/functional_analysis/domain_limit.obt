@@ -13,6 +13,7 @@
 #
 # [WHY] The functions h_n s and h_n b are bounded by 1 for all n together, though the h_n are not. So part iv) of the theorem can be used at y.
 use "half_line_projections.obt";
+use "vector_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -115,7 +116,7 @@ Section (i : Complex) (u : IsImaginaryNumber E i) ;
 Schema imaginary_twice_removed (w b : Vec) : i \Scaling (vsub E w (i \Scaling b)) = i \Scaling w + b :=
   proof
     have a : i \Scaling (vsub E w (i \Scaling b)) = vsub E (i \Scaling w) (i \Scaling (i \Scaling b)) by group_hom_sub (vectors E) (vectors E) (r. i \Scaling r) (r. t. scale_sum_of_vectors E i r t) w (i \Scaling b)
-    have c : i \Scaling (i \Scaling b) = - b by eq_trans Vec (i \Scaling (i \Scaling b)) (complex (-_R 1_R) \Scaling b) (- b) (imaginary_twice E i u b) (opposite_by_one E b)
+    have c : i \Scaling (i \Scaling b) = - b by eq_trans Vec (i \Scaling (i \Scaling b)) (complex (-_R 1_R) \Scaling b) (- b) (imaginary_twice E i u b) (scale_minus_one E b)
     show i \Scaling (vsub E w (i \Scaling b)) = i \Scaling w + b by eq_trans Vec (i \Scaling (vsub E w (i \Scaling b))) (vsub E (i \Scaling w) (- b)) (i \Scaling w + b)
       (eq_trans Vec (i \Scaling (vsub E w (i \Scaling b))) (vsub E (i \Scaling w) (i \Scaling (i \Scaling b))) (vsub E (i \Scaling w) (- b)) a (eq_map Vec Vec (z. vsub E (i \Scaling w) z) (i \Scaling (i \Scaling b)) (- b) c)) (less_opposite E (i \Scaling w) b)
   qed ;
@@ -197,7 +198,7 @@ Schema domain_value : vsub E y (B y) + i \Scaling (S y) = z :=
       (eq_map Vec Vec (t. i \Scaling t) (S y) (vsub E x (i \Scaling (B y))) (first_of_two E (S y) (i \Scaling (B y)) x (domain_vector em E sup P uc A sa o f v nc x z a i u S B hS hB)))
       (group_hom_sub (vectors E) (vectors E) (r. i \Scaling r) (r. t. scale_sum_of_vectors E i r t) x (i \Scaling (B y)))
     have e2 : i \Scaling (S y) = i \Scaling x + B y by eq_trans Vec (i \Scaling (S y)) (vsub E (i \Scaling x) (- (B y))) (i \Scaling x + B y) (eq_trans Vec (i \Scaling (S y)) (vsub E (i \Scaling x) (i \Scaling (i \Scaling (B y)))) (vsub E (i \Scaling x) (- (B y))) e1
-      (eq_map Vec Vec (t. vsub E (i \Scaling x) t) (i \Scaling (i \Scaling (B y))) (- (B y)) (eq_trans Vec (i \Scaling (i \Scaling (B y))) (complex (-_R 1_R) \Scaling (B y)) (- (B y)) (imaginary_twice E i u (B y)) (opposite_by_one E (B y))))) (less_opposite E (i \Scaling x) (B y))
+      (eq_map Vec Vec (t. vsub E (i \Scaling x) t) (i \Scaling (i \Scaling (B y))) (- (B y)) (eq_trans Vec (i \Scaling (i \Scaling (B y))) (complex (-_R 1_R) \Scaling (B y)) (- (B y)) (imaginary_twice E i u (B y)) (scale_minus_one E (B y))))) (less_opposite E (i \Scaling x) (B y))
     show vsub E y (B y) + i \Scaling (S y) = z by eq_trans Vec (vsub E y (B y) + i \Scaling (S y)) (vsub E y (B y) + (i \Scaling x + B y)) z (eq_map Vec Vec (t. vsub E y (B y) + t) (i \Scaling (S y)) (i \Scaling x + B y) e2) (value_comes_back E z (i \Scaling x) (B y))
   qed ;
 End ;

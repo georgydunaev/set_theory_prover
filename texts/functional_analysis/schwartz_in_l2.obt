@@ -12,6 +12,7 @@ use "product_on_space.obt" ;
 use "sampled_isometry.obt" ;
 use "../integration/smooth_dense.obt" ;
 use "../integration/l2_dense.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (E : NormedSpace K) (V : AbelianGroup) (ev : (Pi (x : el V) -> WordValues K (el (vecs E)) Nat)) ;
 # Example: x with the values e^(-|t|^2) goes to this function of t.
@@ -19,9 +20,6 @@ abbrevTerm elementValues : (Pi (x : el V) -> NumFun K (el (vecs E))) := (fn (x :
 End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
-Schema inverse_at_most_one (s : Scalar) (s1 : 1 <= s) : Both (0 <= inv s) (inv s <= 1) :=
-  (both (fst (finv_pos (flt_le_trans (fzero_lt_one K) s1))) (calc inv s = 1 * inv s by algebra <= s * inv s by fmul_le_right (fst (finv_pos (flt_le_trans (fzero_lt_one K) s1))) s1
-    = 1 by finv_right (fpos_ne_zero (flt_le_trans fzero_lt_one s1)))) ;
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (a : (Pi (i : Nat) -> el (vecs E))) (V : AbelianGroup)
@@ -50,10 +48,10 @@ Schema element_of_tame (g : WordValues K (Vec E) Nat) (r : Scalar) (r0 : 0 <= r)
 let square R := (I (fn (t : Vec E) => plateau K E R t * plateau K E R t)) ;
 Schema element_beside (f : NumFun K (Vec E)) (b : IsBump K E f) (R r s e : Scalar) (R0 : 0 <= R) (r0 : 0 <= r) (z : VanishesFrom K E f R) (s1 : 1 <= s) (k : square (R + r) * inv s <= e)
   (x : el V) (bx : IsBump K E (at0 x)) (zx : VanishesFrom K E (at0 x) r) (near : (Forall (t : Vec E) -> |(at0 x) t - f t| <= inv s)) : SquareNear K (Vec E) Bumps I f (at0 x) e :=
-  (near_everywhere_near em complete w b bx (fadd_nonneg R0 r0) (fst (inverse_at_most_one s1))
+  (near_everywhere_near em complete w b bx (fadd_nonneg R0 r0) (fst (finv_le_one s1))
       (vanishes_beyond em complete w (fle_add_nonneg r0) z)
       (vanishes_beyond em complete w (calc r <= r + R by fle_add_nonneg R0 = R + r by algebra) zx) near
-      (small_square em complete w (plateau_total_nonneg em complete w (fadd_nonneg R0 r0)) (fst (inverse_at_most_one s1)) (snd (inverse_at_most_one s1))
+      (small_square em complete w (plateau_total_nonneg em complete w (fadd_nonneg R0 r0)) (fst (finv_le_one s1)) (snd (finv_le_one s1))
         (calc inv s * square (R + r) = square (R + r) * inv s by algebra <= e by k))) ;
 Schema element_from_tame_near (f : NumFun K (Vec E)) (b : IsBump K E f) (R r s e : Scalar) (R0 : 0 <= R) (r0 : 0 <= r) (z : VanishesFrom K E f R) (s1 : 1 <= s)
   (k : square (R + r) * inv s <= e) (tg : IsTameNear K E a f r (inv s)) : (Exists (x : el V) * Both (IsBump K E (at0 x)) (SquareNear K (Vec E) Bumps I f (at0 x) e)) :=
@@ -75,7 +73,7 @@ Schema element_near_bump (f : NumFun K (Vec E)) (b : IsBump K E f) (e : Scalar) 
     have T0 : 0 <= R + r by fadd_nonneg (snd (fst q)) r0
     let S := (I (fn (t : Vec E) => plateau K E (R + r) t * plateau K E (R + r) t))
     have S0 : 0 <= S by plateau_total_nonneg em complete w T0
-    obtain s where s1 : 1 <= s and k : S * inv s <= e by scale_with_room S0 e0
+    obtain s where s1 : 1 <= s and k : S * inv s <= e by fscale_with_room S0 e0
     have tg' : IsTameNear K E a f r (inv s) by tg f N (inv s) (fst (fst q)) (fst (snd q)) (snd (snd q)) (finv_pos (flt_le_trans fzero_lt_one s1))
     show (Exists (x : el V) * Both (IsBump K E (at0 x)) (SquareNear K (Vec E) Bumps I f (at0 x) e)) by element_from_tame_near em complete vl ss dd al w cs un ux b (snd (fst q)) r0 (snd (snd q)) s1 k tg'
   qed ;

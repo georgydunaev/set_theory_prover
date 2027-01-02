@@ -14,6 +14,7 @@
 # of f and g, and the infimum of these numbers is A^a B^b. The function f^a g^b is the limit of the functions lowestBound n f g, so it is integrable by dominated convergence.
 use "real_powers.obt" ;
 use "../integration/dominated_convergence.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -24,9 +25,6 @@ Schema lesser_first (r s : Scalar) : lesser K r s <= r := (calc r + s - max r s 
 Schema lesser_second (r s : Scalar) : lesser K r s <= s := (calc r + s - max r s <= r + s - r by fle_add_both fle_refl (fle_neg fle_max_left) = s by algebra) ;
 Schema lesser_greatest (c r s : Scalar) (h : c <= r) (k : c <= s) : c <= lesser K r s :=
   (or_elim (l. fle_trans h (fle_of_eq (eq_trans (calc r = r + s - s by algebra) (eq_map (z. r + s - z) (eq_sym (fmax_right l)))))) (l. fle_trans k (fle_of_eq (eq_trans (calc s = r + s - r by algebra) (eq_map (z. r + s - z) (eq_sym (fmax_left l)))))) (fle_total r s)) ;
-Schema below_with_room (a b : Scalar) (h : (Forall (e : Scalar) (e0 : 0 < e) -> a <= b + e)) : a <= b :=
-  (or_elim (l. l) (l. false_elim (flt_not_le (fhalf_of_pos (fsub_pos l)) (calc half * (a - b) = (half * (a - b) + half * (a - b)) - half * (a - b) by algebra = (a - b) - half * (a - b) by fhalf_sum
-    <= ((b + half * (a - b)) - b) - half * (a - b) by fle_add_both (fle_add_both (h (half * (a - b)) (fhalf_of_pos (fsub_pos l))) fle_refl) fle_refl = 0 by algebra))) (fle_or_lt a b)) ;
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (X : (Pi (t : rel (ring K)) -> rel (ring K))) (ex : IsRealExponential K X)
@@ -67,7 +65,7 @@ Schema weighted_product_integrable (cc : CountableChoice (Pi (n : Nat) -> NumFun
       (fn (x : Y) => pw (f x) a * pw (g x) b) (fn (x : Y) (o : Not False) => lowest_tends em complete ex p a0 b0 e1 (f0 x) (g0 x))))
     (lowest_integrals em complete ex p a0 b0 e1 w f0 g0 jf jg un)) ;
 Schema holder_inequality (H : Scalar) (jh : Has (fn (x : Y) => pw (f x) a * pw (g x) b) H) : H <= pw A a * pw B b :=
-  (below_with_room (fn (e : Scalar) (e0 : 0 < e) => exists_elim (n. h. fle_trans (integral_is_monotone em complete w jh (bound_has_integral em complete ex p a0 b0 e1 w f0 g0 jf jg (listedNumber K n)) (fn (x : Y) => mean_bound_above em ex p a0 b0 e1 (listedNumber K n) (f0 x) (g0 x))) h)
+  (fle_of_all_room (fn (e : Scalar) (e0 : 0 < e) => exists_elim (n. h. fle_trans (integral_is_monotone em complete w jh (bound_has_integral em complete ex p a0 b0 e1 w f0 g0 jf jg (listedNumber K n)) (fn (x : Y) => mean_bound_above em ex p a0 b0 e1 (listedNumber K n) (f0 x) (g0 x))) h)
     (mean_bound_near em ex p a0 b0 e1 complete (integral_is_nonneg em complete w jf f0) (integral_is_nonneg em complete w jg g0) e0))) ;
 End ;
 Section (P Q : Scalar) (P0 : 0 < P) (Q0 : 0 < Q) (pa : P * a = 1) (qb : Q * b = 1) ;

@@ -21,6 +21,7 @@
 use "partial_function_space.obt" ;
 use "union_of_spaces.obt" ;
 use "one_seminorm.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (I : (LargeType 0)) ;
 let Word := (List I) ;
@@ -115,14 +116,12 @@ Schema partial_derivative_size (wi : (Forall (n : Nat) (t : X) -> |(w n) t| <= |
   (calc |(w n) t| * |((ev (d x)) k) t| = |(w n) t| * |((ev x) (wordAfter I k q)) t| by
   ((dd x) k) t <= |(w (succ n)) t| * |((ev x) (wordAfter I k q)) t| by fmul_le_right fabs_nonneg ((wi n) t) <= (p (succ n)) x by
   (((((word_size_is_bound move start vl lin sz (succ n) x) (wordAfter I k q)) i) (longer_word_fits l)) t)))) ;
-Schema partial_minus_of_sum (a b : Scalar) : -(a + b) = -a + (-b) := (calc -(a + b) = -a + (-b) by algebra) ;
-Schema partial_minus_of_multiple (c a : Scalar) : -(c * a) = c * (-a) := (calc -(c * a) = c * (-a) by algebra) ;
 Schema partial_derived_functional_linear (L : SizeOn K V m) (l : IsLinearFunctional K V (c. x. m c x) L) : IsLinearFunctional K V (c. x. m c x)
   (derivedFunctional K V m d L) := (both (fn (x y : el V) => eq_trans (eq_map (z. -z)
   (eq_trans (eq_map (z. L z) (partial_derivative_of_sum move start vl lin sz only dd x y)) (((fst l) (d x)) (d y))))
-  (partial_minus_of_sum move start vl lin sz only dd)) (fn (c : Scalar) (x : el V) => eq_trans
+  (ring_neg_sum)) (fn (c : Scalar) (x : el V) => eq_trans
   (eq_map (z. -z) (eq_trans (eq_map (z. L z) (partial_derivative_of_multiple move start vl lin sz only dd c x)) (((snd l) c) (d x))))
-  (partial_minus_of_multiple move start vl lin sz only dd))) ;
+  (ring_neg_multiple))) ;
 End ;
 End ;
 

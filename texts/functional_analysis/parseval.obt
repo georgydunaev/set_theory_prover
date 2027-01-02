@@ -10,6 +10,7 @@
 # - parseval: under the same premises the sum of all massOfVector e x n is |x|^2.
 use "orthonormal_sequences.obt";
 use "../integration/series.obt";
+use "vector_steps.obt" ;
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
@@ -24,9 +25,9 @@ abbrevTerm massOfVector (e : Sequence E) (x : Vec) : (Pi (n : Nat) -> Real) := (
 Schema minus_right (x y z : Vec) : inner z (x - y) =_C inner z x -_C inner z y := (group_hom_sub (t. w. ip_add_right z t w) x y) ;
 Schema square_with_multiple (w u : Vec) (c : Complex) (n : sqnorm u =_R 1_R) (h : inner u w =_C 0_C) : sqnorm (w + c \Scaling u) =_R sqnorm w +_R sqabs c :=
   proof
-    have g : inner w (c \Scaling u) =_C 0_C by (calc inner w (c \Scaling u) =_C c *_C inner w u by ip_scale_right =_C c *_C 0_C by turned_orthogonal h =_C 0_C by ring_mul_zero (cf_ring (field_of E)) c)
+    have g : inner w (c \Scaling u) =_C 0_C by (calc inner w (c \Scaling u) =_C c *_C inner w u by ip_scale_right =_C c *_C 0_C by ip_zero_turned h =_C 0_C by ring_mul_zero (cf_ring (field_of E)) c)
     have l : sqnorm (c \Scaling u) =_R sqabs c by eq_trans square_scale
-      (eq_trans (eq_map (z. sqabs c *_R z) n) (times_one Reals (sqabs c)))
+      (eq_trans (eq_map (z. sqabs c *_R z) n) (ring_one_right Reals (sqabs c)))
     show sqnorm (w + c \Scaling u) =_R sqnorm w +_R sqabs c by eq_trans
       (square_pythagoras g) (eq_map (z. sqnorm w +_R z) l)
   qed ;
@@ -52,9 +53,9 @@ Schema unchanged_product (v p : Vec) (c : Complex) (y : Vec) (g : inner v y =_C 
   (calc inner v (p + c \Scaling y) =_C inner v p +_C inner v (c \Scaling y) by ip_add_right =_C inner v p +_C c *_C inner v y by ip_scale_right
     =_C inner v p +_C c *_C 0_C by g =_C inner v p +_C 0_C by ring_mul_zero (cf_ring (field_of E)) c =_C inner v p by algebra) ;
 Schema later_beside_part (m : Nat) : (Forall (k : Nat) -> inner (e (nadd m k)) (S m) =_C 0_C) :=
-  (nat_rec (m. (Forall (k : Nat) -> inner (e (nadd m k)) (S m) =_C 0_C)) (fn (k : Nat) => right_nothing)
+  (nat_rec (m. (Forall (k : Nat) -> inner (e (nadd m k)) (S m) =_C 0_C)) (fn (k : Nat) => ip_zero_right)
     (m. h. (fn (k : Nat) => eq_trans
-      (unchanged_product o x (turned_orthogonal ((snd o) m k)))
+      (unchanged_product o x (ip_zero_turned ((snd o) m k)))
       (transport (i. inner (e i) (S m) =_C 0_C) (eq_sym (nadd_succ_left m k))
         (h (succ k))))) m) ;
 Schema next_beside_part (m : Nat) : inner (e m) (S m) =_C 0_C := ((later_beside_part o x m) zero) ;

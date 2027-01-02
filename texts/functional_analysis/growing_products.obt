@@ -20,6 +20,7 @@
 use "product_of_semigroups.obt" ;
 use "lumer_phillips.obt" ;
 use "growing_semigroup.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -81,7 +82,7 @@ Schema damping_falls (t u : Scalar) (t0 : 0 <= t) (h : t <= u) : c u <= c t :=
   (calc c u = c (t + (u - t)) by eq_map Scalar Scalar (r. c r) u (t + (u - t)) (calc u = t + (u - t) by algebra) at c u = c t * c (u - t) by (snd (fst i)) t (u - t) t0 (fsub_nonneg K t u h)
     <= c t * 1 by fmul_le K (c (u - t)) 1 (c t) (fst (fst ((fst (snd i)) t t0))) (snd ((fst (snd i)) (u - t) (fsub_nonneg K t u h))) = c t by algebra) ;
 Schema undamped_near (t u e : Scalar) (t0 : 0 <= t) (h : t <= u) (e0 : 0 < e) (y z : Vec E) (n : IsNear K E (c u * e) (c t \Scaling_E y) (c t \Scaling_E z)) : IsNear K E e y z :=
-  (multiple_cancels K E (c t) (|y -_E z|_E) e (fst ((fst (snd i)) t t0))
+  (fmul_le_cancel K (c t) (|y -_E z|_E) e (fst ((fst (snd i)) t t0))
     (calc c t * |y -_E z|_E = |c t| * |y -_E z|_E by sym fabs_of_nonneg K (c t) (fst (fst ((fst (snd i)) t t0))) at c t = |c t \Scaling_E (y -_E z)|_E by sym norm_scaled K E (c t) (y -_E z)
       = |c t \Scaling_E y -_E c t \Scaling_E z|_E by norm_eq K E (c t \Scaling_E (y -_E z)) (c t \Scaling_E y -_E c t \Scaling_E z) (scaled_sub K E (c t) y z) at |c t \Scaling_E (y -_E z)|_E
       <= c u * e by n <= c t * e by fmul_le_right K (c u) (c t) e (fst e0) (damping_falls K E c m i F F' l e' t u t0 h))) ;

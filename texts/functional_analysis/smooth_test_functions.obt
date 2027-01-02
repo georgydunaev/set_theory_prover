@@ -15,6 +15,7 @@ use "distributions.obt" ;
 use "hump_sums.obt" ;
 use "plane_sums.obt" ;
 use "wave_transform.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -65,14 +66,13 @@ Schema doubled_as_sum (x c : Scalar) : F (x + x + c) = F (Two * x + c) := (eq_ma
 Schema first_chain_value (x : Scalar) : Two * (F (x + x + 1) - F (x + x + (-1))) = (D (succ zero)) x :=
   (calc Two * (F (x + x + 1) - F (x + x + (-1))) = Two * (F (Two * x + 1) - F (x + x + (-1))) by doubled_as_sum em complete h av at F (x + x + 1) = Two *
     (F (Two * x + 1) - F (Two * x + (-1))) by doubled_as_sum em complete h av at F (x + x + (-1))) ;
-Schema nonneg_twice (x : Scalar) (x0 : 0 <= x) : 0 <= x + x := (fadd_nonneg x0 x0) ;
 # Example: C = 32 for k = 0.
 abbrevFm ChainStep (k : Nat) := (Exists (C : Scalar) * Both (0 <= C) (HasQuadraticSlope K (D k) (D (succ k)) C)) ;
 abbrevFm ChainMoves (k : Nat) := (Exists (L : Scalar) * Both (0 <= L) (MovesAtMost K (D k) L)) ;
 Schema first_chain_step : ChainStep em K complete F h av zero :=
   (exists_intro (Four * (Two * Two) + Four * (Two * Two))
     (both
-      (nonneg_twice em complete h av (fmul_nonneg four_at_least_zero fsquare_nonneg))
+      (fdouble_nonneg (fmul_nonneg four_at_least_zero fsquare_nonneg))
       (quadratic_same (fn (x : Scalar) => refl) (fn (x : Scalar) => first_chain_value)
         (self_similar_slope em complete h av)))) ;
 Schema chain_step_slope (c g2p g2m : Scalar) : c * (Two * g2p - Two * g2m) = Two * c * (g2p - g2m) :=
@@ -88,13 +88,13 @@ Schema chain_step (k : Nat) : ChainStep em K complete F h av k :=
   (nat_rec (k. ChainStep em K complete F h av k) first_chain_step
     (k. r. exists_elim (C. j. exists_intro (|powered K Two Two k| * (C * (Two * Two) + C * (Two * Two)))
       (both
-        (fmul_nonneg fabs_nonneg (nonneg_twice em complete h av (fmul_nonneg (fst j) fsquare_nonneg)))
+        (fmul_nonneg fabs_nonneg (fdouble_nonneg (fmul_nonneg (fst j) fsquare_nonneg)))
         (next_chain_step (fst j) (snd j)))) r) k) ;
 Schema chain_moves (k : Nat) : ChainMoves em K complete F h av k :=
   (nat_rec (k. ChainMoves em K complete F h av k) (exists_intro Four (both four_at_least_zero (snd (snd (snd h)))))
     (k. r. exists_elim (L. j. exists_intro (|powered K Two Two k| * (L * |Two| + L * |Two|))
       (both
-        (fmul_nonneg fabs_nonneg (nonneg_twice em complete h av (fmul_nonneg (fst j) fabs_nonneg)))
+        (fmul_nonneg fabs_nonneg (fdouble_nonneg (fmul_nonneg (fst j) fabs_nonneg)))
         (multiple_moves (powered K Two Two k)
           (gap_moves_at_most (moves_after_line Two 1 (snd j)) (moves_after_line Two (-1) (snd j)))))) r) k) ;
 Schema chain_far (k : Nat) : (Forall (x : Scalar) (l : 1 <= |x|) -> (D k) x = 0) :=
@@ -173,23 +173,11 @@ Schema grid_element (f : RealMap) (s R : Scalar) (s1 : 1 <= s) (n : Nat) : (Exis
 Schema count_above (t : Scalar) : (Exists (n : Nat) * t <= fnat K n) :=
   (exists_elim (N. a. exists_intro (nadd N zero) (calc t <= fnat K (nadd N zero) * 1 by a zero = fnat K (nadd N zero) by algebra))
     (naturals_reach em complete t (fzero_lt_one K))) ;
-Schema scale_for_room (N e : Scalar) (N0 : 0 <= N) (e0 : 0 < e) : (Exists (s : Scalar) * Both (1 <= s) (N * inv s <= e)) :=
-  proof
-    let q := (N * inv e)
-    have q0 : 0 <= q by fmul_nonneg N0 (fst (finv_pos e0))
-    have s1 : 1 <= 1 + q by fle_add_nonneg q0
-    have sp : 0 < 1 + q by flt_le_trans fzero_lt_one s1
-    have l : N <= e * (1 + q) by (calc N = 1 * N by algebra = inv e * e * N by sym finv_left
-      (fpos_ne_zero e0) at 1 = e * q by algebra <= e * q + e by fle_add_nonneg (fst e0) = e * (1 + q) by algebra)
-    show (Exists (s : Scalar) * Both (1 <= s) (N * inv s <= e)) by exists_intro (1 + q) (both s1
-      (calc N * inv (1 + q) <= e * (1 + q) * inv (1 + q) by fmul_le_right (fst (finv_pos sp)) l = e * ((1 + q) * inv (1 + q)) by algebra = e * 1 by finv_right
-        (fpos_ne_zero sp) = e by algebra))
-  qed ;
 # See the head of the file.
 Schema test_function_near (f : RealMap) (N R e : Scalar) (N0 : 0 <= N) (R0 : 0 <= R) (sl : BumpSlope K Line f N) (z : VanishesFrom K Line f R) (e0 : 0 < e) :
   (Exists (x : el V) * Both (Forall (t : Scalar) -> |(val x) t - f t| <= e) (Forall (t : Scalar) (l : R + 1 <= |t|) -> (val x) t = 0)) :=
   proof
-    obtain s where s1 : 1 <= s and k : N * inv s <= e by scale_for_room em complete h av vl lin sz ts wd N0 e0
+    obtain s where s1 : 1 <= s and k : N * inv s <= e by fscale_with_room N0 e0
     obtain M where g : s * R + s * R <= fnat K M by count_above em complete h av vl lin sz ts wd (s * R + s * R)
     obtain x where i : (Forall (t : Scalar) -> (val x) t = gridSum K F f s R (succ M) t) by grid_element em complete h av vl lin sz ts wd f R s1 (succ M)
     have near : (Forall (t : Scalar) -> |(val x) t - f t| <= e) by (fn (t : Scalar) =>

@@ -28,6 +28,7 @@
 use "resolvent_set.obt";
 use "uniform_lower_bound.obt";
 use "imaginary_unit.obt";
+use "../common/number_steps.obt" ;
 
 Section (Z : ComplexField) (E : (NormedSpace (cf_reals Z))) ;
 open normed_signs (cf_reals Z) ;
@@ -280,9 +281,8 @@ Schema half_below_one : half <= 1 :=
 Schema below_one_times (a x : Scalar) (a0 : 0 <= a) (a1 : a <= 1) (p : 0 <= x) : a * x <= x :=
   (fle_eq K (a * x) (a * x) (1 * x) x (refl (a * x)) (rone_left Ring x)
     (fmul_le_both K a 1 x x a0 a1 p (fle_refl K x))) ;
-Schema half_nonneg (x : Scalar) (p : 0 <= x) : 0 <= half * x := fmul_nonneg K half x (fst (fhalf_pos K)) p ;
-Schema quarter_nonneg : 0 <= quarterPart K := half_nonneg K half (fst (fhalf_pos K)) ;
-Schema eighth_nonneg : 0 <= eighthPart K := half_nonneg K (quarterPart K) (quarter_nonneg K) ;
+Schema quarter_nonneg : 0 <= quarterPart K := fhalf_nonneg K half (fst (fhalf_pos K)) ;
+Schema eighth_nonneg : 0 <= eighthPart K := fhalf_nonneg K (quarterPart K) (quarter_nonneg K) ;
 Schema sixteenth_pos : 0 < sixteenthPart K :=
   ((fn (h : 0 < half) => fmul_pos K half (eighthPart K) h (fmul_pos K half (quarterPart K) h (fmul_pos K half half h h)))
     (fhalf_pos K)) ;

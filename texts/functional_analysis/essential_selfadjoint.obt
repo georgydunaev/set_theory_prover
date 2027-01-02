@@ -19,6 +19,7 @@
 # [WHY] The notes take s = i. Here s is any number that is not real, as elsewhere in these files. That conj(s) is not real either is a premise of its own, because
 # conj(conj(s)) = s is no law of the numbers of an inner product space here.
 use "unbounded_selfadjoint.obt";
+use "vector_steps.obt" ;
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
@@ -83,7 +84,7 @@ Schema unique_extension (G S : Relation E) (t : IsEssentiallySelfAdjoint E G) (s
 # ---- the defect ----
 
 Schema zero_from_difference (w a v : Vec) (e : inner w (vsub E a v) =_C inner w a) : inner w v =_C 0_C :=
-  (calc inner w v =_C inner w (vsub E a (vsub E a v)) by (calc v = a - (a - v) by algebra) in Vec =_C inner w a -_C inner w (vsub E a v) by inner_sub_right E w a (vsub E a v) =_C inner w a -_C inner w a by e at inner w (vsub E a v) =_C 0_C by group_neg_right C (inner w a)) ;
+  (calc inner w v =_C inner w (vsub E a (vsub E a v)) by (calc v = a - (a - v) by algebra) in Vec =_C inner w a -_C inner w (vsub E a v) by ip_sub_right E w a (vsub E a v) =_C inner w a -_C inner w a by e at inner w (vsub E a v) =_C 0_C by group_neg_right C (inner w a)) ;
 # Lemma 2.20 i)
 Schema defect_is_perp (G : Relation E) (s : Complex) (w : Vec) (a : (AdjointGraph E G) w (conj s \Scaling w)) : (PerpOf E (ValuesOf E (ShiftedGraph E G s))) w :=
   (fn (v : Vec) (b : (ValuesOf E (ShiftedGraph E G s)) v) => (exists_elim (x. c. zero_from_difference E w (s \Scaling x) v (eq_trans Complex (inner w (vsub E (s \Scaling x) v)) (inner (conj s \Scaling w) x) (inner w (s \Scaling x)) (a x (vsub E (s \Scaling x) v) c) (conj_scale_moves E s w x))) b)) ;

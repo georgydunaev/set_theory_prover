@@ -18,6 +18,8 @@
 use "weighted_defects.obt" ;
 use "decay_weights.obt" ;
 use "selfadjoint_extension.obt" ;
+use "../common/number_steps.obt" ;
+use "vector_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -29,7 +31,6 @@ End ;
 
 Section (R : CommutativeRing) ;
 open ring_signs R ;
-Schema middle_factor_last (m p q : F) : m * p * q = m * q * p := (calc m * p * q = m * q * p by algebra) ;
 End ;
 
 Section (E : InnerProductSpace) ;
@@ -59,7 +60,7 @@ Schema multiple_from_proportional (w w' y : Vec) (q : conj (inner w' y) \Scaling
       (eq_map (z. inner w z) (ip_definite (eq_trans (eq_sym (square_real y)) (eq_trans (eq_map (z. complex z) t) (creal_zero E)))))
       (group_hom_zero (vectors E) (r. t. ip_add_right w r t))))
     have n' : sqabs p ≠_R 0_R by (fn (z : sqabs p =_R 0_R) => n (scalar_zero z one d))
-    have k : m *_C p *_C conj p =_C complex 1_R by eq_trans (middle_factor_last (cf_ring (field_of E)) m p (conj p)) (inverse_modulus n')
+    have k : m *_C p *_C conj p =_C complex 1_R by eq_trans (ring_swap_last (cf_ring (field_of E)) m p (conj p)) (inverse_modulus n')
     show (Exists (c : Complex) * w' = c \Scaling w) by exists_intro (m *_C p *_C conj p') (eq_sym (eq_trans (eq_sym scale_product)
       (eq_trans (eq_map (z. (m *_C p) \Scaling z) q) (eq_trans (scale_product (m *_C p) (conj p) w') (eq_trans (eq_map (z. z \Scaling w') k) (scale_one w'))))))
   qed ;
@@ -70,7 +71,7 @@ let u2 := (i *_C complex (-_R 1_R)) ;
 Schema defect_with_minus (a : (AdjointGraph E G) w (i \Scaling w)) : (AdjointGraph E G) w (conj u2 \Scaling w) :=
   proof
     take x z g
-    have e : u2 \Scaling x = conj i \Scaling x by eq_trans (eq_sym scale_product) (eq_trans (eq_map (y. i \Scaling y) (opposite_by_minus_one x))
+    have e : u2 \Scaling x = conj i \Scaling x by eq_trans (eq_sym scale_product) (eq_trans (eq_map (y. i \Scaling y) (scale_minus_one x))
       (eq_trans (group_hom_neg (y. t. scale_sum_of_vectors i y t) x) (minus_as_conjugate im x)))
     show inner w z =_C inner (conj u2 \Scaling w) x by eq_trans (a x z g) (eq_trans ip_scale_left (eq_trans (eq_sym (ip_scale_right (conj i) w x))
       (eq_trans (eq_map (y. inner w y) (eq_sym e)) (eq_sym (conj_scale_moves u2 w x)))))

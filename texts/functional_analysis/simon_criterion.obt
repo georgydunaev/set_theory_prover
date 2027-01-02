@@ -18,6 +18,7 @@
 use "kernel_criterion.obt" ;
 use "density_measures.obt" ;
 use "full_support.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (E : NormedSpace K) (J : (Pi (f : NumFun K (el (vecs E))) -> rel (ring K))) (T : (Pi (f : NumFun K (el (vecs E))) -> NumFun K (el (vecs E)))) ;
 open normed_signs K ;
@@ -110,7 +111,6 @@ Schema signed_kernel_below (s : Scalar) (s1 : |s| <= 1) (k : (Pi (x y : Vec E) -
 Schema kernel_below_operator (k : (Pi (x y : Vec E) -> Scalar)) (C : Scalar) (q : IsBoundedKernel K E E k C) (t : IsKernelOf K E J T k) (c : Scalar) (l : IsOperatorBelow K E J T c) (x y : Vec E) : |(k x) y| <= c :=
   (fabs_le (calc (k x) y = 1 * (k x) y by algebra <= c by signed_kernel_below em complete cc un uc cn cv w full uf (fle_of_eq (fabs_of_nonneg (fst (fzero_lt_one K)))) q t l x y)
     (calc -((k x) y) = (-1) * (k x) y by algebra <= c by signed_kernel_below em complete cc un uc cn cv w full uf (fle_of_eq (eq_trans (fabs_neg 1) (fabs_of_nonneg (fst (fzero_lt_one K))))) q t l x y)) ;
-Schema below_without_gap (a b : Scalar) (h : a - b <= 0) : a <= b := (calc a = a - b + b by algebra <= 0 + b by fle_add_both h fle_refl = b by algebra) ;
 Schema kernels_ordered (k k' : (Pi (x y : Vec E) -> Scalar)) (C C' : Scalar) (q : IsBoundedKernel K E E k C) (q' : IsBoundedKernel K E E k' C') (t : IsKernelOf K E J T k) (t' : IsKernelOf K E J T k') (x y : Vec E) : (k x) y - (k' x) y <= 0 :=
   (kernel_at_most em K complete E J w full cc un uc cn cv uf (fn (x y : Vec E) => (k x) y - (k' x) y) (C + C') (kernel_difference em complete cc un uc cn cv q q') 0 (fn (u : NumFun K (Vec E)) (b : IsBump K E u) (u0 : (Forall (x : Vec E) -> 0 <= u x)) =>
       (fn (j : IntegralIs K (Vec E) Bump J u (J u)) => exists_elim (N. n. exists_elim (N'. n'. exists_intro (fn (x : Vec E) => Or (N x) (N' x)) (both (null_or w (fst n) (fst n'))
@@ -122,7 +122,7 @@ Schema kernels_ordered (k k' : (Pi (x y : Vec E) -> Scalar)) (C C' : Scalar) (q 
           (t' u (J u) j)) (t u (J u) j))
       (integral_is_simple em complete w b)) x y) ;
 Schema kernel_unique (k k' : (Pi (x y : Vec E) -> Scalar)) (C C' : Scalar) (q : IsBoundedKernel K E E k C) (q' : IsBoundedKernel K E E k' C') (t : IsKernelOf K E J T k) (t' : IsKernelOf K E J T k') (x y : Vec E) : (k x) y = (k' x) y :=
-  (fle_antisym (below_without_gap em complete cc un uc cn cv w T full uf (kernels_ordered em complete cc un uc cn cv w full uf q q' t t' x y)) (below_without_gap em complete cc un uc cn cv w T full uf (kernels_ordered em complete cc un uc cn cv w full uf q' q t' t x y))) ;
+  (fle_antisym (fle_of_sub_nonpos (kernels_ordered em complete cc un uc cn cv w full uf q q' t t' x y)) (fle_of_sub_nonpos (kernels_ordered em complete cc un uc cn cv w full uf q' q t' t x y))) ;
 End ;
 End ;
 

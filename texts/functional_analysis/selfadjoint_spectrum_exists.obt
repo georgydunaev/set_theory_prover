@@ -232,13 +232,6 @@ Schema has_norm_unique (T : Operator E) (m k : Real) (i : HasOperatorNorm E T m)
 
 # ---- (-m - T)(m - T) x = T (T x) - m^2 x ----
 
-# (-a) w = -(a w)
-Schema negative_scalar (a : Real) (w : Vec) : complex (-_R a) \Scaling w = -(complex a \Scaling w) :=
-  (group_hom_neg R (vectors E) (r. complex r \Scaling w)
-    (r. z. (calc complex (r +_R z) \Scaling w
-        = (complex r +_C complex z) \Scaling w  by creal_add E r z in Complex
-        = complex r \Scaling w + complex z \Scaling w  by scale_sum_of_scalars E (complex r) (complex z) w))
-    a) ;
 
 Schema two_shifts (T : Operator E) (l : IsLinearOperator E T) (m : Real) (x : Vec)
     : (shiftOf E T (complex (-_R m))) ((shiftOf E T (complex m)) x) = T (T x) + complex (-_R (m *_R m)) \Scaling x :=
@@ -250,7 +243,7 @@ Schema two_shifts (T : Operator E) (l : IsLinearOperator E T) (m : Real) (x : Ve
                 (r. z. scale_sum_of_vectors E (complex (-_R m)) r z)
                 (complex m \Scaling x)
                 (T x))
-          = vsub E (complex (-_R m) \Scaling (complex m \Scaling x)) (-(complex m \Scaling T x))  by negative_scalar E m (T x)
+          = vsub E (complex (-_R m) \Scaling (complex m \Scaling x)) (-(complex m \Scaling T x))  by scale_real_neg E m (T x)
           = vsub E (complex (-_R (m *_R m)) \Scaling x) (-(complex m \Scaling T x))
               by (calc complex (-_R m) \Scaling (complex m \Scaling x)
                 = complex (-_R m) *_C complex m \Scaling x  by scale_product E (complex (-_R m)) (complex m) x

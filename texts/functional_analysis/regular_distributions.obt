@@ -17,6 +17,7 @@
 use "distributions.obt" ;
 use "curve_products.obt" ;
 use "endpoint_space.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (x : el V) -> el V)) (ev : (Pi (x : el V) -> Derivatives K)) (J : (LargeType 0))
   (S : (Pi (j : J) -> Sets (rel (ring K)))) ;
@@ -49,7 +50,6 @@ Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (V :
 open normed_signs K ;
 open groups_signs ;
 let Line := (fieldNormed K) ;
-Schema minus_below (a c : Scalar) (h : -a <= c) : -c <= a := (calc -c <= -(-a) by fle_neg K (-a) c h = a by algebra) ;
 Schema part_within (j : J) (a b : Scalar) (h : (Forall (t : Scalar) (o : (S j) t) -> Both (a < t) (t < b))) (x : el V) (z : ((testPart K V m ev J S) j) x)
   : IsZeroOutside K V m ev J S x a b :=
   (both (Forall (k : Nat) (t : Scalar) (l : t <= a) -> ((ev x) k) t = 0) (Forall (k : Nat) (t : Scalar) (l : b <= t) -> ((ev x) k) t = 0)
@@ -76,13 +76,13 @@ Schema common_interval (x y : el V) : (Exists (a : Scalar) * (Exists (b : Scalar
         (IsZeroOutside K V m ev J S y (-(max (-a) (-c))) b'))) (max b d)
         (both (-(max (-a) (-c)) <= max b d) (Both (IsZeroOutside K V m ev J S x (-(max (-a) (-c))) (max b d))
           (IsZeroOutside K V m ev J S y (-(max (-a) (-c))) (max b d)))
-          (fle_trans K (-(max (-a) (-c))) a (max b d) (minus_below em K complete V m vl ev p lin sz J S ts bd a (max (-a) (-c)) (fle_max_left K (-a) (-c)))
+          (fle_trans K (-(max (-a) (-c))) a (max b d) (fneg_le_swap K a (max (-a) (-c)) (fle_max_left K (-a) (-c)))
             (fle_trans K a b (max b d) (fst i') (fle_max_left K b d)))
           (both (IsZeroOutside K V m ev J S x (-(max (-a) (-c))) (max b d)) (IsZeroOutside K V m ev J S y (-(max (-a) (-c))) (max b d))
             (wider_interval em K complete V m vl ev p lin sz J S ts bd x a b (-(max (-a) (-c))) (max b d)
-            (minus_below em K complete V m vl ev p lin sz J S ts bd a (max (-a) (-c)) (fle_max_left K (-a) (-c))) (fle_max_left K b d) (snd i'))
+            (fneg_le_swap K a (max (-a) (-c)) (fle_max_left K (-a) (-c))) (fle_max_left K b d) (snd i'))
             (wider_interval em K complete V m vl ev p lin sz J S ts bd y c d (-(max (-a) (-c))) (max b d)
-              (minus_below em K complete V m vl ev p lin sz J S ts bd c (max (-a) (-c)) (fle_max_right K (-a) (-c))) (fle_max_right K b d) (snd j'))))))
+              (fneg_le_swap K c (max (-a) (-c)) (fle_max_right K (-a) (-c))) (fle_max_right K b d) (snd j'))))))
     j) (interval_exists em K complete V m vl ev p lin sz J S ts bd y)) i) (interval_exists em K complete V m vl ev p lin sz J S ts bd x)) ;
 
 Schema values_sum_to_zero (x y : el V) (k : Nat) (t : Scalar) (h : ((ev x) k) t = 0) (h' : ((ev y) k) t = 0) : ((ev (x +_V y)) k) t = 0 :=
@@ -166,7 +166,7 @@ Schema given_bound (a b C : Scalar) (ab : a <= b) (h : (Forall (t : Scalar) (l :
   (o : IsZeroOutside K V m ev J S x a b) : |L x| <= (b - a) * C * (p zero) x :=
   (exists_elim (P. u. (calc |L x| = |P b - P a| by snd u <= (b - a) * (C * (p zero) x) by flat_bound em K Line complete
     (fn (t : Scalar) => g t * ((ev x) zero) t) P (C * (p zero) x) a b ab (fst u)
-      (fn (r : Scalar) (ar : a <= r) (rb : r <= b) => product_size_below K (g r) (((ev x) zero) r) C ((p zero) x) (h r ar rb)
+      (fn (r : Scalar) (ar : a <= r) (rb : r <= b) => fabs_mul_le K (g r) (((ev x) zero) r) C ((p zero) x) (h r ar rb)
         (value_below_size K V m vl ev (evenWeight K) p lin sz (fn (n : Nat) (t : Scalar) => fle_refl K 1) x zero r)) = (b - a) * C * (p zero) x by algebra))
     (gv x a b ab o)) ;
 # Example 3.41 (iii) of the notes, for continuous g

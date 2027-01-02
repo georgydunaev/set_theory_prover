@@ -17,6 +17,7 @@
 use "general_semigroups.obt" ;
 use "banach_steinhaus.obt" ;
 use "../analysis/cluster_sequence.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) ;
 open normed_signs K ;
@@ -55,14 +56,13 @@ Schema decay_after_parts (C r : Scalar) (C0 : 0 < C) (m : Nat) (s : powered K q 
 Schema decay_from_parts (us : UniqueChoice (Sigma (t : Scalar) * Scalar) Scalar) (C r : Scalar) (C0 : 0 < C) (m : Nat) (s : powered K q 1 m <= inv C) (h w : Scalar) (h0 : 0 <= h) (w0 : 0 <= w) (e : fnat K m * h = r) (f : h * w = half) : (Exists (w : Scalar) * (Exists (d : (Pi (t : Scalar) -> Scalar)) * MakesSmall em K complete C r w d)) :=
   (exists_elim (d. i. (exists_intro (w. (Exists (d : (Pi (t : Scalar) -> Scalar)) * MakesSmall em K complete C r w d)) w (exists_intro (d. MakesSmall em K complete C r w d) d
         (both (0 <= w) (Both (IsDecay K w d) (C * d r <= 1)) w0 (both (IsDecay K w d) (C * d r <= 1) i (decay_after_parts em K complete C r C0 m s h w h0 e f d i)))))) (decay_exists em K complete us w w0)) ;
-Schema share_back (N r : Scalar) (N0 : 0 < N) : N * (r * inv N) = r := (calc N * (r * inv N) = N * inv N * r by algebra = 1 * r by finv_right K N (fpos_ne_zero K N N0) = r by algebra) ;
 Schema strong_decay_at (us : UniqueChoice (Sigma (t : Scalar) * Scalar) Scalar) (C r : Scalar) (C0 : 0 < C) (r0 : 0 < r) (m : Nat) (N0 : 0 < fnat K m) (s : powered K q 1 m <= inv C) (h : Scalar) (h0 : 0 < h) (e : fnat K m * h = r) : (Exists (w : Scalar) * (Exists (d : (Pi (t : Scalar) -> Scalar)) * MakesSmall em K complete C r w d)) :=
   (decay_from_parts em K complete us C r C0 m s h (inv h * half) (fst h0) (fst (fmul_pos K (inv h) half (finv_pos K h h0) (fhalf_pos K))) e
     (calc h * (inv h * half) = h * inv h * half by algebra = 1 * half by finv_right K h (fpos_ne_zero K h h0) = half by algebra)) ;
 Schema strong_decay (us : UniqueChoice (Sigma (t : Scalar) * Scalar) Scalar) (C r : Scalar) (C0 : 0 < C) (r0 : 0 < r) : (Exists (w : Scalar) * (Exists (d : (Pi (t : Scalar) -> Scalar)) * MakesSmall em K complete C r w d)) :=
   (exists_elim (m. s. (strong_decay_at em K complete us C r C0 r0 (succ m) (count_positive em K complete m)
       (fle_trans K (powered K q 1 (succ m)) (powered K q 1 m) (inv C) (powered_decreases K q (decay_ratio_factor em K complete) 1 (fst (fzero_lt_one K)) m (succ zero)) s)
-      (r * inv (fnat K (succ m))) (fmul_pos K r (inv (fnat K (succ m))) r0 (finv_pos K (fnat K (succ m)) (count_positive em K complete m))) (share_back em K complete (fnat K (succ m)) r (count_positive em K complete m))))
+      (r * inv (fnat K (succ m))) (fmul_pos K r (inv (fnat K (succ m))) r0 (finv_pos K (fnat K (succ m)) (count_positive em K complete m))) (fmul_share K (fnat K (succ m)) r (count_positive em K complete m))))
     (powered_small em K complete q (decay_ratio_factor em K complete) 1 (fst (fzero_lt_one K)) (inv C) (finv_pos K C C0))) ;
 End ;
 

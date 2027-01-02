@@ -15,6 +15,7 @@
 # Premises: excluded middle and the supremum law. E need not be complete.
 use "semigroup_integrals.obt" ;
 use "generator_resolvents.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : (NormedSpace K)) (T : TimeFamily K E) (l : FamilyLinear K E T)
   (s : IsSemigroup K E T) (c : StronglyContinuous K E T)
@@ -56,8 +57,6 @@ Schema moved_alike (z z' x y' : Vec E) (h e : Scalar) (n : IsNear K E (h * e) (z
     (near_difference n m) fle_refl) ;
 
 # ---- T(a - t) v(t) is constant ----
-Schema less_after_loss (q p : Scalar) (p0 : 0 <= p) : q - p <= q := (fsub_le_of_le_add
-  (transport (r. q <= r) (calc q + p = p + q by algebra) (fle_add_nonneg q p0))) ;
 Section (x : Vec E) (a : Scalar) (a0 : 0 <= a) (v v' : Path K E) (f : SolvesCauchy em K complete E T l s c M w M0 d i b x a v v') ;
 let Q := (M * inv (d a)) ;
 let Back := (fn (t : Scalar) => (T (a - t)) (v t)) ;
@@ -70,7 +69,7 @@ Schema returned_near (e e1 : Scalar) (n : IsNear K E (h * e1 + h * e1) (v q) ((T
   proof
     let Mv := ((T (a - q)) ((T h) (v p)))
     have moved : IsNear K E (Q * (h * e1 + h * e1)) (Back q) Mv by near_through K E (T (a - q)) (l (a - q)) Q (fst (time_bound_pos em complete l s c M0 i b a0))
-      (one_bound em complete l s c M0 i b (fsub_nonneg qa) (less_after_loss em complete l s c M0 i b (fle_trans p0 pq))) (h * e1 + h * e1) (v q) ((T h) (v p)) n
+      (one_bound em complete l s c M0 i b (fsub_nonneg qa) (fsub_le_self (fle_trans p0 pq))) (h * e1 + h * e1) (v q) ((T h) (v p)) n
     have same : Back q -_E Mv =_E Back q -_E Back p -_E h \Scaling_E 0_E by
       eq_trans (eq_map (z. Back q -_E z) (eq_sym (returned_split a0 f pq qa))) (eq_trans (calc Back q -_E Back p =_E Back q -_E Back p -_E 0_E by algebra)
         (eq_map (z. Back q -_E Back p -_E z) (eq_sym (scaled_zero E h))))
@@ -83,7 +82,7 @@ Schema solution_moves_near (r e1 d3 : Scalar) (hs : h <= d3) (k1 : IsNear K E (h
   (moved_alike em complete l s c M0 i b
     (short_time_loss em complete l s c M0 i b ((fst (snd f)) p p0 (fle_trans pq qa)) (fsub_nonneg pq)
       (fn (t : Scalar) (t0 : 0 <= t) (th : t <= h) => value_near_vector em complete l s c M0 i b (time_bound_pos em complete l s c M0 i b a0)
-        (one_bound em complete l s c M0 i b t0 (fle_trans th (fle_trans (less_after_loss em complete l s c M0 i b p0) qa))) k2
+        (one_bound em complete l s c M0 i b t0 (fle_trans th (fle_trans (fsub_le_self p0) qa))) k2
           (k3 t t0 (fle_trans th hs)))) k1) ;
 End ;
 Schema share_through_bound (h e P : Scalar) (P0 : 0 < P) : P * (h * (inv P * (half * e)) + h * (inv P * (half * e))) = h * e :=

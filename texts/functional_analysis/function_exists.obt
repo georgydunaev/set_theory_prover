@@ -14,6 +14,8 @@
 # [WHY] The values T x form nested sets whose diameters tend to 0, and completeness gives their common point. No sequence of sums is chosen,
 # so the axiom of choice is not needed: unique choice is enough.
 use "operator_functions.obt";
+use "../common/number_steps.obt" ;
+use "vector_steps.obt" ;
 
 Section (K : OrderedField) ;
 open scalar_signs K ;
@@ -62,7 +64,7 @@ Schema short_cross (a b : Vec) (M t s : Real) (t0 : pos E t) (h : sqnorm a <=_R 
     have i : sqabs (inner a b) <=_R v *_R v by fle_trans Reals (sqabs (inner a b)) (sqnorm b *_R sqnorm a) (v *_R v) (fle_eq Reals (sqabs (inner a b)) (sqabs (inner a b)) (sqnorm a *_R sqnorm b) (sqnorm b *_R sqnorm a) (refl (sqabs (inner a b))) (rmul_comm (ring Reals) (sqnorm a) (sqnorm b)) (cauchy_schwarz E a b))
       (fle_trans Reals (sqnorm b *_R sqnorm a) (s *_R M) (v *_R v) (fmul_le_both Reals (sqnorm b) s (sqnorm a) M (square_nonneg E b) k (square_nonneg E a) h) l)
     have c : Cross E a b <=_R v +_R v by fle_trans Reals (Cross E a b) (fabs Reals (Cross E a b)) (v +_R v) (fle_abs Reals (Cross E a b)) (cross_bound E a b v v0 i)
-    show sqnorm (a + b) <=_R M +_R t by transport Real (z. z <=_R M +_R t) (sqnorm a +_R sqnorm b +_R Cross E a b) (sqnorm (a + b)) (eq_sym Real (sqnorm (a + b)) (sqnorm a +_R sqnorm b +_R Cross E a b) (sum_with_cross Reals (sqnorm (a + b)) (sqnorm a) (sqnorm b)))
+    show sqnorm (a + b) <=_R M +_R t by transport Real (z. z <=_R M +_R t) (sqnorm a +_R sqnorm b +_R Cross E a b) (sqnorm (a + b)) (eq_sym Real (sqnorm (a + b)) (sqnorm a +_R sqnorm b +_R Cross E a b) (ring_sum_with_rest Reals (sqnorm (a + b)) (sqnorm a) (sqnorm b)))
       (cross_total Reals (sqnorm a) (sqnorm b) (Cross E a b) M t h (fle_trans Reals (sqnorm b) s (fhalf Reals *_R t) k s0) c)
   qed ;
 # If y is a limit of vectors v with |u - v|^2 <= M, then |u - y|^2 <= M.
@@ -136,7 +138,7 @@ Schema error_of_multiple (u t a b e : Real) (y : Vec) (h : fabs Reals (a -_R b) 
         (eq_map Vec Vec (z. vsub E z (complex b \Scaling v)) ((familyStep E P u t) (complex a \Scaling y)) (complex a \Scaling v) (symmetric_multiples E (familyStep E P u t) (step_symmetric E P p u t) (complex a) y)) (multiple_of_difference E a b v))
     show sqnorm (stepError E P u t b y (complex a \Scaling y)) <=_R e *_R e *_R sqnorm v by transport Vec (z. sqnorm z <=_R e *_R e *_R sqnorm v) (complex (a -_R b) \Scaling v) (stepError E P u t b y (complex a \Scaling y)) q
       (fle_eq Reals ((a -_R b) *_R (a -_R b) *_R sqnorm v) (sqnorm (complex (a -_R b) \Scaling v)) (e *_R e *_R sqnorm v) (e *_R e *_R sqnorm v) (eq_sym Real (sqnorm (complex (a -_R b) \Scaling v)) ((a -_R b) *_R (a -_R b) *_R sqnorm v) (square_real_multiple E (a -_R b) v)) (refl (e *_R e *_R sqnorm v))
-        (factor_le Reals ((a -_R b) *_R (a -_R b)) (e *_R e) (sqnorm v) (square_nonneg E v) (square_from_absolute Reals (a -_R b) e h)))
+        (factor_le Reals ((a -_R b) *_R (a -_R b)) (e *_R e) (sqnorm v) (square_nonneg E v) (fsquare_le_of_abs Reals (a -_R b) e h)))
   qed ;
 Schema real_multiple_of_nothing (a : Real) (v : Vec) (h : v = 0) : complex a \Scaling v = 0 :=
   (eq_trans Vec (complex a \Scaling v) (complex a \Scaling 0) 0 (eq_map Vec Vec (z. complex a \Scaling z) v 0 h) (group_hom_zero (vectors E) (vectors E) (r. complex a \Scaling r) (r. t. scale_sum_of_vectors E (complex a) r t))) ;
@@ -294,9 +296,9 @@ Schema form_difference (T : Op) (st : SymmetricOperator E T) (x y : Vec) : inner
     let a := (inner (T0 x) y)
     let b := (inner x (T0 y))
     let m := (inner (T x) y)
-    have j : inner x (vsub E (T y) (T0 y)) =_C m -_C b by eq_trans Complex (inner x (vsub E (T y) (T0 y))) (inner x (T y) -_C b) (m -_C b) (inner_sub_right E x (T y) (T0 y)) (eq_map Complex Complex (z. z -_C b) (inner x (T y)) m (eq_sym Complex m (inner x (T y)) ((st x) y)))
+    have j : inner x (vsub E (T y) (T0 y)) =_C m -_C b by eq_trans Complex (inner x (vsub E (T y) (T0 y))) (inner x (T y) -_C b) (m -_C b) (ip_sub_right E x (T y) (T0 y)) (eq_map Complex Complex (z. z -_C b) (inner x (T y)) m (eq_sym Complex m (inner x (T y)) ((st x) y)))
     show a -_C b =_C inner (vsub E (T0 x) (T x)) y +_C inner x (vsub E (T y) (T0 y)) by eq_trans Complex (a -_C b) (a -_C m +_C (m -_C b)) (inner (vsub E (T0 x) (T x)) y +_C inner x (vsub E (T y) (T0 y))) (calc a -_C b =_C a -_C m +_C (m -_C b) by algebra)
-      (eq_map2 Complex Complex Complex (v. w. v +_C w) (a -_C m) (inner (vsub E (T0 x) (T x)) y) (m -_C b) (inner x (vsub E (T y) (T0 y))) (eq_sym Complex (inner (vsub E (T0 x) (T x)) y) (a -_C m) (inner_sub_left E (T0 x) (T x) y)) (eq_sym Complex (inner x (vsub E (T y) (T0 y))) (m -_C b) j))
+      (eq_map2 Complex Complex Complex (v. w. v +_C w) (a -_C m) (inner (vsub E (T0 x) (T x)) y) (m -_C b) (inner x (vsub E (T y) (T0 y))) (eq_sym Complex (inner (vsub E (T0 x) (T x)) y) (a -_C m) (ip_sub_left E (T0 x) (T x) y)) (eq_sym Complex (inner x (vsub E (T y) (T0 y))) (m -_C b) j))
   qed ;
 Schema form_difference_small (e : Real) (e0 : pos E e) (x y : Vec) : sqabs (inner (T0 x) y -_C inner x (T0 y)) <=_R e *_R e *_R (sqnorm x *_R sqnorm y +_R sqnorm x *_R sqnorm y +_R (sqnorm x *_R sqnorm y +_R sqnorm x *_R sqnorm y)) :=
   proof

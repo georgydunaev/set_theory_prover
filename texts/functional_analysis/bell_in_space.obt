@@ -16,14 +16,12 @@
 # [WHY] The derivatives of G are G times the polynomials of Hermite. The recursion with c needs no polynomials.
 use "fourier_inversion.obt" ;
 use "scalar_decay.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
 let Line := (fieldNormed K) ;
 let RealMap := (Pi (t : Scalar) -> Scalar) ;
-Schema size_in_interval (a b p : Scalar) (ap : a <= p) (pb : p <= b) : |p| <= |a| + |b| :=
-  (fabs_le (calc p <= b by pb <= |b| by fle_abs <= |b| + |a| by fle_add_nonneg fabs_nonneg = |a| + |b| by algebra)
-    (calc -p <= -a by fle_neg ap <= |a| by fneg_le_abs <= |a| + |b| by fle_add_nonneg fabs_nonneg)) ;
 Schema size_below_one_square (t : Scalar) : |t| <= 1 + t * t :=
   (or_elim (l. (calc |t| <= 1 by l <= 1 + t * t by fle_add_nonneg fsquare_nonneg))
     (l. (calc |t| = |t| * 1 by algebra <= |t| * |t| by fmul_le fabs_nonneg l = t * t by fabs_square <= t * t + 1 by fle_add_nonneg
@@ -54,7 +52,7 @@ Schema decay_step_down (s t : Scalar) (s0 : 0 <= s) (l : s <= t) : |d t - d s| <
     (unit_times (decay_size i s0) (decay_first_error i (fsub_nonneg l)))) ;
 Schema decay_distance (s t : Scalar) (s0 : 0 <= s) (t0 : 0 <= t) : |d t - d s| <= |t - s| :=
   (or_elim (l. (calc |d t - d s| <= t - s by decay_step_down i s0 l <= |t - s| by fle_abs))
-    (l. (calc |d t - d s| = |d s - d t| by distance_flipped at |d t - d s| <= s - t by decay_step_down i t0 l <= |s - t| by fle_abs = |t - s| by distance_flipped at |s - t|)) (fle_total s t)) ;
+    (l. (calc |d t - d s| = |d s - d t| by fabs_sub_comm at |d t - d s| <= s - t by decay_step_down i t0 l <= |s - t| by fle_abs = |t - s| by fabs_sub_comm at |s - t|)) (fle_total s t)) ;
 Schema decay_error_later (s t : Scalar) (s0 : 0 <= s) (l : s <= t) : |d t - d s + (t - s) * d s| <= (t - s) * (t - s) :=
   (transport (z. |z| <= (t - s) * (t - s))
     (calc d s * (d (t - s) - 1 + (t - s)) = d s * d (t - s) - d s + (t - s) * d s by algebra = d t - d s + (t - s) * d s by sym decay_later i s0 l)
@@ -65,10 +63,10 @@ Schema error_from_other_end (x y h e : Scalar) (h0 : 0 <= h) (a : |x - y + h * y
     (calc |y - x + (-h) * x| = | -(x - y + h * y) + h * (y - x)| by algebra <= | -(x - y + h * y)| + |h * (y - x)| by fabs_triangle
     <= h * h + h * h by fle_add_both
       (opposite_within refl a)
-      (product_size_below (fle_of_eq (fabs_of_nonneg h0)) b) = (-h) * (-h) + (-h) * (-h) by algebra)) ;
+      (fabs_mul_le (fle_of_eq (fabs_of_nonneg h0)) b) = (-h) * (-h) + (-h) * (-h) by algebra)) ;
 Schema decay_error_earlier (s t : Scalar) (t0 : 0 <= t) (l : t <= s) : |d t - d s + (t - s) * d s| <= (t - s) * (t - s) + (t - s) * (t - s) :=
   (error_from_other_end i (fsub_nonneg l) (decay_error_later i t0 l)
-    (transport (z. z <= s - t) (distance_flipped (d s) (d t)) (decay_step_down i t0 l))
+    (transport (z. z <= s - t) (fabs_sub_comm (d s) (d t)) (decay_step_down i t0 l))
     (calc t - s = -(s - t) by algebra)) ;
 Schema decay_error (s t : Scalar) (s0 : 0 <= s) (t0 : 0 <= t) : |d t - d s + (t - s) * d s| <= (t - s) * (t - s) + (t - s) * (t - s) :=
   (or_elim
@@ -93,7 +91,7 @@ let Line := (fieldNormed K) ;
 let RealMap := (Pi (t : Scalar) -> Scalar) ;
 let Wt := (growingWeight K) ;
 Schema decay_times_time (s : Scalar) (s0 : 0 <= s) : (1 + s) * d s <= 1 :=
-  (calc (1 + s) * d s = d s + (s - 0) * d s by algebra <= d s + (-(d s) - (-(d 0))) by second_term_le
+  (calc (1 + s) * d s = d s + (s - 0) * d s by algebra <= d s + (-(d s) - (-(d 0))) by fle_add_left
     (growth_at_least em complete s0 (decay_slope_after i s)
       (fn (t : Scalar) (t0 : 0 <= t) (l : t <= s) => both
         (calc d s = d t * d (s - t) by decay_later i t0 l <= d t * 1 by fmul_le (fst (decay_above_zero i t0))
@@ -124,7 +122,7 @@ Schema first_bound_parts (x q s y : Scalar) (q0 : 0 <= q) (s0 : 0 <= s) (y0 : 0 
     <= (1 + 1 + q) * 1 by fmul_le (fadd_nonneg
       (fadd_nonneg (fst (fzero_lt_one K)) (fst (fzero_lt_one K))) q0) k = 1 + 1 + q by algebra) ;
 Schema size_from_time (c t : Scalar) (c0 : 0 < c) : 1 + |t| <= 1 + (1 + inv c * (c * (t * t))) :=
-  (second_term_le (transport (z. |t| <= 1 + z)
+  (fle_add_left (transport (z. |t| <= 1 + z)
     (square_from_time em complete i t c0) size_below_one_square)) ;
 Schema bell_first_bound (c t : Scalar) (c0 : 0 < c) : (1 + |t|) * (bellOf em K complete d i c) t <= 1 + 1 + inv c :=
   (first_bound_parts em complete i (fst (finv_pos c0)) (bell_time_nonneg em complete i (fst c0))
@@ -199,7 +197,7 @@ Schema bell_error_bound_at (p q R : Scalar) (h : |p| <= R) (k : |q| <= R) : |G q
 Schema bell_velocity_distance (p r R : Scalar) (R0 : 0 <= R) (h : |p| <= R) (k : |r| <= R) : | -(p * G p) - (-(r * G r))| <= (R * R + R * R + 1) * |p - r| :=
   (calc | -(p * G p) - (-(r * G r))| = |(-p) * (G p - G r) + (-(G r)) * (p - r)| by algebra <= |(-p) * (G p - G r)| + |(-(G r)) * (p - r)| by fabs_triangle
     <= R * (|p - r| * R) + |p - r| by fle_add_both
-      (product_size_below (opposite_within refl h)
+      (fabs_mul_le (opposite_within refl h)
         (fle_trans
         (decay_distance i (bell_time_nonneg em complete i r (fst (fhalf_pos K)))
         (bell_time_nonneg em complete i p (fst (fhalf_pos K)))) (bell_time_distance em complete i k h)))
@@ -213,9 +211,9 @@ Schema bell_curve_slope (a b : Scalar) : IsCurvePrimitive K Line (fn (t : Scalar
     (fadd_nonneg (fsquare_nonneg (|a| + |b|)) (fsquare_nonneg (|a| + |b|)))
     (fst (fzero_lt_one K)))
     (fn (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) => bell_error_bound_at
-      (size_in_interval ap (fle_trans pq qb)) (size_in_interval (fle_trans ap pq) qb))
+      (fabs_le_ends ap (fle_trans pq qb)) (fabs_le_ends (fle_trans ap pq) qb))
     (fn (p r : Scalar) (ap : a <= p) (pb : p <= b) (ar : a <= r) (rb : r <= b) => bell_velocity_distance
-      (fadd_nonneg fabs_nonneg fabs_nonneg) (size_in_interval ap pb) (size_in_interval ar rb))) ;
+      (fadd_nonneg fabs_nonneg fabs_nonneg) (fabs_le_ends ap pb) (fabs_le_ends ar rb))) ;
 End ;
 
 # ---- the derivatives of all orders ----

@@ -10,6 +10,7 @@
 # - wave_group_canonical_pair: then the generators of U and M are a canonical pair on a dense domain (Corollary 2.96 of the notes).
 use "wave_example.obt" ;
 use "weyl_corollary.obt" ;
+use "vector_steps.obt" ;
 
 Section (E : InnerProductSpace) (Cq Sq : (Pi (t : el (Rx E)) -> Operator E)) ;
 open inner_signs E ;
@@ -65,10 +66,10 @@ Schema wave_group_cosine_slope (p : Vec) (c B : Real) (B0 : 0_R <=_R c *_R c *_R
   (k : (Forall (h : Real) (h0 : 0_R <=_R h) -> dsq E ((Cq h) p) p <=_R Bound c B h)) : HasSlope0 Reals N (fn (h : Real) (v : Vec) => (Cq h) p) p 0 :=
   (slope_from_square E n nq (fn (h : Real) => (Cq h) p) p 0 c B B0
     (fn (h : Real) (h0 : 0_R <=_R h) => transport (v. dsq E ((Cq h) p) v <=_R Bound c B h)
-      (eq_sym (calc p - complex h \Scaling 0 = p - 0 by multiple_of_none = p by algebra)) (k h h0))) ;
+      (eq_sym (calc p - complex h \Scaling 0 = p - 0 by scale_zero_vector = p by algebra)) (k h h0))) ;
 Schema wave_group_sine_target (h : Real) (q : Vec) : i \Scaling (complex h \Scaling q) = 0 - complex h \Scaling (- (i \Scaling q)) :=
   (eq_trans
-    numbers_swap
+    multiples_swapped
     (step_from_opposite Reals N (complex h \Scaling (i \Scaling q)) (complex h \Scaling (- (i \Scaling q)))
       (group_hom_neg (v. z. scale_sum_of_vectors (complex h) v z) (i \Scaling q)))) ;
 Schema wave_group_sine_slope (p q : Vec) (c B : Real) (B0 : 0_R <=_R c *_R c *_R B)

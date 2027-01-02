@@ -9,6 +9,7 @@
 #
 # [WHY] b tends to f and q to 0 at each point, and both stay within [-1, 1], so the calculus gives the limit.
 use "stone_formula.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -44,7 +45,6 @@ Schema slope_tends (em : ExcludedMiddle) (a r : Scalar) : TendsTo K (fn (n : Nat
       (values_stay g (fn (t : Scalar) => bellSlope K t) (calc a - r = a - a by k = 0 by algebra)))
     (k. values_vanish K s g (fn (t : Scalar) => bellSlope K t) (fn (y : Scalar) => slope_times_itself) (a - r) (distance_not_zero g k)) (em (r = a))) ;
 End ;
-Schema none_left (x : Scalar) : x + (-1) * x = 0 := (calc x + (-1) * x = 0 by algebra) ;
 Schema factor_removed (e s x : Scalar) (n : e * s = 1) : e * (s * x) = x := (calc e * (s * x) = e * s * x by algebra = 1 * x by n = x by algebra) ;
 End ;
 
@@ -129,7 +129,7 @@ Schema nothing_value (x : Vec) : (Phi none) x = 0 :=
   (eq_trans
     (eq_sym (calculus_same em sup sa c
       (bounded_borel_sum (point_function_borel sa c u nq e0 z If) (borel_multiple em sup sa c (gneg R 1_R) (point_function_borel sa c u nq e0 z If)))
-      (fn (r : Real) => none_left Reals (f r))))
+      (fn (r : Real) => ring_self_minus_self Reals (f r))))
     (eq_trans
       (difference_value (fst (fst c)) (snd (snd c)) (fst (point_function_borel sa c u nq e0 z If)) (point_function_borel sa c u nq e0 z If)
         (point_function_borel sa c u nq e0 z If) x) (calc (Phi f) x - (Phi f) x = 0 by algebra))) ;

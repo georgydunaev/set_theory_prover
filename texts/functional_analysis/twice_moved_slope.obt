@@ -10,11 +10,12 @@
 use "closed_generator.obt" ;
 use "hille_yosida_converse.obt" ;
 use "spectral_radius_theorem.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (E : NormedSpace K) ;
 open normed_signs K ;
 Schema near_from_scaled (h e : Scalar) (h0 : 0 < h) (a b : Vec E) (n : IsNear K E (h * e) (h \Scaling_E a) (h \Scaling_E b)) : IsNear K E e a b :=
-  (multiple_cancels E h0 (fle_trans (fle_of_eq (eq_sym (eq_trans (eq_map (z. |z|_E) (eq_sym (scaled_sub h a b))) (norm_scaled_pos h0)))) n)) ;
+  (fmul_le_cancel h0 (fle_trans (fle_of_eq (eq_sym (eq_trans (eq_map (z. |z|_E) (eq_sym (scaled_sub h a b))) (norm_scaled_pos h0)))) n)) ;
 Schema one_at_most_two : 1 < 1 + 1 := (transport (z. z < 1 + 1) (calc 0 + 1 = 1 by algebra) (flt_add 1 (fzero_lt_one K))) ;
 Schema multiple_of_inverse (h : Scalar) (h0 : 0 < h) (a : Vec E) : h \Scaling_E (inv h \Scaling_E a) =_E a :=
   (eq_trans (eq_sym mul_scaled) (eq_trans (eq_map (z. z \Scaling_E a) (finv_right (fpos_ne_zero h0))) (one_scaled a))) ;

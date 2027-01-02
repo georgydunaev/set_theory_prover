@@ -14,6 +14,7 @@
 # and no integral of an unbounded function has to be named.
 use "unbounded_borel.obt";
 use "half_line_projections.obt";
+use "vector_steps.obt" ;
 
 # ---- where g is bounded ----
 Section (em : ExcludedMiddle) (K : OrderedField) ;
@@ -118,7 +119,7 @@ Schema graph_dense_by_cuts : DenseDomain E G :=
     (exists_intro (z. G (D (nadd N zero) x) z) (y (nadd N zero) x) (cut_in_domain em E sup cc un ur g hg F hF Phi o l (nadd N zero) x)) (h zero))) (cuts_reach_vector em E sup cc un ur g hg F hF Phi o l x e e0)) ;
 # y n x = D n z for z = g(A) x
 Schema part_of_value (x z : Vec) (a : G x z) (n : Nat) : y n x = D n z :=
-  (equal_from_products E (y n x) (D n z) (fn (u : Vec) => (calc inner (y n x) u
+  (equal_by_all_products E (y n x) (D n z) (fn (u : Vec) => (calc inner (y n x) u
     =_C inner x (y n u) by (((snd (snd (snd o))) (part n) (fnat Reals n +_R 1_R) (hp n)) x) u
     =_C inner z (D n u) by ((fst (borel_graph_selfadjoint E Phi o l g hg)) x z a) (D n u) (y n u) (cut_in_domain em E sup cc un ur g hg F hF Phi o l n u)
     =_C inner (D n z) u by sym ((cut_operator_symmetric em E sup cc un ur g hg F hF Phi o l n) z) u))) ;

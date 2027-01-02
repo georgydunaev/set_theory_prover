@@ -8,6 +8,7 @@
 # - gentle_product, gentle_sum, gentle_constant, gentle_continuous; slope_from_gentle: a quadratic error and a gentle slope give a primitive;
 # - tangent_part_exists: the tangent sin/cos is a tangent part on [0, pi/4].
 use "plancherel.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -23,7 +24,6 @@ abbrevFm IsGentleBy (f : RealMap) (a b L : Scalar) := (Both (0 <= L) (Both (Fora
 # Example: f t = t^2 on [0, 1].
 # Counterexample: on [-1, 1] the function with f t = 1 for t > 0 and f t = 0 for the other t.
 abbrevFm IsGentle (f : RealMap) (a b : Scalar) := (Exists (L : Scalar) * IsGentleBy K f a b L) ;
-Schema second_in_total (a b : Scalar) (h : 0 <= a) : b <= a + b := (calc b <= b + a by fle_add_nonneg K b a h = a + b by algebra) ;
 Schema gentle_from (f : RealMap) (a b B L : Scalar) (B0 : 0 <= B) (L0 : 0 <= L) (h : (Forall (t : Scalar) (w : IsBetweenEnds K a b t) -> |f t| <= B))
   (k : (Forall (p q : Scalar) (w : IsBetweenEnds K a b p) (w' : IsBetweenEnds K a b q) -> |f p - f q| <= L * |p - q|)) : IsGentle K f a b :=
   (exists_intro (L. IsGentleBy K f a b L) (B + L) (both (0 <= B + L) (Both (Forall (t : Scalar) (w : IsBetweenEnds K a b t) -> |f t| <= B + L)
@@ -32,7 +32,7 @@ Schema gentle_from (f : RealMap) (a b B L : Scalar) (B0 : 0 <= B) (L0 : 0 <= L) 
       (Forall (p q : Scalar) (w : IsBetweenEnds K a b p) (w' : IsBetweenEnds K a b q) -> |f p - f q| <= (B + L) * |p - q|)
       (fn (t : Scalar) (w : IsBetweenEnds K a b t) => fle_trans K (|f t|) B (B + L) (h t w) (fle_add_nonneg K B L L0))
       (fn (p q : Scalar) (w : IsBetweenEnds K a b p) (w' : IsBetweenEnds K a b q) => fle_trans K (|f p - f q|) (L * |p - q|) ((B + L) * |p - q|) (k p q w w')
-        (fmul_le_right K L (B + L) (|p - q|) (fabs_nonneg K (p - q)) (second_in_total K B L B0)))))) ;
+        (fmul_le_right K L (B + L) (|p - q|) (fabs_nonneg K (p - q)) (fle_add_before K B L B0)))))) ;
 Schema gentle_constant (c a b : Scalar) : IsGentle K (fn (t : Scalar) => c) a b :=
   (gentle_from K (fn (t : Scalar) => c) a b (|c|) 0 (fabs_nonneg K c) (fle_refl K 0) (fn (t : Scalar) (w : IsBetweenEnds K a b t) => fle_refl K (|c|))
     (fn (p q : Scalar) (w : IsBetweenEnds K a b p) (w' : IsBetweenEnds K a b q) =>
@@ -40,18 +40,17 @@ Schema gentle_constant (c a b : Scalar) : IsGentle K (fn (t : Scalar) => c) a b 
 Schema gentle_product (f g : RealMap) (a b : Scalar) (h : IsGentle K f a b) (k : IsGentle K g a b) : IsGentle K (fn (t : Scalar) => f t * g t) a b :=
   (exists_elim (L. i. exists_elim (N. j. gentle_from K (fn (t : Scalar) => f t * g t) a b (L * N) (L * N + L * N) (fmul_nonneg K L N (fst i) (fst j))
     (fadd_nonneg K (L * N) (L * N) (fmul_nonneg K L N (fst i) (fst j)) (fmul_nonneg K L N (fst i) (fst j)))
-    (fn (t : Scalar) (w : IsBetweenEnds K a b t) => product_size_below K (f t) (g t) L N ((fst (snd i)) t w) ((fst (snd j)) t w))
+    (fn (t : Scalar) (w : IsBetweenEnds K a b t) => fabs_mul_le K (f t) (g t) L N ((fst (snd i)) t w) ((fst (snd j)) t w))
     (fn (p q : Scalar) (w : IsBetweenEnds K a b p) (w' : IsBetweenEnds K a b q) => (calc |f p * g p - f q * g q| <= L * (N * |p - q|) + L * |p - q| * N by
       factors_move K (f p) (g p) (f q) (g q) L N (L * |p - q|) (N * |p - q|) ((fst (snd i)) p w) ((fst (snd j)) q w') ((snd (snd i)) p q w w')
         ((snd (snd j)) p q w w') = (L * N + L * N) * |p - q| by algebra))) k) h) ;
-Schema sum_regrouped (a b c d : Scalar) : a + b - (c + d) = a - c + (b - d) := (calc a + b - (c + d) = a - c + (b - d) by algebra) ;
 Schema gentle_sum (f g : RealMap) (a b : Scalar) (h : IsGentle K f a b) (k : IsGentle K g a b) : IsGentle K (fn (t : Scalar) => f t + g t) a b :=
   (exists_elim (L. i. exists_elim (N. j. gentle_from K (fn (t : Scalar) => f t + g t) a b (L + N) (L + N) (fadd_nonneg K L N (fst i) (fst j))
     (fadd_nonneg K L N (fst i) (fst j))
     (fn (t : Scalar) (w : IsBetweenEnds K a b t) => fle_trans K (|f t + g t|) (|f t| + |g t|) (L + N) (fabs_triangle K (f t) (g t))
       (fle_add_both K (|f t|) L (|g t|) N ((fst (snd i)) t w) ((fst (snd j)) t w)))
     (fn (p q : Scalar) (w : IsBetweenEnds K a b p) (w' : IsBetweenEnds K a b q) =>
-      (calc |f p + g p - (f q + g q)| = |f p - f q + (g p - g q)| by sum_regrouped K (f p) (g p) (f q) (g q) <= |f p - f q| + |g p - g q| by fabs_triangle K
+      (calc |f p + g p - (f q + g q)| = |f p - f q + (g p - g q)| by ring_sub_sum K (f p) (g p) (f q) (g q) <= |f p - f q| + |g p - g q| by fabs_triangle K
       (f p - f q) (g p - g q)
       <= L * |p - q| + N * |p - q| by fle_add_both K (|f p - f q|) (L * |p - q|) (|g p - g q|) (N * |p - q|) ((snd (snd i)) p q w w')
         ((snd (snd j)) p q w w') = (L + N) * |p - q| by algebra))) k) h) ;
@@ -70,7 +69,7 @@ Schema slope_from_gentle (F u : RealMap) (D a b : Scalar) (D0 : 0 <= D)
       (fmul_le_right K D (D + L) ((q - p) * (q - p)) (fsquare_nonneg K (q - p)) (fle_add_nonneg K D L (fst i))))
     (fn (p r : Scalar) (ap : a <= p) (pb : p <= b) (ar : a <= r) (rb : r <= b) => fle_trans K (|u p - u r|) (L * |p - r|) ((D + L) * |p - r|)
       ((snd (snd i)) p r (both (a <= p) (p <= b) ap pb) (both (a <= r) (r <= b) ar rb))
-      (fmul_le_right K L (D + L) (|p - r|) (fabs_nonneg K (p - r)) (second_in_total K D L D0)))) g) ;
+      (fmul_le_right K L (D + L) (|p - r|) (fabs_nonneg K (p - r)) (fle_add_before K D L D0)))) g) ;
 # Example: the tangent, a = pi/4 and M = 3.
 # Counterexample: m t = t, a = 1, for each M: the derivative is 1.
 abbrevFm IsTangentPart (m : RealMap) (a M : Scalar) := (Both (Both (0 <= M) (Both (m 0 = 0) (m a = 1)))
@@ -101,17 +100,17 @@ Schema tangent_part_from (z : m 0 = 0) (o : m a = 1) (h1 : (Forall (t : Scalar) 
             ((R + L + E) * ((q - p) * (q - p))) (h3 p q w w')
             (fmul_le_right K E (R + L + E) ((q - p) * (q - p)) (fsquare_nonneg K (q - p)) r3))))))
     (fle_trans K R (R + L) (R + L + E) (fle_add_nonneg K R L L0) (fle_add_nonneg K (R + L) E E0))
-      (fle_trans K L (R + L) (R + L + E) (second_in_total K R L R0) (fle_add_nonneg K (R + L) E E0))
-      (second_in_total K (R + L) E (fadd_nonneg K R L R0 L0))) ;
+      (fle_trans K L (R + L) (R + L + E) (fle_add_before K R L R0) (fle_add_nonneg K (R + L) E E0))
+      (fle_add_before K (R + L) E (fadd_nonneg K R L R0 L0))) ;
 End ;
 # ---- the algebra of sin/cos ----
 Schema error_parts_bound (X I z W i D c : Scalar) (h1 : |X| <= D * (z * z)) (h2 : |I| <= c * c) (h3 : |W| <= |z|) (h4 : |i| <= c) : |X * I + z *
   (W * I * i)| <= (D * (c * c) + c * c * c) * (z * z) :=
   (calc |X * I + z * (W * I * i)| <= |X * I| + |z * (W * I * i)| by fabs_triangle K (X * I) (z * (W * I * i)) <= D * (z * z) * (c * c) + |z| *
     (|z| * (c * c) * c) by
-      fle_add_both K (|X * I|) (D * (z * z) * (c * c)) (|z * (W * I * i)|) (|z| * (|z| * (c * c) * c)) (product_size_below K X I (D * (z * z)) (c * c) h1 h2)
-        (product_size_below K z (W * I * i) (|z|) (|z| * (c * c) * c) (fle_refl K (|z|))
-          (product_size_below K (W * I) i (|z| * (c * c)) c (product_size_below K W I (|z|) (c * c) h3 h2) h4))
+      fle_add_both K (|X * I|) (D * (z * z) * (c * c)) (|z * (W * I * i)|) (|z| * (|z| * (c * c) * c)) (fabs_mul_le K X I (D * (z * z)) (c * c) h1 h2)
+        (fabs_mul_le K z (W * I * i) (|z|) (|z| * (c * c) * c) (fle_refl K (|z|))
+          (fabs_mul_le K (W * I) i (|z| * (c * c)) c (fabs_mul_le K W I (|z|) (c * c) h3 h2) h4))
     = D * (z * z) * (c * c) + (|z| * |z|) * (c * c * c) by algebra = D * (z * z) * (c * c) + (z * z) * (c * c * c) by fabs_square K z =
       (D * (c * c) + c * c * c) * (z * z) by algebra) ;
 Section (Sp Cp Sq Cq ip iq s : rel (ring K)) (e : Id (rel (ring K)) (rsub (ring K) (rmul (ring K) Sq Cp) (rmul (ring K) Cq Sp)) s)
@@ -173,18 +172,18 @@ Schema sine_difference_law (p q : Scalar) : Si q * Co p - Co q * Si p = Si (q - 
   (calc Si q * Co p - Co q * Si p = Si q * Co p + Co q * (-(Si p)) by algebra = Si q * Co p + Co q * Si (-p) by sym sine_odd K Co Si cs p = Si q * Co
     (-p) + Co q * Si (-p) by sym cosine_even K Co Si cs p at Co p = Si (q + (-p)) by sym sine_sum K Co Si cs q (-p) = Si (q - p) by algebra) ;
 Schema tangent_below (t : Scalar) (w : IsBetweenEnds K 0 a t) : |tangentOf em K complete Co Si cs h qt t| <= 1 * c :=
-  (product_size_below K (Si t) (inv (Co t)) 1 c (sine_at_most_one K Co Si cs t) (cosine_inverse_below em K complete Co Si cs h qt t w)) ;
+  (fabs_mul_le K (Si t) (inv (Co t)) 1 c (sine_at_most_one K Co Si cs t) (cosine_inverse_below em K complete Co Si cs h qt t w)) ;
 Schema sine_below_angle (z : Scalar) : |Si z| <= |z| :=
   (calc |Si z| = |Si z - 0| by algebra = |Si z - Si 0| by sym sine_of_zero K Co Si cs at 0 <= |z - 0| by
     (snd (sine_is_tame em K complete Co Si cs)) z 0 = |z| by algebra) ;
 Schema both_inverses (p q : Scalar) (w : IsBetweenEnds K 0 a p) (w' : IsBetweenEnds K 0 a q) : |inv (Co q) * inv (Co p)| <= c * c :=
-  (product_size_below K (inv (Co q)) (inv (Co p)) c c (cosine_inverse_below em K complete Co Si cs h qt q w') (cosine_inverse_below em K complete Co Si cs h qt p w)) ;
+  (fabs_mul_le K (inv (Co q)) (inv (Co p)) c c (cosine_inverse_below em K complete Co Si cs h qt q w') (cosine_inverse_below em K complete Co Si cs h qt p w)) ;
 Schema tangent_moves (p q : Scalar) (w : IsBetweenEnds K 0 a p) (w' : IsBetweenEnds K 0 a q) : |(tangentOf em K complete Co Si cs h qt q) -
   (tangentOf em K complete Co Si cs h qt p)| <= c * c * |q - p| :=
   (calc |Si q * inv (Co q) - Si p * inv (Co p)| = |Si (q - p) * (inv (Co q) * inv (Co p))| by quotient_change K (Si p) (Co p) (Si q) (Co q) (inv (Co p))
     (inv (Co q)) (Si (q - p)) (sine_difference_law em K complete Co Si cs h qt p q) (inverse_unit em K complete Co Si cs h qt p w)
     (inverse_unit em K complete Co Si cs h qt q w')
-    <= |q - p| * (c * c) by product_size_below K (Si (q - p)) (inv (Co q) * inv (Co p)) (|q - p|) (c * c)
+    <= |q - p| * (c * c) by fabs_mul_le K (Si (q - p)) (inv (Co q) * inv (Co p)) (|q - p|) (c * c)
       (sine_below_angle em K complete Co Si cs h qt (q - p)) (both_inverses em K complete Co Si cs h qt p q w w') = c * c * |q - p| by algebra) ;
 Section (D : rel (ring K)) (D0 : fle K (rzero (ring K)) D) (sd : (Forall (z : rel (ring K)) -> fle K (fabs K (rsub (ring K) (Si z) z))
   (rmul (ring K) D (rmul (ring K) z z)))) ;
@@ -200,7 +199,7 @@ Schema tangent_error (p q : Scalar) (w : IsBetweenEnds K 0 a p) (w' : IsBetweenE
         (inverse_unit em K complete Co Si cs h qt p w) (inverse_unit em K complete Co Si cs h qt q w') (q - p) (unit_circle K Co Si cs p)))
     (error_parts_bound K (Si (q - p) - (q - p)) (inv (Co q) * inv (Co p)) (q - p) (Co p - Co q) (inv (Co p)) D c (sd (q - p))
       (both_inverses em K complete Co Si cs h qt p q w w')
-      (calc |Co p - Co q| <= |p - q| by (snd (cosine_is_tame em K complete Co Si cs)) p q = |q - p| by distance_flipped K p q at |p - q|)
+      (calc |Co p - Co q| <= |p - q| by (snd (cosine_is_tame em K complete Co Si cs)) p q = |q - p| by fabs_sub_comm K p q at |p - q|)
         (cosine_inverse_below em K complete Co Si cs h qt p w))) ;
 Schema square_size : 0 <= c * c := (fmul_nonneg K c c (cosine_inverse_nonneg em K complete Co Si cs h qt) (cosine_inverse_nonneg em K complete Co Si cs h qt)) ;
 Schema tangent_is_part : IsTangentPart K (fn (t : Scalar) => tangentOf em K complete Co Si cs h qt t) a (1 * c + c * c + (D * (c * c) + c * c * c)) :=

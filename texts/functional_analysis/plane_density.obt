@@ -9,6 +9,7 @@
 # - swapped_plane_map: f(y, x) in place of f(x, y) gives such a space of functions again, so the products with |b| > 1 are enough too (dense_beside_other_axis).
 use "plane_space.obt" ;
 use "axis_cut.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (E : InnerProductSpace) (Phi : (Pi (f : (Pi (x y : el (Rx E)) -> el (Rx E))) -> el (vectors E))) (Ar : el (Rx E)) ;
 open inner_signs E ;
@@ -22,7 +23,7 @@ Schema square_area_nonneg (N r : Real) (r0 : 0_R <=_R r) : 0_R <=_R (N +_R N) *_
 Schema large_number (b : Real) : (Exists (n : Nat) * b <=_R fnat Reals n) :=
   (exists_elim (n. k. exists_intro (n. b <=_R fnat Reals n) (nadd n zero)
     (fle_trans Reals b (fnat Reals (nadd n zero) *_R 1_R) (fnat Reals (nadd n zero)) (k zero)
-    (fle_of_eq Reals (fnat Reals (nadd n zero) *_R 1_R) (fnat Reals (nadd n zero)) (times_one_value Reals (fnat Reals (nadd n zero))))))
+    (fle_of_eq Reals (fnat Reals (nadd n zero) *_R 1_R) (fnat Reals (nadd n zero)) (ring_one_right Reals (fnat Reals (nadd n zero))))))
     (naturals_reach Reals em complete 1_R b (fzero_lt_one Reals))) ;
 Schema zero_kept (N r x : Real) (l : N <=_R r) (a b : Real) (za : (Forall (k : r <=_R fabs Reals x) -> a =_R 0_R))
   (zb : (Forall (k : N <=_R fabs Reals x) -> b =_R 0_R)) (k : r <=_R fabs Reals x) : a =_R b :=
@@ -101,7 +102,7 @@ let Second := (fn (b c : Real) => flt Reals 1_R (fabs Reals c)) ;
 let S := (inPlaneSpan E Phi Ar m F h Second) ;
 let cutBy f d d0 := (fn (x y : Real) => f x y *_R (Cut d d0) y) ;
 Schema cut_node (a b : Real) (P : prop) (z : Or (b =_R 0_R) P) : Or (a *_R b =_R 0_R) P :=
-  (or_elim (b =_R 0_R) P (Or (a *_R b =_R 0_R) P) (z. or_left (a *_R b =_R 0_R) P (multiple_of_zero_value Reals a b z)) (z. or_right (a *_R b =_R 0_R) P z) z) ;
+  (or_elim (b =_R 0_R) P (Or (a *_R b =_R 0_R) P) (z. or_left (a *_R b =_R 0_R) P (ring_zero_factor_right Reals a b z)) (z. or_right (a *_R b =_R 0_R) P z) z) ;
 Schema cut_is_ok (f : PlaneMap) (d : Real) (d0 : pos E d) (s : Real) (s0 : pos E s) (l : finv Reals d <=_R s) (b c : Real) : Or
   ((cutBy f d d0) (finv Reals s *_R b) (finv Reals s *_R c) =_R 0_R) (Second b c) :=
   (cut_node E Phi Ar m F h em complete (f (finv Reals s *_R b) (finv Reals s *_R c)) ((Cut d d0) (finv Reals s *_R c)) (flt Reals 1_R (fabs Reals c))

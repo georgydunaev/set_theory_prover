@@ -17,6 +17,7 @@ use "full_integral.obt" ;
 use "isometric_flow.obt" ;
 use "line_factors.obt" ;
 use "line_primitive.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (E : NormedSpace K) ;
 open normed_signs K ;
@@ -179,9 +180,6 @@ Schema far_after_move (N M t h : Scalar) (M0 : 0 <= M) (l : N + M + 1 <= |t|) (k
     = |t - h + h| by algebra <= |t - h| + |h| by fabs_triangle K (t - h) h <= |t - h| + 1 by fle_add_both K (|t - h|) (|t - h|) (|h|) 1
       (fle_refl K (|t - h|)) k)
     (calc |t - h| + 1 - (N + 1) = |t - h| - N by algebra)) ;
-Schema far_first (N M p : Scalar) (M0 : 0 <= M) (l : N + M + 1 <= p) : N <= p :=
-  (fle_trans K N (N + M + 1) p (calc N = N + 0 + 0 by algebra <= N + M + 1 by fle_add_both K (N + 0) (N + M) 0 1 (fle_add_both K N N 0 M (fle_refl K N) M0)
-    (fst (fzero_lt_one K))) l) ;
 Schema moved_value_form (p v w : Vec E) (h : Scalar) : p +_E (-1) \Scaling_E v +_E h \Scaling_E w =_E p -_E (v -_E h \Scaling_E w) :=
   (calc p +_E (-1) \Scaling_E v +_E h \Scaling_E w =_E p +_E (-_E v) +_E h \Scaling_E w by scaled_minus_one K E v =_E p -_E (v -_E h \Scaling_E w) by algebra) ;
 Section (a a' : (Pi (t : rel (ring K)) -> rel (ring K))) (N M D : rel (ring K)) (g : IsLineGood K N a) (g' : IsLineGood K M a') (q : HasQuadraticSlope K a a' D)
@@ -201,8 +199,8 @@ Schema average_step_near (h : Scalar) (h0 : 0 <= h) (l : h <= 1) : IsNear K E ((
         (fn (t : Scalar) (f : L <= |t|) => zero_moved_weight em K complete E U u (a (t - h)) (a t) (a' t) h
           ((snd (snd (snd g))) (t - h) (far_after_move em K complete E U u N M t h (fst g') f
             (transport Scalar (z. z <= 1) h (|h|) (eq_sym Scalar (|h|) h (fabs_of_nonneg K h h0)) l)))
-          ((snd (snd (snd g))) t (far_first em K complete E U u N M (|t|) (fst g') f))
-          ((snd (snd (snd g'))) t (far_first em K complete E U u M N (|t|) (fst g)
+          ((snd (snd (snd g))) t (ffirst_below_total K N M (|t|) (fst g') f))
+          ((snd (snd (snd g'))) t (ffirst_below_total K M N (|t|) (fst g)
             (transport Scalar (z. z + 1 <= |t|) (N + M) (M + N) (calc N + M = M + N by algebra) f))))
         (fn (t : Scalar) => moved_weight_order em K complete E U u (a t) (a' t) D h t (a (t - h)) (q t (t - h)))
         (weights_sum em K complete E U u (fn (t : Scalar) => a (t - h) + (-1) * a t) (fn (t : Scalar) => h * a' t) x ((U h) v +_E (-1) \Scaling_E v)

@@ -12,6 +12,7 @@
 use "multiplier_rules.obt" ;
 use "nelson_l2.obt" ;
 use "wave_example.obt" ;
+use "vector_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -68,7 +69,7 @@ open inner_signs E ;
 Schema unit_combination (x y : Vec) : complex 1_R \Scaling x + complex 1_R \Scaling y = x + y :=
   (calc complex 1_R \Scaling x + complex 1_R \Scaling y = x + complex 1_R \Scaling y by scale_one E x = x + y by scale_one E y) ;
 Schema unit_difference (x y : Vec) : complex 1_R \Scaling x + complex (-_R 1_R) \Scaling y = x - y :=
-  (calc complex 1_R \Scaling x + complex (-_R 1_R) \Scaling y = x + complex (-_R 1_R) \Scaling y by scale_one E x = x + (- y) by opposite_multiple_value E y) ;
+  (calc complex 1_R \Scaling x + complex (-_R 1_R) \Scaling y = x + complex (-_R 1_R) \Scaling y by scale_one E x = x + (- y) by scale_minus_one E y) ;
 Schema self_difference_none (x : Vec) : x - x = 0 := (calc x - x = 0 by algebra) ;
 End ;
 

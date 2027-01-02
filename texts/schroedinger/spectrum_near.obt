@@ -16,6 +16,7 @@ use "kernel_limit.obt";
 use "qualitative_continuity.obt";
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -94,7 +95,7 @@ Schema rate_from_bound (E : NormedSpace K) (m e a : Scalar) (m0 : 0 <= m) (a0 : 
         (eq_trans Scalar (inv m * (m * e)) ((inv m * m) * e) e (calc inv m * (m * e) = (inv m * m) * e by algebra) (eq_trans Scalar ((inv m * m) * e) (1 * e) e (eq_map Scalar Scalar (z. z * e) (inv m * m) 1 (finv_left K m (fpos_ne_zero K m m1))) (rone_left (ring K) e)))
         (fmul_le K 1 (m * e) (inv m) (fst (finv_pos K m m1)) o))))
       (both (0 <= m) (Not (0 = m)) m0 (fn (z : 0 = m) => (snd (fzero_lt_one K)) (fle_antisym K 0 1 (fst (fzero_lt_one K)) (transport Scalar (y. 1 <= y) (m * e) 0 (eq_trans Scalar (m * e) (0 * e) 0 (eq_map Scalar Scalar (y. y * e) m 0 (eq_sym Scalar 0 m z)) (ring_zero_mul (ring K) e)) o))))))
-    (multiple_cancels K E a 1 (m * e) a0 (fle_eq K a (a * 1) (m * (e * a)) (a * (m * e)) (eq_sym Scalar (a * 1) a (ring_one_right (ring K) a)) (calc m * (e * a) = a * (m * e) by algebra) l))) ;
+    (fmul_le_cancel K a 1 (m * e) a0 (fle_eq K a (a * 1) (m * (e * a)) (a * (m * e)) (eq_sym Scalar (a * 1) a (ring_one_right (ring K) a)) (calc m * (e * a) = a * (m * e) by algebra) l))) ;
 Schema own_distance (l v : Scalar) : |l - (l - v)| = |v| := (eq_map Scalar Scalar (z. |z|) (l - (l - v)) v (calc l - (l - v) = v by algebra)) ;
 Schema opposite_product (m v : Scalar) (e : m * v = 1) : (-(m)) * (-(v)) = 1 := (eq_trans Scalar ((-(m)) * (-(v))) (m * v) 1 (calc (-(m)) * (-(v)) = m * v by algebra) e) ;
 End ;

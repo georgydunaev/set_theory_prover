@@ -17,6 +17,8 @@ use "unit_function.obt" ;
 use "orthogonal_to_averages.obt" ;
 use "hilbert_basis.obt" ;
 use "operator_sign.obt" ;
+use "../common/number_steps.obt" ;
+use "vector_steps.obt" ;
 
 Section (E : InnerProductSpace) (M : Subset (vectors E)) (l : SubspaceOf E M) (P : Operator E) (g : GivesParts E M P) (T : Operator E) ;
 open inner_signs E ;
@@ -37,9 +39,9 @@ Section (E : InnerProductSpace) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (
   (A : Subset (vectors E)) (k : (Forall (t : (el (Rx E))) (x : (el (vectors E))) (m : A x) -> A ((U t) x))) ;
 open inner_signs E ;
 Schema flow_keeps_perp (em : ExcludedMiddle) (t : Real) (x : Vec) (m : (PerpOf E A) x) : (PerpOf E A) ((U t) x) :=
-  (fn (r : Vec) (i : A r) => product_turned (eq_trans
+  (fn (r : Vec) (i : A r) => ip_zero_turned (eq_trans
     (eq_sym (flow_moved_product gU em t r x))
-    (product_turned E x ((U (-_R t)) r) (m ((U (-_R t)) r) (k (-_R t) r i))))) ;
+    (ip_zero_turned E x ((U (-_R t)) r) (m ((U (-_R t)) r) (k (-_R t) r i))))) ;
 End ;
 
 Section (E : InnerProductSpace) (U : (Pi (t : (el (Rx E))) -> Operator E)) (Phi : (Pi (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> Operator E))
@@ -82,7 +84,7 @@ let ops := (fst (fst a)) ;
 let p0 := (fn (r : Real) => f0 r *_R f0 r) ;
 Schema unit_level_exists : (Exists (k : RealFun) * Both (Good k) (IsLevelFor Reals k p0)) :=
   (exists_elim (N. i. exists_elim (k. h. exists_intro k (both (fst h)
-    (fn (r : Real) => level_of_product ((far_out_level (snd h) (snd (snd (snd i)))) r))))
+    (fn (r : Real) => ring_factor_kept ((far_out_level (snd h) (snd (snd (snd i)))) r))))
     (level_function_exists (fst i))) g0) ;
 Section (S S' : (Pi (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> (el (vectors E)))) (mm : IsModelMap E U Phi S) (mm' : IsModelMap E U Phi S') ;
 # See the head of the file.
@@ -93,7 +95,7 @@ Schema model_products_unit (f h : RealFun) (I : Real) (gf : Good f) (gh : Good h
     let c0 := (inner (S k) (S' p0))
     have e : inner (S f) (S' h) =_C complex I *_C c0 by model_products em hs gU a mm mm' cc cu (good_times Reals f0 f0 g0 g0) v0 (fst hk) (snd hk) gf gh v
     have e1 : inner (S f0) (S' f0) =_C complex 1_R *_C c0 by model_products em hs gU a mm mm' cc cu (good_times Reals f0 f0 g0 g0) v0 (fst hk) (snd hk) g0 g0 v0
-    have e2 : inner (S f0) (S' f0) =_C c0 by eq_trans e1 product_times_one
+    have e2 : inner (S f0) (S' f0) =_C c0 by eq_trans e1 ctimes_one_ip
     show inner (S f) (S' h) =_C complex I *_C inner (S f0) (S' f0) by eq_trans e
       (eq_map (w. complex I *_C w) (eq_sym e2))
   qed ;
@@ -102,7 +104,7 @@ Schema nothing_from_unit (S : (Pi (f : RealFun) -> Vec)) (mm : IsModelMap E U Ph
   (exists_elim (I. v. ip_definite (eq_trans
     (model_products_unit em hs gU a cc cu g0 v0 mm mm gf gf v)
     (eq_trans (eq_map (w. complex I *_C w)
-      (eq_trans (eq_map (w. inner w (S f0)) z) (product_turned (orthogonal_to_nothing (S f0)))))
+      (eq_trans (eq_map (w. inner w (S f0)) z) (ip_zero_turned (ip_zero_right (S f0)))))
       (ring_mul_zero (cf_ring (field_of E)) (complex I)))))
     (good_integral_exists em sl cc cu (good_times Reals f f gf gf))) ;
 
@@ -169,7 +171,7 @@ Schema basis_in_ranges (c : Vec) (m : B c) : Ra c :=
     (transport (z. B z) (eq_sym (snd i)) m) g0)) ((fst (snd b)) c m)) ;
 Schema model_map_beside (S : (Pi (f : RealFun) -> Vec)) (mm : IsModelMap E U Phi S) (m : N (S f0)) (f : RealFun) (gf : Good f) : S f = 0 :=
   (nothing_from_unit em hs gU a cc cu g0 v0 mm ((snd (snd b)) (S f0) (model_value_member em gU a mm)
-    (fn (c : Vec) (k : B c) => product_turned (m c (basis_in_ranges em hs gU a cc cu g0 v0 pr mv us cp ug b k)))) gf) ;
+    (fn (c : Vec) (k : B c) => ip_zero_turned (m c (basis_in_ranges em hs gU a cc cu g0 v0 pr mv us cp ug b k)))) gf) ;
 Schema average_map_beside (g : RealFun) (gg : Good g) (z : Vec) (m : N z) (S : (Pi (f : RealFun) -> Vec)) (mm : IsModelMap E U Phi S)
   (k : (Forall (f : RealFun) (h : Good f) -> Av f ((Phi g) z) (S f))) (f : RealFun) (gf : Good f) : S f = 0 :=
   (model_map_beside em hs gU a cc cu g0 v0 pr mv us cp ug b mm
@@ -180,7 +182,7 @@ Schema average_beside_zero (f g : RealFun) (gf : Good f) (gg : Good g) (z v : Ve
       (average_map_beside em hs gU a cc cu g0 v0 pr mv us cp ug b gg m (fst h) (snd h) gf))
     (model_map_exists em hs gU a mv us cp ug d z)) gg) ;
 Schema beside_misses_averages (x : Vec) (m : N x) (f g : RealFun) (gf : Good f) (gg : Good g) (z v : Vec) (i : Av f ((Phi g) z) v) : inner x v =_C 0_C :=
-  (product_turned ((split_kernel (fst pr)
+  (ip_zero_turned ((split_kernel (fst pr)
     (average_beside_zero em hs gU a cc cu g0 v0 pr mv us cp ug b gf gg (fst ((fst pr) z))
       (average_projected em hs gU a cc cu g0 v0 pr mv us cp ug gf gg i))) x m)) ;
 Schema nothing_beside (x : Vec) (m : N x) : x = 0 :=

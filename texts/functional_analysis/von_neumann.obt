@@ -12,6 +12,7 @@
 # [WHY] The ranges are closed, as R keeps lengths, so E is the orthogonal sum of them. The numbers b are vectors of E and not 1, 2, ..., as E need not be separable.
 # The notes write U(t) f(x) = f(x - t), which fits to U(t) V(s) = e^(-ist) V(s) U(t); with the relation of Definition 2.94 it is f(x + t).
 use "line_part.obt" ;
+use "vector_steps.obt" ;
 
 Section (E : InnerProductSpace) (Fs : SpaceOver (field_of E)) (T : (Pi (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> (el (vectorsOver Fs))))
   (dc : HasDenseClasses E Fs T)
@@ -41,11 +42,11 @@ Schema none_linear : IsLinearDomain A (x. None x) :=
           (ring_mul_zero (cf_ring (field_of E)) (conj c)))))) ;
 Schema none_zero : None (gzero (vectors A)) :=
   (eq_trans (eq_map (w. inner w y)
-    (group_hom_zero (vectors A) (z. w. ((fst l) z) w))) inner_zero_left) ;
+    (group_hom_zero (vectors A) (z. w. ((fst l) z) w))) ip_zero_left) ;
 Schema copy_difference (x v : VecA) (p : None v) : inner (Rm (vsub A x v)) y =_C inner (Rm x) y :=
   (eq_trans
     (eq_map (w. inner w y) (group_hom_sub (z. w. ((fst l) z) w) x v))
-    (calc inner (vsub E (Rm x) (Rm v)) y =_C inner (Rm x) y -_C inner (Rm v) y by inner_sub_left =_C inner (Rm x) y -_C 0_C by p at inner (Rm v) y
+    (calc inner (vsub E (Rm x) (Rm v)) y =_C inner (Rm x) y -_C inner (Rm v) y by ip_sub_left =_C inner (Rm x) y -_C 0_C by p at inner (Rm v) y
       =_C inner (Rm x) y by algebra)) ;
 Schema none_near (x v : VecA) (p : None v) (r q : Real) (h : sqnorm y *_R r <=_R q) (k : dsq A v x <=_R r) : sqabs (inner (Rm x) y) <=_R q :=
   (transport (z. sqabs z <=_R q) (copy_difference dc l pr o x p)
@@ -131,9 +132,9 @@ Schema range_misses_value (h : RealFun) (gh : Good h) (x : VecA) : inner (Rm x) 
   (none_everywhere dc (fst lR) (fst (snd lR)) (fn (f : RealFun) (gf : Good f) => transport (z. inner z (S' h) =_C 0_C)
     (eq_sym ((snd (snd lR)) f gf)) (model_values_apart em hs gU a cc cu g0 v0 lp dc nqA bb mm mm' o lR lR' gf gh))) ;
 Schema ranges_apart (x z : VecA) : inner (Rm x) (Rm' z) =_C 0_C :=
-  (product_turned (none_everywhere dc (fst lR') (fst (snd lR')) (fn (h : RealFun) (gh : Good h) =>
+  (ip_zero_turned (none_everywhere dc (fst lR') (fst (snd lR')) (fn (h : RealFun) (gh : Good h) =>
     transport (w. inner w (Rm x) =_C 0_C) (eq_sym ((snd (snd lR')) h gh))
-      (product_turned (range_misses_value em hs gU a cc cu g0 v0 lp dc nqA bb mm mm' o lR lR' gh))))) ;
+      (ip_zero_turned (range_misses_value em hs gU a cc cu g0 v0 lp dc nqA bb mm mm' o lR lR' gh))))) ;
 End ;
 Schema copies_apart (b b' : Vec) (Rm Rm' : MapA) (j : J b Rm) (j' : J b' Rm') (d : Not (b = b')) (x z : VecA) : inner (Rm x) (Rm' z) =_C 0_C :=
   (exists_elim (S. k. exists_elim (S'. k'. ranges_apart em hs gU a cc cu g0 v0 lp dc nqA bb (fst (fst k)) (fst (fst k'))
@@ -141,7 +142,7 @@ Schema copies_apart (b b' : Vec) (Rm Rm' : MapA) (j : J b Rm) (j' : J b' Rm') (d
       ((snd (fst bb)) b b' (fst j) (fst j') d)) (snd k) (snd k')) (fst (snd j'))) (fst (snd j))) ;
 Schema misses_copies_and_ranges (ua : UniqueChoice (el (vectorsOver Fs)) (el (vectors E))) (y : Vec)
   (o : (Forall (b : Vec) (Rm : MapA) (j : J b Rm) (x : VecA) -> inner (Rm x) y =_C 0_C)) : (PerpOf E (rangesOver E U Phi f0 B)) y :=
-  (fn (w : Vec) (m : (rangesOver E U Phi f0 B) w) => exists_elim (S. k'. exists_elim (f. k. exists_elim (Rm. h. product_turned
+  (fn (w : Vec) (m : (rangesOver E U Phi f0 B) w) => exists_elim (S. k'. exists_elim (f. k. exists_elim (Rm. h. ip_zero_turned
     (transport (z. inner z y =_C 0_C) (eq_trans ((snd (snd (snd h))) f (fst (snd k))) (snd (snd k))) (o (S f0) Rm (fst h) (T f))))
     (copy_of_model_map em hs gU a cc cu g0 v0 lp dc nqA bb ua (fst (fst k)) (snd (fst k)))) k') m) ;
 Section (M C' D : (Pi (t : (el (Rx E))) -> Map (vectorsOver Fs) (vectorsOver Fs))) (V : (Pi (t : (el (Rx E))) -> Operator E))

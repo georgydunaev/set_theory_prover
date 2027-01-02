@@ -14,12 +14,13 @@
 use "line_space.obt";
 use "level_measurable.obt";
 use "../integration/l2_unbounded_multiplier.obt";
+use "vector_steps.obt" ;
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
 # two vectors with the same products with the vectors of a dense set are equal
 Schema dense_products_determine (D : Subset (vectors E)) (d : IsDense E D) (a b : Vec) (h : (Forall (v : Vec) (k : D v) -> inner a v =_C inner b v)) : a = b :=
-  (group_sub_zero (vectors E) a b (dense_perp_zero E D d (vsub E a b) (fn (v : Vec) (k : D v) => calc inner (vsub E a b) v =_C inner a v -_C inner b v by inner_sub_left E a b v =_C inner b v -_C inner b v by h v k at inner a v =_C 0_C by group_neg_right C (inner b v)))) ;
+  (group_sub_zero (vectors E) a b (dense_perp_zero E D d (vsub E a b) (fn (v : Vec) (k : D v) => calc inner (vsub E a b) v =_C inner a v -_C inner b v by ip_sub_left E a b v =_C inner b v -_C inner b v by h v k at inner a v =_C 0_C by group_neg_right C (inner b v)))) ;
 End ;
 
 Section (em : ExcludedMiddle) (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (X : (LargeType 0)) (L : (Pi (f : (NumFun (cf_reals Z) X)) -> prop))

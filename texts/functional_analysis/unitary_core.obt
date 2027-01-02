@@ -21,8 +21,6 @@ abbrevTerm restrictedGraph (A : Relation E) (D(x : Vec) : prop) : Relation E := 
 
 Section (n : Map (vectors E) R) (nq : NormOf E n) (i : Complex) (u : IsImaginaryNumber E i) (one : complex 1_R =_C rone (cf_ring (field_of E))) (U : (Pi (t : Real) -> Operator E)) (g : IsUnitaryFlow E n nq U) ;
 let N := (normedFrom E n nq) ;
-Schema imaginary_forth (y : Vec) : conj i \Scaling (i \Scaling y) = y :=
-  (eq_trans Vec (conj i \Scaling (i \Scaling y)) ((conj i *_C i) \Scaling y) y (scale_product E (conj i) i y) (eq_trans Vec ((conj i *_C i) \Scaling y) (complex 1_R \Scaling y) y (eq_map Complex Vec (z. z \Scaling y) (conj i *_C i) (complex 1_R) (snd u)) (scale_one E y))) ;
 Section (A : Relation E) (to : (Forall (x y : Vec) (a : A x (i \Scaling y)) -> HasSlope0 Reals N U x y)) (back : (Forall (x y : Vec) (a : HasSlope0 Reals N U x y) -> A x (i \Scaling y))) ;
 Schema slope_from_value (x z : Vec) (a : A x z) : HasSlope0 Reals N U x (conj i \Scaling z) := (to x (conj i \Scaling z) (transport Vec (r. A x r) z (i \Scaling (conj i \Scaling z)) (eq_sym Vec (i \Scaling (conj i \Scaling z)) z (imaginary_back E i u z)) a)) ;
 Schema turned_near (e : Real) (y z : Vec) (h : IsNear Reals N e y (conj i \Scaling z)) : IsNear Reals N e (i \Scaling y) z :=
@@ -41,7 +39,7 @@ End ;
 
 let B := (generatorGraph E n nq U g i u one) ;
 Schema imaginary_cancels (y y' : Vec) (e : i \Scaling y = i \Scaling y') : y' = y :=
-  (eq_trans Vec y' (conj i \Scaling (i \Scaling y')) y (eq_sym Vec (conj i \Scaling (i \Scaling y')) y' (imaginary_forth E n nq i u one U g y')) (eq_trans Vec (conj i \Scaling (i \Scaling y')) (conj i \Scaling (i \Scaling y)) y (eq_map Vec Vec (r. conj i \Scaling r) (i \Scaling y') (i \Scaling y) (eq_sym Vec (i \Scaling y) (i \Scaling y') e)) (imaginary_forth E n nq i u one U g y))) ;
+  (eq_trans Vec y' (conj i \Scaling (i \Scaling y')) y (eq_sym Vec (conj i \Scaling (i \Scaling y')) y' (imaginary_forth_back E i u y')) (eq_trans Vec (conj i \Scaling (i \Scaling y')) (conj i \Scaling (i \Scaling y)) y (eq_map Vec Vec (r. conj i \Scaling r) (i \Scaling y') (i \Scaling y) (eq_sym Vec (i \Scaling y) (i \Scaling y') e)) (imaginary_forth_back E i u y))) ;
 Schema generator_slope (x y : Vec) (a : B x (i \Scaling y)) : HasSlope0 Reals N U x y :=
   (exists_elim (y'. h. transport Vec (r. HasSlope0 Reals N U x r) y' y (imaginary_cancels E n nq i u one U g y y' (snd h)) (fst h)) a) ;
 Section (em : ExcludedMiddle) (hs : HilbertSpace E) (cc : CountableChoice (Path Reals N)) (us : UniqueChoice Real Vec) (uv : UniqueChoice Vec Vec) (D(x : Vec) : prop) (d : IsInvariantDomain Reals N U (x. D x)) ;

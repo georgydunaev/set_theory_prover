@@ -13,6 +13,7 @@
 # Letters and premises: as in l2_translation_group.obt. For K^n: I = powerIntegral K I n with power_integral and power_translated.
 use "../schroedinger/l2_translation_group.obt" ;
 use "unitary_conjugation.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (Z : ComplexField) (E : NormedSpace (cf_reals Z)) (I : (Pi (f : (NumFun (cf_reals Z) (el (vecs E)))) -> (rel (ring (cf_reals Z))))) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
   (G : AbelianGroup) (R : (Pi (f : (ComplexFun Z (el (vecs E)))) (v : (el G)) -> prop)) ;
@@ -23,9 +24,8 @@ abbrevFm IsShiftFamily (U : (Pi (c : el (vecs E)) -> Map G G)) :=
 End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
-Schema half_is_at_most_whole (e : Scalar) (e0 : 0 <= e) : half * e <= e := (fle_trans (fle_add_nonneg (half * e) (fmul_nonneg (fst (fhalf_pos K)) e0)) (fle_of_eq fhalf_sum)) ;
 Schema quarter_is_smaller (e : Scalar) (e0 : 0 <= e) : fquarter K e <= e :=
-  (fle_trans (half_is_at_most_whole (fmul_nonneg (fst (fhalf_pos K)) e0)) (half_is_at_most_whole e0)) ;
+  (fle_trans (fhalf_le_self (fmul_nonneg (fst (fhalf_pos K)) e0)) (fhalf_le_self e0)) ;
 End ;
 Section (em : ExcludedMiddle) (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
   (E : NormedSpace (cf_reals Z)) (I : (Pi (f : (NumFun (cf_reals Z) (el (vecs E)))) -> (rel (ring (cf_reals Z))))) (w : BumpIntegral (cf_reals Z) E I) (inv : TranslationInvariant (cf_reals Z) E I)

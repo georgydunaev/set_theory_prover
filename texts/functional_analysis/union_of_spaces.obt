@@ -18,6 +18,7 @@
 use "nets.obt" ;
 use "continuous_seminorms.obt" ;
 use "functional_span.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (x : el V) -> el V)) (I : (LargeType 0)) (p : (Pi (i : I) -> SizeOn K V m))
   (J : (LargeType 0)) (A : (Pi (j : J) -> Sets (el V))) ;
@@ -66,7 +67,7 @@ Schema add_below_part (j : J) (q q' : SizeOn K V m) (a : IsBelowOnPart K V m I p
   (exists_elim (s. g. (exists_elim (C. h. (exists_elim (s'. g'. (exists_elim
     (D. h'. (below_on_part_by K V m vl I p f J A j (sumSize K V m q q') (sumSize K V m s s') (finite_sum_add K V m I p s s' (fst g) (fst g')) (C + D)
     (fadd_nonneg K C D (fst h) (fst h'))
-    (fn (x : el V) (a : (A j) x) => add_below_value K V m vl I p f I p f (q x) (q' x) C D (s x) (s' x) (fst h) (fst h')
+    (fn (x : el V) (a : (A j) x) => fabs_add_multiples_le K (q x) (q' x) C D (s x) (s' x) (fst h) (fst h')
       (seminorm_nonneg K V m vl s (finite_sum_seminorm K V m vl I p f s (fst g)) x)
       (seminorm_nonneg K V m vl s' (finite_sum_seminorm K V m vl I p f s' (fst g')) x) (((snd h) x) a) (((snd h') x) a))))
     (snd g'))) b)) (snd g))) a) ;

@@ -14,6 +14,8 @@
 # No limit of the vectors P(b) x is needed.
 use "half_powers.obt";
 use "borel_projections.obt";
+use "../common/number_steps.obt" ;
+use "vector_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -41,7 +43,6 @@ Schema slope_size (t a r : Scalar) : |slope K t a r| <= 1 :=
   qed ;
 Schema difference_of_lines (t a r s : Scalar) : 1 + 1 + 1 - t * (r - a) - (1 + 1 + 1 - t * (s - a)) = t * (s - r) := (calc 1 + 1 + 1 - t * (r - a) - (1 + 1 + 1 - t * (s - a)) = t * (s - r) by algebra) ;
 Schema difference_of_halves (h x y : Scalar) : h * (1 + x) - h * (1 + y) = h * (x - y) := (calc h * (1 + x) - h * (1 + y) = h * (x - y) by algebra) ;
-Schema half_or_less (z : Scalar) (z0 : 0 <= z) : half * z <= z := (half_at_most_itself K z z0) ;
 Schema slope_changes (t a r s : Scalar) (t0 : 0 <= t) : |slope K t a r - slope K t a s| <= t * (|r - s| + |r - s|) :=
   proof
     let y := (1 + 1 + 1 - t * (r - a))
@@ -51,7 +52,7 @@ Schema slope_changes (t a r s : Scalar) (t0 : 0 <= t) : |slope K t a r - slope K
       (eq_trans Scalar (|t * (s - r)|) (|t| * |s - r|) (t * |r - s|) (fabs_mul K t (s - r)) (eq_map2 Scalar Scalar Scalar (p. q. p * q) (|t|) t (|s - r|) (|r - s|) (fabs_of_nonneg K t t0) (eq_trans Scalar (|s - r|) (| -(r - s)|) (|r - s|) (eq_map Scalar Scalar (z. |z|) (s - r) (-(r - s)) (calc s - r = -(r - s) by algebra)) (fabs_neg K (r - s)))))
     have e2 : |slope K t a r - slope K t a s| = half * d by eq_trans Scalar (|slope K t a r - slope K t a s|) (|half * (clip K 1 y - clip K 1 z)|) (half * d) (eq_map Scalar Scalar (z. |z|) (slope K t a r - slope K t a s) (half * (clip K 1 y - clip K 1 z)) (difference_of_halves K half (clip K 1 y) (clip K 1 z)))
       (eq_trans Scalar (|half * (clip K 1 y - clip K 1 z)|) (|half| * d) (half * d) (fabs_mul K half (clip K 1 y - clip K 1 z)) (eq_map Scalar Scalar (z. z * d) (|half|) half (fabs_of_nonneg K half (fst (fhalf_pos K)))))
-    have l : half * d <= t * |r - s| by fle_trans K (half * d) d (t * |r - s|) (half_or_less K d (fabs_nonneg K (clip K 1 y - clip K 1 z))) (fle_eq K d d (|y - z|) (t * |r - s|) (refl d) e1 (clip_moves_less K 1 (fst (fzero_lt_one K)) y z))
+    have l : half * d <= t * |r - s| by fle_trans K (half * d) d (t * |r - s|) (fhalf_le_self K d (fabs_nonneg K (clip K 1 y - clip K 1 z))) (fle_eq K d d (|y - z|) (t * |r - s|) (refl d) e1 (clip_moves_less K 1 (fst (fzero_lt_one K)) y z))
     show |slope K t a r - slope K t a s| <= t * (|r - s| + |r - s|) by fle_eq K (half * d) (|slope K t a r - slope K t a s|) (t * (|r - s| + |r - s|)) (t * (|r - s| + |r - s|)) (eq_sym Scalar (|slope K t a r - slope K t a s|) (half * d) e2) (refl (t * (|r - s| + |r - s|)))
       (fle_trans K (half * d) (t * |r - s|) (t * (|r - s| + |r - s|)) l (fmul_le K (|r - s|) (|r - s| + |r - s|) t t0 (fle_add_nonneg K (|r - s|) (|r - s|) (fabs_nonneg K (r - s)))))
   qed ;
@@ -239,7 +240,7 @@ Schema slope_drops (b : Real) (l : a <_Reals b) (y : Vec) (w : (P b) y = 0) : (E
         (both (0_R <=_R t) (Forall (V : Op) (hV : IsWholeFunctionOf em E sup P p uc v (fn (r : Real) => slope Reals t a r) V) -> V y = 0) (fst ht)
           (fn (V : Op) (hV : IsWholeFunctionOf em E sup P p uc v (fn (r : Real) => slope Reals t a r) V) => eq_trans Vec (V y) (complex 0_R \Scaling y) 0
             (constant_above em E sup P p uc v (fn (r : Real) => slope Reals t a r) V hV b y (fhalf Reals *_R (b -_R a)) (fhalf_of_pos Reals (b -_R a) (fsub_pos Reals a b l)) 0_R w (snd ht))
-            (nothing_of_it E y)))
+            (real_zero_scales E y)))
   qed ;
 Schema projection_keeps (y : Vec) (w : (P a) y = y) : Q y = y :=
   (eq_sym Vec y (Q y) (dsq_definite E y (Q y) (fzero_of_small Reals (dsq E y (Q y)) (square_nonneg E (vsub E y (Q y))) (e. e0.

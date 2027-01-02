@@ -10,24 +10,26 @@
 # - orthogonal_to_averages: with functions f = g that tend to 1 it follows that x = 0.
 use "curve_moments.obt" ;
 use "model_products.obt" ;
+use "../common/number_steps.obt" ;
+use "vector_steps.obt" ;
 
 Section (K : OrderedField) (N : (rel (ring K))) (f : (Pi (r : (rel (ring K))) -> (rel (ring K)))) (g : IsLineGood K N f) ;
 open normed_signs K ;
 Schema position_step (p r : Scalar) (l : |p| <= N) : |p * f p - r * f r| <= (N + N * N) * |p - r| :=
   (calc |p * f p - r * f r| = |(p - r) * f r + p * (f p - f r)| by algebra <= |(p - r) * f r| + |p * (f p - f r)| by fabs_triangle
-    <= |p - r| * N + N * (N * |p - r|) by fle_add_both (product_size_below fle_refl ((fst (snd (snd g))) r))
-      (product_size_below l ((fst (snd g)) p r)) = (N + N * N) * |p - r| by algebra) ;
+    <= |p - r| * N + N * (N * |p - r|) by fle_add_both (fabs_mul_le fle_refl ((fst (snd (snd g))) r))
+      (fabs_mul_le l ((fst (snd g)) p r)) = (N + N * N) * |p - r| by algebra) ;
 Schema position_constant : 0 <= N + N * N := (fadd_nonneg (fst g) (fmul_nonneg (fst g) (fst g))) ;
 Schema position_steady (p r : Scalar) : |p * f p - r * f r| <= (N + N * N) * |p - r| :=
   (or_elim (l. position_step g l)
     (l. or_elim
-      (m. fle_eq distance_flipped (eq_map (z. (N + N * N) * z) (distance_flipped r p)) (position_step g p m))
+      (m. fle_eq fabs_sub_comm (eq_map (z. (N + N * N) * z) (fabs_sub_comm r p)) (position_step g p m))
       (m. calc |p * f p - r * f r| = |p * 0 - r * f r| by (snd (snd (snd g))) p l = |p * 0 - r * 0| by
         (snd (snd (snd g))) r m = |0| by algebra = 0 by fabs_zero <= (N + N * N) * |p - r| by fmul_nonneg (position_constant g) fabs_nonneg)
       (fle_total (|r|) N)) (fle_total (|p|) N)) ;
 Schema position_size (r : Scalar) : |r * f r| <= N + N * N :=
   (or_elim
-    (l. fle_trans (product_size_below l ((fst (snd (snd g))) r)) (second_bound_below_sum (fst g)))
+    (l. fle_trans (fabs_mul_le l ((fst (snd (snd g))) r)) (fle_add_before (fst g)))
     (l. calc |r * f r| = |r * 0| by (snd (snd (snd g))) r l = |0| by algebra = 0 by fabs_zero <= N + N * N by position_constant g) (fle_total (|r|) N)) ;
 Schema position_good_by : IsLineGood K (N + N * N) (fn (r : Scalar) => r * f r) :=
   (line_good_intro (position_constant g) (fn (p r : Scalar) => position_steady g) (fn (r : Scalar) => position_size g)
@@ -55,7 +57,7 @@ Schema orthogonal_to_multiple (x v : Vec) (b : Complex) (h : inner x v =_C 0_C) 
 Schema both_zero_sum (c d : Complex) (h : c =_C 0_C) (k : d =_C 0_C) : c +_C d =_C 0_C :=
   (calc c +_C d =_C 0_C +_C d by h =_C 0_C +_C 0_C by k =_C 0_C by algebra) ;
 Schema nothing_orthogonal (x v w : Vec) (h : inner x v =_C 0_C) : inner x (w - v) =_C inner x w :=
-  (calc inner x (w - v) =_C inner x w -_C inner x v by inner_sub_right x w v =_C inner x w -_C 0_C by h at inner x v =_C inner x w by algebra) ;
+  (calc inner x (w - v) =_C inner x w -_C inner x v by ip_sub_right x w v =_C inner x w -_C 0_C by h at inner x v =_C inner x w by algebra) ;
 Schema orthogonal_two (x v w : Vec) (b d : Complex) (h : inner x v =_C 0_C) (k : inner x w =_C 0_C) : inner x (b \Scaling v + d \Scaling w) =_C 0_C :=
   (eq_trans ip_add_right
     (both_zero_sum (orthogonal_to_multiple b h) (orthogonal_to_multiple d k))) ;
@@ -76,22 +78,21 @@ Schema plateaus_tend_to_one (r : Scalar) : TendsTo K (fn (k : Nat) => plateau K 
     (natural_above em complete (|r|))) ;
 Schema plateau_line_good (R : Scalar) (R0 : 0 <= R) : IsLineGood K (R + 1) (fn (r : Scalar) => plateau K (fieldNormed K) R r) :=
   (line_good_intro (fadd_nonneg R0 (fst (fzero_lt_one K)))
-    (fn (p q : Scalar) => fle_trans ((plateau_slope (fieldNormed K) R) p q) (larger_line_factor (second_bound_below_sum R0) fabs_nonneg))
-    (fn (r : Scalar) => fle_trans (plateau_size em complete) (second_bound_below_sum 1 R0))
+    (fn (p q : Scalar) => fle_trans ((plateau_slope (fieldNormed K) R) p q) (larger_line_factor (fle_add_before R0) fabs_nonneg))
+    (fn (r : Scalar) => fle_trans (plateau_size em complete) (fle_add_before 1 R0))
     (fn (r : Scalar) (l : R + 1 <= |r|) => (plateau_vanishes (fieldNormed K) R) r l)) ;
 End ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
-Schema four_nonneg_sum (s : Scalar) (s0 : 0 <= s) : 0 <= s + s + (s + s) := (fadd_nonneg (fadd_nonneg s0 s0) (fadd_nonneg s0 s0)) ;
 Schema square_share (I q s : Scalar) (I0 : 0 < I) (e : Scalar) (h : I * I * q <= s * (I * (e + e) * (I * (e + e)))) : q <= s * ((e + e) * (e + e)) :=
   (fle_cancel_left_factor (fst (fmul_pos I0 I0)) (fpos_ne_zero (fmul_pos I0 I0))
     (calc I * I * q <= s * (I * (e + e) * (I * (e + e))) by h = I * I * (s * ((e + e) * (e + e))) by algebra)) ;
 Schema small_error_exists (s z : Scalar) (s0 : 0 <= s) (z0 : 0 < z) : (Exists (e : Scalar) * Both (0 < e) (s * ((e + e) * (e + e)) <= z)) :=
   (exists_elim (t. i. exists_intro t (both (fst i)
     (calc s * ((t + t) * (t + t)) = (s + s + (s + s)) * t * t by algebra <= (s + s + (s + s)) * t * 1 by fmul_le
-      (fmul_nonneg (four_nonneg_sum s0) (fst (fst i))) (fst (snd i))
-      = (s + s + (s + s)) * t by algebra <= z by snd (snd i)))) (step_factor_small (four_nonneg_sum s0) z0)) ;
+      (fmul_nonneg (ffourfold_nonneg s0) (fst (fst i))) (fst (snd i))
+      = (s + s + (s + s)) * t by algebra <= z by snd (snd i)))) (step_factor_small (ffourfold_nonneg s0) z0)) ;
 End ;
 
 Section (em : ExcludedMiddle) (E : InnerProductSpace) (hs : HilbertSpace E) (n : Map (vectors E) (Rx E)) (nq : NormOf E n)

@@ -15,6 +15,7 @@
 use "whole_line_integral.obt" ;
 use "smooth_multiplier.obt" ;
 use "wave_transform.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) ;
 open normed_signs K ;
@@ -32,9 +33,9 @@ Schema first_moves (v w : Scalar) : |f1 v - f1 w| <= M * |v - w| :=
   (or_elim (w <= v) (v <= w) (|f1 v - f1 w| <= M * |v - w|) (l. fle_eq K (|f1 v - f1 w|) (|f1 v - f1 w|) (M * (v - w)) (M * |v - w|) (refl (|f1 v - f1 w|))
     (eq_map Scalar Scalar (z. M * z) (v - w) (|v - w|) (eq_sym Scalar (|v - w|) (v - w) (fabs_of_nonneg K (v - w) (fsub_nonneg K w v l))))
     (ordered_moves em K complete f0 f1 f2 M p0 p1 h v w l))
-    (l. fle_eq K (|f1 w - f1 v|) (|f1 v - f1 w|) (M * (w - v)) (M * |v - w|) (distance_flipped K (f1 w) (f1 v))
+    (l. fle_eq K (|f1 w - f1 v|) (|f1 v - f1 w|) (M * (w - v)) (M * |v - w|) (fabs_sub_comm K (f1 w) (f1 v))
       (eq_map Scalar Scalar (z. M * z) (w - v) (|v - w|) (eq_sym Scalar (|v - w|) (w - v)
-      (eq_trans Scalar (|v - w|) (|w - v|) (w - v) (distance_flipped K v w) (fabs_of_nonneg K (w - v) (fsub_nonneg K v w l)))))
+      (eq_trans Scalar (|v - w|) (|w - v|) (w - v) (fabs_sub_comm K v w) (fabs_of_nonneg K (w - v) (fsub_nonneg K v w l)))))
       (ordered_moves em K complete f0 f1 f2 M p0 p1 h w v l)) (fle_total K w v)) ;
 Schema tilted_slope (c a b : Scalar) : IsCurvePrimitive K Line (fn (s : Scalar) => f1 s - c) (fn (s : Scalar) => f0 s - s * c) a b :=
   (curve_primitive_difference em K Line f1 (fn (s : Scalar) => c) f0 (fn (s : Scalar) => s * c) a b (p0 a b) (primitive_constant K Line c a b)) ;
@@ -133,7 +134,7 @@ Schema average_integrand_continuous (k : Nat) (t a b : Scalar) : CurveContinuous
 Schema chain_size_nonneg (k : Nat) : 0 <= M k := (fle_trans K 0 (|(X k) 0|) (M k) (fabs_nonneg K ((X k) 0)) (h k 0)) ;
 Schema average_bound (k : Nat) (t w : Scalar) (i : IsAverage em K complete X x M h u k t w) : |w| <= M (succ k) :=
   (unit_integral_small em K complete (averageIntegrand em K complete X x M h u k t) w (M (succ k)) i
-    (fn (r : Scalar) (r0 : 0 <= r) (r1 : r <= 1) => (calc |pw r k * (X (succ k)) (u + r * (t - u))| <= 1 * M (succ k) by product_size_below K (pw r k)
+    (fn (r : Scalar) (r0 : 0 <= r) (r1 : r <= 1) => (calc |pw r k * (X (succ k)) (u + r * (t - u))| <= 1 * M (succ k) by fabs_mul_le K (pw r k)
     ((X (succ k)) (u + r * (t - u))) 1 (M (succ k))
     (fle_eq K (pw r k) (|pw r k|) 1 1 (eq_sym Scalar (|pw r k|) (pw r k) (fabs_of_nonneg K (pw r k) (fst (power_within em K complete r r0 r1 k)))) (refl 1)
       (snd (power_within em K complete r r0 r1 k))) (h (succ k) (u + r * (t - u))) = M (succ k) by algebra))) ;
@@ -149,7 +150,7 @@ Schema average_error_identity (P a b c r q s : Scalar) : P * a + (-1) * (P * b +
   (a - b - (u + r * (q - u) - (u + r * (s - u))) * c) by algebra) ;
 Schema average_error_size (P Y N r q s : Scalar) (N0 : 0 <= N) (r0 : 0 <= r) (r1 : r <= 1) (h1 : |P| <= 1)
   (h2 : |Y| <= N * ((u + r * (q - u) - (u + r * (s - u))) * (u + r * (q - u) - (u + r * (s - u))))) : |P * Y| <= N * ((q - s) * (q - s)) :=
-  (calc |P * Y| <= 1 * (N * ((u + r * (q - u) - (u + r * (s - u))) * (u + r * (q - u) - (u + r * (s - u))))) by product_size_below K P Y 1
+  (calc |P * Y| <= 1 * (N * ((u + r * (q - u) - (u + r * (s - u))) * (u + r * (q - u) - (u + r * (s - u))))) by fabs_mul_le K P Y 1
     (N * ((u + r * (q - u) - (u + r * (s - u))) * (u + r * (q - u) - (u + r * (s - u))))) h1 h2
     = N * (r * (q - s) * (r * (q - s))) by algebra <= N * ((q - s) * (q - s)) by fmul_le K (r * (q - s) * (r * (q - s))) ((q - s) * (q - s)) N N0
       (within_square em K complete X x M h u r (q - s) r0 r1)) ;
@@ -190,7 +191,7 @@ Schema average_moves_point (k : Nat) (q s r : Scalar) (r0 : 0 <= r) (r1 : r <= 1
   (pw r k * (X (succ k)) (u + r * (s - u)))| <= M (succ (succ k)) * |q - s| :=
   (calc |pw r k * (X (succ k)) (u + r * (q - u)) + (-1) * (pw r k * (X (succ k)) (u + r * (s - u)))| = |pw r k *
     ((X (succ k)) (u + r * (q - u)) - (X (succ k)) (u + r * (s - u)))| by algebra
-    <= 1 * (M (succ (succ k)) * |u + r * (q - u) - (u + r * (s - u))|) by product_size_below K (pw r k)
+    <= 1 * (M (succ (succ k)) * |u + r * (q - u) - (u + r * (s - u))|) by fabs_mul_le K (pw r k)
       ((X (succ k)) (u + r * (q - u)) - (X (succ k)) (u + r * (s - u))) 1 (M (succ (succ k)) * |u + r * (q - u) - (u + r * (s - u))|)
       (power_size em K complete X x M h u r r0 r1 k)
       (first_moves em K complete (X k) (X (succ k)) (X (succ (succ k))) (M (succ (succ k))) (x k) (x (succ k)) (h (succ (succ k))) (u + r * (q - u))
@@ -336,9 +337,9 @@ Schema same_start_same_chain (X Y : Derivatives K) (x : IsDerivativeChain K X) (
       (fn (t : Scalar) => (calc (X k) t - (Y k) t = (Y k) t - (Y k) t by i t = 0 by algebra)) t))) k) ;
 Schema weight_of_larger (n : Nat) (s t : Scalar) (l : |t| <= |s|) : (Wt n) t <= (Wt n) s :=
   (nat_rec (n. (Wt n) t <= (Wt n) s) (fle_refl K 1) (n. h. fmul_le_both K (1 + |t|) (1 + |s|) ((Wt n) t) ((Wt n) s)
-    (fst (one_and_more_pos K (|t|) (fabs_nonneg K t))) (second_term_le K 1 (|t|) (|s|) l) (growing_weight_nonneg K n t) h) n) ;
+    (fst (one_and_more_pos K (|t|) (fabs_nonneg K t))) (fle_add_left K 1 (|t|) (|s|) l) (growing_weight_nonneg K n t) h) n) ;
 Schema size_of_near (u t : Scalar) (l : |t - u| <= 1) : |t| <= |(|u| + 1)| :=
-  (calc |t| = |u + (t - u)| by algebra <= |u| + |t - u| by fabs_triangle K u (t - u) <= |u| + 1 by second_term_le K (|u|)
+  (calc |t| = |u + (t - u)| by algebra <= |u| + |t - u| by fabs_triangle K u (t - u) <= |u| + 1 by fle_add_left K (|u|)
   (|t - u|) 1 l <= |(|u| + 1)| by fle_abs K (|u| + 1)) ;
 # w |g| is bounded if |g| <= G and w |(t - u) g| <= B
 Schema decay_from_product (n : Nat) (u t G B y : Scalar) (B0 : 0 <= B) (h1 : |y| <= G) (h2 : (Wt n) t * |(t - u) * y| <= B) : (Wt n) t * |y| <= (Wt n)

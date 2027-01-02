@@ -13,6 +13,7 @@
 use "spectral_radius.obt" ;
 use "hille_yosida_converse.obt" ;
 use "../analysis/cluster_sequence.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
@@ -75,7 +76,7 @@ Schema counted_bound (r : Scalar) (r0 : 0 <= r) (n : Nat) (h : (Forall (x : Vec 
 Section (n : Nat) (large : fle K (radd (ring K) (radd (ring K) (rmul (ring K) a b) (rmul (ring K) a b))
   (radd (ring K) (rmul (ring K) a b) (rmul (ring K) a b))) (fnat K (succ n))) ;
 Schema bound_halved (r : Scalar) (r0 : 0 <= r) (h : (Forall (x : Vec E) -> |P n x|_E <= r * |x|_E)) (x : Vec E) : |P n x|_E <= half * r * |x|_E :=
-  (multiple_cancels K E (fnat K (succ n)) (|P n x|_E) (half * r * |x|_E)
+  (fmul_le_cancel K (fnat K (succ n)) (|P n x|_E) (half * r * |x|_E)
     (fle_lt_trans K 0 (fnat K n) (fnat K n + 1) (natural_nonneg em K complete n) (fabove K (fnat K n) 1 (fzero_lt_one K)))
     (calc fnat K (succ n) * |P n x|_E <= (a * b + a * b) * (r * |x|_E) by counted_bound em K complete E S T sl tl c a b a0 b0 sb tb r r0 n h x = half *
       (a * b + a * b + (a * b + a * b)) * (r * |x|_E) by eq_map Scalar Scalar (z. z * (r * |x|_E)) (a * b + a * b) (half * (a * b + a * b + (a * b + a * b)))

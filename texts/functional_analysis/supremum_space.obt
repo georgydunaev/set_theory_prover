@@ -18,6 +18,7 @@
 # Premises: excluded middle and the supremum law.
 use "generator_resolvents.obt" ;
 use "hille_yosida_converse.obt" ;
+use "../common/number_steps.obt" ;
 
 # ---- the second derivative at a maximum ----
 Section (K : OrderedField) ;
@@ -30,15 +31,14 @@ abbrevFm IsSecondSlope (f f1 f2 : (Pi (t : Scalar) -> Scalar)) (a b : Scalar) :=
 Schema square_error_from (x y z : Scalar) : half * (x * x) - half * (y * y) - (x - y) * z = (x - y) * (half * (x - z) + half * (y - z)) :=
   (calc half * (x * x) - half * (y * y) - (x - y) * z = half * (x * x) - half * (y * y) - (x - y) * (1 * z) by algebra
     = half * (x * x) - half * (y * y) - (x - y) * ((half + half) * z) by sym fhalf_and_half K at 1 = (x - y) * (half * (x - z) + half * (y - z)) by algebra) ;
-Schema origin_removed (p q r : Scalar) : q - r - (p - r) = q - p := (calc q - r - (p - r) = q - p by algebra) ;
 Schema square_error (p q r s : Scalar) : half * ((q - r) * (q - r)) - half * ((p - r) * (p - r)) - (q - p) * (s - r) = (q - p) *
   (half * (q - s) + half * (p - s)) :=
   (calc half * ((q - r) * (q - r)) - half * ((p - r) * (p - r)) - (q - p) * (s - r) = half * ((q - r) * (q - r)) - half * ((p - r) * (p - r)) -
-    (q - r - (p - r)) * (s - r) by sym origin_removed K p q r at q - p
+    (q - r - (p - r)) * (s - r) by sym ring_sub_shift K p q r at q - p
     = (q - r - (p - r)) * (half * (q - r - (s - r)) + half * (p - r - (s - r))) by square_error_from K (q - r) (p - r) (s - r) = (q - p) *
-      (half * (q - r - (s - r)) + half * (p - r - (s - r))) by origin_removed K p q r at q - r - (p - r)
-    = (q - p) * (half * (q - s) + half * (p - r - (s - r))) by origin_removed K s q r at q - r - (s - r) = (q - p) *
-      (half * (q - s) + half * (p - s)) by origin_removed K s p r at p - r - (s - r)) ;
+      (half * (q - r - (s - r)) + half * (p - r - (s - r))) by ring_sub_shift K p q r at q - r - (p - r)
+    = (q - p) * (half * (q - s) + half * (p - r - (s - r))) by ring_sub_shift K s q r at q - r - (s - r) = (q - p) *
+      (half * (q - s) + half * (p - s)) by ring_sub_shift K s p r at p - r - (s - r)) ;
 Schema half_sum_small (x y e : Scalar) (i : |x| <= e) (j : |y| <= e) : |half * x + half * y| <= e :=
   (calc |half * x + half * y| <= |half * x| + |half * y| by fabs_triangle K (half * x) (half * y)
     <= half * e + half * e by fle_add_both K (|half * x|) (half * e) (|half * y|) (half * e) (multiple_below K Line half (fst (fhalf_pos K)) x e i)
@@ -67,11 +67,8 @@ Schema left_equation (x y c u r s : Scalar) : s * s * (half * u) = x + r * (-c) 
   (y + s * c) - x by algebra) ;
 Schema total_growth_below (W D x B : Scalar) (h : W <= B) (k : D <= x) : W + D - x <= B :=
   (calc W + D - x <= B + x - x by fle_add K (W + D) (B + x) (-x) (fle_add_both K W B D x h k) = B by algebra) ;
-Schema time_room (a r s : Scalar) (h : s <= r - a) : a <= r - s := (calc a = s + (a - s) by algebra <= r - a + (a - s) by fle_add K s (r - a)
-  (a - s) h = r - s by algebra) ;
 Schema time_room_after (b r s : Scalar) (h : s <= b - r) : r + s <= b :=
   (calc r + s = s + r by algebra <= b - r + r by fle_add K s (b - r) r h = b by algebra) ;
-Schema earlier_by_step (r s : Scalar) (s0 : 0 < s) : r - s <= r := (calc r - s <= r - s + s by fle_add_nonneg K (r - s) s (fst s0) = r by algebra) ;
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (f f1 f2 : (Pi (t : rel (ring K)) -> rel (ring K))) (a b : rel (ring K))
@@ -117,7 +114,7 @@ Schema growth_near (p q : Scalar) (l : r - s <= p) (pq : p <= q) (m : q <= r + s
     (fn (t : Scalar) (pt : p <= t) (tq : t <= q) => first_slope_near em K complete f f1 f2 a b h r e s d e0 s0 d0 sd n ar rb t (fle_trans K (r - s) p t l pt)
       (fle_trans K t q (r + s) tq m))) ;
 Schema share_of_square (u : Scalar) (k : s * s * (half * u) <= s * s * e) : half * u <= e :=
-  (multiple_cancels K Line (s * s) (half * u) e (fmul_pos K s s s0 s0) k) ;
+  (fmul_le_cancel K (s * s) (half * u) e (fmul_pos K s s s0 s0) k) ;
 Schema second_slope_right (top : f (r + s) <= f r) (o : 0 <= f1 r) : half * f2 r <= e :=
   (share_of_square em K complete f f1 f2 a b h r e s d e0 s0 d0 sd n ar rb (f2 r)
     (calc s * s * (half * f2 r) = -(f (r + s) + (r + s) * (-f1 r) + half * ((r + s - r) * (r + s - r)) * (-f2 r) -
@@ -130,7 +127,7 @@ Schema second_slope_right (top : f (r + s) <= f r) (o : 0 <= f1 r) : half * f2 r
               ((r + s - r) * (s * e))
               (fneg_le_abs K (f (r + s) + (r + s) * (-f1 r) + half * ((r + s - r) * (r + s - r)) * (-f2 r) -
                 (f r + r * (-f1 r) + half * ((r - r) * (r - r)) * (-f2 r))))
-              (growth_near em K complete f f1 f2 a b h r e s d e0 s0 d0 sd n ar rb r (r + s) (earlier_by_step K r s s0) (fle_add_nonneg K r s (fst s0))
+              (growth_near em K complete f f1 f2 a b h r e s d e0 s0 d0 sd n ar rb r (r + s) (fsub_pos_le K r s s0) (fle_add_nonneg K r s (fst s0))
                 (fle_refl K (r + s))))
             (calc f (r + s) - s * f1 r <= f (r + s) - s * f1 r + s * f1 r by fle_add_nonneg K (f (r + s) - s * f1 r) (s * f1 r)
               (fmul_nonneg K s (f1 r) (fst s0) o) = f (r + s) by algebra <= f r by top)
@@ -148,7 +145,7 @@ Schema second_slope_left (top : f (r - s) <= f r) (o : f1 r <= 0) : half * f2 r 
               ((r - (r - s)) * (s * e))
               (fle_abs K (f r + r * (-f1 r) + half * ((r - r) * (r - r)) * (-f2 r) -
                 (f (r - s) + (r - s) * (-f1 r) + half * ((r - s - r) * (r - s - r)) * (-f2 r))))
-              (growth_near em K complete f f1 f2 a b h r e s d e0 s0 d0 sd n ar rb (r - s) r (fle_refl K (r - s)) (earlier_by_step K r s s0)
+              (growth_near em K complete f f1 f2 a b h r e s d e0 s0 d0 sd n ar rb (r - s) r (fle_refl K (r - s)) (fsub_pos_le K r s s0)
                 (fle_add_nonneg K r s (fst s0))))
             (calc f (r - s) + s * f1 r = s * f1 r + f (r - s) by algebra <= 0 + f r by fle_add_both K (s * f1 r) 0 (f (r - s)) (f r)
               (calc s * f1 r <= s * 0 by fmul_le K (f1 r) 0 s (fst s0) o = 0 by algebra) top = f r by algebra)
@@ -159,7 +156,7 @@ Schema step_inside_exists (ar : a < r) (rb : r < b) (d : Scalar) (d0 : 0 < d) :
   (exists_elim (s1. k. exists_elim (s2. m. exists_intro (s. Both (0 < s) (Both (s < d) (Both (a <= r - s) (r + s <= b)))) (half * s2)
       (both (0 < half * s2) (Both (half * s2 < d) (Both (a <= r - half * s2) (r + half * s2 <= b))) (fhalf_of_pos K s2 (fst m))
         (both (half * s2 < d) (Both (a <= r - half * s2) (r + half * s2 <= b)) (flt_le_trans K (half * s2) s2 d (fhalf_less K s2 (fst m)) (snd (snd m)))
-          (both (a <= r - half * s2) (r + half * s2 <= b) (time_room K a r (half * s2)
+          (both (a <= r - half * s2) (r + half * s2 <= b) (fle_sub_of_le_sub K a r (half * s2)
             (fle_trans K (half * s2) s2 (r - a) (fst (fhalf_less K s2 (fst m))) (fle_trans K s2 s1 (r - a) (fst (snd m)) (fst (snd k)))))
             (time_room_after K b r (half * s2) (fle_trans K (half * s2) s2 (b - r) (fst (fhalf_less K s2 (fst m)))
               (fle_trans K s2 s1 (b - r) (fst (snd m)) (snd (snd k)))))))))
@@ -170,12 +167,12 @@ Schema second_slope_small (ar : a < r) (rb : r < b) (top : (Forall (t : Scalar) 
       (o. second_slope_right em K complete f f1 f2 a b h r e s d e0 (fst k) (fst n) (fst (snd k)) (snd n) (fst (snd (snd k))) (snd (snd (snd k)))
         (top (r + s) (fle_trans K a r (r + s) (fst ar) (fle_add_nonneg K r s (fst (fst k)))) (snd (snd (snd k)))) o)
       (o. second_slope_left em K complete f f1 f2 a b h r e s d e0 (fst k) (fst n) (fst (snd k)) (snd n) (fst (snd (snd k))) (snd (snd (snd k)))
-        (top (r - s) (fst (snd (snd k))) (fle_trans K (r - s) r b (earlier_by_step K r s (fst k)) (fst rb))) o)
+        (top (r - s) (fst (snd (snd k))) (fle_trans K (r - s) r b (fsub_pos_le K r s (fst k)) (fst rb))) o)
       (fle_total K 0 (f1 r)))
     (step_inside_exists em K complete f f1 f2 a b h r ar rb d (fst n))) ((snd h) r (fst ar) (fst rb) e e0)) ;
 # f''(r) <= 0 at a point r inside of [a, b], where f is largest
 Schema second_slope_at_maximum (ar : a < r) (rb : r < b) (top : (Forall (t : Scalar) (at0 : a <= t) (tb : t <= b) -> f t <= f r)) : f2 r <= 0 :=
-  (multiple_cancels K Line half (f2 r) 0 (fhalf_pos K) (calc half * f2 r <= 0 by fle_with_room K (half * f2 r) 0
+  (fmul_le_cancel K half (f2 r) 0 (fhalf_pos K) (calc half * f2 r <= 0 by fle_with_room K (half * f2 r) 0
     (fn (e : Scalar) (e0 : 0 < e) => fle_eq K (half * f2 r) (half * f2 r) e (0 + e) (refl (half * f2 r)) (calc e = 0 + e by algebra)
     (second_slope_small em K complete f f1 f2 a b h r ar rb top e e0)) = half * 0 by algebra)) ;
 End ;

@@ -10,6 +10,7 @@
 #
 # [WHY] The laws are those of real functions and real multiplications, so that they can be read off pointwise in L^2 of the plane (wave_multiplier_l2.obt).
 use "wave_multiplier.obt" ;
+use "vector_steps.obt" ;
 
 Section (E : InnerProductSpace) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (i : rel (cf_ring (field_of E))) (u : IsImaginaryNumber E i)
   (one : Id (rel (cf_ring (field_of E))) ((cf_real (field_of E)) (rone (ring (cf_reals (field_of E))))) (rone (cf_ring (field_of E))))
@@ -110,21 +111,16 @@ Schema waves_commute (s : Real) (c : (Forall (x : Vec) -> T ((Cq s) x) = (Cq s) 
   (calc T ((Cq s) x + i \Scaling (Sq s) x) = T ((Cq s) x) + T (i \Scaling (Sq s) x) by (fst lT) ((Cq s) x) (i \Scaling (Sq s) x)
     = T ((Cq s) x) + i \Scaling (T ((Sq s) x)) by (snd lT) i ((Sq s) x)
     = (Cq s) (T x) + i \Scaling (T ((Sq s) x)) by c x = (Cq s) (T x) + i \Scaling (Sq s) (T x) by d x) ;
-Schema opposite_number_multiple (r : Real) (x : Vec) : complex (-_R r) \Scaling x = - (complex r \Scaling x) :=
-  (group_hom_neg R (vectors E) (r. complex r \Scaling x)
-    (a. b. eq_trans Vec (complex (a +_R b) \Scaling x) ((complex a +_C complex b) \Scaling x) (complex a \Scaling x + complex b \Scaling x)
-      (eq_map Complex Vec (z. z \Scaling x) (complex (a +_R b)) (complex a +_C complex b) (creal_add E a b))
-        (scale_sum_of_scalars E (complex a) (complex b) x)) r) ;
 Schema imaginary_out (r : Real) (x : Vec) : complex r \Scaling (i \Scaling (i \Scaling x)) = complex (-_R r) \Scaling x :=
   (eq_trans Vec (complex r \Scaling (i \Scaling (i \Scaling x))) (- (complex r \Scaling x)) (complex (-_R r) \Scaling x)
     (eq_trans Vec (complex r \Scaling (i \Scaling (i \Scaling x))) (i \Scaling (i \Scaling (complex r \Scaling x))) (- (complex r \Scaling x))
       (eq_trans Vec (complex r \Scaling (i \Scaling (i \Scaling x))) (i \Scaling (complex r \Scaling (i \Scaling x)))
         (i \Scaling (i \Scaling (complex r \Scaling x)))
-        (numbers_swap E (complex r) i (i \Scaling x)) (eq_map Vec Vec (v. i \Scaling v) (complex r \Scaling (i \Scaling x)) (i \Scaling (complex r \Scaling x))
-          (numbers_swap E (complex r) i x)))
+        (multiples_swapped E (complex r) i (i \Scaling x)) (eq_map Vec Vec (v. i \Scaling v) (complex r \Scaling (i \Scaling x)) (i \Scaling (complex r \Scaling x))
+          (multiples_swapped E (complex r) i x)))
       (eq_trans Vec (i \Scaling (i \Scaling (complex r \Scaling x))) (complex (-_R 1_R) \Scaling (complex r \Scaling x)) (- (complex r \Scaling x))
-        (imaginary_twice E i u (complex r \Scaling x)) (opposite_multiple_value E (complex r \Scaling x))))
-    (eq_sym Vec (complex (-_R r) \Scaling x) (- (complex r \Scaling x)) (opposite_number_multiple E i u Cq Sq T lT r x))) ;
+        (imaginary_twice E i u (complex r \Scaling x)) (scale_minus_one E (complex r \Scaling x))))
+    (eq_sym Vec (complex (-_R r) \Scaling x) (- (complex r \Scaling x)) (scale_real_neg E r x))) ;
 Schema four_turned (a b c d : Vec) : a + b + (c + d) = a + d + (c + b) := (calc a + b + (c + d) = a + d + (c + b) by algebra) ;
 Schema waves_turned (s : Real) (c d : Real) (x : Vec) (k : T ((Cq s) x) = complex c \Scaling (Cq s) (T x) + complex (-_R d) \Scaling (Sq s) (T x))
   (l : T ((Sq s) x) = complex d \Scaling (Cq s) (T x) + complex c \Scaling (Sq s) (T x))
@@ -139,9 +135,9 @@ Schema waves_turned (s : Real) (c d : Real) (x : Vec) (k : T ((Cq s) x) = comple
         = complex c \Scaling a + complex (-_R d) \Scaling b + i \Scaling (complex d \Scaling a + complex c \Scaling b) by l
         = complex c \Scaling a + complex (-_R d) \Scaling b + (i \Scaling (complex d \Scaling a) + i \Scaling
           (complex c \Scaling b)) by scale_sum_of_vectors E i (complex d \Scaling a) (complex c \Scaling b)
-        = complex c \Scaling a + complex (-_R d) \Scaling b + (complex d \Scaling (i \Scaling a) + i \Scaling (complex c \Scaling b)) by numbers_swap E i
+        = complex c \Scaling a + complex (-_R d) \Scaling b + (complex d \Scaling (i \Scaling a) + i \Scaling (complex c \Scaling b)) by multiples_swapped E i
           (complex d) a
-        = complex c \Scaling a + complex (-_R d) \Scaling b + (complex d \Scaling (i \Scaling a) + complex c \Scaling (i \Scaling b)) by numbers_swap E i
+        = complex c \Scaling a + complex (-_R d) \Scaling b + (complex d \Scaling (i \Scaling a) + complex c \Scaling (i \Scaling b)) by multiples_swapped E i
           (complex c) b)
     have right : complex c \Scaling ((M s) (T x)) + complex d \Scaling (i \Scaling ((M s) (T x)))
       = complex c \Scaling a + complex c \Scaling (i \Scaling b) + (complex d \Scaling (i \Scaling a) + complex (-_R d) \Scaling b) by

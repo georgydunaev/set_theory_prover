@@ -13,6 +13,7 @@
 # [WHY] The states carry |h| and not h, so that only h >= 0 is needed: the slope of a curve is tested with pairs p <= q only.
 use "shifted_functions.obt" ;
 use "linear_factor.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) ;
 open normed_signs K ;
@@ -42,13 +43,10 @@ Schema short_second_error (b : (Forall (r : Scalar) (l : 0 <= r) (l' : r <= h) -
       (curve_primitive_difference em (p0 0 h) (primitive_constant K Line (f1 0) 0 h))
       (fn (r : Scalar) (l : 0 <= r) (l' : r <= h) => short_first_change em complete p0 p1 h0 b l l')
     = h * h * M by algebra) ;
-Schema weight_taken_away (W x y : Scalar) (W0 : 0 < W) (l : W * x <= y) : x <= inv W * y :=
-  (calc x = 1 * x by algebra = inv W * W * x by eq_sym (finv_left (fpos_ne_zero W0)) = inv W * (W * x) by algebra
-    <= inv W * y by fmul_le (fst (finv_pos W0)) l) ;
 Schema short_weighted_error (W : Scalar) (W0 : 0 < W) (b : (Forall (r : Scalar) (l : 0 <= r) (l' : r <= h) -> W * |f2 r| <= M)) :
   W * |f0 h - f0 0 - h * f1 0| <= h * h * M :=
   (calc W * |f0 h - f0 0 - h * f1 0| <= W * (h * h * (inv W * M)) by fmul_le (fst W0) (short_second_error em complete p0 p1 h0
-      (fn (r : Scalar) (l : 0 <= r) (l' : r <= h) => weight_taken_away em complete p0 p1 M h0 W0 (b r l l')))
+      (fn (r : Scalar) (l : 0 <= r) (l' : r <= h) => fdivide_le_inv W0 (b r l l')))
     = W * inv W * (h * h * M) by algebra = 1 * (h * h * M) by finv_right (fpos_ne_zero W0) = h * h * M by algebra) ;
 End ;
 End ;

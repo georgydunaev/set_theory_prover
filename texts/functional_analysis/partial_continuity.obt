@@ -11,6 +11,7 @@
 # - chain_continuous: then g a is a continuous map.
 use "partial_function_space.obt" ;
 use "../analysis/from_partials.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (E : NormedSpace K) (u : Family K E) ;
 open normed_signs K ;
@@ -118,7 +119,7 @@ Schema path_slope (u F : (Pi (s : Scalar) -> Scalar)) (h : (Forall (a b : Scalar
   (or_elim
     (l. (calc |F s - F 0| <= (s - 0) * C by flat_bound em K Line complete u F C 0 s l ((h 0) s) (fn (r : Scalar) (a : 0 <= r) (c : r <= s) => b r)
       = s * C by algebra = |s| * C by sym fabs_of_nonneg l at s))
-    (l. (calc |F s - F 0| = |F 0 - F s| by distance_flipped at |F s - F 0|
+    (l. (calc |F s - F 0| = |F 0 - F s| by fabs_sub_comm at |F s - F 0|
       <= (0 - s) * C by flat_bound em K Line complete u F C s 0 l ((h s) 0) (fn (r : Scalar) (a : s <= r) (c : r <= 0) => b r)
       = (-s) * C by algebra = |s| * C by sym fabs_of_nonpos l at (-s)))
     (fle_total 0 s)) ;

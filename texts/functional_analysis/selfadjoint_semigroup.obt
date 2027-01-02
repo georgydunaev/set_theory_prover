@@ -26,6 +26,7 @@ use "hille_yosida.obt";
 use "hilbert_is_banach.obt";
 use "symmetric_norm.obt";
 use "operator_limits.obt";
+use "../common/number_steps.obt" ;
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
@@ -468,7 +469,7 @@ Schema symmetric_semigroup_positive (n : Map (vectors E) R) (nq : NormOf E n) (G
     (s : IsSymmetricSemigroup E n nq G T) (t : Real) (t0 : 0_R <=_R t) : IsPositive E (T t) :=
   proof
     let r := (fhalf Reals *_R t)
-    have r0 : 0_R <=_R r by half_time Reals (normedFrom E n nq) t t0
+    have r0 : 0_R <=_R r by fhalf_nonneg Reals t t0
     have twice : (Forall (x : Vec) -> (T t) x = (T r) ((T r) x)) by
       (fn (x : Vec) => (calc (T t) x
           = (T (r +_R r)) x     by family_at Reals (normedFrom E n nq) T t (r +_R r) (eq_sym Real (r +_R r) t (fhalf_sum Reals t)) x

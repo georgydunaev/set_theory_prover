@@ -52,7 +52,7 @@ let ucp := (unique_choice (Sigma (t : (rel (ring (RealField E)))) * (Vector E)) 
 let B := (RaisedBy E G (gneg (Rx E) E0)) ;
 let Back := (raisedGraph (RealField E) N (x. y. B x y) E0) ;
 Schema raised_back (x w : V) : (Id V (vsub E (w -_N E0 \Scaling_N x) (scaled N (-E0) x)) w) :=
-  (eq_trans V (vsub E (w -_N E0 \Scaling_N x) (scaled N (-E0) x)) (vsub E (w -_N E0 \Scaling_N x) (-_N (E0 \Scaling_N x))) w (eq_map V V (z. vsub E (w -_N E0 \Scaling_N x) z) (scaled N (-E0) x) (-_N (E0 \Scaling_N x)) (negative_scalar E E0 x)) (group_back (vectors E) w (E0 \Scaling_N x))) ;
+  (eq_trans V (vsub E (w -_N E0 \Scaling_N x) (scaled N (-E0) x)) (vsub E (w -_N E0 \Scaling_N x) (-_N (E0 \Scaling_N x))) w (eq_map V V (z. vsub E (w -_N E0 \Scaling_N x) z) (scaled N (-E0) x) (-_N (E0 \Scaling_N x)) (scale_real_neg E E0 x)) (group_back (vectors E) w (E0 \Scaling_N x))) ;
 Schema back_to_graph (x w : V) (o : Back x w) : G x w := (relation_same_value E G x (vsub E (w -_N E0 \Scaling_N x) (scaled N (-E0) x)) w (raised_back E h n nq G sG pG dG S g E0 e0 d i x w) o) ;
 Schema graph_to_back (x w : V) (o : G x w) : Back x w := (relation_same_value E G x w (vsub E (w -_N E0 \Scaling_N x) (scaled N (-E0) x)) (eq_sym V (vsub E (w -_N E0 \Scaling_N x) (scaled N (-E0) x)) w (raised_back E h n nq G sG pG dG S g E0 e0 d i x w)) o) ;
 Section (T : (Pi (t : (rel (ring (RealField E)))) -> Operator E)) (gT : IsSymmetricSemigroup E n nq B T) ;

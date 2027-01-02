@@ -36,7 +36,7 @@ Schema edge_values (i : Complex) (L : Operator E) (o : IsLinearOperator E L) (y 
 Section (i : Complex) (u : IsImaginaryNumber E i) ;
 # y from (1 + i) y
 Schema edge_undone (y : Vec) : complex (fhalf Reals) \Scaling ((y + i \Scaling y) - i \Scaling (y + i \Scaling y)) = y :=
-  (eq_trans (eq_map (p. complex (fhalf Reals) \Scaling ((y + i \Scaling y) - p)) (eq_trans (scale_sum_of_vectors i y (i \Scaling y)) (eq_map (p. i \Scaling y + p) (twice_imaginary u y))))
+  (eq_trans (eq_map (p. complex (fhalf Reals) \Scaling ((y + i \Scaling y) - p)) (eq_trans (scale_sum_of_vectors i y (i \Scaling y)) (eq_map (p. i \Scaling y + p) (imaginary_squared_scales u y))))
     (eq_trans (eq_map (p. complex (fhalf Reals) \Scaling p) (calc (y + i \Scaling y) - (i \Scaling y + (- y)) = y + y by algebra)) (eq_trans (scale_sum_of_vectors (complex (fhalf Reals)) y y) (half_and_half y)))) ;
 Schema edge_injective (y y' : Vec) (e : y + i \Scaling y = y' + i \Scaling y') : y = y' :=
   (eq_trans (eq_sym (edge_undone u y)) (eq_trans (eq_map (p. complex (fhalf Reals) \Scaling (p - i \Scaling p)) e) (edge_undone u y'))) ;

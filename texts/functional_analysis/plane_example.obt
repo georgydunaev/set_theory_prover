@@ -9,6 +9,7 @@
 #
 # [WHY] The notes use the surface of the square root, with two sheets. Only the functions that change the sign between the sheets matter there, and they are the functions on the plane with this V.
 use "quadrant_sign.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -196,15 +197,15 @@ Schema moved_second_then_first : (U Two) ((W Two) (Phi f0)) = Phi fB :=
     (eq_map Vec Vec (v. (U Two) v) ((W Two) (Phi f0)) (Phi fW) (moved_second_vector E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' qm c g zl zr))
     (mU Two fW (moved_second_tame E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' qm c g zl zr))) ;
 Schema start_kept : G (Phi f0) = Phi f0 := ((fst q) f0 (start_tame E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' qm c g zl zr)
-  (fn (x y : Real) (l : y <=_R 0_R) => multiple_of_zero_value Reals (c x) (c y) (zl y l))) ;
-Schema moved_first_kept : G (Phi fU) = Phi fU := ((fst q) fU (moved_first_tame E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' qm c g zl zr) (fn (x y : Real) (l : y <=_R 0_R) => multiple_of_zero_value Reals (c (x +_R Two)) (c y) (zl y l))) ;
+  (fn (x y : Real) (l : y <=_R 0_R) => ring_zero_factor_right Reals (c x) (c y) (zl y l))) ;
+Schema moved_first_kept : G (Phi fU) = Phi fU := ((fst q) fU (moved_first_tame E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' qm c g zl zr) (fn (x y : Real) (l : y <=_R 0_R) => ring_zero_factor_right Reals (c (x +_R Two)) (c y) (zl y l))) ;
 Schema moved_second_kept : G (Phi fW) = Phi fW := ((fst q') (fn (x y : Real) => fW y x)
   (tame_swapped Reals fW (moved_second_tame E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' qm c g zl zr))
-  (fn (x y : Real) (l : y <=_R 0_R) => first_zero_value Reals (c y) (c (x +_R Two)) (zl y l))) ;
+  (fn (x y : Real) (l : y <=_R 0_R) => ring_zero_factor Reals (c y) (c (x +_R Two)) (zl y l))) ;
 Schema moved_both_turned : G (Phi fB) = - Phi fB :=
-  (eq_trans Vec (G (Phi fB)) (H (Phi fB)) (- Phi fB) ((fst (snd q)) fB (moved_both_tame E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' qm c g zl zr) (fn (x y : Real) (l : 0_R <=_R y) => multiple_of_zero_value Reals (c (x +_R Two)) (c (y +_R Two)) (zr y l)))
+  (eq_trans Vec (G (Phi fB)) (H (Phi fB)) (- Phi fB) ((fst (snd q)) fB (moved_both_tame E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' qm c g zl zr) (fn (x y : Real) (l : 0_R <=_R y) => ring_zero_factor_right Reals (c (x +_R Two)) (c (y +_R Two)) (zr y l)))
     (qm fB (moved_both_tame E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' qm c g zl zr)
-      (fn (x y : Real) (l : 0_R <=_R x) => first_zero_value Reals (c (x +_R Two)) (c (y +_R Two)) (zr x l)))) ;
+      (fn (x y : Real) (l : 0_R <=_R x) => ring_zero_factor Reals (c (x +_R Two)) (c (y +_R Two)) (zr x l)))) ;
 Schema not_commuting_at (x0 : Phi f0 ≠ 0) : (U Two) ((V Two) (Phi f0)) ≠ (V Two) ((U Two) (Phi f0)) :=
   (reflected_not_commuting E n nq W gW G r U gU (x. P x) (x. Q x) (second_common E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q)
     (first_common E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q)

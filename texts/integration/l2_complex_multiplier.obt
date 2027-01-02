@@ -12,6 +12,7 @@
 # The proof of the adjoint is that of l2_unbounded_multiplier.obt, with the factor max(0, n - |Re W| - |Im W|), which is not 0 where |Re W| + |Im W| < n.
 # Letters and premises: as in l2_unbounded_multiplier.obt.
 use "complex_multiplier.obt";
+use "../functional_analysis/vector_steps.obt" ;
 
 Section (E : InnerProductSpace) (G H : Relation E) ;
 open inner_signs E ;
@@ -27,7 +28,7 @@ Schema adjoint_pair_closed : GraphIsClosed E G := (closed_of_same (fst t) (snd t
 # if only 0 is the value of G at 0, then only 0 is orthogonal to the domain of H, which is dense
 Schema adjoint_pair_perp (one : (Forall (z : Vec) (g : G 0 z) -> z = 0)) : OnlyZeroPerp E (DomainOf E H) :=
   (fn (w : Vec) (o : (PerpOf E (DomainOf E H)) w) => (one w ((snd t) 0 w (fn (x z : Vec) (g : H x z) =>
-    (eq_trans inner_zero_left (eq_sym (o x (exists_intro z g)))))))) ;
+    (eq_trans ip_zero_left (eq_sym (o x (exists_intro z g)))))))) ;
 Schema adjoint_pair_dense (em : ExcludedMiddle) (h : HilbertSpace E) (l : IsGraphSubspace E H) (one : (Forall (z : Vec) (g : G 0 z) -> z = 0)) : DenseDomain E H :=
   (fn (v : Vec) => ((fst (closed_double_perp em h closure_closed (closure_subspace (graph_domain_subspace l)))) v
     (double_perp_full (fn (w : Vec) (o : (PerpOf E (Closure E (DomainOf E H))) w) => ((adjoint_pair_perp t one) w (fn (x : Vec) (a : (DomainOf E H) x) => (o x ((closure_contains (DomainOf E H)) x a)))))))) ;

@@ -8,6 +8,7 @@
 #   best_exponent                for a = D/(2 t): a^2 t - a D = -D^2/(4 t)
 #   limit_of_factors             r <= c, if r <= e^(k h) c for all h > 0
 use "exponential_weight.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (X : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (E : NormedSpace K) ;
 open normed_signs K ;
@@ -22,8 +23,6 @@ open normed_signs K ;
 let sums := (fst (fst ex)) ;
 let stays := (snd (fst ex)) ;
 let grows := (fst (snd ex)) ;
-Schema lower_value (g f h : Scalar) (l : |g - f| <= h) : f - h <= g := (fsub_le_of_le_add (fle_trans (fle_of_eq (calc f = (-(g - f)) + g by algebra)) (fle_trans (fle_add_both (fle_trans fle_abs (fle_trans (fle_of_eq (fabs_neg (g - f))) l)) fle_refl) (fle_refl (h + g))))) ;
-Schema upper_value (g f h : Scalar) (l : |g - f| <= h) : g <= f + h := (fle_trans (fle_of_eq (calc g = f + (g - f) by algebra)) (fle_add_both fle_refl (fle_trans fle_abs l))) ;
 Schema square_at_most_one (c : Scalar) (c1 : |c| <= 1) : c * c <= 1 := (fle_trans (fle_of_eq (eq_sym fabs_square)) (fle_trans (fmul_le_both fabs_nonneg c1 fabs_nonneg c1) (fle_of_eq (calc 1 * 1 = 1 by algebra)))) ;
 Schema far_from_weight (c P u : Scalar) (c1 : |c| <= 1) (l : X u <= P) : c * c <= X (-(u + u)) * (P * P) :=
   (fle_trans (square_at_most_one ex c1) (fle_trans (fle_of_eq (eq_sym (eq_trans (eq_map (z. X (-(u + u)) * z) (eq_sym (sums u u))) (eq_trans (calc X (-(u + u)) * X (u + u) = X (u + u) * X (-(u + u)) by algebra) (real_exponential_inverse sums stays grows)))))
@@ -41,7 +40,7 @@ Schema exponents_together (a D h w q : Scalar) : X (-(a * (D - h) + a * (D - h))
         (eq_trans (eq_map (z. X z) (calc (-(a * (D - h) + a * (D - h))) + (w + (a * (0 + h) + a * (0 + h))) = ((a + a) + (a + a)) * h + (w - (a * D + a * D)) by algebra)) (sums (((a + a) + (a + a)) * h) (w - (a * D + a * D)))))))
       (calc (X (((a + a) + (a + a)) * h) * X (w - (a * D + a * D))) * q = X (((a + a) + (a + a)) * h) * (X (w - (a * D + a * D)) * q) by algebra))) ;
 Schema limit_of_factors (r c k : Scalar) (c0 : 0 <= c) (k0 : 0 <= k) (h : (Forall (e : Scalar) (e0 : 0 < e) -> r <= X (k * e) * c)) : r <= c :=
-  (below_all_small (fn (e : Scalar) (e0 : 0 < e) => exists_elim (s. q. fle_trans (h s (fst q)) (fle_trans (fmul_le_right c0 (small_argument ex (fst (fst q)) (fst (snd q)) k0 (fle_of_eq (calc k * s = s * k by algebra))))
+  (fle_of_all_room (fn (e : Scalar) (e0 : 0 < e) => exists_elim (s. q. fle_trans (h s (fst q)) (fle_trans (fmul_le_right c0 (small_argument ex (fst (fst q)) (fst (snd q)) k0 (fle_of_eq (calc k * s = s * k by algebra))))
       (fle_trans (fle_of_eq (calc (1 + s * (k * X k)) * c = c + ((k * X k) * c) * s by algebra)) (fle_add_both fle_refl (snd (snd q))))))
     (step_factor_small (fmul_nonneg (fmul_nonneg k0 (fst (stays k))) c0) e0))) ;
 Schema best_exponent (D t : Scalar) (t0 : 0 < t) : ((half * D) * inv t) * ((half * D) * inv t) * t - ((half * D) * inv t) * D = -((half * half) * (D * D) * inv t) :=
@@ -64,8 +63,8 @@ Schema weight_of_smooth (a h : Scalar) (a0 : 0 <= a) (g : NumFun K (Vec E)) (b :
   ((fn (up : (Forall (x : Vec E) -> X (a * g x) <= X (a * (f x + h)))) => both (both (both (steady_exponential ex (fst (fst s))) (steady_exponential ex (fst (fst s)))) (both (fn (x : Vec E) => opposite_weights ex) (fn (x c : Vec E) => exponential_change_nonneg ex)))
       (both (exponential_changes_slowly ex a0 (snd (snd s)) (short_after_smoothing em complete v ex z sf m k (snd (fst s))))
         (both (both (stays (a * (B + h))) (fn (x : Vec E) => fle_trans (fle_of_eq (fabs_of_nonneg (fst (stays (a * g x))))) (fle_trans (up x) (exponential_increases sums stays grows (fmul_le a0 (fle_add_both (fle_trans fle_abs (fB x)) fle_refl))))))
-          (fn (x : Vec E) => both (exponential_increases K X sums stays grows (a * (f x - h)) (a * g x) (fmul_le a0 (lower_value ex ((fst (snd s)) x)))) (up x)))))
-    (fn (x : Vec E) => exponential_increases sums stays grows (fmul_le a0 (upper_value ex ((fst (snd s)) x))))) ;
+          (fn (x : Vec E) => both (exponential_increases K X sums stays grows (a * (f x - h)) (a * g x) (fmul_le a0 (fabs_sub_lower ((fst (snd s)) x)))) (up x)))))
+    (fn (x : Vec E) => exponential_increases sums stays grows (fmul_le a0 (fabs_sub_upper ((fst (snd s)) x))))) ;
 Schema weight_near_exists (a h : Scalar) (a0 : 0 <= a) (h0 : 0 < h) : (Exists (P N : NumFun K (Vec E)) * (Exists (b : Scalar) * IsWeightNear K X E e n a f h P N b)) :=
   (exists_elim (g. t. exists_elim (b. s. exists_elim (L. t'. exists_elim (B. q. exists_intro (fn (x : Vec E) => X (a * g x)) (exists_intro (fn (x : Vec E) => X ((-a) * g x)) (exists_intro (X (a * (B + h))) (weight_of_smooth em complete v ex z sf m k a0 s (snd (snd q)))))) t') sf) t)
     ((near_smooth_along_axes em complete v E n) e z f sf m h h0)) ;

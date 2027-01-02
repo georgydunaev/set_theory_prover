@@ -16,24 +16,23 @@ use "function_calculus.obt" ;
 use "circle_waves.obt" ;
 use "half_powers.obt" ;
 use "plane_calculus.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
-Schema angle_scaled_back (m r : Scalar) (m0 : 0 < m) : m * (inv m * r) = r :=
-  (calc m * (inv m * r) = m * inv m * r by algebra = 1 * r by finv_right (fpos_ne_zero m0) = r by algebra) ;
 Schema scaled_wave_error (m D r y : Scalar) (m0 : 0 < m) (h : |y - inv m * r| <= D * (inv m * r * (inv m * r))) : |m * y - r| <= D * (r * r) * inv m :=
-  (calc |m * y - r| = |m * y - m * (inv m * r)| by sym angle_scaled_back m0
+  (calc |m * y - r| = |m * y - m * (inv m * r)| by sym fmul_finv_cancel m0
     = |m * (y - inv m * r)| by algebra
     = |m| * |y - inv m * r| by fabs_mul
     = m * |y - inv m * r| by fabs_of_nonneg (fst m0)
     <= m * (D * (inv m * r * (inv m * r))) by fmul_le (fst m0) h
     = D * r * (m * (inv m * r)) * inv m by algebra
-    = D * r * r * inv m by angle_scaled_back m0
+    = D * r * r * inv m by fmul_finv_cancel m0
     = D * (r * r) * inv m by algebra) ;
 Schema below_after_inverse (c e m n : Scalar) (m0 : 0 < m) (e0 : 0 < e) (l : n <= m) (h : c <= n * e) : c * inv m <= e :=
   (calc c * inv m <= m * e * inv m by fmul_le_right (fst (finv_pos m0)) (fle_trans h (fmul_le_right (fst e0) l))
     = m * (inv m * e) by algebra
-    = e by angle_scaled_back m0) ;
+    = e by fmul_finv_cancel m0) ;
 End ;
 
 Section (K : OrderedField) (Si : (Pi (x : rel (ring K)) -> rel (ring K))) ;

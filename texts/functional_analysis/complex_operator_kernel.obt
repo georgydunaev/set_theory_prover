@@ -9,6 +9,7 @@
 # Idea: for real numbers r and s the operator r A1 + s A2 has the bound (r^2 + s^2 + C^2)/2, so |r k + s l| is at most this number almost everywhere (kernel_unique.obt). This holds for all r and s
 # of a countable dense set at almost every point, so also for r = k and s = l at this point, and k^2 + l^2 <= (k^2 + l^2 + C^2)/2 gives k^2 + l^2 <= C^2. No square roots are needed.
 use "kernel_unique.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -36,7 +37,7 @@ Schema squares_from_combinations (x y c : Scalar) (h : (Forall (i j : Nat) -> |q
   (below_by_small (fst (ftwo_pos K)) (fn (e : Scalar) (e0 : 0 < e) => exists_elim (d. o. exists_elim (i. a. exists_elim (j. b.
       fle_trans (squares_from_gaps K x y (q i) (q j) c d d (fle_trans fle_abs (h i j)) (square_below_small_size a (snd (snd o))) (square_below_small_size b (snd (snd o))))
         (fle_add_both fle_refl (fle_trans (fle_add_both (fst (snd o)) (fst (snd o))) (fle_of_eq (calc e + e = e * (1 + 1) by algebra)))))
-      ((listed_dense em complete) y d (fst o))) ((listed_dense em complete) x d (fst o))) (below_two e0 (fzero_lt_one K)))) ;
+      ((listed_dense em complete) y d (fst o))) ((listed_dense em complete) x d (fst o))) (fsmaller_of_two e0 (fzero_lt_one K)))) ;
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (X : (LargeType 0)) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> (rel (ring K)))) (w : IsSimpleIntegral K X L I)

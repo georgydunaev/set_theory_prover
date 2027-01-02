@@ -23,6 +23,7 @@ use "endpoint_space.obt" ;
 use "one_seminorm.obt" ;
 use "../common/natural_successor.obt" ;
 use "continuous_seminorms.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -40,7 +41,7 @@ Schema primitive_continuous (u F : RealMap) (a b : Scalar) (h : IsCurvePrimitive
       ((fn (rr : |r - r| < d) (sd : |s - r| < d) (st : |s - r| <= t) => or_elim (r <= s) (s <= r) (|F s - F r| <= e)
         (m. slope_step_small K (F s - F r) (u r) (s - r) t e (fsub_nonneg K r s m) (fle_trans K (s - r) (|s - r|) t (fle_abs K (s - r)) st)
           ((snd i) r s ar m sb rr sd) (snd (snd n)))
-        (m. fle_eq K (|F r - F s|) (|F s - F r|) e e (distance_flipped K (F r) (F s)) (refl e)
+        (m. fle_eq K (|F r - F s|) (|F s - F r|) e e (fabs_sub_comm K (F r) (F s)) (refl e)
           (slope_step_small K (F r - F s) (u r) (r - s) t e (fsub_nonneg K s r m)
           (calc r - s = -(s - r) by algebra <= |s - r| by fneg_le_abs K (s - r) <= t by st) ((snd i) s r as m rb sd rr) (snd (snd n)))) (fle_total K r s))
         (close_to_itself K Line r d (fst i)) (flt_le_trans K (|s - r|) q d l (fst (snd j))) (fle_trans K (|s - r|) q t (fst l) (snd (snd j)))))))

@@ -17,6 +17,7 @@
 use "null_sets.obt";
 use "measure_operator.obt";
 use "constant_projections.obt";
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -57,8 +58,6 @@ Schema piece_ends_inside : a + h + h <= r + e :=
   (fle_eq K (a + (h + h)) (a + h + h) (r + (half * e + half * e)) (r + e) (calc a + (h + h) = a + h + h by algebra) (eq_map Scalar Scalar (z. r + z) (half * e + half * e) e (fhalf_sum K e))
     (fle_add_both K a r (h + h) (half * e + half * e) l (fle_add_both K h (half * e) h (half * e) (fst d) (fst d)))) ;
 End ;
-Schema less_before (a h : Scalar) (h0 : 0 < h) : a - h < a := (transport Scalar (z. a - h < z) (a - h + h) a (calc a - h + h = a by algebra) (fabove K (a - h) h h0)) ;
-Schema less_by_rest (u r e : Scalar) (l : e <= r - u) : u <= r - e := (fle_eq K (u + e + (-e)) u (u + (r - u) + (-e)) (r - e) (calc u + e + (-e) = u by algebra) (calc u + (r - u) + (-e) = r - e by algebra) (fle_add_both K (u + e) (u + (r - u)) (-e) (-e) (fle_add_both K u u e (r - u) (fle_refl K u) l) (fle_refl K (-e)))) ;
 End ;
 
 Section (em : ExcludedMiddle) (E : InnerProductSpace) (sup : SupremumLaw (cf_reals (field_of E))) (cc : CountableChoice (Pi (n : Nat) -> (Pi (r : (el (Rx E))) -> (el (Rx E))))) (un : UniqueChoice Nat (el (Rx E))) (ur : UniqueChoice (el (Rx E)) (el (Rx E))) ;
@@ -96,7 +95,7 @@ Schema piece_ends_exist : (Exists (F : (Pi (n k : Nat) -> RealFun)) * (Forall (n
     (fn (n : Nat) => function_choice Reals Real cc (fn (k : Nat) (g : RealFun) => IsPieceEnd em E sup cc un ur Pr m co P hP n k (g 0_R)) (fn (k : Nat) => exists_elim (t. o. exists_intro (g. IsPieceEnd em E sup cc un ur Pr m co P hP n k (g 0_R)) (fn (r : Real) => t) o) (piece_end_exists em E sup cc un ur Pr m co P hP n k)))) ;
 Section (n k : Nat) (t : Real) (o : IsPieceEnd em E sup cc un ur Pr m co P hP n k t) ;
 let g0 := (half_power_positive Reals n) ;
-let lu := (fle_trans Reals (low n k) (gridPoint Reals n k) (up n k) (fst (less_before Reals (gridPoint Reals n k) (h n) g0)) (fle_add_nonneg Reals (gridPoint Reals n k) (h n) (fst g0))) ;
+let lu := (fle_trans Reals (low n k) (gridPoint Reals n k) (up n k) (fst (fbelow Reals (gridPoint Reals n k) (h n) g0)) (fle_add_nonneg Reals (gridPoint Reals n k) (h n) (fst g0))) ;
 let uf := (fle_add_nonneg Reals (up n k) (h n) (fst g0)) ;
 Schema piece_ordered : low n k <=_R t :=
   (or_elim (Both (Flat n k) (t =_R up n k)) (Both (Not (Flat n k)) (t =_R low n k)) (low n k <=_R t) (q. transport Real (z. low n k <=_R z) (up n k) t (eq_sym Real t (up n k) (snd q)) lu) (q. transport Real (z. low n k <=_R z) (low n k) t (eq_sym Real t (low n k) (snd q)) (fle_refl Reals (low n k))) o) ;
@@ -110,8 +109,8 @@ Schema piece_is_null : IsNullSet em E sup cc un ur Pr (lineInterval em E sup cc 
 Schema gap_of_flat (r : Real) (q : Flat n k) (l : low n k <_Reals r) (j : r <=_R up n k) (e : Real) (e0 : pos E e) (e1 : e <=_R h n) (e2 : e <=_R r -_R low n k) : HasGapAt E P r :=
   (exists_intro (e. Both (pos E e) (Forall (x : Vec) -> (P (r +_R e)) x = (P (r -_R e)) x)) e (both (pos E e) (Forall (x : Vec) -> (P (r +_R e)) x = (P (r -_R e)) x) e0 (fn (x : Vec) =>
     proof
-      have a1 : low n k <=_R r -_R e by less_by_rest Reals (low n k) r e e2
-      have a2 : r -_R e <=_R r by fst (less_before Reals r e e0)
+      have a1 : low n k <=_R r -_R e by fle_sub_of_le_sub Reals (low n k) r e e2
+      have a2 : r -_R e <=_R r by fst (fbelow Reals r e e0)
       have a3 : r <=_R r +_R e by fle_add_nonneg Reals r e (fst e0)
       have a4 : r +_R e <=_R far n k by fle_add_both Reals r (up n k) e (h n) j e1
       have b1 : (P (r +_R e)) x = (P (low n k)) x by projections_constant_inside E P f (low n k) (far n k) (r +_R e) q (fle_trans Reals (low n k) r (r +_R e) (fst l) a3) a4 x
@@ -136,7 +135,7 @@ Schema gap_in_this_piece (r e : Real) (g : (Forall (x : Vec) -> (P (r +_R e)) x 
     have q : Flat n k by (fn (x : Vec) => eq_trans Vec ((P (far n k)) x) ((P (r -_R e)) x) ((P (low n k)) x) (projections_constant_inside E P f (r -_R e) (r +_R e) (far n k) g (fle_trans Reals (r -_R e) (low n k) (far n k) s1 c1) s2 x)
       (eq_sym Vec ((P (low n k)) x) ((P (r -_R e)) x) (projections_constant_inside E P f (r -_R e) (r +_R e) (low n k) g s1 (fle_trans Reals (low n k) (far n k) (r +_R e) c1 s2) x)))
     have w : t =_R up n k by or_elim (Both (Flat n k) (t =_R up n k)) (Both (Not (Flat n k)) (t =_R low n k)) (t =_R up n k) (q. snd q) (q'. false_elim (t =_R up n k) ((fst q') q)) o
-    have a1 : Not (r <=_R low n k) by (fn (v : r <=_R low n k) => never_both Reals r (low n k) v (flt_le_trans Reals (low n k) a r (less_before Reals a (h n) g0) l))
+    have a1 : Not (r <=_R low n k) by (fn (v : r <=_R low n k) => never_both Reals r (low n k) v (flt_le_trans Reals (low n k) a r (fbelow Reals a (h n) g0) l))
     show (lineInterval em E sup cc un ur (low n k) t) r by both (Not (r <=_R low n k)) (r <=_R t) a1 (transport Real (z. r <=_R z) (up n k) t (eq_sym Real t (up n k) w) (fst j))
   qed ;
 End ;

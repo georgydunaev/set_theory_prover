@@ -8,6 +8,7 @@
 #
 # [WHY] The second part is the theorem for [s, t] with s -> 0: v(t) = T(t - s) v(s), and v(s) is near T(s) x.
 use "cauchy_problem.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -69,7 +70,7 @@ Schema orbit_from_time (r t : Scalar) (r0 : 0 < r) (rt : r <= t) : (T t) x =_E (
   (eq_trans (eq_map (z. (T z) x) (calc t = t - r + r by algebra)) ((snd s) (t - r) r (fsub_nonneg rt) (fst r0) x)) ;
 Schema gap_from_time (e r t : Scalar) (r0 : 0 < r) (rt : r <= t) (k : IsNear K E e (v r) x) (k' : IsNear K E e ((T r) x) x) : IsNear K E ((M * inv (d t)) * (e + e)) (v t) ((T t) x) :=
   (near_replaced (eq_sym (value_from_time f r0 rt)) (eq_sym (orbit_from_time f r0 rt))
-    (near_through (l (t - r)) (fst (time_bound_pos em complete l s c M0 i b (fle_trans (fst r0) rt))) (one_bound em complete l s c M0 i b (fsub_nonneg rt) (less_after_loss em complete l s c M0 i b (fst r0))) (near_trans k (near_flip k')))) ;
+    (near_through (l (t - r)) (fst (time_bound_pos em complete l s c M0 i b (fle_trans (fst r0) rt))) (one_bound em complete l s c M0 i b (fsub_nonneg rt) (fsub_le_self (fst r0))) (near_trans k (near_flip k')))) ;
 Schema solution_after_start (t : Scalar) (t0 : 0 <= t) : v t =_E (T t) x :=
   (or_elim
     (p. (fn (Q0 : 0 < M * inv (d t)) => sub_norm_zero (fle_with_room (fn (e : Scalar) (e0 : 0 < e) => (fn (e1 : 0 < inv (M * inv (d t)) * (half * e)) =>

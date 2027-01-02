@@ -20,6 +20,7 @@
 use "dual_pair_examples.obt" ;
 use "../integration/test_sequences.obt" ;
 use "../integration/averaged_translates.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (E : NormedSpace K) ;
 open normed_signs K ;
@@ -36,18 +37,15 @@ abbrevFm IsMeasureValue (f : NumFun K (Vec E)) (J : OnBumps) (p : Scalar) :=
   (Forall (g : (Pi (n : Nat) -> NumFun K (Vec E))) (s : IsTestSequence K E g f) -> TendsTo K (fn (n : Nat) => J (g n)) p) ;
 Schema value_of_bump (f : NumFun K (Vec E)) (b : IsBump K E f) (J : OnBumps) (p : Scalar) (h : IsMeasureValue K E f J p) : p = J f :=
   (tends_unique (h (fn (n : Nat) => f) (test_constant b)) (tends_constant (J f))) ;
-Schema rests_added (a b c d : Scalar) : (a + b) - (c + d) = (a - c) + (b - d) := (calc (a + b) - (c + d) = (a - c) + (b - d) by algebra) ;
-Schema rest_multiplied (r a c : Scalar) : r * a - r * c = r * (a - c) := (calc r * a - r * c = r * (a - c) by algebra) ;
-Schema equal_rests (a b c d : Scalar) (h : a = c) (k : b = d) : a - b = c - d := (calc a - b = c - b by h = c - d by k) ;
 Schema signed_sum (J : OnBumps) (j : IsSignedMeasure K E J) (f g : NumFun K (Vec E)) (b : IsBump K E f) (d : IsBump K E g) : J
   (fn (x : Vec E) => f x + g x) = J f + J g :=
   (exists_elim (M. j1. exists_elim (N. h.
       (calc J (fn (x : Vec E) => f x + g x) = M (fn (x : Vec E) => f x + g x) - N (fn (x : Vec E) => f x + g x) by (snd h) (fn (x : Vec E) => f x + g x)
         (bump_sum b d)
-        = (M f + M g) - (N f + N g) by equal_rests E
+        = (M f + M g) - (N f + N g) by ring_sub_congr
             (snd (simple_sum K (Vec E) (fn (f : NumFun K (Vec E)) => IsBump K E f) M (fst (fst (fst h))) f b g d))
               (snd (simple_sum K (Vec E) (fn (f : NumFun K (Vec E)) => IsBump K E f) N (fst (snd (fst h))) f b g d))
-        = (M f - N f) + (M g - N g) by rests_added E
+        = (M f - N f) + (M g - N g) by ring_sub_sum_rests
         = J f + (M g - N g) by eq_sym ((snd h) f b)
         = J f + J g by eq_sym ((snd h) g d))) j1) j) ;
 Schema signed_multiple (J : OnBumps) (j : IsSignedMeasure K E J) (c : Scalar) (f : NumFun K (Vec E)) (b : IsBump K E f) : J
@@ -55,10 +53,10 @@ Schema signed_multiple (J : OnBumps) (j : IsSignedMeasure K E J) (c : Scalar) (f
   (exists_elim (M. j1. exists_elim (N. h.
       (calc J (fn (x : Vec E) => c * f x) = M (fn (x : Vec E) => c * f x) - N (fn (x : Vec E) => c * f x) by (snd h) (fn (x : Vec E) => c * f x)
         (bump_multiple b)
-        = c * M f - c * N f by equal_rests E
+        = c * M f - c * N f by ring_sub_congr
             (snd (simple_multiple K (Vec E) (fn (f : NumFun K (Vec E)) => IsBump K E f) M (fst (fst (fst h))) c f b))
               (snd (simple_multiple K (Vec E) (fn (f : NumFun K (Vec E)) => IsBump K E f) N (fst (snd (fst h))) c f b))
-        = c * (M f - N f) by rest_multiplied E
+        = c * (M f - N f) by ring_factor_sub
         = c * J f by eq_sym ((snd h) f b))) j1) j) ;
 Schema tends_changed (u v : (Pi (n : Nat) -> Scalar)) (p : Scalar) (e : (Forall (n : Nat) -> u n = v n)) (h : TendsTo K v p) : TendsTo K u p :=
   (fn (e' : Scalar) (e0 : 0 < e') => eventually_map (n. l. transport (z. |z - p| <= e') (eq_sym (e n)) l) (h e' e0)) ;

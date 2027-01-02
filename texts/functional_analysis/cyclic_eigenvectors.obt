@@ -12,6 +12,7 @@
 # [WHY] No limit is taken: the projection Q onto the part of psi commutes with Alg, so Q e(k) is an eigenvector to the same numbers as e(k) and orthogonal to all other e(n).
 use "cyclic_parts.obt";
 use "compact_eigenspaces.obt";
+use "vector_steps.obt" ;
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
@@ -36,7 +37,7 @@ Section (e : Sequence E) (t : IsWholeSequence E e) ;
 Schema different_members (n k : Nat) (d : Not (Id Nat n k)) : inner (e n) (e k) =_C 0_C :=
   (or_elim (IsAfter (succ k) n) (IsAfter (succ n) k) (inner (e n) (e k) =_C 0_C)
     (a. exists_elim (j. h. transport Nat (m. inner (e m) (e k) =_C 0_C) (nadd (succ k) j) n (eq_sym Nat n (nadd (succ k) j) h)
-      (turned_orthogonal E (e k) (e (nadd (succ k) j)) ((snd (fst t)) k j))) a)
+      (ip_zero_turned E (e k) (e (nadd (succ k) j)) ((snd (fst t)) k j))) a)
     (a. exists_elim (j. h. transport Nat (m. inner (e n) (e m) =_C 0_C) (nadd (succ n) j) k (eq_sym Nat k (nadd (succ n) j) h) ((snd (fst t)) n j)) a)
       (one_is_later n k d)) ;
 # y is orthogonal to all e(n) but e(k), so y is a multiple of e(k)
@@ -88,22 +89,22 @@ Schema member_projected_to_itself (k : Nat) : (Q psi) (e k) = e k :=
           (eq_map2 Complex Complex Complex (a. b. a -_C b) (inner (e n) (e k)) 0_C (inner (e n) ((Q psi) (e k))) 0_C (different_members E e t n k d)
           (projected_member_orthogonal em E hs Alg o e t s Q q psi n k d)) (group_neg_right C 0_C)))
     have a : y = c \Scaling e k by along_one_member E e t em k y h
-    have b : inner psi y =_C 0_C by turned_orthogonal E y psi (((snd (q psi (e k))) psi) (orbit_in_part E Alg psi psi (generator_in_orbit E Alg o psi)))
+    have b : inner psi y =_C 0_C by ip_zero_turned E y psi (((snd (q psi (e k))) psi) (orbit_in_part E Alg psi psi (generator_in_orbit E Alg o psi)))
     have m : complex (w k) *_C c =_C 0_C by eq_trans Complex (complex (w k) *_C c) (inner psi y) 0_C
       (eq_trans Complex (complex (w k) *_C c) (c *_C complex (w k)) (inner psi y) (rmul_comm (cf_ring (field_of E)) (complex (w k)) c)
         (eq_sym Complex (inner psi y) (c *_C complex (w k))
         (eq_trans Complex (inner psi y) (inner psi (c \Scaling e k)) (c *_C complex (w k)) (eq_map Vec Complex (z. inner psi z) y (c \Scaling e k) a)
           (eq_trans Complex (inner psi (c \Scaling e k)) (c *_C inner psi (e k)) (c *_C complex (w k)) (ip_scale_right E c psi (e k))
           (eq_map Complex Complex (z. c *_C z) (inner psi (e k)) (complex (w k)) (v k)))))) b
-    have z : c =_C 0_C by inverse_times E (w k) (n0 k) c (one_times_inner E (e k) y) m
+    have z : c =_C 0_C by inverse_times E (w k) (n0 k) c (ctimes_one_ip E (e k) y) m
     have r : y = 0 by eq_trans Vec y (c \Scaling e k) 0 a (eq_trans Vec (c \Scaling e k) (0_C \Scaling e k) 0 (eq_map Complex Vec (z. z \Scaling e k) c 0_C z)
-      (no_times_vector E (e k)))
+      (zero_scales E (e k)))
     show (Q psi) (e k) = e k by eq_sym Vec (e k) ((Q psi) (e k)) (group_sub_zero (vectors E) (e k) ((Q psi) (e k)) r)
   qed ;
 Schema whole_part : IsCyclicVector E Alg psi :=
   (fn (x : Vec) =>
     proof
-      have h : (Forall (n : Nat) -> inner (e n) (vsub E x ((Q psi) x)) =_C 0_C) by (fn (n : Nat) => turned_orthogonal E (vsub E x ((Q psi) x)) (e n)
+      have h : (Forall (n : Nat) -> inner (e n) (vsub E x ((Q psi) x)) =_C 0_C) by (fn (n : Nat) => ip_zero_turned E (vsub E x ((Q psi) x)) (e n)
         (((snd (q psi x)) (e n)) (transport Vec (z. (cyclicPart E Alg psi) z) ((Q psi) (e n)) (e n)
           (member_projected_to_itself em E hs Alg o e t s Q q psi w n0 v n) (fst (q psi (e n))))))
       show (cyclicPart E Alg psi) x by transport Vec (z. (cyclicPart E Alg psi) z) ((Q psi) x) x

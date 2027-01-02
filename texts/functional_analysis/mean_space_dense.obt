@@ -8,11 +8,10 @@ use "mean_space.obt" ;
 use "listed_functions_dense.obt" ;
 use "../integration/point_sums.obt" ;
 use "../integration/simple_mean_dense.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
-Schema below_two (a c : Scalar) (a0 : 0 < a) (c0 : 0 < c) : (Exists (d : Scalar) * Both (0 < d) (Both (d <= a) (d <= c))) :=
-  (or_elim (h. exists_intro a (both a0 (both fle_refl h))) (h. exists_intro c (both c0 (both h fle_refl))) (fle_total a c)) ;
 Schema nothing_times_piece (c p v : Scalar) (h : c * p = 0) (z : v = 0) : |c * p - v * p| <= 0 * p :=
   (fle_of_eq (transport (u. |c * p - u * p| = 0 * p) (eq_sym z) (transport (u. |u - 0 * p| = 0 * p) (eq_sym h) (eq_trans (eq_map (u. |u|) (calc 0 - 0 * p = 0 by algebra)) (eq_trans fabs_zero (calc 0 = 0 * p by algebra)))))) ;
 Schema remainder_factor_falls (r s : Scalar) (r0 : 0 <= r) (s0 : 0 <= s) : r * (1 - s) <= r := (calc r * (1 - s) <= r * (1 - s) + r * s by fle_add_nonneg (fmul_nonneg r0 s0) = r by algebra) ;
@@ -64,7 +63,7 @@ Schema bump_near_parts (dense : IsDenseSequence K F b) (e : Scalar) (e0 : 0 < e)
     have bp : Bump (fn (x : Vec F) => plateau K F (R + 1) x) by (plateau_is_bump (fadd_nonneg R0 (fst (fzero_lt_one K))))
     have P0 : 0 <= P by (simple_nonneg w bp (fn (x : Vec F) => plateau_nonneg))
     have q : Both (0 < half * e * inv (N * P + 1)) (half * e * inv (N * P + 1) * (N * P) <= half * e) by (share_of_size (fn (n : Nat) => 0) b (fmul_nonneg N0 P0) (fhalf_of_pos e0))
-    obtain (d : Scalar) where dd : Both (0 < d) (Both (d <= half * e * inv (N * P + 1)) (d <= 1)) by (below_two (fst q) (fzero_lt_one K))
+    obtain (d : Scalar) where dd : Both (0 < d) (Both (d <= half * e * inv (N * P + 1)) (d <= 1)) by (fsmaller_of_two (fst q) (fzero_lt_one K))
     obtain (n : Nat) where hn : (Forall (k : Nat) -> freciprocal K (nadd n k) <= half * d) by (freciprocals_vanish em K complete (half * d) (fhalf_of_pos (fst dd)))
     obtain (k : Nat) where hk : J (fn (x : Vec F) => rest n k x * |u x|) <= half * e by ((snd (snd (snd w))) (fn (k : Nat) (x : Vec F) => rest n k x * |u x|) (fn (k : Nat) => rest_product_bump em complete w N0 R0 sl va) (rest_products_fall em complete w N0 R0 sl va dense) (half * e) (fhalf_of_pos e0))
     show (Exists (n k : Nat) * MeanNear K (Vec F) Bump J u (fn (x : Vec F) => psum K (fn (j : Nat) => u (b j) * piece n j x) k) e)

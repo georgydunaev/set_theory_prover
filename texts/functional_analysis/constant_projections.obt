@@ -16,13 +16,12 @@
 use "eigenvalue_projections.obt";
 use "compact_spectrum.obt";
 use "../common/dependent_choice.obt";
+use "../common/number_steps.obt" ;
+use "vector_steps.obt" ;
 
 Section (K : OrderedField) ;
 open scalar_signs K ;
 let x - y := (rsub Ring x y) ;
-Schema twice_less (a u : Scalar) : a - (a - u) = u := (calc a - (a - u) = u by algebra) ;
-Schema less_moved (a e u : Scalar) (h : a - e <= u) : a - u <= e :=
-  (fle_eq K (a - e + (e - u)) (a - u) (u + (e - u)) e (calc a - e + (e - u) = a - u by algebra) (calc u + (e - u) = e by algebra) (fle_add K (a - e) u (e - u) h)) ;
 End ;
 
 Section (E : InnerProductSpace) ;
@@ -41,7 +40,6 @@ abbrevFm IsFlatBeside (P : Fam) (a e : Real) :=
 # Counterexample: l^2, with the unit vectors.
 abbrevFm HasNoOrthonormalSequence (U(x : Vec) : prop) := Not (Exists (u : Sequence E) * Both (IsOrthonormalSequence E u) (Forall (n : Nat) -> U (u n))) ;
 
-Schema multiple_of_zero (c : Complex) : c \Scaling 0 = 0 := (group_hom_zero (vectors E) (vectors E) (r. c \Scaling r) (r. s. scale_sum_of_vectors E c r s)) ;
 
 Section (P : Fam) (f : IsProjectionFamily E P) ;
 # P(u) = P(v) gives P(t) = P(u) for u <= t <= v
@@ -67,8 +65,8 @@ Schema flat_right (u : Real) (l : a <_Reals u) : (P u) x = x :=
 Schema flat_left (u : Real) (l : u <_Reals a) : (P u) x = 0 :=
   (or_elim (u <=_R (a -_R e)) ((a -_R e) <_Reals u) ((P u) x = 0)
     (i. flat_killed E P f rc a e e0 h x k u i)
-    (i. transport Real (q. (P q) x = 0) (a -_R (a -_R u)) u (twice_less Reals a u)
-      (eq_trans Vec ((P (a -_R (a -_R u))) x) ((P (a -_R e)) x) 0 ((snd h) (a -_R u) (fsub_pos Reals u a l) (less_moved Reals a e u (fst i)) x) (flat_killed E P f rc a e e0 h x k (a -_R e) (fle_refl Reals (a -_R e)))))
+    (i. transport Real (q. (P q) x = 0) (a -_R (a -_R u)) u (ring_sub_sub_self Reals a u)
+      (eq_trans Vec ((P (a -_R (a -_R u))) x) ((P (a -_R e)) x) 0 ((snd h) (a -_R u) (fsub_pos Reals u a l) (fsub_le_swap Reals a e u (fst i)) x) (flat_killed E P f rc a e e0 h x k (a -_R e) (fle_refl Reals (a -_R e)))))
     (fle_or_lt Reals u (a -_R e))) ;
 Schema flat_at_point : IsAtPoint E P a x :=
   (both ((P a) x = x) (Forall (r : Real) (l : r <_Reals a) -> (P r) x = 0) (rc a x (fn (u : Real) (l : a <_Reals u) => flat_right E P f rc a e e0 h x k u l)) (fn (u : Real) (l : u <_Reals a) => flat_left E P f rc a e e0 h x k u l)) ;
@@ -141,7 +139,7 @@ Schema step_from_change (e e' : Real) (p : pos E e') (l : e' <=_R e) (x : Vec) (
     obtain r where hr by unit_multiple E sup w w0
     let u := (complex r \Scaling w)
     have a : (Q e) u = u by eq_trans Vec ((Q e) u) (complex r \Scaling ((Q e) w)) u (symmetric_multiples E (Q e) ((fst q) e) (complex r) w) (eq_map Vec Vec (v. complex r \Scaling v) ((Q e) w) w (step_kept E Q q e' e e l (fle_refl Reals e) x))
-    have b : (Q e') u = 0 by eq_trans Vec ((Q e') u) (complex r \Scaling ((Q e') w)) 0 (symmetric_multiples E (Q e') ((fst q) e') (complex r) w) (eq_trans Vec (complex r \Scaling ((Q e') w)) (complex r \Scaling 0) 0 (eq_map Vec Vec (v. complex r \Scaling v) ((Q e') w) 0 (step_killed E Q q e' e l x)) (multiple_of_zero E (complex r)))
+    have b : (Q e') u = 0 by eq_trans Vec ((Q e') u) (complex r \Scaling ((Q e') w)) 0 (symmetric_multiples E (Q e') ((fst q) e') (complex r) w) (eq_trans Vec (complex r \Scaling ((Q e') w)) (complex r \Scaling 0) 0 (eq_map Vec Vec (v. complex r \Scaling v) ((Q e') w) 0 (step_killed E Q q e' e l x)) (scale_zero_vector E (complex r)))
     show (Exists (u : Vec) * IsNextStep em E sup Q e e' u) by
       (exists_intro (u. IsNextStep em E sup Q e e' u) u (both (Both (pos E e') (e' <=_R e)) (Both (sqnorm u =_R 1_R) (Both ((Q e) u = u) ((Q e') u = 0))) (both (pos E e') (e' <=_R e) p l)
         (both (sqnorm u =_R 1_R) (Both ((Q e) u = u) ((Q e') u = 0)) (snd hr) (both ((Q e) u = u) ((Q e') u = 0) a b))))
@@ -166,7 +164,7 @@ Schema steps_orthonormal : IsOrthonormalSequence E v :=
         =_C inner (v n) ((Q (e (succ n))) (v (nadd (succ n) k)))  by sym step_in_earlier em E sup Q q e v p st (succ n) k in Vec
         =_C inner ((Q (e (succ n))) (v n)) (v (nadd (succ n) k))  by sym (((fst q) (e (succ n))) (v n)) (v (nadd (succ n) k))
         =_C inner 0 (v (nadd (succ n) k))                         by snd (snd (snd (st n))) in Vec
-        =_C 0_C                                                   by inner_zero_left E (v (nadd (succ n) k))))) ;
+        =_C 0_C                                                   by ip_zero_left E (v (nadd (succ n) k))))) ;
 End ;
 
 let State := (Sigma (r : Real) * Vec) ;

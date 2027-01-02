@@ -14,6 +14,7 @@
 use "resolvent_kernels.obt" ;
 use "arctangent.obt" ;
 use "plane_slopes.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -21,8 +22,6 @@ open normed_signs K ;
 # Example: pointValue H 1 0 0 = H 0 = 0.
 abbrevTerm pointValue (H : (Pi (t : Scalar) -> Scalar)) (s p r : Scalar) : Scalar := H (s * (p - r)) ;
 Schema number_step (u v w : Scalar) : u + (-1) * v + (-1) * w = u - v - w := (calc u + (-1) * v + (-1) * w = u - v - w by algebra) ;
-Schema number_step_two (u v : Scalar) : u + (-1) * v = u - v := (calc u + (-1) * v = u - v by algebra) ;
-Schema last_factors_exchanged (a b c : Scalar) : a * b * c = a * c * b := (calc a * b * c = a * c * b by algebra) ;
 Schema errors_are_short (D p q r d e : Scalar) (D0 : 0 <= D) (pq : p <= q) (i : |p - r| < d) (j : |q - r| < d) (n : (D + D + D) * d <= e)
   : D * ((q - p) * (q - p)) + (q - p) * (D * |p - r|) <= (q - p) * e :=
   proof
@@ -178,7 +177,7 @@ Schema step_function_value (x : Vec) (p q : Real) : (Phi (St p q)) x = vsub E (v
 Schema curve_step (x : Vec) (p q : Real) : IsNear Reals N (fac *_R n x *_R ((q -_R p) *_R (q -_R p))) (vsub E ((Wa x) q) ((Wa x) p))
   (complex (q -_R p) \Scaling (U x) p) :=
   (value_apart em sup sa c i hM s (step_function_borel em sup sa c nq i hM s p q) (step_function_value em sup sa c nq i hM s x p q)
-    (last_factors_exchanged Reals fac ((q -_R p) *_R (q -_R p)) (n x))) ;
+    (ring_swap_last Reals fac ((q -_R p) *_R (q -_R p)) (n x))) ;
 Schema curve_steady (x : Vec) (p q : Real) : IsNear Reals N (fac *_R n x *_R fabs Reals (p -_R q)) ((U x) p) ((U x) q) :=
   proof
     let G := (fn (r : Real) => (B p) r +_R minus *_R (B q) r)
@@ -188,11 +187,11 @@ Schema curve_steady (x : Vec) (p q : Real) : IsNear Reals N (fac *_R n x *_R fab
     have hG : IsBoundedBorel E G (fac *_R d) by both
       (borel_sum (fst bp) (fst (borel_multiple em E sup A sa Phi c (B q) (fabs Reals s) minus bq)))
       (fn (r : Real) => fle_eq
-        (eq_map (z. fabs Reals z) (eq_sym (number_step_two ((B p) r) ((B q) r)))) refl
+        (eq_map (z. fabs Reals z) (eq_sym (ring_add_minus_one ((B p) r) ((B q) r)))) refl
         (point_bell_steady em sup i s p q r))
     have e : (Phi G) x = vsub E ((U x) p) ((U x) q) by difference_value E Phi ops (snd (snd c)) (T p) (fst (point_value_borel em sup sa c nq i hM s p)) (B p)
       (B q) (fabs Reals s) (fabs Reals s) bp bq x
-    show IsNear Reals N (fac *_R n x *_R d) ((U x) p) ((U x) q) by value_apart em sup sa c i hM s hG e (last_factors_exchanged fac d (n x))
+    show IsNear Reals N (fac *_R n x *_R d) ((U x) p) ((U x) q) by value_apart em sup sa c i hM s hG e (ring_swap_last fac d (n x))
   qed ;
 # See the head of the file.
 Schema bell_curve_integral (x : Vec) (a b : Real) : IsCurvePrimitive Reals N (U x) (Wa x) a b :=

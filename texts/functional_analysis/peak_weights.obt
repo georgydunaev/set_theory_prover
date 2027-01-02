@@ -13,6 +13,7 @@ use "smooth_multiplier.obt" ;
 use "supremum_space.obt" ;
 use "hump_weights.obt" ;
 use "../schroedinger/damped_integral.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (T : (rel (ring K))) (T0 : (flt K (rzero (ring K)) T)) ;
 open normed_signs K ;
@@ -38,7 +39,7 @@ let w n t := (peakWeight em K T T0 n t) ;
 let Z n := (fn (t : Scalar) => t * (q t * w n t)) ;
 let z n := (fn (t : Scalar) => c n * (q t * w n t) - (c n - 1) * (T * T) * w n t) ;
 Schema peak_factor_positive (n : Nat) : 0 < c n := (flt_le_trans (fadd_pos_right (fst (ftwo_pos K)) fzero_lt_one)
-  (second_bound_below_sum (1 + 1 + 1) (fadd_nonneg (fnat_nonneg K n) (fnat_nonneg K n)))) ;
+  (fle_add_before (1 + 1 + 1) (fadd_nonneg (fnat_nonneg K n) (fnat_nonneg K n)))) ;
 Schema slope_at_start (t s : Scalar) : 1 * (s - t * t) + t * (-(t + t)) = (0 + 0 + (1 + 1 + 1)) * ((s - t * t) * 1) - (0 + 0 + (1 + 1 + 1) - 1) * s * 1 :=
   (calc 1 * (s - t * t) + t * (-(t + t)) = (0 + 0 + (1 + 1 + 1)) * ((s - t * t) * 1) - (0 + 0 + (1 + 1 + 1) - 1) * s * 1 by algebra) ;
 Schema next_factor (m : Scalar) : m + 1 + (m + 1) + (1 + 1 + 1) = m + m + (1 + 1 + 1) + (1 + 1) :=
@@ -127,7 +128,7 @@ let RealMap := (Pi (t : Scalar) -> Scalar) ;
 let c n := (peakFactor em K T T0 n) ;
 let w n t := (peakWeight em K T T0 n t) ;
 let gr F := (F T - F (-T)) ;
-let ends := (ends_ordered K E T (fst T0)) ;
+let ends := (fneg_le_self K T (fst T0)) ;
 Schema one_as_product (x b : Scalar) (n : x ≠ 0) : b = b * (inv x * x) := (calc b = b * 1 by algebra = b * (inv x * x) by sym finv_left n) ;
 Schema far_quadratic (B d t : Scalar) (B0 : 0 <= B) (d0 : 0 < d) (l : d <= |t|) : B <= B * inv (d * d) * (t * t) :=
   (calc B = B * (inv (d * d) * (d * d)) by one_as_product em complete T0 y (fpos_ne_zero (fmul_pos d0 d0)) = B * inv (d * d) * (d * d) by algebra
@@ -168,7 +169,7 @@ Schema peak_growth (n : Nat) (F : Path K E) (G M : RealMap) (e C : Scalar) (hF :
   (hM : IsCurvePrimitive K Line (fn (t : Scalar) => t * t * w n t * c n) M (-T) T)
     (h : (Forall (t : Scalar) (l : -T <= t) (r : t <= T) -> |y t -_E y 0|_E <= e + C * (t * t)))
   : |(F T -_E G T \Scaling_E y 0) -_E (F (-T) -_E G (-T) \Scaling_E y 0)|_E <= (G T * e + M T * (C * inv (c n))) - (G (-T) * e + M (-T) * (C * inv (c n))) :=
-  (primitive_below_primitive complete (ends_ordered E (fst T0))
+  (primitive_below_primitive complete (fneg_le_self (fst T0))
     (curve_primitive_difference em hF (primitive_along_vector (y 0) hG))
     (primitive_sum
       (multiple_primitive em e hG) (multiple_primitive em (C * inv (c n)) hM))

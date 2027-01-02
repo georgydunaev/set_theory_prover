@@ -17,6 +17,8 @@
 # which has the same distance function, and an operator with both bounds has an inverse (lower_bounds_inverse).
 use "complex_functions.obt";
 use "adjoint_operator.obt";
+use "../common/number_steps.obt" ;
+use "vector_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -80,9 +82,9 @@ Schema shifted_parts (G H : Op) (i : Complex) (m n : Real) (x : Vec)
     let q := (i \Scaling (H x))
     have z : (numberOfParts E i m n) \Scaling x = a + b by eq_trans Vec ((numberOfParts E i m n) \Scaling x) (a + (i *_C complex n) \Scaling x) (a + b) (scale_sum_of_scalars E (complex m) (i *_C complex n) x)
       (eq_map Vec Vec (v. a + v) ((i *_C complex n) \Scaling x) b (eq_sym Vec b ((i *_C complex n) \Scaling x) (scale_product E i (complex n) x)))
-    have g : p + complex (-_R m) \Scaling x = vsub E p a by eq_map Vec Vec (v. p + v) (complex (-_R m) \Scaling x) (- a) (opposite_multiple E m x)
+    have g : p + complex (-_R m) \Scaling x = vsub E p a by eq_map Vec Vec (v. p + v) (complex (-_R m) \Scaling x) (- a) (scale_real_neg E m x)
     have h : i \Scaling (H x + complex (-_R n) \Scaling x) = vsub E q b by eq_trans Vec (i \Scaling (H x + complex (-_R n) \Scaling x)) (i \Scaling (vsub E (H x) (complex n \Scaling x))) (vsub E q b)
-      (eq_map Vec Vec (v. i \Scaling (H x + v)) (complex (-_R n) \Scaling x) (- (complex n \Scaling x)) (opposite_multiple E n x)) (scale_difference_of_vectors E i (H x) (complex n \Scaling x))
+      (eq_map Vec Vec (v. i \Scaling (H x + v)) (complex (-_R n) \Scaling x) (- (complex n \Scaling x)) (scale_real_neg E n x)) (scale_difference_of_vectors E i (H x) (complex n \Scaling x))
     show vsub E ((numberOfParts E i m n) \Scaling x) (p + q) = - ((p + complex (-_R m) \Scaling x) + i \Scaling (H x + complex (-_R n) \Scaling x)) by
       eq_trans Vec (vsub E ((numberOfParts E i m n) \Scaling x) (p + q)) (vsub E (a + b) (p + q)) (- ((p + complex (-_R m) \Scaling x) + i \Scaling (H x + complex (-_R n) \Scaling x))) (eq_map Vec Vec (v. vsub E v (p + q)) ((numberOfParts E i m n) \Scaling x) (a + b) z)
         (eq_trans Vec (vsub E (a + b) (p + q)) (- (vsub E p a + vsub E q b)) (- ((p + complex (-_R m) \Scaling x) + i \Scaling (H x + complex (-_R n) \Scaling x))) (sum_left_over E a b p q)
@@ -209,11 +211,11 @@ Schema no_lower_bound (a : Real) (s : IsSpectralPoint em E sup P p c w a) (o : (
     have r0 : pos E r by fhalf_of_pos Reals t (fst k)
     obtain (y : Vec) where hy by almost_eigenvector em E sup P p c w f K (distance_of_operator em E sup P p c w g h kg kh m n G H fg fh i u) a s r r0
     have z : vsub E (K y) (complex (f a) \Scaling y) = K y by eq_trans Vec (vsub E (K y) (complex (f a) \Scaling y)) (vsub E (K y) 0) (K y)
-      (eq_map Vec Vec (v. vsub E (K y) v) (complex (f a) \Scaling y) 0 (eq_trans Vec (complex (f a) \Scaling y) (complex 0_R \Scaling y) 0 (eq_map Real Vec (v. complex v \Scaling y) (f a) 0_R o) (nothing_of_it E y))) (less_nothing E (K y))
+      (eq_map Vec Vec (v. vsub E (K y) v) (complex (f a) \Scaling y) 0 (eq_trans Vec (complex (f a) \Scaling y) (complex 0_R \Scaling y) 0 (eq_map Real Vec (v. complex v \Scaling y) (f a) 0_R o) (real_zero_scales E y))) (less_nothing E (K y))
     have b : formValue E K y <=_R r *_R sqnorm y by value_below_length E K r (fst r0) y (transport Vec (v. sqnorm v <=_R r *_R r *_R sqnorm y) (vsub E (K y) (complex (f a) \Scaling y)) (K y) z (snd hy))
     have d : t *_R sqnorm y <=_R r *_R sqnorm y by fle_trans Reals (t *_R sqnorm y) (sqnorm ((shiftOf E T (numberOfParts E i m n)) y)) (r *_R sqnorm y) ((snd k) y)
       (transport Real (v. v <=_R r *_R sqnorm y) (formValue E K y) (sqnorm ((shiftOf E T (numberOfParts E i m n)) y)) (eq_sym Real (sqnorm ((shiftOf E T (numberOfParts E i m n)) y)) (formValue E K y) (shifted_length em E sup P p c w g h kg kh m n G H fg fh i u T e y)) b)
-    show False by not_both_bounds Reals t r (sqnorm y) (fst hy) (strict_half Reals t (fst k)) d
+    show False by not_both_bounds Reals t r (sqnorm y) (fst hy) (fhalf_lt_self Reals t (fst k)) d
   qed ;
 End ;
 

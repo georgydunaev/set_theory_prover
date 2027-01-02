@@ -14,6 +14,7 @@ use "line_primitive.obt" ;
 use "smooth_function_space.obt" ;
 use "../integration/integrable_growth.obt" ;
 use "../integration/curve_is_line_integral.obt" ;
+use "../common/number_steps.obt" ;
 
 # ---- 1/(1 + |t|)^2 ----
 Section (K : OrderedField) ;
@@ -22,29 +23,18 @@ let Line := (fieldNormed K) ;
 let RealMap := (Pi (t : Scalar) -> Scalar) ;
 let two := (succ (succ zero)) ;
 let Wt := (growingWeight K) ;
-Schema one_and_size_pos (t : Scalar) : 0 < 1 + |t| := (one_and_more_pos fabs_nonneg) ;
 Schema one_below_size (t : Scalar) : 1 <= 1 + |t| := (fle_add_nonneg fabs_nonneg) ;
-Schema unit_inverse_size (A : Scalar) (l : 1 <= A) : Both (0 <= inv A) (inv A <= 1) :=
-  proof
-    have A0 : 0 < A by flt_le_trans fzero_lt_one l
-    have b : 1 <= A * 1 by fle_eq refl (calc A = A * 1 by algebra) l
-    show Both (0 <= inv A) (inv A <= 1) by both (fst (finv_pos A0)) (inverse_at_most A0 b)
-  qed ;
 Schema inverse_gap_value (A B : Scalar) (a : A ≠ 0) (b : B ≠ 0) : inv A - inv B = inv A * inv B * (B - A) :=
   (eq_sym (calc inv A * inv B * (B - A) = inv A * (inv B * B) - inv B * (inv A * A) by algebra = inv A * 1 - inv B * (inv A * A) by finv_left b at inv B * B
     = inv A * 1 - inv B * 1 by finv_left a at inv A * A = inv A - inv B by algebra)) ;
 Schema multiple_shrinks (c g : Scalar) (c0 : 0 <= c) (c1 : c <= 1) : |c * g| <= |g| :=
   (calc |c * g| = |c| * |g| by fabs_mul = c * |g| by fabs_of_nonneg c0 at |c| <= 1 * |g| by fmul_le_right fabs_nonneg c1 = |g| by algebra) ;
 Schema inverse_gap_multiple (A B c : Scalar) (e : inv A - inv B = c * (B - A)) (c0 : 0 <= c) (c1 : c <= 1) : |inv A - inv B| <= |A - B| :=
-  (calc |inv A - inv B| = |c * (B - A)| by e at inv A - inv B <= |B - A| by multiple_shrinks c0 c1 = |A - B| by distance_flipped at |B - A|) ;
-Schema inverse_of_two (a b : Scalar) (n : a ≠ 0) (k : b ≠ 0) : inv (a * b) = inv a * inv b :=
-  (eq_sym (calc inv a * inv b = 1 * (inv a * inv b) by algebra = inv (a * b) * (a * b) * (inv a * inv b) by sym finv_left (fmul_ne_zero n k)
-    = inv (a * b) * (inv a * a * (inv b * b)) by algebra = inv (a * b) * (1 * (inv b * b)) by finv_left n = inv (a * b) * (1 * 1) by finv_left k = inv
-      (a * b) by algebra)) ;
+  (calc |inv A - inv B| = |c * (B - A)| by e at inv A - inv B <= |B - A| by multiple_shrinks c0 c1 = |A - B| by fabs_sub_comm at |B - A|) ;
 Schema inverse_gap (A B : Scalar) (l : 1 <= A) (k : 1 <= B) : |inv A - inv B| <= |A - B| :=
   proof
-    have p : Both (0 <= inv A) (inv A <= 1) by unit_inverse_size l
-    have q : Both (0 <= inv B) (inv B <= 1) by unit_inverse_size k
+    have p : Both (0 <= inv A) (inv A <= 1) by finv_le_one l
+    have q : Both (0 <= inv B) (inv B <= 1) by finv_le_one k
     have pq : 0 <= inv A * inv B by fmul_nonneg (fst p) (fst q)
     have small : inv A * inv B <= 1 * 1 by fmul_le_both (fst p) (snd p) (fst q) (snd q)
     show |inv A - inv B| <= |A - B| by inverse_gap_multiple (inverse_gap_value (fpos_ne_zero (flt_le_trans fzero_lt_one l))
@@ -58,13 +48,13 @@ Schema unit_square_gap (x y d : Scalar) (x0 : 0 <= x) (x1 : x <= 1) (y0 : 0 <= y
 abbrevTerm lineTail (t : Scalar) : Scalar := inv ((Wt two) t) ;
 Schema tail_split (t : Scalar) : lineTail K t = inv (1 + |t|) * inv (1 + |t|) :=
   proof
-    have n : 1 + |t| ≠ 0 by fpos_ne_zero one_and_size_pos
+    have n : 1 + |t| ≠ 0 by fpos_ne_zero fone_add_abs_pos
     show lineTail K t = inv (1 + |t|) * inv (1 + |t|) by eq_trans
-      (eq_map (z. inv z) (calc (1 + |t|) * ((1 + |t|) * 1) = (1 + |t|) * (1 + |t|) by algebra)) (inverse_of_two n n)
+      (eq_map (z. inv z) (calc (1 + |t|) * ((1 + |t|) * 1) = (1 + |t|) * (1 + |t|) by algebra)) (finv_mul n n)
   qed ;
 Schema tail_nonneg (t : Scalar) : 0 <= lineTail K t :=
   (fst (finv_pos (flt_le_trans (fzero_lt_one K) (growing_weight_large two t)))) ;
-Schema tail_at_most_one (t : Scalar) : lineTail K t <= 1 := (snd (unit_inverse_size (growing_weight_large two t))) ;
+Schema tail_at_most_one (t : Scalar) : lineTail K t <= 1 := (snd (finv_le_one (growing_weight_large two t))) ;
 Schema tail_bounded (t : Scalar) : |lineTail K t| <= 1 :=
   (fle_eq (eq_sym (fabs_of_nonneg tail_nonneg)) refl (tail_at_most_one t)) ;
 Schema same_size_bound (x y x' y' d : Scalar) (e : x = x') (e' : y = y') (h : |x' - y'| <= d) : |x - y| <= d :=
@@ -75,8 +65,8 @@ Schema tail_slope : BumpSlope K Line (fn (t : Scalar) => lineTail K t) (1 + 1) :
   proof
     take (x : Scalar)
     take (y : Scalar)
-    have p : Both (0 <= inv (1 + |x|)) (inv (1 + |x|) <= 1) by unit_inverse_size one_below_size
-    have q : Both (0 <= inv (1 + |y|)) (inv (1 + |y|) <= 1) by unit_inverse_size one_below_size
+    have p : Both (0 <= inv (1 + |x|)) (inv (1 + |x|) <= 1) by finv_le_one one_below_size
+    have q : Both (0 <= inv (1 + |y|)) (inv (1 + |y|) <= 1) by finv_le_one one_below_size
     have g : |inv (1 + |x|) - inv (1 + |y|)| <= |x - y| by fle_trans (inverse_gap one_below_size one_below_size) (size_gap_from_one x y)
     show |lineTail K x - lineTail K y| <= (1 + 1) * |x - y| by same_size_bound tail_split tail_split
       (unit_square_gap (fst p) (snd p) (fst q) (snd q) g)
@@ -88,18 +78,17 @@ Schema part_of_tail (A c q : Scalar) (e : c = inv A * inv A) (n : A ≠ 0) (q0 :
 Schema cut_tail_falls (R : Scalar) : FallsTwice K (fn (t : Scalar) => lineTail K t * plateau K Line R t) 1 :=
   (fn (t : Scalar) => transport (z. (1 + |t|) * ((1 + |t|) * z) <= 1)
     (eq_sym (fabs_of_nonneg (fmul_nonneg (tail_nonneg t) (plateau_nonneg K Line R t))))
-    (part_of_tail tail_split (fpos_ne_zero one_and_size_pos) plateau_nonneg plateau_le_one)) ;
+    (part_of_tail tail_split (fpos_ne_zero fone_add_abs_pos) plateau_nonneg plateau_le_one)) ;
 Schema outside_is_far (f : RealMap) (R a b : Scalar) (z : VanishesFrom K Line f R) (l : a <= -R) (l' : R <= b) : ZeroOutside K f a b :=
   (fn (u : Scalar) (h : Or (u < a) (b < u)) => z u (or_elim
     (k. beyond_abs (or_left (flt_le_trans k l))) (k. beyond_abs (or_right (fle_lt_trans l' k))) h)) ;
 # ---- hats ----
 Schema equal_within (x y e : Scalar) (e0 : 0 <= e) (h : x = y) : |x - y| <= e :=
   (calc |x - y| = |y - y| by h at x = |0| by algebra = 0 by fabs_zero <= e by e0) ;
-Schema drop_nonneg (d s : Scalar) (s0 : 0 <= s) : d - s <= d := (calc d - s <= d + s - s by fle_add (fle_add_nonneg s0) = d by algebra) ;
 abbrevTerm hatAt (a d : Scalar) : RealMap := (fn (t : Scalar) => max 0 (d - |t - a|)) ;
 Schema hat_slope (a d : Scalar) : BumpSlope K Line (hatAt K a d) 1 :=
   (fn (x y : Scalar) => (calc |(hatAt K a d) x - (hatAt K a d) y| <= |d - |x - a| -
-    (d - |y - a|)| by max_zero_moves_less = | |y - a| - |x - a| | by algebra = | |x - a| - |y - a| | by distance_flipped at | |y - a| - |x - a| |
+    (d - |y - a|)| by max_zero_moves_less = | |y - a| - |x - a| | by algebra = | |x - a| - |y - a| | by fabs_sub_comm at | |y - a| - |x - a| |
     <= |x - a - (y - a)| by norm_moves_less K Line (x - a) (y - a) = |x - y| by algebra = 1 * |x - y| by algebra)) ;
 Schema hat_vanishes (a d : Scalar) : VanishesFrom K Line (hatAt K a d) (|a| + d) :=
   (fn (t : Scalar) (h : |a| + d <= |t|) => fmax_left
@@ -110,7 +99,7 @@ Schema hat_bump (a d : Scalar) (d0 : 0 <= d) : IsBump K Line (hatAt K a d) :=
   (make_bump (fst (fzero_lt_one K)) (fadd_nonneg fabs_nonneg d0) hat_slope (hat_vanishes a d)) ;
 Schema hat_range (a d t : Scalar) (d0 : 0 <= d) : Both (0 <= (hatAt K a d) t) ((hatAt K a d) t <= d) :=
   (both fle_max_left (fmax_le d0
-    (calc d - |t - a| <= d by drop_nonneg fabs_nonneg))) ;
+    (calc d - |t - a| <= d by fsub_le_self fabs_nonneg))) ;
 Schema hat_near_middle (a d t : Scalar) (d0 : 0 <= d) (l : a <= t) (l' : t <= a + half * d) : half * d <= (hatAt K a d) t :=
   (calc half * d = half * d + half * d - half * d by algebra = d - half * d by fhalf_sum at half * d + half * d <= d - |t - a| by fle_add_both fle_refl
     (fle_neg (calc |t - a| = t - a by fabs_of_nonneg (fsub_nonneg l) <= a + half * d - a by fle_add l' = half * d by algebra))

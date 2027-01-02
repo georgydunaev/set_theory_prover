@@ -10,6 +10,7 @@
 #
 # [WHY] So the span of the copies is a space of smooth functions that the derivative keeps, and no second derivative occurs in a proof.
 use "self_similar_bump.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -52,7 +53,7 @@ Schema time_after_start (p q t : Scalar) (l : p <= t) (m : t <= q) : |t - p| <= 
     (fle_add K t q (-p) m)) ;
 Schema time_before_end (p q t : Scalar) (l : p <= t) (m : t <= q) : |t - q| <= q - p :=
   (fle_trans K (|t - q|) (q - t) (q - p) (fle_of_eq K (|t - q|) (q - t)
-    (eq_trans Scalar (|t - q|) (|q - t|) (q - t) (distance_flipped K t q) (fabs_of_nonneg K (q - t) (fsub_nonneg K t q m))))
+    (eq_trans Scalar (|t - q|) (|q - t|) (q - t) (fabs_sub_comm K t q) (fabs_of_nonneg K (q - t) (fsub_nonneg K t q m))))
     (order_from_gap K p t (q - t) (q - p) l (calc t - p = q - p - (q - t) by algebra))) ;
 End ;
 
@@ -79,7 +80,7 @@ Schema error_backward (x y : Scalar) (l : y <= x) : |P y - P x - (y - x) * F x| 
   (size_rewritten K (P y + y * (-F x) - (P x + x * (-F x))) (P y - P x - (y - x) * F x) ((x - y) * (Four * (x - y))) (Four * ((y - x) * (y - x)))
     (levelled_form K (P y) (P x) x y (F x)) (growth_factor_turned K x y Four)
     (transport Scalar (z. z <= (x - y) * (Four * (x - y))) (|P x + x * (-F x) - (P y + y * (-F x))|) (|P y + y * (-F x) - (P x + x * (-F x))|)
-      (distance_flipped K (P x + x * (-F x)) (P y + y * (-F x)))
+      (fabs_sub_comm K (P x + x * (-F x)) (P y + y * (-F x)))
       (levelled_growth em K complete F P h hP x y x l (fn (t : Scalar) (u : y <= t) (v : t <= x) => time_before_end K y x t u v)))) ;
 Schema primitive_quadratic : HasQuadraticSlope K P F Four :=
   (fn (x y : Scalar) => or_elim (x <= y) (y <= x) (|P y - P x - (y - x) * F x| <= Four * ((y - x) * (y - x))) (l. error_forward em K complete F P h hP x y l)

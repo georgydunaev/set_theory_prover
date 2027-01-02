@@ -26,6 +26,7 @@ use "dense_convergence.obt";
 use "geometric_tails.obt";
 use "spectral_radius_theorem.obt";
 use "real_estimates.obt";
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
@@ -301,7 +302,7 @@ Schema square_steps_cauchy (complete : SupremumLaw K) (G(x : Vec E)(y : Vec E) :
     (g : IsTwice K E (x. y. G x y) x y z) : IsNormCauchy K E (valuesAt K E E (stepsAt K E J t) x) :=
   (halving_cauchy em K E complete (half * t * (half * t) * |z|_E)
     (fmul_nonneg K (half * t * (half * t)) (|z|_E)
-      (fmul_nonneg K (half * t) (half * t) (half_time K E t t0) (half_time K E t t0))
+      (fmul_nonneg K (half * t) (half * t) (fhalf_nonneg K t t0) (fhalf_nonneg K t t0))
       (norm_nonneg K E z))
     (valuesAt K E E (stepsAt K E J t) x)
     (fn (k : Nat) => steps_halve K E (x. y. G x y) J s t t0 x y z g k)) ;
@@ -786,7 +787,7 @@ Schema start_from_slope (S : TimeFamily K E) (x y : Vec E) (t e : Scalar) (t0 : 
 Schema semigroup_halves (S : TimeFamily K E) (s : IsSemigroup K E S) (t : Scalar) (t0 : 0 <= t) (x : Vec E)
     : (S (half * t)) ((S (half * t)) x) =_E (S t) x :=
   calc (S (half * t)) ((S (half * t)) x)
-    =_E (S (half * t + half * t)) x  by sym (snd s) (half * t) (half * t) (half_time K E t t0) (half_time K E t t0) x
+    =_E (S (half * t + half * t)) x  by sym (snd s) (half * t) (half * t) (fhalf_nonneg K t t0) (fhalf_nonneg K t t0) x
     =_E (S t) x                      by family_at K E S (half * t + half * t) t (fhalf_sum K t) x ;
 
 # if S and T differ by at most t^2 c |A^2 x|, they differ by at most t^2 (c/2) |A^2 x|
@@ -797,7 +798,7 @@ Schema generated_halves (G(x : Vec E)(y : Vec E) : prop) (S T : TimeFamily K E)
     (t : Scalar) (t0 : 0 <= t) (x y z : Vec E) (i : IsTwice K E (x. y. G x y) x y z)
     : IsNear K E (t * t * (half * c * |z|_E)) ((S t) x) ((T t) x) :=
   proof
-    have a0 : 0 <= half * t by half_time K E t t0
+    have a0 : 0 <= half * t by fhalf_nonneg K t t0
     have moved : IsTwice K E (x. y. G x y) ((T (half * t)) x) ((T (half * t)) y) ((T (half * t)) z) by
       both (G ((T (half * t)) x) ((T (half * t)) y)) (G ((T (half * t)) y) ((T (half * t)) z))
         (generated_keeps_graph K E (x. y. G x y) T h (half * t) a0 x y (fst i))
@@ -827,7 +828,7 @@ Schema start_doubles (S : TimeFamily K E) (l : FamilyLinear K E S) (s : IsSemigr
     (x : Vec E) (b : Scalar) (t : Scalar) (t0 : 0 <= t) (n : IsNear K E (half * t * b) ((S (half * t)) x) x)
     : IsNear K E (t * b) ((S t) x) x :=
   proof
-    have a0 : 0 <= half * t by half_time K E t t0
+    have a0 : 0 <= half * t by fhalf_nonneg K t t0
     have number : 1 * (half * t * b) + half * t * b = t * b by
       calc 1 * (half * t * b) + half * t * b = half * (t * b) + half * (t * b) by algebra = t * b by fhalf_sum K (t * b)
     have whole : (S (half * t)) ((S (half * t)) x) =_E (S t) x by semigroup_halves K E S s t t0 x
@@ -857,7 +858,7 @@ Schema second_doubles (S : TimeFamily K E) (l : FamilyLinear K E S) (s : IsSemig
     (n : IsNear K E (half * t * (half * t * b + e)) ((S (half * t)) x) (x -_E (half * t) y))
     : IsNear K E (t * (t * b + e)) ((S t) x) (x -_E t y) :=
   proof
-    have a0 : 0 <= half * t by half_time K E t t0
+    have a0 : 0 <= half * t by fhalf_nonneg K t t0
     have slope : IsNear K E (half * t * (half * t * b)) ((half * t) \Scaling_E (S (half * t)) y) ((half * t) y) by
       transport Scalar (r. IsNear K E (r * (half * t * b)) ((half * t) \Scaling_E (S (half * t)) y) ((half * t) y)) (|half * t|) (half * t)
         (fabs_of_nonneg K (half * t) a0) (near_scaled K E (half * t) (half * t * b) ((S (half * t)) y) y start)
@@ -928,7 +929,7 @@ Schema semigroup_second (complete : SupremumLaw K) (S : TimeFamily K E) (l : Fam
         (d. i. (from_small_times em K E complete (t. IsNear K E (t * (t * |z|_E + e)) ((S t) x) (x -_E t \Scaling_E y))
             (fn (t : Scalar) (t0 : 0 <= t) (n : IsNear K E (half * t * (half * t * |z|_E + e)) ((S (half * t)) x) (x -_E (half * t) y)) =>
               (second_doubles K E S l s c x y (|z|_E) e (norm_nonneg K E z) t t0
-                (semigroup_start em K E complete S l s c y z k (half * t) (half_time K E t t0))
+                (semigroup_start em K E complete S l s c y z k (half * t) (fhalf_nonneg K t t0))
                 n))
             d
             (fst i)
@@ -1048,9 +1049,9 @@ Schema steps_commute_with (J : TimeFamily K E) (C : Fun K E E)
     (k. r. (fn (t : Scalar) (t0 : 0 <= t) (x : Vec E) =>
         (calc C (((doubledSteps K E J k) (half * t)) (((doubledSteps K E J k) (half * t)) x))
           =_E ((doubledSteps K E J k) (half * t)) (C (((doubledSteps K E J k) (half * t)) x))
-              by r (half * t) (half_time K E t t0) (((doubledSteps K E J k) (half * t)) x)
+              by r (half * t) (fhalf_nonneg K t t0) (((doubledSteps K E J k) (half * t)) x)
           =_E ((doubledSteps K E J k) (half * t)) (((doubledSteps K E J k) (half * t)) (C x))
-              by r (half * t) (half_time K E t t0) x)))
+              by r (half * t) (fhalf_nonneg K t t0) x)))
     k) ;
 
 # A bounded linear operator C that commutes with the resolvents commutes with T(t). For the multiplication by i on a complex space this says that

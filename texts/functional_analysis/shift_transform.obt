@@ -13,6 +13,7 @@
 use "shift_slopes.obt" ;
 use "turning_pair.obt" ;
 use "transform_step.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (x : el V) -> el V)) (p : (Pi (n : Nat) -> SizeOn K V m)) ;
 open normed_signs K ;
@@ -85,7 +86,6 @@ Schema along_farther (r h : Scalar) (x : el V) : A (far h) (went r x) =_V went (
   (eq_trans (shift_after_shift em vl ss dd sh) (eq_map (z. A z x) (farther_point em complete vl ss dd comm sh r h))) ;
 Schema shorter_bound (B w w' u u' e x : Scalar) (B0 : 0 <= B) (e0 : 0 <= e) (w0 : 0 <= w) (u0 : 0 <= u) (l : w <= w') (l' : u <= u') (h : x <= B * (e * (w * u))) :
   x <= B * (w' * u') * e := (calc x <= B * (e * (w * u)) by h <= B * (e * (w' * u')) by fmul_le B0 (fmul_le e0 (fmul_le_both w0 l u0 l')) = B * (w' * u') * e by algebra) ;
-Schema own_radius (h R : Scalar) (h0 : 0 <= h) (l : h <= R) : |h| <= R := (fle_eq (eq_sym (fabs_of_nonneg h0)) refl l) ;
 Schema along_short_steps (n : Nat) (x : el V) (R : Scalar) (R0 : 0 <= R) : (Exists (M : Scalar) * Both (0 <= M)
   (Forall (r h : Scalar) (l : |r| <= R) (h0 : 0 <= h) (l' : h <= R) ->
     q n (went (r + h) x -_V went r x -_V m h (d j (went r x))) <= M * (h * h))) :=
@@ -96,7 +96,7 @@ Schema along_short_steps (n : Nat) (x : el V) (R : Scalar) (R0 : 0 <= R) : (Exis
           (along_farther em complete vl ss dd comm sh r h x)
           (shorter_bound em complete vl ss dd comm sh
             (fst b) fsquare_nonneg space_weight_nonneg (space_size_nonneg em vl ss (succ (succ N)) (went r x))
-            (near_weight em complete vl ss dd comm sh R0 (own_radius em complete vl ss dd comm sh h0 l')) ((snd g) r l) ((snd b) h h0 (went r x))))))
+            (near_weight em complete vl ss dd comm sh R0 (fabs_le_of_nonneg h0 l')) ((snd g) r l) ((snd b) h h0 (went r x))))))
       (moved_sizes_bounded em complete vl ss dd comm sh (succ (succ N)) x R0)) i) (shift_error_size em complete vl ss dd comm sh n)) ;
 # ---- pairs ----
 
@@ -137,12 +137,11 @@ Schema real_value_reading : IsBoundedReading K V m p (fn (s : Couple) => re s) :
     (fn (c : Scalar) (s : Couple) => eq_trans (eq_map (z. at0 (fst z) v) ((snd pl) c s)) (space_value_multiple em vl ss c (fst (P s)) v)))
     (exists_elim (N. i. exists_elim (B. b. exists_intro N (exists_intro B (both (fst b) (fn (s : Couple) => fle_trans (value_below_first_size em complete vl ss dd comm sh pw pl ps turns law v (fst (P s)))
       (fle_trans (fle_add_nonneg (space_size_nonneg em vl ss zero (snd (P s)))) ((snd b) s)))))) i) (ps zero))) ;
-Schema second_size_under_sum (x y : Scalar) (x0 : 0 <= x) : y <= x + y := (calc y <= y + x by fle_add_nonneg x0 = x + y by algebra) ;
 Schema imaginary_value_reading : IsBoundedReading K V m p (fn (s : Couple) => im s) :=
   (both (both (fn (s u : Couple) => eq_trans (eq_map (z. at0 (snd z) v) ((fst pl) s u)) (space_value_sum em vl ss (snd (P s)) (snd (P u)) v))
     (fn (c : Scalar) (s : Couple) => eq_trans (eq_map (z. at0 (snd z) v) ((snd pl) c s)) (space_value_multiple em vl ss c (snd (P s)) v)))
     (exists_elim (N. i. exists_elim (B. b. exists_intro N (exists_intro B (both (fst b) (fn (s : Couple) => fle_trans (value_below_first_size em complete vl ss dd comm sh pw pl ps turns law)
-      (fle_trans (second_size_under_sum em complete vl ss dd comm sh pw pl ps turns law v (q zero (snd (P s))) (space_size_nonneg em vl ss zero (fst (P s)))) ((snd b) s)))))) i) (ps zero))) ;
+      (fle_trans (fle_add_before (q zero (snd (P s))) (space_size_nonneg em vl ss zero (fst (P s)))) ((snd b) s)))))) i) (ps zero))) ;
 Schema turned_derivative (s : Couple) : Id Couple ((onBoth K V m T) (P s)) ((quarterTurn K V m) (P (D s))) := (eq_trans (law s) (turns (D s))) ;
 Schema opposite_value_step (x : el V) : at0 x v = -(at0 (0_V -_V x) v) :=
   (calc at0 x v = -(0 - at0 x v) by algebra = -(at0 0_V v - at0 x v) by sym space_value_of_zero em vl ss v = -(at0 (0_V -_V x) v) by sym space_value_minus em vl ss 0_V x v) ;

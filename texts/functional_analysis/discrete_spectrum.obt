@@ -19,18 +19,16 @@
 # ]a - e, a + e[; here it is ]a - e, a + e], which contains it and is contained in the one for a larger e, so the parts are the same.
 # Premises: excluded middle, a HilbertSpace, UniqueChoice for the resolvents, dependent choice, and a dense domain.
 use "constant_projections.obt";
+use "../common/number_steps.obt" ;
+use "vector_steps.obt" ;
 
 Section (K : OrderedField) ;
 open scalar_signs K ;
 let x - y := (rsub Ring x y) ;
-Schema shifted_up (a t t' : Scalar) (l : t <= t') : a + t <= a + t' := (fle_add_both K a a t t' (fle_refl K a) l) ;
-Schema shifted_down (a t t' : Scalar) (l : t <= t') : a - t' <= a - t := (fle_add_both K a a (- t') (- t) (fle_refl K a) (fle_neg K t t' l)) ;
 Schema lower_inside (a b e : Scalar) (h : a - half * e <= b) : a - e <= b - half * e :=
   (fle_eq K (a - half * e + (- (half * e))) (a - e) (b + (- (half * e))) (b - half * e) (calc a - half * e + (- (half * e)) = a - (half * e + half * e) by algebra = a - e by fhalf_sum K e) (refl (b - half * e)) (fle_add K (a - half * e) b (- (half * e)) h)) ;
 Schema upper_inside (a b e : Scalar) (h : b <= a + half * e) : b + half * e <= a + e :=
   (fle_eq K (b + half * e) (b + half * e) (a + half * e + half * e) (a + e) (refl (b + half * e)) (calc a + half * e + half * e = a + (half * e + half * e) by algebra = a + e by fhalf_sum K e) (fle_add K b (a + half * e) (half * e) h)) ;
-Schema half_below_itself (e : Scalar) (e0 : 0 < e) : half * e < e :=
-  (transport Scalar (z. half * e < z) (half * e + half * e) e (fhalf_sum K e) (fabove K (half * e) (half * e) (fhalf_of_pos K e e0))) ;
 Schema further_down (a d e : Scalar) (h : d < e) : a - e < a - d :=
   (flt_eq K (d + (a - d - e)) (a - e) (e + (a - d - e)) (a - d) (calc d + (a - d - e) = a - e by algebra) (calc e + (a - d - e) = a - d by algebra) (flt_add K d e (a - d - e) h)) ;
 Schema shift_there (a b c : Scalar) : a + (b - a + c) = b + c := (calc a + (b - a + c) = b + c by algebra) ;
@@ -91,7 +89,7 @@ abbrevFm IsIsolatedPoint (G : Relation E) (a : Real) :=
 abbrevFm IsFiniteEigenvalue (G : Relation E) (a : Real) :=
   Both (Exists (x : Vec) * Both (Not (x = 0)) (G x (complex a \Scaling x))) (HasNoOrthonormalSequence E (x. G x (complex a \Scaling x))) ;
 
-Schema less_same (x y z : Vec) (h : vsub E x y = vsub E x z) : y = z := (eq_trans Vec y (vsub E x (vsub E x y)) z (taken_twice E x y) (eq_trans Vec (vsub E x (vsub E x y)) (vsub E x (vsub E x z)) z (eq_map Vec Vec (v. vsub E x v) (vsub E x y) (vsub E x z) h) (eq_sym Vec z (vsub E x (vsub E x z)) (taken_twice E x z)))) ;
+Schema less_same (x y z : Vec) (h : vsub E x y = vsub E x z) : y = z := (eq_trans Vec y (vsub E x (vsub E x y)) z (vsub_back E x y) (eq_trans Vec (vsub E x (vsub E x y)) (vsub E x (vsub E x z)) z (eq_map Vec Vec (v. vsub E x v) (vsub E x y) (vsub E x z) h) (eq_sym Vec z (vsub E x (vsub E x z)) (vsub_back E x z)))) ;
 
 Section (P : Fam) (f : IsProjectionFamily E P) ;
 Schema step_fixed (r s : Real) (x : Vec) (a : (P s) x = x) (b : (P r) x = 0) : (familyStep E P r s) x = x :=
@@ -108,11 +106,11 @@ Schema step_range_grows (r r' s' s : Real) (l : r <=_R r') (m : r' <=_R s') (n :
 # ---- P(a + e) and 1 - P(a - e) shrink with e ----
 Schema right_family (a : Real) : IsProjectionFamily E (fn (e : Real) => P (a +_R e)) :=
   (both (Forall (e : Real) -> SymmetricOperator E (P (a +_R e))) (Forall (r s : Real) (l : r <=_R s) (x : Vec) -> (P (a +_R s)) ((P (a +_R r)) x) = (P (a +_R r)) x)
-    (fn (e : Real) => (fst f) (a +_R e)) (fn (r s : Real) (l : r <=_R s) (x : Vec) => (snd f) (a +_R r) (a +_R s) (shifted_up Reals a r s l) x)) ;
+    (fn (e : Real) => (fst f) (a +_R e)) (fn (r s : Real) (l : r <=_R s) (x : Vec) => (snd f) (a +_R r) (a +_R s) (fle_add_left Reals a r s l) x)) ;
 Schema left_family_grows (a : Real) (r s : Real) (l : r <=_R s) (x : Vec) : (vsub E (vsub E x ((P (a -_R r)) x)) ((P (a -_R s)) (vsub E x ((P (a -_R r)) x)))) = vsub E x ((P (a -_R r)) x) :=
   proof
     let y := (vsub E x ((P (a -_R r)) x))
-    have z : (P (a -_R s)) y = 0 by killed_lower E P f (a -_R s) (a -_R r) (shifted_down Reals a r s l) y (rest_in_kernel E P f (a -_R r) x)
+    have z : (P (a -_R s)) y = 0 by killed_lower E P f (a -_R s) (a -_R r) (fsub_le_sub_left Reals a r s l) y (rest_in_kernel E P f (a -_R r) x)
     show vsub E y ((P (a -_R s)) y) = y by eq_trans Vec (vsub E y ((P (a -_R s)) y)) (vsub E y 0) y (eq_map Vec Vec (v. vsub E y v) ((P (a -_R s)) y) 0 z) (less_nothing E y)
   qed ;
 Schema left_family (a : Real) : IsProjectionFamily E (fn (e : Real) (x : Vec) => vsub E x ((P (a -_R e)) x)) :=
@@ -278,16 +276,16 @@ Schema gap_left (b : Real) (low : (a -_R d) <=_R b) (high : b <=_R (a -_R u)) : 
     show HasGapAt E P b by gap b (flt_le_trans Reals (a -_R e) (a -_R d) b (further_down Reals a d e de) low) (flt_le_trans Reals b a (a +_R e) ba (fst (fabove Reals a e (below_e em E hs G t o P p a e d d0 de gap u u0 ud)))) (snd ba)
   qed ;
 Schema flat_from_right_gaps (x : Vec) : (P (a +_R u)) x = (P (a +_R d)) x :=
-  (eq_sym Vec ((P (a +_R d)) x) ((P (a +_R u)) x) (constant_between_gaps em E (fst hs) P f (a +_R u) (a +_R d) (shifted_up Reals a u d ud) (fn (b : Real) (low : (a +_R u) <=_R b) (high : b <=_R (a +_R d)) => gap_right em E hs G t o P p a e d d0 de gap u u0 ud b low high) x)) ;
+  (eq_sym Vec ((P (a +_R d)) x) ((P (a +_R u)) x) (constant_between_gaps em E (fst hs) P f (a +_R u) (a +_R d) (fle_add_left Reals a u d ud) (fn (b : Real) (low : (a +_R u) <=_R b) (high : b <=_R (a +_R d)) => gap_right em E hs G t o P p a e d d0 de gap u u0 ud b low high) x)) ;
 Schema flat_from_left_gaps (x : Vec) : (P (a -_R u)) x = (P (a -_R d)) x :=
-  (constant_between_gaps em E (fst hs) P f (a -_R d) (a -_R u) (shifted_down Reals a u d ud) (fn (b : Real) (low : (a -_R d) <=_R b) (high : b <=_R (a -_R u)) => gap_left em E hs G t o P p a e d d0 de gap u u0 ud b low high) x) ;
+  (constant_between_gaps em E (fst hs) P f (a -_R d) (a -_R u) (fsub_le_sub_left Reals a u d ud) (fn (b : Real) (low : (a -_R d) <=_R b) (high : b <=_R (a -_R u)) => gap_left em E hs G t o P p a e d d0 de gap u u0 ud b low high) x) ;
 End ;
 Schema isolated_is_flat (i : IsIsolatedPoint E G a) : (Exists (d : Real) * Both (pos E d) (IsFlatBeside E P a d)) :=
   proof
     obtain e where he by i
     let d := (fhalf Reals *_R e)
     have d0 : pos E d by fhalf_of_pos Reals e (fst he)
-    have de : d <_Reals e by half_below_itself Reals e (fst he)
+    have de : d <_Reals e by fhalf_lt_self Reals e (fst he)
     have gap : (Forall (b : Real) (l : (a -_R e) <_Reals b) (m : b <_Reals (a +_R e)) (n : Not (b =_R a)) -> HasGapAt E P b) by
       (fn (b : Real) (l : (a -_R e) <_Reals b) (m : b <_Reals (a +_R e)) (n : Not (b =_R a)) => resolvent_gives_gap em E hs G t P p b o ((snd he) b l m n))
     show (Exists (d : Real) * Both (pos E d) (IsFlatBeside E P a d)) by (exists_intro (d. Both (pos E d) (IsFlatBeside E P a d)) d (both (pos E d) (IsFlatBeside E P a d) d0

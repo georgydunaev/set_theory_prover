@@ -10,6 +10,7 @@
 # That there is such a function is proved in exponential_exists.obt.
 # [WHY] All that follows uses the four properties only, and 1 + t <= X(t) replaces the derivative.
 use "../analysis/intermediate_value.obt";
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -48,17 +49,15 @@ Schema exponential_of_mean (a b s t : Scalar) (a0 : 0 <= a) (b0 : 0 <= b) (e : a
 Schema exponential_speed (T s t : Scalar) (l : s <= t) (m : t <= T) : |X t - X s| <= X T * |t - s| :=
   (calc |X t - X s| = X t - X s by fabs_of_nonneg (fsub_nonneg (exponential_increases add pos above l)) <= (t - s) * X t by snd (exponential_slopes add pos above s t)
     <= (t - s) * X T by fmul_le (fsub_nonneg l) (exponential_increases add pos above m) = X T * (t - s) by algebra = X T * |t - s| by eq_sym (fabs_of_nonneg (fsub_nonneg l))) ;
-Schema size_turned (a b : Scalar) : |a - b| = |b - a| := (eq_trans (eq_map (z. |z|) (calc a - b = -(b - a) by algebra)) fabs_neg) ;
 Schema exponential_near (s t : Scalar) (l : |t - s| < 1) : |X t - X s| <= X (s + 1) * |t - s| :=
   (or_elim (m. exponential_speed add pos above m (calc t = s + (t - s) by algebra <= s + 1 by fle_add_both fle_refl (fle_trans fle_abs (fst l))))
-    (m. fle_trans (fle_of_eq (size_turned add pos above (X t) (X s))) (fle_trans (exponential_speed add pos above m (fle_add_nonneg s (fst (fzero_lt_one K)))) (fle_of_eq (eq_map (z. X (s + 1) * z) (size_turned add pos above s t)))))
+    (m. fle_trans (fle_of_eq (fabs_sub_comm (X t) (X s))) (fle_trans (exponential_speed add pos above m (fle_add_nonneg s (fst (fzero_lt_one K)))) (fle_of_eq (eq_map (z. X (s + 1) * z) (fabs_sub_comm s t)))))
     (fle_total s t)) ;
 Schema exponential_gap_continuous (y s : Scalar) : NormContinuousAt K (fieldNormed K) (fieldNormed K) (fn (t : Scalar) => y - X t) s :=
   (growth_continuous (exists_intro (X (s + 1)) (both (pos (s + 1)) (exists_intro 1 (both fzero_lt_one (fn (t : Scalar) (l : |t - s| < 1) =>
-    fle_trans (fle_of_eq (eq_trans (eq_map (z. |z|) (calc y - X t - (y - X s) = X s - X t by algebra)) (size_turned add pos above (X s) (X t)))) (exponential_near add pos above l))))))) ;
-Schema equal_without_gap (a b : Scalar) (e : a - b = 0) : a = b := (calc a = (a - b) + b by algebra = 0 + b by e = b by algebra) ;
+    fle_trans (fle_of_eq (eq_trans (eq_map (z. |z|) (calc y - X t - (y - X s) = X s - X t by algebra)) (fabs_sub_comm (X s) (X t)))) (exponential_near add pos above l))))))) ;
 Schema large_numbers_reached (em : ExcludedMiddle) (complete : SupremumLaw K) (y : Scalar) (y1 : 1 <= y) : (Exists (t : Scalar) * X t = y) :=
-  (exists_elim (t. h. exists_intro t (eq_sym (equal_without_gap add pos above (snd h)))) (intermediate_zero em complete (fle_trans (fst (fzero_lt_one K)) y1)
+  (exists_elim (t. h. exists_intro t (eq_sym (fsub_zero_eq (snd h)))) (intermediate_zero em complete (fle_trans (fst (fzero_lt_one K)) y1)
     (fn (s : Scalar) (s0 : 0 <= s) (l : s <= y) => exponential_gap_continuous add pos above y s)
     (fsub_nonneg (fle_trans (fle_of_eq (real_exponential_at_zero add pos above)) y1))
     (calc y - X y <= y - (1 + y) by fle_add_both fle_refl (fle_neg (above y)) = -1 by algebra <= 0 by fneg_nonpos (fst (fzero_lt_one K))))) ;

@@ -24,6 +24,7 @@
 # Premises: em (excluded middle), h (E is a HilbertSpace), im (ManyImaginary E; many_imaginary.obt proves it for the complex numbers).
 use "near_identity.obt";
 use "unbounded_selfadjoint.obt";
+use "vector_steps.obt" ;
 
 Section (R : CommutativeRing) ;
 open ring_signs R ;
@@ -108,9 +109,9 @@ Schema imaginary_conj (r : Real) (s : Complex) (i : ImaginaryFrom E r s) : Imagi
 Schema square_cross_cancels (p z : Vec) (m : Complex) (a : inner p z =_C gneg C m) (b : inner z p =_C m)
     : inner (vsub E p z) (vsub E p z) =_C inner p p +_C inner z z :=
   (calc inner (vsub E p z) (vsub E p z)
-    =_C inner p (vsub E p z) -_C inner z (vsub E p z)               by inner_sub_left E p z (vsub E p z)
-    =_C inner p p -_C inner p z -_C inner z (vsub E p z)            by inner_sub_right E p p z
-    =_C inner p p -_C inner p z -_C (inner z p -_C inner z z)       by inner_sub_right E z p z
+    =_C inner p (vsub E p z) -_C inner z (vsub E p z)               by ip_sub_left E p z (vsub E p z)
+    =_C inner p p -_C inner p z -_C inner z (vsub E p z)            by ip_sub_right E p p z
+    =_C inner p p -_C inner p z -_C (inner z p -_C inner z z)       by ip_sub_right E z p z
     =_C inner p p -_C gneg C m -_C (inner z p -_C inner z z)        by a
     =_C inner p p -_C gneg C m -_C (m -_C inner z z)                by b
     =_C inner p p +_C inner z z                                     by cross_cancels C (inner p p) m (inner z z)) ;

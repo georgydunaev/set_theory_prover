@@ -19,6 +19,7 @@
 use "orthonormal_sequences.obt";
 use "compact_eigenvalue.obt";
 use "selfadjoint_spectrum.obt";
+use "../common/number_steps.obt" ;
 
 Section (R : CommutativeRing) ;
 open ring_signs R ;
@@ -27,7 +28,6 @@ End ;
 
 Section (K : OrderedField) ;
 open scalar_signs K ;
-Schema product_with_inverse (c e : Scalar) (c0 : 0 < c) : c * (inv c * e) = e := (calc c * (inv c * e) = (inv c * c) * e by algebra = 1 * e by finv_left K c (fpos_ne_zero K c c0) = e by algebra) ;
 Schema two_large (r a b : Scalar) (r0 : 0 < r) (h : r <= a) (k : r <= b) (l : a + b <= r) : False :=
   (flt_not_le K r (r + r) (fabove K r r r0) (fle_trans K (r + r) (a + b) r (fle_add_both K r a r b h k) l)) ;
 Schema share_of_sum (c q d e : Scalar) (d0 : 0 <= d) (q0 : 0 <= q) (h : (c + q) * d <= e) : c * d <= e :=
@@ -42,7 +42,7 @@ Section (E : InnerProductSpace) (T : Operator E) ;
 open inner_signs E ;
 Schema square_of_eigenvector (r : Real) (x : Vec) (o : sqnorm x =_R 1_R) (e : T x = complex r \Scaling x) : sqnorm (T x) =_R r *_R r :=
   (eq_trans Real (sqnorm (T x)) (sqnorm (complex r \Scaling x)) (r *_R r) (eq_map Vec Real (z. sqnorm z) (T x) (complex r \Scaling x) e)
-    (eq_trans Real (sqnorm (complex r \Scaling x)) (r *_R r *_R sqnorm x) (r *_R r) (square_real_multiple E r x) (eq_trans Real (r *_R r *_R sqnorm x) (r *_R r *_R 1_R) (r *_R r) (eq_map Real Real (z. r *_R r *_R z) (sqnorm x) 1_R o) (times_one Reals (r *_R r))))) ;
+    (eq_trans Real (sqnorm (complex r \Scaling x)) (r *_R r *_R sqnorm x) (r *_R r) (square_real_multiple E r x) (eq_trans Real (r *_R r *_R sqnorm x) (r *_R r *_R 1_R) (r *_R r) (eq_map Real Real (z. r *_R r *_R z) (sqnorm x) 1_R o) (ring_one_right Reals (r *_R r))))) ;
 Schema orthogonal_images (r q : Real) (x z : Vec) (o : inner x z =_C 0_C) (e : T x = complex r \Scaling x) (f : T z = complex q \Scaling z) : inner (T x) (- T z) =_C 0_C :=
   (calc inner (T x) (- T z) =_C inner (complex r \Scaling x) (- T z) by e in Vec =_C inner (complex r \Scaling x) (- (complex q \Scaling z)) by f in Vec =_C inner (complex r \Scaling x) (complex (gneg R q) \Scaling z) by sym scale_real_neg E q z in Vec
     =_C complex (gneg R q) *_C inner (complex r \Scaling x) z by ip_scale_right E (complex (gneg R q)) (complex r \Scaling x) z =_C complex (gneg R q) *_C (conj (complex r) *_C inner x z) by ip_scale_left E (complex r) x z
@@ -96,12 +96,12 @@ Schema bound_and_modulus_pos (c : Real) (c0 : 0_R <=_R c) (n : pos E (sqabs s)) 
 Schema cluster_is_eigen (t : SymmetricOperator E T) (c : Real) (b : OperatorBoundedBy E T c) (n : pos E (sqabs s)) (y : Vec) (h : IsClusterOfImages E T (almostEigenvectors E T s) y) : T y = s y :=
   (dsq_definite E (T y) (s y) (fzero_of_small Reals (dsq E (T y) (s y)) (square_nonneg E (vsub E (T y) (s y))) (q. q0. ((fn (d0 : pos E (finv Reals (c +_R sqabs s) *_R quarterReal E (quarterReal E q))) =>
     (exists_elim (x. a. limit_near_eigen E T s t c (finv Reals (c +_R sqabs s) *_R quarterReal E (quarterReal E q)) q b x y (snd (fst a)) (snd a) (fst d0) q0
-        (fle_of_eq Reals ((c +_R sqabs s) *_R (finv Reals (c +_R sqabs s) *_R quarterReal E (quarterReal E q))) (quarterReal E (quarterReal E q)) (product_with_inverse Reals (c +_R sqabs s) (quarterReal E (quarterReal E q)) (bound_and_modulus_pos E T s c (fst b) n))))
+        (fle_of_eq Reals ((c +_R sqabs s) *_R (finv Reals (c +_R sqabs s) *_R quarterReal E (quarterReal E q))) (quarterReal E (quarterReal E q)) (fmul_finv_cancel Reals (c +_R sqabs s) (quarterReal E (quarterReal E q)) (bound_and_modulus_pos E T s c (fst b) n))))
       (h (finv Reals (c +_R sqabs s) *_R quarterReal E (quarterReal E q)) (finv Reals (c +_R sqabs s) *_R quarterReal E (quarterReal E q)) d0 d0)))
     (fmul_pos Reals (finv Reals (c +_R sqabs s)) (quarterReal E (quarterReal E q)) (finv_pos Reals (c +_R sqabs s) (bound_and_modulus_pos E T s c (fst b) n)) (fquarter_pos Reals (quarterReal E q) (fquarter_pos Reals q q0))))))) ;
 Schema square_of_unit_multiple (x : Vec) (o : sqnorm x =_R 1_R) : dsq E (s x) 0 =_R sqabs s :=
   (eq_trans Real (dsq E (s x) 0) (sqnorm (s x)) (sqabs s) (eq_map Vec Real (z. sqnorm z) (vsub E (s x) 0) (s x) (calc s x - 0 = s x by algebra))
-    (eq_trans Real (sqnorm (s x)) (sqabs s *_R sqnorm x) (sqabs s) (square_scale E s x) (eq_trans Real (sqabs s *_R sqnorm x) (sqabs s *_R 1_R) (sqabs s) (eq_map Real Real (z. sqabs s *_R z) (sqnorm x) 1_R o) (times_one Reals (sqabs s))))) ;
+    (eq_trans Real (sqnorm (s x)) (sqabs s *_R sqnorm x) (sqabs s) (square_scale E s x) (eq_trans Real (sqabs s *_R sqnorm x) (sqabs s *_R 1_R) (sqabs s) (eq_map Real Real (z. sqabs s *_R z) (sqnorm x) 1_R o) (ring_one_right Reals (sqabs s))))) ;
 Schema cluster_eigen_not_zero (n : pos E (sqabs s)) (y : Vec) (h : IsClusterOfImages E T (almostEigenvectors E T s) y) : Not (y = 0) :=
   proof
     assume e : y = 0
@@ -141,7 +141,7 @@ Schema unit_almost_eigenvector (sup : SupremumLaw Reals) (d : Real) (x : Vec) (p
         (multiple_below_share Reals (r *_R r) (sqnorm x) (sqnorm ((shiftOf E T s) x)) d (fsquare_nonneg Reals r) h (eq_trans Real (r *_R r *_R sqnorm x) (sqnorm (complex r \Scaling x)) 1_R (eq_sym Real (sqnorm (complex r \Scaling x)) (r *_R r *_R sqnorm x) (square_real_multiple E r x)) (snd i)))))))
     (unit_multiple E sup x p)) ;
 Schema lower_bound_at (m : Real) (x : Vec) (h : (Forall (p : pos E (sqnorm x)) -> m *_R sqnorm x <=_R sqnorm ((shiftOf E T s) x))) : m *_R sqnorm x <=_R sqnorm ((shiftOf E T s) x) :=
-  (or_elim (sqnorm x =_R 0_R) (pos E (sqnorm x)) (m *_R sqnorm x <=_R sqnorm ((shiftOf E T s) x)) (e. transport Real (z. z <=_R sqnorm ((shiftOf E T s) x)) 0_R (m *_R sqnorm x) (eq_sym Real (m *_R sqnorm x) 0_R (zero_second Reals m (sqnorm x) e)) (square_nonneg E ((shiftOf E T s) x))) (p. h p) (fzero_or_pos Reals (sqnorm x) (square_nonneg E x))) ;
+  (or_elim (sqnorm x =_R 0_R) (pos E (sqnorm x)) (m *_R sqnorm x <=_R sqnorm ((shiftOf E T s) x)) (e. transport Real (z. z <=_R sqnorm ((shiftOf E T s) x)) 0_R (m *_R sqnorm x) (eq_sym Real (m *_R sqnorm x) 0_R (ring_zero_factor_right Reals m (sqnorm x) e)) (square_nonneg E ((shiftOf E T s) x))) (p. h p) (fzero_or_pos Reals (sqnorm x) (square_nonneg E x))) ;
 Schema almost_inhabited (sup : SupremumLaw Reals) (no : (Forall (m : Real) -> Not (HasLowerBound E (shiftOf E T s) m))) : Inhabited E (almostEigenvectors E T s) :=
   (fn (d : Real) (d0 : pos E d) => by_contradiction em (Exists (z : Vec) * ((almostEigenvectors E T s) d) z) (n. (no d) (both (pos E d) (Forall (x : Vec) -> d *_R sqnorm x <=_R sqnorm ((shiftOf E T s) x)) d0
     (fn (x : Vec) => lower_bound_at em E T t s d x (fn (p : pos E (sqnorm x)) => fle_of_not_lt Reals (d *_R sqnorm x) (sqnorm ((shiftOf E T s) x)) (fn (l : flt Reals (sqnorm ((shiftOf E T s) x)) (d *_R sqnorm x)) => n (unit_almost_eigenvector em E T t s sup d x p (fst l)))))))) ;

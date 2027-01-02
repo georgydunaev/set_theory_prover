@@ -18,6 +18,7 @@ use "../functional_analysis/decay_unique.obt";
 use "product_formula.obt";
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -109,8 +110,8 @@ Schema value_falls (r h : Real) (r0 : 0_R <=_R r) (h0 : 0_R <=_R h) (x : Vec) : 
   proof
     let p := (fhalf Reals *_R r)
     let q := (fhalf Reals *_R h)
-    have p0 : 0_R <=_R p by half_time Reals N r r0
-    have q0 : 0_R <=_R q by half_time Reals N h h0
+    have p0 : 0_R <=_R p by fhalf_nonneg Reals r r0
+    have q0 : 0_R <=_R q by fhalf_nonneg Reals h h0
     have ep : p +_R p =_R r by fhalf_sum Reals r
     have eq : (p +_R q) +_R (p +_R q) =_R r +_R h by halves_doubled_sum Reals r h
     have a : formValue E (T (r +_R h)) x =_R sqnorm ((T (p +_R q)) x) by eq_trans Real (formValue E (T (r +_R h)) x) (formValue E (T ((p +_R q) +_R (p +_R q))) x) (sqnorm ((T (p +_R q)) x)) (eq_map Real Real (z. formValue E (T z) x) (r +_R h) ((p +_R q) +_R (p +_R q)) (eq_sym Real ((p +_R q) +_R (p +_R q)) (r +_R h) eq)) (value_is_square E n nq G T s (p +_R q) (fadd_nonneg Reals p q p0 q0) x)

@@ -16,6 +16,7 @@ use "coordinate_slopes_l2.obt" ;
 use "line_tails.obt" ;
 use "line_grid_dense.obt" ;
 use "position_momentum_l2.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -26,8 +27,8 @@ Schema bound_of_three (N r b : Scalar) (N0 : 0 <= N) (r0 : 0 <= r) (b0 : 0 <= b)
   (Both (N <= N + r + b) (Both (r <= N + r + b) (b <= N + r + b))) :=
   (both (fadd_nonneg (fadd_nonneg N0 r0) b0)
     (both (fle_trans (fle_add_nonneg r0) (fle_add_nonneg (N + r) b0))
-      (both (fle_trans (second_bound_below_sum N0) (fle_add_nonneg (N + r) b0))
-        (second_bound_below_sum (fadd_nonneg N0 r0))))) ;
+      (both (fle_trans (fle_add_before N0) (fle_add_nonneg (N + r) b0))
+        (fle_add_before (fadd_nonneg N0 r0))))) ;
 Schema bump_is_good (f : RealMap) (p : IsBump K Line f) : Good f :=
   (exists_elim (N. h'. exists_elim (r. h. exists_elim (b. k. (fn (o : Both (0 <= N + r + b) (Both (N <= N + r + b) (Both (r <= N + r + b) (b <= N + r + b)))) =>
     exists_intro (N + r + b) (line_good_intro (fst o)
@@ -69,7 +70,7 @@ Schema circle_cosine_bounded (t : Real) : OperatorBoundedBy E (Cq t) 1_R :=
 Schema circle_sine_bounded (t : Real) : OperatorBoundedBy E (Sq t) 1_R :=
   (both (fst (fzero_lt_one Reals)) (fn (x : Vec) => fle_eq refl
     (eq_trans (circle_square_sum j u t x) (eq_sym rone_left))
-    (second_bound_below_sum Reals (sqnorm ((Cq t) x)) (sqnorm ((Sq t) x)) (square_nonneg E ((Cq t) x))))) ;
+    (fle_add_before Reals (sqnorm ((Cq t) x)) (sqnorm ((Sq t) x)) (square_nonneg E ((Cq t) x))))) ;
 End ;
 
 Section (em : ExcludedMiddle) (E : InnerProductSpace) (sl : SupremumLaw (cf_reals (field_of E))) (Co Si : (Pi (r : (el (Rx E))) -> (el (Rx E))))

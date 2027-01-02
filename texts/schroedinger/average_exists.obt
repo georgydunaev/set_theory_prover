@@ -16,6 +16,7 @@ use "../functional_analysis/riesz_theorem.obt";
 use "../functional_analysis/hilbert_space.obt";
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -25,7 +26,7 @@ Schema weighted_part_below (q a c : Scalar) (q0 : 0 <= q) (h : |a| <= c) : |q * 
 Schema cancelled_by_square (s a b m : Scalar) (s0 : 0 <= s) (a0 : 0 <= a) (b0 : 0 <= b) (h : s <= a * b) (e : b * b = s * (m * m)) : s <= (a * a) * (m * m) :=
   (or_elim (s = 0) (s ≠ 0) (s <= (a * a) * (m * m))
     (z. (transport Scalar (z. z <= (a * a) * (m * m)) 0 s (eq_sym Scalar s 0 z) (fmul_nonneg K (a * a) (m * m) (fsquare_nonneg K a) (fsquare_nonneg K m))))
-    (n. (positive_cancel K s s ((a * a) * (m * m)) (fpos_of_nonneg K s s0 n)
+    (n. (fmul_le_cancel K s s ((a * a) * (m * m)) (fpos_of_nonneg K s s0 n)
         (fle_eq K (s * s) (s * s) ((a * b) * (a * b)) (s * ((a * a) * (m * m))) (refl (s * s))
           (eq_trans Scalar ((a * b) * (a * b)) ((a * a) * (b * b)) (s * ((a * a) * (m * m))) (calc (a * b) * (a * b) = (a * a) * (b * b) by algebra)
             (eq_trans Scalar ((a * a) * (b * b)) ((a * a) * (s * (m * m))) (s * ((a * a) * (m * m))) (eq_map Scalar Scalar (z. (a * a) * z) (b * b) (s * (m * m)) e) (calc (a * a) * (s * (m * m)) = s * ((a * a) * (m * m)) by algebra)))

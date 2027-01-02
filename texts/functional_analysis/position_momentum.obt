@@ -13,6 +13,7 @@
 #
 # [WHY] The premises on E are laws about classes only, so that the integral does not occur here. For L^2 they are proved in position_momentum_l2.obt.
 use "generated_core.obt" ;
+use "vector_steps.obt" ;
 
 Section (E : InnerProductSpace) (T : (Pi (p : (Pi (x : el (Rx E)) -> el (Rx E))) -> el (vectors E)))
   (Lt : (Pi (p : (Pi (x : el (Rx E)) -> el (Rx E))) -> prop)) ;
@@ -52,7 +53,7 @@ Schema momentum_value (y : Vec) : i \Scaling (- y) = - (i \Scaling y) := (group_
 Schema position_value (y : Vec) : i \Scaling (- (i \Scaling y)) = y :=
   (calc i \Scaling (- (i \Scaling y)) = - (i \Scaling (i \Scaling y)) by momentum_value nq u one Co Si T Lt = -
     (complex (-_R 1_R) \Scaling y) by imaginary_twice u
-    = - (- y) by opposite_multiple_value = y by algebra) ;
+    = - (- y) by scale_minus_one = y by algebra) ;
 Schema canonical_flows_intro (U V : Fam) (gU : IsUnitaryFlow E n nq U) (gV : IsUnitaryFlow E n nq V)
   (g : Good (generatorGraph E n nq U gU i u one) (generatorGraph E n nq V gV i u one)) : Pair U V :=
   (exists_intro gU

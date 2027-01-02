@@ -14,6 +14,7 @@ use "partial_slow_functions.obt" ;
 use "line_tails.obt" ;
 use "../integration/power_space.obt" ;
 use "../integration/iterated_weight.obt" ;
+use "../common/number_steps.obt" ;
 
 # ---- numbers ----
 Section (K : OrderedField) ;
@@ -34,7 +35,7 @@ Schema product_of_inverses (A B D : Scalar) (l : 1 <= A) (k : 1 <= B) (m : A * B
   proof
     have p : 1 <= A * B by (calc 1 = 1 * 1 by algebra <= A * B by fmul_le_both (fst (fzero_lt_one K)) l (fst (fzero_lt_one K)) k)
     show inv D <= inv A * inv B by (calc inv D <= inv (A * B) by inverse_falls_with p m
-      = inv A * inv B by inverse_of_two (fpos_ne_zero (flt_le_trans fzero_lt_one l)) (fpos_ne_zero (flt_le_trans fzero_lt_one k)))
+      = inv A * inv B by finv_mul (fpos_ne_zero (flt_le_trans fzero_lt_one l)) (fpos_ne_zero (flt_le_trans fzero_lt_one k)))
   qed ;
 # (1 + a)^n (1 + b)^2 <= (1 + (a + b))^(n + 2)
 Schema powers_of_sum (a b : Scalar) (a0 : 0 <= a) (b0 : 0 <= b) (n : Nat) :
@@ -65,7 +66,7 @@ Schema norm_weight_large (n : Nat) (t : Vec E) : 1 <= (normWeight K E n) t := (p
 Schema norm_weight_continuous (n : Nat) : IsContinuousMap K E Line (normWeight K E n) :=
   (nat_rec (n. IsContinuousMap K E Line (normWeight K E n)) (constant_continuous K E Line 1)
     (n. h. map_product_continuous (one_and_norm_continuous E) h) n) ;
-Schema norm_tail_size (n : Nat) (t : Vec E) : Both (0 <= (normTail K E n) t) ((normTail K E n) t <= 1) := (unit_inverse_size norm_weight_large) ;
+Schema norm_tail_size (n : Nat) (t : Vec E) : Both (0 <= (normTail K E n) t) ((normTail K E n) t <= 1) := (finv_le_one norm_weight_large) ;
 Schema norm_tail_below (n : Nat) (t : Vec E) : |(normTail K E n) t| <= (normTail K E n) t :=
   (fle_of_eq (fabs_of_nonneg (fst (norm_tail_size n t)))) ;
 Schema norm_tail_bounded (n : Nat) (t : Vec E) : |(normTail K E n) t| <= 1 :=
@@ -167,7 +168,7 @@ Schema norm_weight_sum (m k : Nat) (t : Vec E) : (normWeight K E (nadd m k)) t =
       = (normWeight K E m) t * ((1 + |t|_E) * (normWeight K E k) t) by algebra)) k) ;
 Schema norm_tail_sum (m k : Nat) (t : Vec E) : (normTail K E (nadd m k)) t = (normTail K E m) t * (normTail K E k) t :=
   (calc inv ((normWeight K E (nadd m k)) t) = inv ((normWeight K E m) t * (normWeight K E k) t) by norm_weight_sum
-    = (normTail K E m) t * (normTail K E k) t by inverse_of_two
+    = (normTail K E m) t * (normTail K E k) t by finv_mul
       (fpos_ne_zero (flt_le_trans fzero_lt_one (norm_weight_large m t)))
       (fpos_ne_zero (flt_le_trans fzero_lt_one (norm_weight_large k t)))) ;
 Schema weight_times_tail (k : Nat) (t : Vec E) : (normWeight K E k) t * (normTail K E k) t = 1 :=

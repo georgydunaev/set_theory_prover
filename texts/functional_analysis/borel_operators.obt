@@ -14,10 +14,11 @@
 # above both (compared_integrals.obt).
 use "borel_values.obt";
 use "compared_integrals.obt";
+use "../common/number_steps.obt" ;
+use "vector_steps.obt" ;
 
 Section (K : OrderedField) ;
 open scalar_signs K ;
-Schema below_second_plus (a b : Scalar) (a0 : 0 <= a) : b <= a + b := (fle_eq K b b (b + a) (a + b) (refl b) (calc b + a = a + b by algebra) (fle_add_nonneg K b a a0)) ;
 End ;
 
 Section (E : InnerProductSpace) ;
@@ -39,7 +40,7 @@ Schema symmetric_from_near (T : Op) (h : (Forall (x y : Vec) (e : Real) (e0 : po
           let i := (inner (vsub E (T x) (G x)) y)
           let j := (inner x (vsub E (G y) (T y)))
           have s : i +_C j =_C inner (T x) y -_C inner x (T y) by
-            (calc inner (vsub E (T x) (G x)) y +_C inner x (vsub E (G y) (T y)) =_C inner (T x) y -_C inner (G x) y +_C inner x (vsub E (G y) (T y)) by inner_sub_left E (T x) (G x) y =_C inner (T x) y -_C inner (G x) y +_C (inner x (G y) -_C inner x (T y)) by inner_sub_right E x (G y) (T y)
+            (calc inner (vsub E (T x) (G x)) y +_C inner x (vsub E (G y) (T y)) =_C inner (T x) y -_C inner (G x) y +_C inner x (vsub E (G y) (T y)) by ip_sub_left E (T x) (G x) y =_C inner (T x) y -_C inner (G x) y +_C (inner x (G y) -_C inner x (T y)) by ip_sub_right E x (G y) (T y)
               =_C inner (T x) y -_C inner x (G y) +_C (inner x (G y) -_C inner x (T y)) by (fst hG) x y =_C inner (T x) y -_C inner x (T y) by algebra)
           have si : sqabs i <=_R e *_R e *_R a by fle_trans Reals (sqabs i) (dsq E (T x) (G x) *_R a) (e *_R e *_R a) (cauchy_schwarz E (vsub E (T x) (G x)) y) (factor_le Reals (dsq E (T x) (G x)) (e *_R e) a a0 (fst (snd hG)))
           have sj : sqabs j <=_R e *_R e *_R b by fle_trans Reals (sqabs j) (b *_R dsq E (G y) (T y)) (e *_R e *_R b) (cauchy_schwarz E x (vsub E (G y) (T y)))
@@ -115,7 +116,7 @@ Schema common_near (x y : Vec) (e : Real) (e0 : pos E e) : (Exists (g : RealFun)
     let wy := (vector_integral_simple em E sup P p uc v nc cc un ur M mi y)
     have w : IsSimpleIntegral Reals Real L N by integral_sum_simple Reals Real L (M x) (M y) wx wy
     have bx : IsBelowIntegral Reals Real L (M x) N by (fn (g : RealFun) (k : L g) (g0 : (Forall (r : Real) -> 0_R <=_R g r)) => fle_add_nonneg Reals ((M x) g) ((M y) g) (simple_nonneg Reals Real L (M y) wy g k g0))
-    have below2 : IsBelowIntegral Reals Real L (M y) N by (fn (g : RealFun) (k : L g) (g0 : (Forall (r : Real) -> 0_R <=_R g r)) => below_second_plus Reals ((M x) g) ((M y) g) (simple_nonneg Reals Real L (M x) wx g k g0))
+    have below2 : IsBelowIntegral Reals Real L (M y) N by (fn (g : RealFun) (k : L g) (g0 : (Forall (r : Real) -> 0_R <=_R g r)) => fle_add_before Reals ((M x) g) ((M y) g) (simple_nonneg Reals Real L (M x) wx g k g0))
     obtain (g : RealFun) where hg by simple_functions_dense em Reals sup Real L N w cc un ur (simple_products_continuous E) f (bounded_square_integrable em E sup cc un ur N w f m hf) e e0
     obtain (G : Op) where hG by continuous_function_exists em E sup P p uc v nc g (fst hg)
     let k := (both (IsBoundedContinuous E g) (IsWholeFunctionOf em E sup P p uc v g G) (fst hg) hG)

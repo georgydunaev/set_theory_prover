@@ -16,10 +16,10 @@
 #
 # [WHY] D itself is kept neither by U nor by V. It is enough that it contains one subspace that U keeps and one that V keeps.
 use "unitary_core.obt" ;
+use "vector_steps.obt" ;
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
-Schema sum_rearranged (a b c d : Vec) : a + b + (c + d) = a + c + (b + d) := (calc a + b + (c + d) = a + c + (b + d) by algebra) ;
 # Example: the functions in L^2 with a continuous second derivative of compact support.
 # Counterexample: the vectors x with |x| <= 1.
 abbrevFm IsLinearDomain (P(x : Vec) : prop) := (Both (Forall (x y : Vec) (a : P x) (b : P y) -> P (x + y))
@@ -37,7 +37,7 @@ Schema sum_of_subspaces (P(x : Vec) : prop) (S(x : Vec) : prop) (p : IsLinearDom
     let D := (sumOfSpaces E (x. P x) (x. S x))
     have a : (Forall (x y : Vec) (a : D x) (b : D y) -> D (x + y)) by (fn (x y : Vec) (a : D x) (b : D y) => exists_elim
       (x1. h1. exists_elim (x2. h. exists_elim (y1. k1. exists_elim (y2. k. transport Vec (z. D z) (x1 + y1 + (x2 + y2)) (x + y)
-      (eq_trans Vec (x1 + y1 + (x2 + y2)) (x1 + x2 + (y1 + y2)) (x + y) (sum_rearranged E x1 y1 x2 y2)
+      (eq_trans Vec (x1 + y1 + (x2 + y2)) (x1 + x2 + (y1 + y2)) (x + y) (vectors_paired E x1 y1 x2 y2)
         (eq_map2 Vec Vec Vec (u. v. u + v) (x1 + x2) x (y1 + y2) y (eq_sym Vec x (x1 + x2) (snd h)) (eq_sym Vec y (y1 + y2) (snd k))))
       (member_of_sum E (x. P x) (x. S x) (x1 + y1) (x2 + y2) ((fst p) x1 y1 (fst (fst h)) (fst (fst k)))
         ((fst s) x2 y2 (snd (fst h)) (snd (fst k))))) k1) b) h1) a)

@@ -17,6 +17,7 @@
 # near its points. Twice this gives the square. For the disc, P C t s says "if (t, s) is in the disc": near a point outside it, nothing has to be shown.
 # Premises: em (excluded middle) and complete (the law of the supremum). E need not be complete.
 use "nearby_inverse.obt";
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -154,8 +155,6 @@ abbrevFm OnBlock (P(C : Scalar)(t : Scalar)(s : Scalar) : prop) (a b t t' C : Sc
 abbrevFm BlockBound (P(C : Scalar)(t : Scalar)(s : Scalar) : prop) (a b t t' : Scalar) :=
   (Exists (C : Scalar) * OnBlock K (C. t. s. P C t s) a b t t' C) ;
 
-Schema below_other_sum (C D : Scalar) (h : 0 <= C) : D <= C + D :=
-  fle_eq K D D (gadd Group D C) (C + D) (refl D) (gcomm Group D C) (fle_add_nonneg K D C h) ;
 Schema strip_joined (P(C : Scalar)(t : Scalar)(s : Scalar) : prop) (g : LargerBoundToo K (C. t. s. P C t s))
     (t : Scalar) : TransitiveRelation K (s. s'. StripBound K (C. t. s. P C t s) t s s') :=
   (fn (p q r : Scalar) (h : StripBound K (C. t. s. P C t s) t p q) (k : StripBound K (C. t. s. P C t s) t q r) =>
@@ -179,7 +178,7 @@ Schema strip_joined (P(C : Scalar)(t : Scalar)(s : Scalar) : prop) (g : LargerBo
                                 (or_elim (u <= q) (q <= u) (P (C + D) t' u)
                                   (y. ((((((g C) (C + D)) t') u) (fle_add_nonneg K C D (snd (fst j))))
                                       ((((((snd i) t') (fle_trans K (|t' - t|) e d n (fst (snd m)))) u) a) y)))
-                                  (y. ((((((g D) (C + D)) t') u) (below_other_sum K C D (snd (fst i))))
+                                  (y. ((((((g D) (C + D)) t') u) (fle_add_before K C D (snd (fst i))))
                                       ((((((snd j) t') (fle_trans K (|t' - t|) e d' n (snd (snd m)))) u) y)
                                         b)))
                                   (fle_total K u q)))))))
@@ -248,7 +247,7 @@ Schema block_joined (P(C : Scalar)(t : Scalar)(s : Scalar) : prop) (g : LargerBo
                   (or_elim (u <= q) (q <= u) (P (C + D) u s)
                     (z. ((((((g C) (C + D)) u) s) (fle_add_nonneg K C D (fst j)))
                         (((((((snd i) u) x) z) s) y) y')))
-                    (z. ((((((g D) (C + D)) u) s) (below_other_sum K C D (fst i)))
+                    (z. ((((((g D) (C + D)) u) s) (fle_add_before K C D (fst i)))
                         (((((((snd j) u) z) x') s) y) y')))
                     (fle_total K u q))))))
           k))

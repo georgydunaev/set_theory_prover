@@ -16,6 +16,7 @@
 # The notes also mention that V is complete if the A n are; they give no proof; it is proved in strict_limit_complete.obt.
 use "strict_limit.obt" ;
 use "separating_hyperplane.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (x : el V) -> el V)) (I : (LargeType 0)) (P : (Pi (n : Nat) (i : I) -> SizeOn K V m))
   (A : (Pi (n : Nat) -> Sets (el V))) ;
@@ -102,9 +103,6 @@ Section (U : Sets (el V)) (bu : IsLimitBaseSet K V m I P A U) (g : SizeOn K V m)
 let cv := (fst (fst bu)) ;
 let bal := (fst (snd (fst bu))) ;
 let ab := (snd (snd (fst bu))) ;
-Schema inverse_multiple_small (t r e : Scalar) (t0 : 0 < t) (h : r < t * e) : inv t * r < e :=
-  (flt_eq refl (calc inv t * (t * e) = inv t * t * e by algebra = 1 * e by finv_left (fpos_ne_zero t0) = e by algebra)
-    (fmul_lt_left (finv_pos t0) h)) ;
 Schema room_for_multiple (r e d : Scalar) (e0 : 0 < e) (d0 : 0 < d) : r < (inv e * r + d) * e :=
   (flt_eq refl (calc r + d * e = 1 * r + d * e by algebra = inv e * e * r + d * e by eq_sym (finv_left (fpos_ne_zero e0)) at 1 = (inv e * r + d) * e by algebra)
     (fabove r (fmul_pos d0 e0))) ;
@@ -119,7 +117,7 @@ Schema gauge_bounded_at (n : Nat) (s : SizeOn K V m) (hs : IsPartSize K V m (A n
       have a' : (A n) (m (inv t) x) by subspace_multiple vl (chain_subspace vl ch) a
       have v : s (m (inv t) x -_V 0_V) = inv t * s x by eq_trans (without_zero vl ch)
         (eq_trans ((snd hs) (inv t) x a) (eq_map (z. z * s x) (fabs_of_nonneg (fst (finv_pos t0)))))
-      have l : s (m (inv t) x -_V 0_V) < e by transport (z. z < e) (eq_sym v) (inverse_multiple_small vl ch bu mk t0 (room_for_multiple vl ch bu mk e0 d0))
+      have l : s (m (inv t) x -_V 0_V) < e by transport (z. z < e) (eq_sym v) (finv_mul_lt t0 (room_for_multiple vl ch bu mk e0 d0))
       show g x <= inv e * s x + d by minkowski_below vl cv ab mk (both t0 (b (m (inv t) x) a' l))
     qed)) ;
 Schema gauge_is_limit_size : IsLimitSize K V m I P A g :=

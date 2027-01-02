@@ -11,6 +11,7 @@
 # [WHY] The countable part v is chosen by dependent choice in compact_sum.obt. The kernel of T may need an uncountable basis, so the lemma of Zorn is a premise here.
 use "hilbert_basis.obt";
 use "splitting_sequence.obt";
+use "vector_steps.obt" ;
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
@@ -26,7 +27,7 @@ Schema unit_when_nonzero (n : Nat) (d : l n ≠_R 0_R) : sqnorm (v n) =_R 1_R :=
   (or_elim (Both (sqnorm (v n) =_R 1_R) (l n ≠_R 0_R)) (Both (v n = 0) (l n =_R 0_R)) (sqnorm (v n) =_R 1_R) (a. fst a) (a. false_elim (sqnorm (v n) =_R 1_R) (d (snd a))) ((fst (snd g)) n)) ;
 Schema different_orthogonal (m n : Nat) (d : Not (v m = v n)) : inner (v m) (v n) =_C 0_C :=
   (or_elim (IsAfter (succ n) m) (IsAfter (succ m) n) (inner (v m) (v n) =_C 0_C)
-    (b. exists_elim (k. e. product_turned E (v n) (v m) (eq_trans Complex (inner (v n) (v m)) (inner (v n) (v (nadd (succ n) k))) 0_C (eq_map Nat Complex (z. inner (v n) (v z)) m (nadd (succ n) k) e) ((snd (snd g)) n k))) b)
+    (b. exists_elim (k. e. ip_zero_turned E (v n) (v m) (eq_trans Complex (inner (v n) (v m)) (inner (v n) (v (nadd (succ n) k))) 0_C (eq_map Nat Complex (z. inner (v n) (v z)) m (nadd (succ n) k) e) ((snd (snd g)) n k))) b)
     (b. exists_elim (k. e. eq_trans Complex (inner (v m) (v n)) (inner (v m) (v (nadd (succ m) k))) 0_C (eq_map Nat Complex (z. inner (v m) (v z)) n (nadd (succ m) k) e) ((snd (snd g)) m k)) b)
     (one_is_later m n (fn (e : Id Nat m n) => d (eq_map Nat Vec (z. v z) m n e)))) ;
 Schema eigen_set_orthonormal : IsOrthonormalSet E (eigenSet E l v) :=

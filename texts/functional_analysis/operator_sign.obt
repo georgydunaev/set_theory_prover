@@ -17,6 +17,7 @@
 # Premises: only the modulus needs excluded middle, completeness and unique choice.
 use "operator_root.obt";
 use "closed_subspace_order.obt";
+use "vector_steps.obt" ;
 
 Section (K : OrderedField) ;
 open scalar_signs K ;
@@ -142,10 +143,10 @@ Schema part_perp_same (X : Op) (s : SymmetricOperator E X) (W : Op) (i : IsOpera
     (zero_from_products E (vsub E (W x) (X x))
       (fn (z : Vec) =>
         (calc inner (vsub E (W x) (X x)) z
-          =_C inner (W x) z -_C inner (X x) z      by inner_sub_left E (W x) (X x) z
+          =_C inner (W x) z -_C inner (X x) z      by ip_sub_left E (W x) (X x) z
           =_C inner x (W z) -_C inner (X x) z      by ((fst (fst (fst i))) x) z
           =_C inner x (W z) -_C inner x (X z)      by (s x) z
-          =_C inner x (vsub E (W z) (X z))         by sym inner_sub_right E x (W z) (X z)
+          =_C inner x (vsub E (W z) (X z))         by sym ip_sub_right E x (W z) (X z)
           =_C 0_C
               by ((q (vsub E (W z) (X z)))
                 (part_member E X W i (vsub E (W z) (X z))

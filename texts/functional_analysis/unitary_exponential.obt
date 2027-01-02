@@ -20,6 +20,8 @@ use "complex_spectral_mapping.obt";
 use "stone_converse.obt";
 use "bounded_sum.obt";
 use "../analysis/cosine_laws.obt";
+use "../common/number_steps.obt" ;
+use "vector_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -62,14 +64,13 @@ Schema angle_close (e r : Scalar) (k : CloseToStart K Co Si e r) (t : Scalar) (h
         (transport Scalar (z. |z - 1| <= e) (Co (-t)) (Co t) (cosine_even K Co Si cs t) (snd a))
     qed)
     (fle_total K 0 t)) ;
-Schema square_of_opposite_time (t : Scalar) : (-t) * (-t) = t * t := (calc (-t) * (-t) = t * t by algebra) ;
 Schema distance_of_opposites (s t : Scalar) : -s - (-t) = -(s - t) := (calc -s - (-t) = -(s - t) by algebra) ;
 Schema start_close (M b : Scalar) (k : NearStart K Co Si M b) (t : Scalar) (h : |t| <= b) : Both (|Si t - t| <= M * (t * t)) (|Co t - 1| <= M * (t * t)) :=
   (or_elim (0 <= t) (t <= 0) (Both (|Si t - t| <= M * (t * t)) (|Co t - 1| <= M * (t * t)))
     (t0. k t t0 (fle_trans K t (|t|) b (fle_abs K t) h))
     (t0. proof
       have a : Both (|Si (-t) - (-t)| <= M * ((-t) * (-t))) (|Co (-t) - 1| <= M * ((-t) * (-t))) by k (-t) (fneg_nonneg K t t0) (fle_trans K (-t) (|t|) b (fneg_le_abs K t) h)
-      have a' : Both (|Si (-t) - (-t)| <= M * (t * t)) (|Co (-t) - 1| <= M * (t * t)) by transport Scalar (z. Both (|Si (-t) - (-t)| <= M * z) (|Co (-t) - 1| <= M * z)) ((-t) * (-t)) (t * t) (square_of_opposite_time K Co Si cs t) a
+      have a' : Both (|Si (-t) - (-t)| <= M * (t * t)) (|Co (-t) - 1| <= M * (t * t)) by transport Scalar (z. Both (|Si (-t) - (-t)| <= M * z) (|Co (-t) - 1| <= M * z)) ((-t) * (-t)) (t * t) (ring_neg_square K t) a
       have s : |Si (-t) - (-t)| = |Si t - t| by eq_trans Scalar (|Si (-t) - (-t)|) (| -(Si t - t)|) (|Si t - t|)
         (eq_map Scalar Scalar (z. |z|) (Si (-t) - (-t)) (-(Si t - t)) (eq_trans Scalar (Si (-t) - (-t)) (-Si t - (-t)) (-(Si t - t)) (eq_map Scalar Scalar (z. z - (-t)) (Si (-t)) (-Si t) (sine_odd K Co Si cs t)) (distance_of_opposites K Co Si cs (Si t) t))) (fabs_neg K (Si t - t))
       show Both (|Si t - t| <= M * (t * t)) (|Co t - 1| <= M * (t * t)) by both (|Si t - t| <= M * (t * t)) (|Co t - 1| <= M * (t * t)) (transport Scalar (z. z <= M * (t * t)) (|Si (-t) - (-t)|) (|Si t - t|) s (fst a'))
@@ -138,7 +139,7 @@ Schema flat_within (p q : Scalar) (p0 : 0 <= p) (q0 : 0 < q) : (Exists (d : Scal
           (transport Scalar (z. z <= h * p) (h * |a|) (|h * a|) (eq_trans Scalar (h * |a|) (|h| * |a|) (|h * a|) (eq_map Scalar Scalar (z. z * |a|) h (|h|) (eq_sym Scalar (|h|) h (fabs_of_nonneg K h h0))) (eq_sym Scalar (|h * a|) (|h| * |a|) (fabs_mul K h a))) (fmul_le K (|a|) p h h0 k))
           (fle_trans K (h * p) (h * C) b (fmul_le K p C h h0 (fle_eq K (0 + p) p C C (gzero_left Group p) (refl C) (fle_add K 0 (M * (p * p)) p m0))) (fle_trans K (h * C) m b hC (snd (snd hm))))
         have w : h * (M * (a * a)) <= q by fle_trans K (h * (M * (a * a))) (h * C) q
-          (fmul_le K (M * (a * a)) C h h0 (fle_trans K (M * (a * a)) (M * (p * p)) C (fmul_le K (a * a) (p * p) M M0 (square_from_absolute K a p k)) (fle_add_nonneg K (M * (p * p)) p p0))) (fle_trans K (h * C) m q hC (fst (snd hm)))
+          (fmul_le K (M * (a * a)) C h h0 (fle_trans K (M * (a * a)) (M * (p * p)) C (fmul_le K (a * a) (p * p) M M0 (fsquare_le_of_abs K a p k)) (fle_add_nonneg K (M * (p * p)) p p0))) (fle_trans K (h * C) m q hC (fst (snd hm)))
         have v : M * (h * a * (h * a)) <= h * q by transport Scalar (z. z <= h * q) (h * (h * (M * (a * a)))) (M * (h * a * (h * a))) (eq_sym Scalar (M * (h * a * (h * a))) (h * (h * (M * (a * a)))) (time_square_moved K Co Si cs M h a)) (fmul_le K (h * (M * (a * a))) q h h0 w)
         have s : Both (|Si (h * a) - h * a| <= M * (h * a * (h * a))) (|Co (h * a) - 1| <= M * (h * a * (h * a))) by start_close K Co Si cs M b (snd (snd n2)) (h * a) near
         show Both (|Si (h * a) - h * a| <= h * q) (|Co (h * a) - 1| <= h * q) by both (|Si (h * a) - h * a| <= h * q) (|Co (h * a) - 1| <= h * q) (fle_trans K (|Si (h * a) - h * a|) (M * (h * a * (h * a))) (h * q) (fst s) v) (fle_trans K (|Co (h * a) - 1|) (M * (h * a * (h * a))) (h * q) (snd s) v)
@@ -149,12 +150,10 @@ End ;
 Schema two_squares_below (a b q : Scalar) (q0 : 0 <= q) (h : |a| <= q) (k : |b| <= q) : a * a + b * b <= (q + q) * (q + q) :=
   proof
     have s : 0 <= q * q by fsquare_nonneg K q
-    have l : a * a + b * b <= q * q + q * q by fle_add_both K (a * a) (q * q) (b * b) (q * q) (square_from_absolute K a q h) (square_from_absolute K b q k)
+    have l : a * a + b * b <= q * q + q * q by fle_add_both K (a * a) (q * q) (b * b) (q * q) (fsquare_le_of_abs K a q h) (fsquare_le_of_abs K b q k)
     show a * a + b * b <= (q + q) * (q + q) by transport Scalar (z. a * a + b * b <= z) (q * q + q * q + (q * q + q * q)) ((q + q) * (q + q)) (calc q * q + q * q + (q * q + q * q) = (q + q) * (q + q) by algebra)
       (fle_trans K (a * a + b * b) (q * q + q * q) (q * q + q * q + (q * q + q * q)) l (fle_add_nonneg K (q * q + q * q) (q * q + q * q) (fadd_nonneg K (q * q) (q * q) s s)))
   qed ;
-Schema times_of_sum (s t r : Scalar) : (s + t) * r = s * r + t * r := (calc (s + t) * r = s * r + t * r by algebra) ;
-Schema difference_by_one (a b : Scalar) : a - b = a + (-1) * b := (calc a - b = a + (-1) * b by algebra) ;
 Schema other_sum (a b : Scalar) : a + b = b + a := (calc a + b = b + a by algebra) ;
 Schema within_absolute (c a : Scalar) (h : IsWithinOne K c a) : |a| <= |c + 1| :=
   (fle_trans K (|a|) (c + 1) (|c + 1|) (fabs_le K a (c + 1) (snd h) (fle_eq K (-a) (-a) (-(-(c + 1))) (c + 1) (refl (-a)) (calc -(-(c + 1)) = c + 1 by algebra) (fle_neg K (-(c + 1)) a (fst h)))) (fle_abs K (c + 1))) ;
@@ -195,24 +194,18 @@ End ;
 Section (K : OrderedField) ;
 open scalar_signs K ;
 Schema factor_square_split (k q : Scalar) : (k * q) * (k * q) = k * k * (q * q) := (calc (k * q) * (k * q) = k * k * (q * q) by algebra) ;
-Schema no_time (r : Scalar) : 0 * r = 0 := (calc 0 * r = 0 by algebra) ;
 Schema opposite_once (h : Scalar) : (-h) * (-1) = h := (calc (-h) * (-1) = h by algebra) ;
 Schema opposite_factor (a h r : Scalar) : a + (-h) * r = a + (-(h * r)) := (calc a + (-h) * r = a + (-(h * r)) by algebra) ;
 End ;
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
-Schema scalars_swap (a b : Complex) (x : Vec) : a \Scaling (b \Scaling x) = b \Scaling (a \Scaling x) :=
-  (eq_trans Vec (a \Scaling (b \Scaling x)) ((a *_C b) \Scaling x) (b \Scaling (a \Scaling x)) (scale_product E a b x)
-    (eq_trans Vec ((a *_C b) \Scaling x) ((b *_C a) \Scaling x) (b \Scaling (a \Scaling x)) (eq_map Complex Vec (z. z \Scaling x) (a *_C b) (b *_C a) (rmul_comm (cf_ring (field_of E)) a b)) (eq_sym Vec (b \Scaling (a \Scaling x)) ((b *_C a) \Scaling x) (scale_product E b a x)))) ;
-Schema times_zero_vector (a : Complex) : a \Scaling 0 = 0 := (group_hom_zero (vectors E) (vectors E) (v. a \Scaling v) (v. w. scale_sum_of_vectors E a v w)) ;
 Schema regrouped_error (v x y : Vec) : v + (- x + y) = v - (x - y) := (calc v + (- x + y) = v - (x - y) by algebra) ;
 # i (- h) (i y) = h y
 Schema turned_twice_back (i : Complex) (u : IsImaginaryNumber E i) (h : Real) (y : Vec) : i \Scaling (complex (-_R h) \Scaling (i \Scaling y)) = complex h \Scaling y :=
-  (eq_trans Vec (i \Scaling (complex (-_R h) \Scaling (i \Scaling y))) (complex (-_R h) \Scaling (i \Scaling (i \Scaling y))) (complex h \Scaling y) (scalars_swap E i (complex (-_R h)) (i \Scaling y))
+  (eq_trans Vec (i \Scaling (complex (-_R h) \Scaling (i \Scaling y))) (complex (-_R h) \Scaling (i \Scaling (i \Scaling y))) (complex h \Scaling y) (multiples_swapped E i (complex (-_R h)) (i \Scaling y))
     (eq_trans Vec (complex (-_R h) \Scaling (i \Scaling (i \Scaling y))) (complex (-_R h) \Scaling (complex (-_R 1_R) \Scaling y)) (complex h \Scaling y) (eq_map Vec Vec (v. complex (-_R h) \Scaling v) (i \Scaling (i \Scaling y)) (complex (-_R 1_R) \Scaling y) (imaginary_twice E i u y))
-      (eq_trans Vec (complex (-_R h) \Scaling (complex (-_R 1_R) \Scaling y)) (complex ((-_R h) *_R (-_R 1_R)) \Scaling y) (complex h \Scaling y) (real_multiples_combine E (-_R h) (-_R 1_R) y) (eq_map Real Vec (z. complex z \Scaling y) ((-_R h) *_R (-_R 1_R)) h (opposite_once Reals h))))) ;
-Schema opposite_by_one (x : Vec) : complex (-_R 1_R) \Scaling x = - x := (eq_trans Vec (complex (-_R 1_R) \Scaling x) (- (complex 1_R \Scaling x)) (- x) (opposite_multiple E 1_R x) (eq_map Vec Vec (v. - v) (complex 1_R \Scaling x) x (scale_one E x))) ;
+      (eq_trans Vec (complex (-_R h) \Scaling (complex (-_R 1_R) \Scaling y)) (complex ((-_R h) *_R (-_R 1_R)) \Scaling y) (complex h \Scaling y) (real_scales_combine E (-_R h) (-_R 1_R) y) (eq_map Real Vec (z. complex z \Scaling y) ((-_R h) *_R (-_R 1_R)) h (opposite_once Reals h))))) ;
 # |v|^2 <= k^2 |x|^2 gives |v| <= k |x|
 Schema norm_from_factor (n : Map (vectors E) R) (nq : NormOf E n) (v x : Vec) (k : Real) (k0 : 0_R <=_R k) (h : sqnorm v <=_R k *_R k *_R sqnorm x) : n v <=_R k *_R n x :=
   (fle_of_square_le Reals (n v) (k *_R n x) (fmul_nonneg Reals k (n x) k0 (snd (nq x)))
@@ -256,9 +249,9 @@ Schema exponential_sum (s t : Real) (S T U : Op) (hs : IsExponentialOf em E sup 
     have k : IsComplexFunctionOf em E sup P p c w a d i (fn (x : Vec) => S (T x)) by complex_function_product em E sup P p c w i u (fn (r : Real) => Co (s *_R r)) (fn (r : Real) => Si (s *_R r)) (cosine_time_continuous em E sup P p c w i u Co Si cs s) (sine_time_continuous em E sup P p c w i u Co Si cs s)
       (fn (r : Real) => Co (t *_R r)) (fn (r : Real) => Si (t *_R r)) S T hs ht (cosine_time_continuous em E sup P p c w i u Co Si cs t) (sine_time_continuous em E sup P p c w i u Co Si cs t)
     show U x = S (T x) by complex_same_values em E sup P p c w i (fn (r : Real) => Co ((s +_R t) *_R r)) (fn (r : Real) => Si ((s +_R t) *_R r)) a d U (fn (x : Vec) => S (T x)) hu k
-      (fn (r : Real) => eq_trans Real (Co ((s +_R t) *_R r)) (Co (s *_R r +_R t *_R r)) (a r) (eq_map Real Real (z. Co z) ((s +_R t) *_R r) (s *_R r +_R t *_R r) (times_of_sum Reals s t r))
-        (eq_trans Real (Co (s *_R r +_R t *_R r)) (Co (s *_R r) *_R Co (t *_R r) -_R Si (s *_R r) *_R Si (t *_R r)) (a r) (cosine_sum Reals Co Si cs (s *_R r) (t *_R r)) (difference_by_one Reals (Co (s *_R r) *_R Co (t *_R r)) (Si (s *_R r) *_R Si (t *_R r)))))
-      (fn (r : Real) => eq_trans Real (Si ((s +_R t) *_R r)) (Si (s *_R r +_R t *_R r)) (d r) (eq_map Real Real (z. Si z) ((s +_R t) *_R r) (s *_R r +_R t *_R r) (times_of_sum Reals s t r))
+      (fn (r : Real) => eq_trans Real (Co ((s +_R t) *_R r)) (Co (s *_R r +_R t *_R r)) (a r) (eq_map Real Real (z. Co z) ((s +_R t) *_R r) (s *_R r +_R t *_R r) (ring_distrib_right Reals s t r))
+        (eq_trans Real (Co (s *_R r +_R t *_R r)) (Co (s *_R r) *_R Co (t *_R r) -_R Si (s *_R r) *_R Si (t *_R r)) (a r) (cosine_sum Reals Co Si cs (s *_R r) (t *_R r)) (ring_sub_as_multiple Reals (Co (s *_R r) *_R Co (t *_R r)) (Si (s *_R r) *_R Si (t *_R r)))))
+      (fn (r : Real) => eq_trans Real (Si ((s +_R t) *_R r)) (Si (s *_R r +_R t *_R r)) (d r) (eq_map Real Real (z. Si z) ((s +_R t) *_R r) (s *_R r +_R t *_R r) (ring_distrib_right Reals s t r))
         (eq_trans Real (Si (s *_R r +_R t *_R r)) (Si (s *_R r) *_R Co (t *_R r) +_R Co (s *_R r) *_R Si (t *_R r)) (d r) (sine_sum Reals Co Si cs (s *_R r) (t *_R r)) (other_sum Reals (Si (s *_R r) *_R Co (t *_R r)) (Co (s *_R r) *_R Si (t *_R r))))) x
   qed ;
 Schema unitary_exponential_start (T : Op) (h : IsExponentialOf em E sup P p c w i u Co Si cs 0_R T) (x : Vec) : T x = x :=
@@ -267,10 +260,10 @@ Schema unitary_exponential_start (T : Op) (h : IsExponentialOf em E sup P p c w 
     let S := (sumWithImaginary E i (fn (x : Vec) => x) Z)
     have k : IsComplexFunctionOf em E sup P p c w (fn (r : Real) => 1_R) (fn (r : Real) => 0_R) i S by complex_function_intro em E sup P p c w (fn (r : Real) => 1_R) (fn (r : Real) => 0_R) i (fn (x : Vec) => x) Z S (function_of_one E P c p) (function_of_constant E P c p 0_R) (fn (x : Vec) => refl (S x))
     have e : T x = S x by complex_same_values em E sup P p c w i (fn (r : Real) => Co (0_R *_R r)) (fn (r : Real) => Si (0_R *_R r)) (fn (r : Real) => 1_R) (fn (r : Real) => 0_R) T S h k
-      (fn (r : Real) => eq_trans Real (Co (0_R *_R r)) (Co 0_R) 1_R (eq_map Real Real (z. Co z) (0_R *_R r) 0_R (no_time Reals r)) (cosine_of_zero Reals Co Si cs))
-      (fn (r : Real) => eq_trans Real (Si (0_R *_R r)) (Si 0_R) 0_R (eq_map Real Real (z. Si z) (0_R *_R r) 0_R (no_time Reals r)) (sine_of_zero Reals Co Si cs)) x
+      (fn (r : Real) => eq_trans Real (Co (0_R *_R r)) (Co 0_R) 1_R (eq_map Real Real (z. Co z) (0_R *_R r) 0_R (ring_zero_mul Reals r)) (cosine_of_zero Reals Co Si cs))
+      (fn (r : Real) => eq_trans Real (Si (0_R *_R r)) (Si 0_R) 0_R (eq_map Real Real (z. Si z) (0_R *_R r) 0_R (ring_zero_mul Reals r)) (sine_of_zero Reals Co Si cs)) x
     show T x = x by eq_trans Vec (T x) (x + i \Scaling (complex 0_R \Scaling x)) x e
-      (eq_trans Vec (x + i \Scaling (complex 0_R \Scaling x)) (x + 0) x (eq_map Vec Vec (v. x + v) (i \Scaling (complex 0_R \Scaling x)) 0 (eq_trans Vec (i \Scaling (complex 0_R \Scaling x)) (i \Scaling 0) 0 (eq_map Vec Vec (v. i \Scaling v) (complex 0_R \Scaling x) 0 (nothing_of_it E x)) (times_zero_vector E i))) (group_zero_right (vectors E) x))
+      (eq_trans Vec (x + i \Scaling (complex 0_R \Scaling x)) (x + 0) x (eq_map Vec Vec (v. x + v) (i \Scaling (complex 0_R \Scaling x)) 0 (eq_trans Vec (i \Scaling (complex 0_R \Scaling x)) (i \Scaling 0) 0 (eq_map Vec Vec (v. i \Scaling v) (complex 0_R \Scaling x) 0 (real_zero_scales E x)) (scale_zero_vector E i))) (group_zero_right (vectors E) x))
   qed ;
 Schema exponential_keeps_length (t : Real) (T : Op) (h : IsExponentialOf em E sup P p c w i u Co Si cs t T) (x : Vec) : sqnorm (T x) =_R sqnorm x :=
   (complex_function_keeps_length em E sup P p c w i u (fn (r : Real) => Co (t *_R r)) (fn (r : Real) => Si (t *_R r)) (cosine_time_continuous em E sup P p c w i u Co Si cs t) (sine_time_continuous em E sup P p c w i u Co Si cs t) T h
@@ -310,7 +303,7 @@ Schema error_bound (h q : Real) (h0 : 0_R <=_R h) (q0 : 0_R <=_R q) (T : Op) (t 
   qed ;
 Schema error_value_at (h : Real) (T : Op) (x y : Vec) (e : A x = i \Scaling y) : (exponentialError em E sup P p c w i u Co Si cs A fa h T) x = vsub E (T x) (vsub E x (complex h \Scaling y)) :=
   (eq_trans Vec (T x + (complex (-_R 1_R) \Scaling x + i \Scaling (complex (-_R h) \Scaling (A x)))) (T x + (- x + complex h \Scaling y)) (vsub E (T x) (vsub E x (complex h \Scaling y)))
-    (eq_map2 Vec Vec Vec (v. z. T x + (v + z)) (complex (-_R 1_R) \Scaling x) (- x) (i \Scaling (complex (-_R h) \Scaling (A x))) (complex h \Scaling y) (opposite_by_one E x)
+    (eq_map2 Vec Vec Vec (v. z. T x + (v + z)) (complex (-_R 1_R) \Scaling x) (- x) (i \Scaling (complex (-_R h) \Scaling (A x))) (complex h \Scaling y) (scale_minus_one E x)
       (eq_trans Vec (i \Scaling (complex (-_R h) \Scaling (A x))) (i \Scaling (complex (-_R h) \Scaling (i \Scaling y))) (complex h \Scaling y) (eq_map Vec Vec (v. i \Scaling (complex (-_R h) \Scaling v)) (A x) (i \Scaling y) e) (turned_twice_back E i u h y)))
     (regrouped_error E (T x) x (complex h \Scaling y))) ;
 

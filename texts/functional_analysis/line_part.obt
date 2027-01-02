@@ -13,6 +13,7 @@
 # - line_part_exists: for each model map S with |S(f0)| = 1 there is such an R.
 use "model_basis.obt" ;
 use "matched_extension.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (E : InnerProductSpace) (Fs : SpaceOver (field_of E)) ;
 open inner_signs E ;
@@ -58,7 +59,7 @@ open normed_signs K ;
 Schema first_bound_larger (s c d x : Scalar) (d0 : 0 <= d) (x0 : 0 <= x) (h : s <= c * x) : s <= (c + d) * x :=
   (fle_trans h (fmul_le_right x0 (fle_add_nonneg d0))) ;
 Schema second_bound_larger (s c d x : Scalar) (c0 : 0 <= c) (x0 : 0 <= x) (h : s <= d * x) : s <= (c + d) * x :=
-  (fle_trans h (fmul_le_right x0 (second_bound_below_sum c0))) ;
+  (fle_trans h (fmul_le_right x0 (fle_add_before c0))) ;
 End ;
 
 Section (E : InnerProductSpace) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (U : (Pi (t : (el (Rx E))) -> Operator E)) (gU : IsUnitaryFlow E n nq U) ;

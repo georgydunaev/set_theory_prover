@@ -13,6 +13,7 @@
 use "curve_integral.obt";
 use "geometric_tails.obt";
 use "closed_operator.obt";
+use "../common/number_steps.obt" ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
@@ -98,7 +99,7 @@ Schema near_before (r s t d : Scalar) (ts : t <= s) (sr : s <= r) (h : |t - r| <
   (fle_lt_trans K (|s - r|) (|t - r|) d
     (fabs_le K (s - r) (|t - r|)
       (fle_trans K (s - r) 0 (|t - r|) (fle_eq K (s - r) (s - r) (r - r) 0 (refl (s - r)) (calc r - r = 0 by algebra) (fle_add K s r (-r) sr)) (fabs_nonneg K (t - r)))
-      (fle_trans K (-(s - r)) (-(t - r)) (|t - r|) (fle_eq K (r - s) (-(s - r)) (r - t) (-(t - r)) (calc r - s = -(s - r) by algebra) (calc r - t = -(t - r) by algebra) (sub_falls K E r t s ts)) (fneg_le_abs K (t - r))))
+      (fle_trans K (-(s - r)) (-(t - r)) (|t - r|) (fle_eq K (r - s) (-(s - r)) (r - t) (-(t - r)) (calc r - s = -(s - r) by algebra) (calc r - t = -(t - r) by algebra) (fsub_le_sub_left K r t s ts)) (fneg_le_abs K (t - r))))
     h) ;
 
 # s <= t, and there is an F with these means on [s, t], if s and t are in [a, b].

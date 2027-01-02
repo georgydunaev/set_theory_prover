@@ -15,6 +15,8 @@
 # [WHY] The functions are real. The notes have complex ones, and there Phi(g + i h) = Phi(g) + i Phi(h) by i), so the values on real functions determine the map.
 # [WHY] Phi(1) = 1 is part of i) here. Without it the map 0 would have the properties for A = 0.
 use "half_line_steps.obt";
+use "../common/number_steps.obt" ;
+use "vector_steps.obt" ;
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
@@ -69,7 +71,6 @@ Schema gap_within (r a u s d : Scalar) (i : r <= u) (j : a <= s) (m : s - r <= d
 Schema product_with_nothing (h g' g e : Scalar) (e0 : 0 <= e) (k : g' = g) : |h * (g' + (-1) * g)| <= e :=
   (fle_eq K 0 (|h * (g' + (-1) * g)|) e e (eq_trans Scalar 0 (|0|) (|h * (g' + (-1) * g)|) (eq_sym Scalar (|0|) 0 (fabs_zero K)) (eq_map Scalar Scalar (z. |z|) 0 (h * (g' + (-1) * g))
     (eq_trans Scalar 0 (h * (g + (-1) * g)) (h * (g' + (-1) * g)) (calc 0 = h * (g + (-1) * g) by algebra) (eq_map Scalar Scalar (z. h * (z + (-1) * g)) g g' (eq_sym Scalar g' g k))))) (refl e) e0) ;
-Schema difference_as_sum (a b : Scalar) : a - b = a + (-1) * b := (calc a - b = a + (-1) * b by algebra) ;
 Schema steeper_as_sum (g : Scalar) : g + half * (g * (1 + (-1) * (g * g))) = steeper K g := (calc g + half * (g * (1 + (-1) * (g * g))) = g + half * (g * (1 - g * g)) by algebra) ;
 Schema product_with_one (h g' g e : Scalar) (k : g' = 1) (l : g = 0) (b : |h| <= e) : |h * (g' + (-1) * g)| <= e :=
   (fle_eq K (|h|) (|h * (g' + (-1) * g)|) e e (eq_map Scalar Scalar (z. |z|) h (h * (g' + (-1) * g))
@@ -94,7 +95,7 @@ Schema products_equal_from_near (h : (Forall (e : Real) (e0 : pos E e) -> (Exist
         let i := (inner w (vsub E z z'))
         let j := (inner (vsub E t' t) y)
         have s : i +_C j =_C inner w z -_C inner t y by
-          (calc inner w (vsub E z z') +_C inner (vsub E t' t) y =_C inner w z -_C inner w z' +_C inner (vsub E t' t) y by inner_sub_right E w z z' =_C inner w z -_C inner w z' +_C (inner t' y -_C inner t y) by inner_sub_left E t' t y
+          (calc inner w (vsub E z z') +_C inner (vsub E t' t) y =_C inner w z -_C inner w z' +_C inner (vsub E t' t) y by ip_sub_right E w z z' =_C inner w z -_C inner w z' +_C (inner t' y -_C inner t y) by ip_sub_left E t' t y
             =_C inner w z -_C inner t' y +_C (inner t' y -_C inner t y) by fst hG =_C inner w z -_C inner t y by algebra)
         have si : sqabs i <=_R e *_R e *_R a by fle_trans Reals (sqabs i) (a *_R dsq E z z') (e *_R e *_R a) (cauchy_schwarz E w (vsub E z z'))
           (fle_eq Reals (a *_R dsq E z z') (a *_R dsq E z z') (a *_R (e *_R e)) (e *_R e *_R a) (refl (a *_R dsq E z z')) (rmul_comm (ring Reals) a (e *_R e)) (fmul_le Reals (dsq E z z') (e *_R e) a a0 (dsq_near_flip E z' z (e *_R e) (fst (snd hG)))))
@@ -387,7 +388,7 @@ let J := (fn (u : Real) => g' u +_R one' *_R g u) ;
 Schema value_change_small (u : Real) (ru : r <=_R u) (ut : u <=_R t) : fabs Reals (H u) <=_R e :=
   proof
     have wu : IsWithinOne Reals (n +_R 1_R) u by both (gneg R (n +_R 1_R +_R 1_R) <=_R u) (u <=_R n +_R 1_R +_R 1_R) (fle_trans Reals (gneg R (n +_R 1_R +_R 1_R)) r u (step_starts_later Reals n r t a d d1 at' l w) ru) (fle_trans Reals u t (n +_R 1_R +_R 1_R) ut (step_ends_before Reals n r t a d d1 ra l w))
-    show fabs Reals (H u) <=_R e by fle_eq Reals (fabs Reals (h u -_R h a)) (fabs Reals (H u)) e e (eq_map Real Real (z. fabs Reals z) (h u -_R h a) (H u) (difference_as_sum Reals (h u) (h a))) (refl e)
+    show fabs Reals (H u) <=_R e by fle_eq Reals (fabs Reals (h u -_R h a)) (fabs Reals (H u)) e e (eq_map Real Real (z. fabs Reals z) (h u -_R h a) (H u) (ring_sub_as_multiple Reals (h u) (h a))) (refl e)
       (ev u a wu (within_longer Reals n (n +_R 1_R) a (one_more Reals n) w) (gap_within Reals r u a t d ra ut l) (gap_within Reals r a u t d ru at' l))
   qed ;
 Schema step_function_small (u : Real) : fabs Reals (H u *_R J u) <=_R e :=

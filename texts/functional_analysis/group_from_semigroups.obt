@@ -15,6 +15,7 @@
 # [WHY] No derivative of t -> S(t) (T(t) x) is needed: a step of length t is two steps of length t/2, so the distance from x to S(t) (T(t) x) is at most 2^k times that
 # for t/2^k, and this is at most t e by the slope 0, for each e > 0.
 use "isometric_flow.obt";
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
@@ -67,14 +68,14 @@ Schema trip_twice (t : Scalar) (t0 : 0 <= t) (x : Vec E) : (S (t + t)) ((T (t + 
   (calc (S (t + t)) ((T (t + t)) x) =_E (S t) ((S t) ((T (t + t)) x)) by (snd (fst (snd gS))) t t t0 t0 ((T (t + t)) x) =_E (S t) ((S t) ((T t) ((T t) x))) by (snd (fst (snd gT))) t t t0 t0 x =_E (S t) ((T t) ((S t) ((T t) x))) by c t t t0 t0 ((T t) x)) ;
 Schema trip_halved (t e : Scalar) (t0 : 0 <= t) (x : Vec E) (n : IsNear K E (half * t * e) ((S (half * t)) ((T (half * t)) x)) x) : IsNear K E (t * e) ((S t) ((T t) x)) x :=
   proof
-    have h0 : 0 <= half * t by half_time K E t t0
+    have h0 : 0 <= half * t by fhalf_nonneg K t t0
     have two : (S t) ((T t) x) =_E (S (half * t)) ((T (half * t)) ((S (half * t)) ((T (half * t)) x))) by transport Scalar (z. (S z) ((T z) x) =_E (S (half * t)) ((T (half * t)) ((S (half * t)) ((T (half * t)) x)))) (half * t + half * t) t (fhalf_sum K t) (trip_twice K E (x. y. G x y) S T gS gT c (half * t) h0 x)
     show IsNear K E (t * e) ((S t) ((T t) x)) x by near_replaced K E (t * e) ((S (half * t)) ((T (half * t)) ((S (half * t)) ((T (half * t)) x)))) ((S t) ((T t) x)) x x (eq_sym (Vec E) ((S t) ((T t) x)) ((S (half * t)) ((T (half * t)) ((S (half * t)) ((T (half * t)) x)))) two) (refl x)
       (halves_give K E t e ((S (half * t)) ((T (half * t)) ((S (half * t)) ((T (half * t)) x)))) ((S (half * t)) ((T (half * t)) x)) x (trip_near K E (x. y. G x y) S T gS gT c (half * t) (half * t * e) h0 ((S (half * t)) ((T (half * t)) x)) x n) n)
   qed ;
 Schema trip_all_times (d e : Scalar) (x : Vec E) (small : (Forall (h : Scalar) (h0 : 0 <= h) (i : h <= d) -> IsNear K E (h * e) ((S h) ((T h) x)) x)) (k : Nat) : (Forall (t : Scalar) (t0 : 0 <= t) (i : powered K half t k <= d) -> IsNear K E (t * e) ((S t) ((T t) x)) x) :=
   (nat_rec (k. (Forall (t : Scalar) (t0 : 0 <= t) (i : powered K half t k <= d) -> IsNear K E (t * e) ((S t) ((T t) x)) x)) small
-    (k. r. (fn (t : Scalar) (t0 : 0 <= t) (i : half * powered K half t k <= d) => trip_halved K E (x. y. G x y) S T gS gT c t e t0 x (r (half * t) (half_time K E t t0) (transport Scalar (z. z <= d) (half * powered K half t k) (powered K half (half * t) k) (eq_sym Scalar (powered K half (half * t) k) (half * powered K half t k) (powered_shifted K E t k)) i)))) k) ;
+    (k. r. (fn (t : Scalar) (t0 : 0 <= t) (i : half * powered K half t k <= d) => trip_halved K E (x. y. G x y) S T gS gT c t e t0 x (r (half * t) (fhalf_nonneg K t t0) (transport Scalar (z. z <= d) (half * powered K half t k) (powered K half (half * t) k) (eq_sym Scalar (powered K half (half * t) k) (half * powered K half t k) (powered_shifted K E t k)) i)))) k) ;
 Schema trip_step (h r e : Scalar) (h0 : 0 <= h) (l : r + (r + r) <= e) (x y : Vec E) (a : IsNear K E (h * r) ((S h) x) (x -_E h y)) (b : IsNear K E (h * r) ((T h) x) (x -_E h \Scaling_E (-_E y))) (q : IsNear K E r ((S h) y) y) : IsNear K E (h * e) ((S h) ((T h) x)) x :=
   proof
     have same : x -_E h \Scaling_E (-_E y) =_E x +_E h y by eq_trans (Vec E) (x -_E h \Scaling_E (-_E y)) (x -_E (-_E (h y))) (x +_E h y) (eq_map (Vec E) (Vec E) (z. x -_E z) (h \Scaling_E (-_E y)) (-_E (h y)) (scaled_neg K E h y)) (calc x -_E (-_E (h y)) =_E x +_E h y by algebra)

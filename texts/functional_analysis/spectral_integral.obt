@@ -18,6 +18,8 @@ use "positive_functions.obt";
 use "complex_functions.obt";
 use "friedrichs_form.obt";
 use "../integration/line_integral.obt";
+use "../common/number_steps.obt" ;
+use "vector_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -29,13 +31,9 @@ Schema within_one_further (b r u : Scalar) (k : IsWithinOne K b r) (h : |u - r| 
     have c : -(b + 1 + 1) <= u by fle_eq K ((-(b + 1)) + (-1)) (-(b + 1 + 1)) (r + (-(-(u - r)))) u (calc (-(b + 1)) + (-1) = -(b + 1 + 1) by algebra) (calc r + (-(-(u - r))) = u by algebra) (fle_add_both K (-(b + 1)) r (-1) (-(-(u - r))) (fst k) (fle_neg K (-(u - r)) 1 h2))
     show IsWithinOne K (b + 1) u by both (-(b + 1 + 1) <= u) (u <= b + 1 + 1) c a
   qed ;
-Schema value_low_beside (x y e : Scalar) (h : y <= half * e) (k : |x - y| <= half * e) : x <= e :=
-  (fle_eq K (y + (x - y)) x (half * e + half * e) e (calc y + (x - y) = x by algebra) (fhalf_sum K e)
-    (fle_add_both K y (half * e) (x - y) (half * e) h (fle_trans K (x - y) (|x - y|) (half * e) (fle_abs K (x - y)) k))) ;
 Schema half_difference_nonneg (e a t s : Scalar) (h : 0 <= half * (e * a + (-1) * t)) (k : half * a = s) : half * t <= e * s :=
   (fle_of_sub K (half * t) (e * s) (fle_eq K 0 0 (half * (e * a + (-1) * t)) (e * s - half * t) (refl 0)
     (calc half * (e * a + (-1) * t) = e * (half * a) - half * t by algebra = e * s - half * t by k) h)) ;
-Schema remainder_from_bound (e a : Scalar) (h : a <= e) : 0 <= e + (-1) * a := (fle_eq K 0 0 (e - a) (e + (-1) * a) (refl 0) (calc e - a = e + (-1) * a by algebra) (fsub_nonneg K a e h)) ;
 Schema factor_past_half (b t : Scalar) : half * (b * t) = b * (half * t) := (calc half * (b * t) = b * (half * t) by algebra) ;
 Schema split_values (X A W U Z Y : Scalar) (h1 : X = A + W) (h2 : W = U + Z) (h3 : Y = A + U) : X = Y + Z :=
   (calc X = A + W by h1 = A + (U + Z) by h2 = A + U + Z by algebra = Y + Z by sym h3) ;
@@ -65,7 +63,7 @@ Schema low_beside (r : Real) (k : IsWithinOne Reals b r) : LocallyRelated Reals 
         have m3 : (r -_R u) <=_R d1 by fle_eq Reals (-_R (u -_R r)) (r -_R u) d1 d1 (calc -_R (u -_R r) =_R r -_R u by algebra) (refl d1) (fle_trans Reals (-_R (u -_R r)) (fabs Reals (u -_R r)) d1 (fneg_le_abs Reals (u -_R r)) m1)
         have w1 : IsWithinOne Reals c u by within_one_further Reals b r u k (fle_trans Reals (fabs Reals (u -_R r)) d 1_R m (snd (snd hd)))
         have w2 : IsWithinOne Reals c r by within_longer Reals b c r (one_more Reals b) k
-        show (s n) u <=_R e by value_low_beside Reals ((s n) u) ((s n) r) e hn ((snd h1) u r w1 w2 m2 m3)
+        show (s n) u <=_R e by fle_by_halves Reals ((s n) u) ((s n) r) e hn ((snd h1) u r w1 w2 m2 m3)
       qed)
     show LocallyRelated Reals (x. t. LowOn Reals s e x t) r by exists_intro (d. Both (pos E d) (RelatedWithin Reals (x. t. LowOn Reals s e x t) r d)) d
       (both (pos E d) (RelatedWithin Reals (x. t. LowOn Reals s e x t) r d) (fst hd) (fn (t : Real) (m : fabs Reals (t -_R r) <_Reals d) =>
@@ -80,7 +78,7 @@ Schema low_within (b0 : 0_R <=_R b) : (Exists (n : Nat) * (Forall (u : Real) (k 
     let l := (gneg R (b +_R 1_R))
     let m := (b +_R 1_R)
     have m0 : 0_R <=_R m by fle_trans Reals 0_R b m b0 (one_more Reals b)
-    obtain (n : Nat) where hn by interval_chain em Reals sup (x. t. LowOn Reals s e x t) l m (opposite_before_itself Reals m m0) (low_transitive Reals s z e)
+    obtain (n : Nat) where hn by interval_chain em Reals sup (x. t. LowOn Reals s e x t) l m (fneg_le_self Reals m m0) (low_transitive Reals s z e)
       (fn (r : Real) (i : l <=_R r) (j : r <=_R m) => low_beside em E sup s h z b e e0 r (both (l <=_R r) (r <=_R m) i j))
     show (Exists (n : Nat) * (Forall (u : Real) (k : IsWithinOne Reals b u) -> (s n) u <=_R e)) by exists_intro (n. (Forall (u : Real) (k : IsWithinOne Reals b u) -> (s n) u <=_R e)) n
       (fn (u : Real) (k : IsWithinOne Reals b u) => hn u (fst k) (snd k))
@@ -104,7 +102,7 @@ Schema value_of_projected : Cross E y (T x) =_R Cross E y (T y) :=
 Schema back_together : y + w = x := (rest_added_back E x (D x)) ;
 Schema projected_value_splits : Cross E x (T x) =_R Cross E y (T y) +_R Cross E w (T w) :=
   proof
-    have left : (Forall (z : Vec) -> Cross E x z =_R Cross E y z +_R Cross E w z) by (fn (z : Vec) => eq_trans Real (Cross E x z) (Cross E (y + w) z) (Cross E y z +_R Cross E w z) (eq_map Vec Real (v. Cross E v z) x (y + w) (eq_sym Vec (y + w) x (back_together E D T sD tD sT co x))) (cross_left_sum E y w z))
+    have left : (Forall (z : Vec) -> Cross E x z =_R Cross E y z +_R Cross E w z) by (fn (z : Vec) => eq_trans Real (Cross E x z) (Cross E (y + w) z) (Cross E y z +_R Cross E w z) (eq_map Vec Real (v. Cross E v z) x (y + w) (eq_sym Vec (y + w) x (back_together E D T sD tD sT co x))) (cross_left_add E y w z))
     have h2 : Cross E w (T x) =_R Cross E w (T y) +_R Cross E w (T w) by eq_trans Real (Cross E w (T x)) (Cross E w (T y + T w)) (Cross E w (T y) +_R Cross E w (T w))
       (eq_map Vec Real (v. Cross E w v) (T x) (T y + T w) (eq_trans Vec (T x) (T (y + w)) (T y + T w) (eq_map Vec Vec (v. T v) x (y + w) (eq_sym Vec (y + w) x (back_together E D T sD tD sT co x))) (symmetric_additive E T sT y w))) (cross_add_right E w (T y) (T w))
     have a : Cross E y (T x) =_R Cross E y (T y) by value_of_projected E D T sD tD sT co x
@@ -161,7 +159,7 @@ Schema value_low_on_window (f : RealFun) (k : IsBoundedContinuous E f) (e : Real
     let H := (fn (x : Vec) => complex e \Scaling x + complex (gneg R 1_R) \Scaling (T x))
     have kg : IsBoundedContinuous E g by bounded_continuous_sum E (fn (r : Real) => e) (fn (r : Real) => (gneg R 1_R) *_R f r) (bounded_continuous_constant E e) (bounded_continuous_multiple E f k (gneg R 1_R))
     have hH : IsWholeFunctionOf em E sup P p uc v g H by (fn (c : Real) => function_of_sum E P c (fn (r : Real) => e) (fn (r : Real) => (gneg R 1_R) *_R f r) (fn (x : Vec) => complex e \Scaling x) (fn (x : Vec) => complex (gneg R 1_R) \Scaling (T x)) (function_of_constant E P c p e) (function_of_multiple E P c (gneg R 1_R) f T (h c) p) p)
-    have n : 0_R <=_R formValue E H y by positive_on_window em E sup P p uc v nc c c0 y w g kg (fn (r : Real) (i : IsWithinOne Reals c r) => remainder_from_bound Reals e (f r) (l r i)) H hH
+    have n : 0_R <=_R formValue E H y by positive_on_window em E sup P p uc v nc c c0 y w g kg (fn (r : Real) (i : IsWithinOne Reals c r) => fnonneg_gap_multiple Reals e (f r) (l r i)) H hH
     have q : Cross E y (H y) =_R e *_R Cross E y y +_R (gneg R 1_R) *_R Cross E y (T y) by eq_trans Real (Cross E y (H y)) (Cross E y (complex e \Scaling y) +_R Cross E y (complex (gneg R 1_R) \Scaling (T y))) (e *_R Cross E y y +_R (gneg R 1_R) *_R Cross E y (T y))
       (cross_add_right E y (complex e \Scaling y) (complex (gneg R 1_R) \Scaling (T y))) (eq_map2 Real Real Real (a. b. a +_R b) (Cross E y (complex e \Scaling y)) (e *_R Cross E y y) (Cross E y (complex (gneg R 1_R) \Scaling (T y))) ((gneg R 1_R) *_R Cross E y (T y)) (cross_scale E y y e) (cross_scale E y (T y) (gneg R 1_R)))
     show formValue E T y <=_R e *_R sqnorm y by half_difference_nonneg Reals e (Cross E y y) (Cross E y (T y)) (sqnorm y) (transport Real (z. 0_R <=_R fhalf Reals *_R z) (Cross E y (H y)) (e *_R Cross E y y +_R (gneg R 1_R) *_R Cross E y (T y)) q n) (form_value_identity E y)

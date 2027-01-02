@@ -12,6 +12,7 @@
 # So the functions q(n) u(j) must have a common bound N when they come near to q(n) h. Then g is tested with h = (sign of g) |g_n|^(Q - 1).
 use "power_columns.obt" ;
 use "dunford_pettis.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -23,12 +24,11 @@ Schema gap_with_level (y d q z k N : Scalar) (k0 : 0 <= k) (h : |d| <= q * z) (l
 Schema gap_of_four (t s r k T D N C v e f : Scalar) (h : |t - s| <= k * T + (N + N) * D) (l : |s - r| <= C * v) (o : T <= v * f) (k0 : 0 <= k) (N0 : 0 <= N) (o' : D <= e) (c : (k * f + C) * v <= e) : |t - r| <= (1 + (N + N)) * e :=
   (calc |t - r| = |(t - s) + (s - r)| by algebra <= |t - s| + |s - r| by fabs_triangle <= (k * T + (N + N) * D) + C * v by fle_add_both h l <= (k * (v * f) + (N + N) * e) + C * v by fle_add_both (fle_add_both (fmul_le k0 o) (fmul_le (fadd_nonneg N0 N0) o')) fle_refl
     = (k * f + C) * v + (N + N) * e by algebra <= e + (N + N) * e by fle_add_both c fle_refl = (1 + (N + N)) * e by algebra) ;
-Schema common_factor_gap (q x y : Scalar) (q0 : 0 <= q) : |q * x - q * y| = q * |x - y| := (eq_trans (eq_map (z. |z|) (calc q * x - q * y = q * (x - y) by algebra)) (eq_trans fabs_mul (eq_map (z. z * |x - y|) (fabs_of_nonneg q0)))) ;
 Schema cut_test_gap (q N x y : Scalar) (q0 : 0 <= q) (N0 : 0 <= N) (h : |y| <= N) : |clip K (N * q) (q * x) - q * y| <= q * |x - y| :=
   (fle_trans (fle_of_eq (eq_map (z. |clip K (N * q) (q * x) - z|) (eq_sym (clip_inside (calc |q * y| = |q| * |y| by fabs_mul = q * |y| by fabs_of_nonneg q0 <= q * N by fmul_le q0 h = N * q by algebra)))))
-    (fle_trans (clip_moves_less (fmul_nonneg N0 q0)) (fle_of_eq (common_factor_gap x y q0)))) ;
+    (fle_trans (clip_moves_less (fmul_nonneg N0 q0)) (fle_of_eq (fabs_common_factor x y q0)))) ;
 Schema cut_test_size (q N x y : Scalar) (q0 : 0 <= q) (N0 : 0 <= N) (h : |y| <= N) : |clip K (N * q) (q * x) - q * y| <= (N + N) * q :=
-  (calc |clip K (N * q) (q * x) - q * y| <= |clip K (N * q) (q * x)| + |q * y| by gap_of_sizes <= N * q + N * q by fle_add_both (clip_bounded (fmul_nonneg N0 q0)) (calc |q * y| = |q| * |y| by fabs_mul = q * |y| by fabs_of_nonneg q0 <= q * N by fmul_le q0 h = N * q by algebra)
+  (calc |clip K (N * q) (q * x) - q * y| <= |clip K (N * q) (q * x)| + |q * y| by fabs_sub_le <= N * q + N * q by fle_add_both (clip_bounded (fmul_nonneg N0 q0)) (calc |q * y| = |q| * |y| by fabs_mul = q * |y| by fabs_of_nonneg q0 <= q * N by fmul_le q0 h = N * q by algebra)
     = (N + N) * q by algebra) ;
 Schema factor_rest_size (q z y : Scalar) (h : |z| <= |y|) : |q * |z|| <= |q * y| :=
   (fle_trans (fle_of_eq (eq_trans fabs_mul (eq_map (t. |q| * t) (fabs_of_nonneg (fabs_nonneg z))))) (fle_trans (fmul_le (fabs_nonneg q) h) (fle_of_eq (eq_sym (fabs_mul q y))))) ;

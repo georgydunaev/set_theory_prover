@@ -12,6 +12,7 @@
 # - test_closure_in_curve_closure, curve_closure_in_test_closure: so i d/dt on the smooth functions and on the C^1 functions have the same closure.
 use "smooth_slopes.obt" ;
 use "function_vectors.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (O : (Pi (a : (rel (ring K))) -> prop)) ;
 open normed_signs K ;
@@ -23,7 +24,6 @@ Schema square_gap_zero (x y : Scalar) (h : x = 0) (k : y = 0) : (x + (-1) * y) *
   qed ;
 Schema square_gap_small (x y e : Scalar) (m : |x - y| <= e) : |(x + (-1) * y) * (x + (-1) * y)| <= e * e :=
   (calc |(x + (-1) * y) * (x + (-1) * y)| = |(x - y) * (x - y)| by algebra = |x - y| * |x - y| by fabs_mul <= e * e by fmul_le_both fabs_nonneg m fabs_nonneg m) ;
-Schema above_by_one (x : Scalar) : x < x + 1 := (flt_eq (calc x + 0 = x by algebra) refl (flt_add_left x (fzero_lt_one K))) ;
 Schema square_below_itself (x e : Scalar) (x0 : 0 <= x) (x1 : x <= 1) (h : x <= e) : x * x <= e :=
   (calc x * x <= x * 1 by fmul_le x0 x1 = x by algebra <= e by h) ;
 # Example: O a = True and O a = (0 < a).
@@ -177,7 +177,7 @@ Schema test_slopes_near (op : IsOpenBelow K O) (f f' : RealMap) (p : IsCurveSlop
     obtain (a : Scalar) where o by op a1 (fst (fst r))
     let b := (b1 + 1)
     have ab1 : a1 <= b1 by fst (snd (fst r))
-    have lb : b1 < b by above_by_one O
+    have lb : b1 < b by flt_add_one
     have ab : a <= b by fle_trans (fst (snd o)) (fle_trans ab1 (fst lb))
     obtain (d : Scalar) where dp by square_share_small em complete cc us j h av (fsub_nonneg ab) e0
     obtain (u : RealMap) where q1 by smooth_pair_near em complete h av (fst (snd (fst p))) ab (snd o) lb (snd (snd (snd r))) (snd p)

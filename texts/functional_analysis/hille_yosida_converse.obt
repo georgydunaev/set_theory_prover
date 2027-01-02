@@ -16,6 +16,7 @@
 # uc (unique choice).
 use "generator_resolvents.obt";
 use "hille_yosida.obt";
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
@@ -93,11 +94,6 @@ Schema slope0_combinations (T : TimeFamily K E) (l : FamilyLinear K E T) : Keeps
 
 # ---- |x| <= |x + h A x| ----
 
-Schema multiple_cancels (s a b : Scalar) (s0 : 0 < s) (h : s * a <= s * b) : a <= b :=
-  (fle_eq K (inv s * (s * a)) a (inv s * (s * b)) b
-    (calc inv s * (s * a) = inv s * s * a by algebra = 1 * a by finv_left K s (fpos_ne_zero K s s0) = a by algebra)
-    (calc inv s * (s * b) = inv s * s * b by algebra = 1 * b by finv_left K s (fpos_ne_zero K s s0) = b by algebra)
-    (fmul_le K (s * a) (s * b) (inv s) (fst (finv_pos K s s0)) h)) ;
 
 Schema step_split (s h : Scalar) (x y : Vec E) : x -_E (s * h) y +_E s \Scaling_E (x +_E h y) =_E (1 + s) x :=
   proof
@@ -115,7 +111,7 @@ Schema norm_grown (s : Scalar) (s0 : 0 <= s) (x : Vec E) : |(1 + s) x|_E = (1 + 
     (eq_map Scalar Scalar (z. z * |x|_E) (|1 + s|) (1 + s) (fabs_of_nonneg K (1 + s) (fadd_nonneg K 1 s (fst (fzero_lt_one K)) s0)))) ;
 
 Schema grown_numbers (s h e X W : Scalar) (s0 : 0 < s) (n : (1 + s) * X <= s * h * e + X + s * W) : X <= W + h * e :=
-  (multiple_cancels K E s X (W + h * e) s0
+  (fmul_le_cancel K s X (W + h * e) s0
     (fle_eq K ((1 + s) * X + (- X)) (s * X) (s * h * e + X + s * W + (- X)) (s * (W + h * e)) (calc (1 + s) * X + (- X) = s * X by algebra)
       (calc s * h * e + X + s * W + (- X) = s * (W + h * e) by algebra) (fle_add K ((1 + s) * X) (s * h * e + X + s * W) (- X) n))) ;
 
@@ -192,12 +188,11 @@ Schema rest_vectors (s h : Scalar) (z z' p p' m m' : Vec E) (e : s z =_E h p -_E
     =_E h \Scaling_E (p -_E p') -_E (m -_E m') by sym scaled_sub K E h p p') ;
 
 Schema rest_numbers (s : Scalar) (s0 : 0 < s) (q W : Scalar) (z p m : Vec E) (e : s z =_E p -_E m) (n : IsNear K E (q * (s * W)) m p) : |z|_E <= q * W :=
-  (multiple_cancels K E s (|z|_E) (q * W) s0
+  (fmul_le_cancel K s (|z|_E) (q * W) s0
     (fle_eq K (|p -_E m|_E) (s * |z|_E) (q * (s * W)) (s * (q * W))
       (calc |p -_E m|_E = |s z|_E by sym norm_eq K E (s z) (p -_E m) e at |p -_E m|_E = |s| * |z|_E by norm_scaled K E s z = s * |z|_E by fabs_of_nonneg K s (fst s0))
       (calc q * (s * W) = s * (q * W) by algebra) (near_flip K E (q * (s * W)) m p n))) ;
 
-Schema below_next (h : Scalar) : h < h + 1 := fabove K h 1 (fzero_lt_one K) ;
 
 End ;
 
@@ -214,7 +209,7 @@ Schema rest_close (h : Scalar) (h0 : 0 < h) (w w' z z' : Vec E) (i : IsRest em K
             (rest_vectors em K E (h * h) h z z' (F h) (F' h) (M h) (M' h) (snd k) (snd k'))
             (twice_primitive_near em K E complete T l g c (w -_E w') (h + 1) (fn (t : Scalar) => F t -_E F' t)
               (orbit_primitive_difference em K E T l w w' (h + 1) F F' (fst (fst k)) (fst (fst k')))
-              (fn (t : Scalar) => M t -_E M' t) (twice_primitive_difference em K E (h + 1) F F' M M' (snd (fst k)) (snd (fst k'))) h (fst h0) (fst (below_next em K E h)))))
+              (fn (t : Scalar) => M t -_E M' t) (twice_primitive_difference em K E (h + 1) F F' M M' (snd (fst k)) (snd (fst k'))) h (fst h0) (fst (flt_add_one K h)))))
           j'))
         i'))
       j))
@@ -259,7 +254,7 @@ open normed_signs K ;
 Schema orbit_primitive_exists (w : Vec E) (b : Scalar) (b0 : 0 <= b) : (Exists (F : Path K E) * IsOrbitPrimitive K E T w b F) :=
   (normal_primitive_exists em K E complete B cc us (fn (t : Scalar) => (T t) w) b b0 (orbit_continuous K E T l g c sc w b)) ;
 
-Schema next_nonneg (h : Scalar) (h0 : 0 < h) : 0 <= h + 1 := fle_trans K 0 h (h + 1) (fst h0) (fst (below_next em K E h)) ;
+Schema next_nonneg (h : Scalar) (h0 : 0 < h) : 0 <= h + 1 := fle_trans K 0 h (h + 1) (fst h0) (fst (flt_add_one K h)) ;
 
 # (h h) (1/(h h) v) = v
 Schema square_undone (s : Scalar) (s0 : 0 < s) (v : Vec E) : s \Scaling_E (inv s \Scaling_E v) =_E v :=
@@ -325,7 +320,7 @@ Schema solution_from_rest (h : Scalar) (h0 : 0 < h) (w u z : Vec E) (e : u =_E w
           (both (HasSlope0 K E T (inv (h * h) \Scaling_E (M h)) (inv (h * h) \Scaling_E (h u -_E F h)))
             (inv (h * h) \Scaling_E (M h) +_E h \Scaling_E (inv (h * h) \Scaling_E (h u -_E F h)) =_E w)
             (slope0_scaled K E T l (inv (h * h)) (M h) (h u -_E F h)
-              (twice_primitive_slope em K E complete T l g (contraction_bounded K E T c) u (h + 1) F (fst (fst k)) M (snd (fst k)) h (fst h0) (below_next em K E h)))
+              (twice_primitive_slope em K E complete T l g (contraction_bounded K E T c) u (h + 1) F (fst (fst k)) M (snd (fst k)) h (fst h0) (flt_add_one K h)))
             (scaled_apart K E (h * h) s0 (inv (h * h) \Scaling_E (M h) +_E h \Scaling_E (inv (h * h) \Scaling_E (h u -_E F h))) w
               (solution_vectors em K E complete T l g c sc B cc us (h * h) h (refl (h * h)) u w z (F h) (M h) (inv (h * h) \Scaling_E (M h)) (inv (h * h) \Scaling_E (h u -_E F h)) e (snd k)
                 (square_undone em K E complete T l g c sc B cc us (h * h) s0 (M h)) (square_undone em K E complete T l g c sc B cc us (h * h) s0 (h u -_E F h))))))))
@@ -369,7 +364,7 @@ Schema mean_norm (h : Scalar) (h0 : 0 < h) (w v : Vec E) : |v -_E h w|_E = h * |
           (eq_map Scalar Scalar (z. z * |x -_E w|_E) (|h|) h (fabs_of_nonneg K h (fst h0)))))
   qed ;
 Schema mean_near (h e : Scalar) (h0 : 0 < h) (w v : Vec E) (n : IsNear K E (h * e) v (h w)) : IsNear K E e (inv h \Scaling_E v) w :=
-  (multiple_cancels K E h (|inv h \Scaling_E v -_E w|_E) e h0
+  (fmul_le_cancel K h (|inv h \Scaling_E v -_E w|_E) e h0
     (fle_eq K (|v -_E h w|_E) (h * |inv h \Scaling_E v -_E w|_E) (h * e) (h * e) (mean_norm em K E complete T l g c sc B cc us h h0 w v) (refl (h * e)) n)) ;
 
 Schema slope0_dense : MeetsEachBall K E (domainOf K E (x. y. HasSlope0 K E T x y)) :=
