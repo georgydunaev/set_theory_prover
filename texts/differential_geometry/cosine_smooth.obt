@@ -17,6 +17,7 @@ use "../analysis/cosine_sine.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;
+open plane_signs K ;
 
 Schema product_with_itself (h : Scalar) : h * h = |h| * |h| :=
   calc h * h
@@ -136,47 +137,47 @@ Schema fast_sine_slope (Co Si : (Pi (x : Scalar) -> Scalar)) (cs : IsCosineSine 
 # The map (x, y) to w (-y, x), for each time.
 # Example: w = 2: (1, 0) goes to (0, 2).
 abbrevTerm scaledTurn (w : Scalar)
-    : Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) :=
-  (fn (p : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) =>
-    scaled (normedProduct K (fieldNormed K) (fieldNormed K)) w ((quarterTurned K) p)) ;
-abbrevTerm scaledTurning (w : Scalar) : TimeMaps K (normedProduct K (fieldNormed K) (fieldNormed K)) :=
+    : Fun K Plane Plane :=
+  (fn (p : Vec Plane) =>
+    scaled Plane w ((quarterTurned K) p)) ;
+abbrevTerm scaledTurning (w : Scalar) : TimeMaps K Plane :=
   (fn (t : Scalar) => scaledTurn K w) ;
 # The path t -> (Co(w t), Si(w t)).
 # Example: w = 1: a circle with the radius 1.
 abbrevTerm circlePath (Co Si : (Pi (x : Scalar) -> Scalar)) (w : Scalar)
-    : Path K (normedProduct K (fieldNormed K) (fieldNormed K)) :=
+    : Path K Plane :=
   pathPair K (fieldNormed K) (fastPath K Co w) (fastPath K Si w) ;
 Schema scaled_turn_linear (w : Scalar)
-    : IsLinear K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) (scaledTurn K w) :=
+    : IsLinear K Plane Plane (scaledTurn K w) :=
   (linear_compose
-    (homothety_linear (normedProduct K (fieldNormed K) (fieldNormed K)) w)
+    (homothety_linear Plane w)
     (quarter_linear K)) ;
 Schema circle_velocity (w x y : Scalar)
-    : Id (Vec (normedProduct K (fieldNormed K) (fieldNormed K)))
-      (vpair K (fieldNormed K) (fieldNormed K) (w * (-y)) (w * x))
-      ((scaledTurn K w) (vpair K (fieldNormed K) (fieldNormed K) x y)) :=
+    : Id (Vec Plane)
+      (Point (w * (-y)) (w * x))
+      ((scaledTurn K w) (Point x y)) :=
   refl ;
 Schema circle_slope (Co Si : (Pi (x : Scalar) -> Scalar)) (cs : IsCosineSine K Co Si) (w u : Scalar)
-    : HasSlopeAt K (normedProduct K (fieldNormed K) (fieldNormed K)) (circlePath K Co Si w) u
-      (vpair K (fieldNormed K) (fieldNormed K) (w * (-Si (w * u))) (w * Co (w * u))) :=
+    : HasSlopeAt K Plane (circlePath K Co Si w) u
+      (Point (w * (-Si (w * u))) (w * Co (w * u))) :=
   (pair_slope
     (fast_cosine_slope cs)
     (fast_sine_slope cs)) ;
 Schema circle_follows (Co Si : (Pi (x : Scalar) -> Scalar)) (cs : IsCosineSine K Co Si) (w : Scalar)
     (S : Sets Scalar)
-    : FollowsMaps K (normedProduct K (fieldNormed K) (fieldNormed K)) S (scaledTurning K w) (circlePath K Co Si w) :=
+    : FollowsMaps K Plane S (scaledTurning K w) (circlePath K Co Si w) :=
   (fn (u : Scalar) (i : S u) =>
     (transport
-      (z. HasSlopeAt K (normedProduct K (fieldNormed K) (fieldNormed K)) (circlePath K Co Si w) u z)
+      (z. HasSlopeAt K Plane (circlePath K Co Si w) u z)
       (circle_velocity w (Co (w * u)) (Si (w * u)))
       (circle_slope cs))) ;
 Schema scaled_turning_smooth (w : Scalar) (T : Sets Scalar)
-    : SmoothFamily K (normedProduct K (fieldNormed K) (fieldNormed K)) T (scaledTurning K w) :=
+    : SmoothFamily K Plane T (scaledTurning K w) :=
   (both
     (fn (t : Vec (fieldNormed K)) (i : T t) => scaled_turn_linear)
-    (fn (p : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) =>
+    (fn (p : Vec Plane) =>
       (smooth_constant K (fieldNormed K)
-        (normedProduct K (fieldNormed K) (fieldNormed K))
+        Plane
         T
         ((scaledTurn K w) p)))) ;
 

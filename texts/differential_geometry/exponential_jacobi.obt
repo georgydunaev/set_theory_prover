@@ -35,12 +35,13 @@ Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (fl : IsF
   (p : (el (vecs E))) (v : (el (vecs E))) (m : ((ExpSet K E W (acceleration K E G) p) v)) (c : (Path K E)) (c' : (Path K E))
   (f : (FollowsExponential K E xp p v c c')) ;
 open normed_signs K ;
+open plane_signs K ;
 
 Schema curve_is_varied (j w : Vec E) (u : Scalar) (l : 0 <= u) (l' : u <= 1)
-    : c u =_E (variedPoint K E (normedProduct K (fieldNormed K) (fieldNormed K)) (variationMap K E xp p j v w) (timeLine K 0)) u :=
+    : c u =_E (variedPoint K E Plane (variationMap K E xp p j v w) (timeLine K 0)) u :=
   calc c u
     =_E xp (vpair K E E p (u \Scaling_E v))                           by fst (((f u) l) l')
-    =_E (variedPoint K E (normedProduct K (fieldNormed K) (fieldNormed K)) (variationMap K E xp p j v w) (timeLine K 0)) u
+    =_E (variedPoint K E Plane (variationMap K E xp p j v w) (timeLine K 0)) u
         by (eq_map2
           (a. b. xp (vpair K E E a (u \Scaling_E b)))
           (line_at_start j p (refl 0))
@@ -79,28 +80,22 @@ End ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
+open plane_signs K ;
 
-Schema varied_slopes (E : NormedSpace K) (Q : Sets (Vec (normedProduct K (fieldNormed K) (fieldNormed K))))
-    (C : Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (D : MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (DD : (Pi (z a : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))
-    (t : TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E Q C D DD) (u : Scalar)
-    (m : Q ((timeLine K 0) u))
+Schema varied_slopes (E : NormedSpace K) (Q : Sets (Vec Plane)) (C : Fun K Plane E) (D : MapField K Plane Plane E)
+    (DD : (Pi (z a : Vec Plane) -> Fun K Plane E)) (t : TwiceOn K Plane E Q C D DD) (u : Scalar) (m : Q ((timeLine K 0) u))
     : Both
-      (HasSlopeAt K E (variedPoint K E (normedProduct K (fieldNormed K) (fieldNormed K)) C (timeLine K 0)) u
-         ((variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K 0)
-             (vpair K (fieldNormed K) (fieldNormed K) 0 1)) u))
+      (HasSlopeAt K E (variedPoint K E Plane C (timeLine K 0)) u
+         ((variedDirection K E Plane D (timeLine K 0) (Point 0 1)) u))
       (Exists (a : Vec E) * HasSlopeAt K E
-         (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K 0)
-            (vpair K (fieldNormed K) (fieldNormed K) 0 1)) u a) :=
+         (variedDirection K E Plane D (timeLine K 0) (Point 0 1)) u a) :=
   (both
     (slope_value
       (time_slope_one t m)
       (eq_sym
         direction_at))
     (exists_intro
-      (((DD ((timeLine K 0) u)) (vpair K (fieldNormed K) (fieldNormed K) 0 1))
-        (vpair K (fieldNormed K) (fieldNormed K) 0 1))
+      (((DD ((timeLine K 0) u)) (Point 0 1)) (Point 0 1))
       (time_slope_two t m))) ;
 
 End ;
@@ -111,18 +106,16 @@ Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (fl : IsF
   (p : (el (vecs E))) (v : (el (vecs E))) (m : ((ExpSet K E W (acceleration K E G) p) v)) (c : (Path K E)) (c' : (Path K E))
   (f : (FollowsExponential K E xp p v c c')) ;
 open normed_signs K ;
+open plane_signs K ;
 let hE := (snd (fst fl)) ;
 let h := (snd (fst ec)) ;
 
-Schema velocity_is_varied (j w : Vec E)
-    (D : MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (DD : (Pi (z a : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))
-    (t : TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E
+Schema velocity_is_varied (j w : Vec E) (D : MapField K Plane Plane E) (DD : (Pi (z a : Vec Plane) -> Fun K Plane E))
+    (t : TwiceOn K Plane E
        (variationSet K E W (acceleration K E G) p j v w) (variationMap K E xp p j v w) D DD)
     (u : Scalar) (l : 0 <= u) (l' : u <= 1)
     : c' u =_E
-      (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K 0)
-         (vpair K (fieldNormed K) (fieldNormed K) 0 1)) u :=
+      (variedDirection K E Plane D (timeLine K 0) (Point 0 1)) u :=
   (same_velocities em hE
     (fn (u : Scalar) (l : 0 <= u) (l' : u <= 1) =>
       curve_is_varied em fl d tf ec m f l l')
@@ -172,17 +165,15 @@ End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) ;
 open normed_signs K ;
+open plane_signs K ;
 
 Schema varied_curve_smooth (E : NormedSpace K) (fl : IsFlowSpace K E) (W : Sets (Vec E)) (G : ConnectionMap K E) (xp : Fun K (normedProduct K E E) E)
     (ec : IsExponentialChart K E W G xp) (p v : Vec E) (m : (ExpSet K E W (acceleration K E G) p) v) (c c' : Path K E)
-    (f : FollowsExponential K E xp p v c c') (j w : Vec E)
-    (D : MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (DD : (Pi (z a : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))
-    (t : TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E (variationSet K E W (acceleration K E G) p j v w) (variationMap K E xp p j v w) D DD)
+    (f : FollowsExponential K E xp p v c c') (j w : Vec E) (D : MapField K Plane Plane E) (DD : (Pi (z a : Vec Plane) -> Fun K Plane E))
+    (t : TwiceOn K Plane E (variationSet K E W (acceleration K E G) p j v w) (variationMap K E xp p j v w) D DD)
     : SmoothIn K E W (fn (r : Scalar) => (variationSet K E W (acceleration K E G) p j v w) ((timeLine K 0) r))
-      (variedPoint K E (normedProduct K (fieldNormed K) (fieldNormed K)) (variationMap K E xp p j v w) (timeLine K 0))
-      (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K 0)
-         (vpair K (fieldNormed K) (fieldNormed K) 0 1)) :=
+      (variedPoint K E Plane (variationMap K E xp p j v w) (timeLine K 0))
+      (variedDirection K E Plane D (timeLine K 0) (Point 0 1)) :=
   (line_smooth_in o
     (finite_like_product finite_like_field finite_like_field)
     (variation_set_open
@@ -240,32 +231,27 @@ Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (fl : IsF
   (f : (FollowsExponential K E xp p v c c')) ;
 open normed_signs K ;
 open flow_parts fl ;
+open plane_signs K ;
 let o := (fst (fst ec)) ;
 let h := (snd (fst ec)) ;
 let i := (fst (snd ec)) ;
 let sx := (snd (snd ec)) ;
 
-Schema varied_field_jacobi (j w : Vec E)
-    (D : MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (DD : (Pi (z a : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))
-    (t : TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E
+Schema varied_field_jacobi (j w : Vec E) (D : MapField K Plane Plane E) (DD : (Pi (z a : Vec Plane) -> Fun K Plane E))
+    (t : TwiceOn K Plane E
        (variationSet K E W (acceleration K E G) p j v w) (variationMap K E xp p j v w) D DD)
-    : IsJacobiField K E G GG (variedPoint K E (normedProduct K (fieldNormed K) (fieldNormed K)) (variationMap K E xp p j v w) (timeLine K 0))
-      (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K 0)
-         (vpair K (fieldNormed K) (fieldNormed K) 0 1))
-      (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K 0)
-         (vpair K (fieldNormed K) (fieldNormed K) 1 0))
+    : IsJacobiField K E G GG (variedPoint K E Plane (variationMap K E xp p j v w) (timeLine K 0))
+      (variedDirection K E Plane D (timeLine K 0) (Point 0 1))
+      (variedDirection K E Plane D (timeLine K 0) (Point 1 0))
       (variedDerivative K E G (variationMap K E xp p j v w) D DD) 0 1 :=
   (exponential_variation_field em fl o h i t d tf m) ;
-Schema field_is_varied (J P : Path K E) (y : IsJacobiField K E G GG c c' J P 0 1) (j w : Vec E)
-    (D : MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (DD : (Pi (z a : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))
-    (t : TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E
+Schema field_is_varied (J P : Path K E) (y : IsJacobiField K E G GG c c' J P 0 1) (j w : Vec E) (D : MapField K Plane Plane E)
+    (DD : (Pi (z a : Vec Plane) -> Fun K Plane E))
+    (t : TwiceOn K Plane E
        (variationSet K E W (acceleration K E G) p j v w) (variationMap K E xp p j v w) D DD)
     (e : J 0 =_E j) (e' : P 0 =_E w +_E ((G p) v) j) (u : Scalar) (l : 0 <= u) (l' : u <= 1)
     : J u =_E
-      (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K 0)
-         (vpair K (fieldNormed K) (fieldNormed K) 1 0)) u :=
+      (variedDirection K E Plane D (timeLine K 0) (Point 1 0)) u :=
   (jacobi_same_start em complete hE
     (curve_in_chart (varied_curve_smooth em fl ec m f t) h d tf)
     (fn (u : Scalar) (l : 0 <= u) (l' : u <= 1) => variation_inside (acceleration_spray h) m l l')
@@ -283,6 +269,7 @@ End ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
+open plane_signs K ;
 
 # ---- Proposition 3.4.12 ----
 
@@ -303,17 +290,15 @@ abbrevFm IsVariationOf (E : NormedSpace K) (W : Sets (Vec E)) (G : ConnectionMap
 # Example: c(t) = (t, 0) in the plane and J(t) = (0, t), from the straight lines through 0.
 # Counterexample: c(t) = (t, 0) in the plane and J(t) = (0, t^2): it is no Jacobi field.
 abbrevFm IsVariational (E : NormedSpace K) (W : Sets (Vec E)) (G : ConnectionMap K E) (c J : Path K E) :=
-  (Exists (Q : Sets (Vec (normedProduct K (fieldNormed K) (fieldNormed K))))
-     (C : Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-     (D : MapField K (normedProduct K (fieldNormed K) (fieldNormed K))
-        (normedProduct K (fieldNormed K) (fieldNormed K)) E)
+  (Exists (Q : Sets (Vec Plane))
+     (C : Fun K Plane E)
+     (D : MapField K Plane
+        Plane E)
      (DD :
-        (Pi (z a : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> Fun K
-           (normedProduct K (fieldNormed K) (fieldNormed K)) E)) *
+        (Pi (z a : Vec Plane) -> Fun K
+           Plane E)) *
     (IsVariationOf K E W G c J
-      (normedProduct K (fieldNormed K) (fieldNormed K))
-      (vpair K (fieldNormed K) (fieldNormed K) 1 0)
-      (vpair K (fieldNormed K) (fieldNormed K) 0 1)
+      Plane (Point 1 0) (Point 0 1)
       (timeLine K 0)
       Q
       C
@@ -350,14 +335,11 @@ End ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
+open plane_signs K ;
 
-Schema variational_from (E : NormedSpace K) (W : Sets (Vec E)) (G : ConnectionMap K E) (c J : Path K E)
-    (Q : Sets (Vec (normedProduct K (fieldNormed K) (fieldNormed K))))
-    (C : Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (D : MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (DD : (Pi (z a : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))
-    (x : IsVariationOf K E W G c J (normedProduct K (fieldNormed K) (fieldNormed K))
-       (vpair K (fieldNormed K) (fieldNormed K) 1 0) (vpair K (fieldNormed K) (fieldNormed K) 0 1) (timeLine K 0) Q C
+Schema variational_from (E : NormedSpace K) (W : Sets (Vec E)) (G : ConnectionMap K E) (c J : Path K E) (Q : Sets (Vec Plane)) (C : Fun K Plane E)
+    (D : MapField K Plane Plane E) (DD : (Pi (z a : Vec Plane) -> Fun K Plane E))
+    (x : IsVariationOf K E W G c J Plane (Point 1 0) (Point 0 1) (timeLine K 0) Q C
        D DD)
     : IsVariational K E W G c J :=
   (exists_intro
@@ -379,15 +361,14 @@ Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (fl : IsF
   (f : (FollowsExponential K E xp p v c c')) ;
 open normed_signs K ;
 open flow_parts fl ;
+open plane_signs K ;
 let o := (fst (fst ec)) ;
 let h := (snd (fst ec)) ;
 let i := (fst (snd ec)) ;
 
 Schema variational_with (J P : Path K E) (y : IsJacobiField K E G GG c c' J P 0 1) (j w : Vec E) (e : J 0 =_E j)
-    (e' : P 0 =_E w +_E ((G p) v) j)
-    (D : MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (DD : (Pi (z a : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))
-    (t : TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E
+    (e' : P 0 =_E w +_E ((G p) v) j) (D : MapField K Plane Plane E) (DD : (Pi (z a : Vec Plane) -> Fun K Plane E))
+    (t : TwiceOn K Plane E
        (variationSet K E W (acceleration K E G) p j v w) (variationMap K E xp p j v w) D DD)
     : IsVariational K E W G c J :=
   (variational_from
@@ -409,17 +390,18 @@ End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) ;
 open normed_signs K ;
+open plane_signs K ;
 
 Schema variation_twice (E : NormedSpace K) (fl : IsFlowSpace K E) (W : Sets (Vec E)) (o : IsNormOpen K E W) (G : ConnectionMap K E) (h : IsConnectionMap K E W G)
     (xp : Fun K (normedProduct K E E) E) (sx : IsSmooth K (normedProduct K E E) E (FlowSet K E W (acceleration K E G)) xp) (p j v w : Vec E)
     :
       (Exists
-         (D : MapField K (normedProduct K (fieldNormed K) (fieldNormed K))
-            (normedProduct K (fieldNormed K) (fieldNormed K)) E)
+         (D : MapField K Plane
+            Plane E)
          (DD :
-            (Pi (z a : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> Fun K
-               (normedProduct K (fieldNormed K) (fieldNormed K)) E)) * TwiceOn K
-         (normedProduct K (fieldNormed K) (fieldNormed K)) E (variationSet K E W (acceleration K E G) p j v w)
+            (Pi (z a : Vec Plane) -> Fun K
+               Plane E)) * TwiceOn K
+         Plane E (variationSet K E W (acceleration K E G) p j v w)
          (variationMap K E xp p j v w) D DD) :=
   (twice_exists
     (finite_like_product finite_like_field finite_like_field)
@@ -475,6 +457,7 @@ End ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
+open plane_signs K ;
 
 # ---- Proposition 3.4.13 ----
 
@@ -509,7 +492,7 @@ Schema side_values_are (E : NormedSpace K) (xp : Fun K (normedProduct K E E) E) 
   (eq_sym
     (calc (variationMap K E xp p j v w) ((parameterLine K u) s)
       =_E (variationMap K E xp p j v w) ((timeLine K s) u)
-          by lines_meet in Vec (normedProduct K (fieldNormed K) (fieldNormed K))
+          by lines_meet in Vec Plane
       =_E xp (vpair K E E (p +_E s \Scaling_E j) (u \Scaling_E (v +_E s \Scaling_E w)))  by map_at_time
       =_E (fromPoint K E xp p) (u \Scaling_E (v +_E s \Scaling_E w))
           by (eq_map
@@ -522,7 +505,7 @@ Schema side_path_slope (E : NormedSpace K) (hE : FiniteLike K E) (xp : Fun K (no
     (p j v w : Vec E) (z0 : j =_E 0_E) (u : Scalar) (L : Fun K E E)
     (dL : IsDerivative K E E (fromPoint K E xp p) (u \Scaling_E v) L)
     : HasSlopeAt K E
-      (variedPoint K E (normedProduct K (fieldNormed K) (fieldNormed K)) (variationMap K E xp p j v w)
+      (variedPoint K E Plane (variationMap K E xp p j v w)
          (parameterLine K u)) 0 (u \Scaling_E L w) :=
   (same_path_slope
     (fn (s : Scalar) => side_values_are z0)
@@ -537,6 +520,7 @@ Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (fl : IsF
   (f : (FollowsExponential K E xp p v c c')) ;
 open normed_signs K ;
 open flow_parts fl ;
+open plane_signs K ;
 let o := (fst (fst ec)) ;
 let h := (snd (fst ec)) ;
 let i := (fst (snd ec)) ;
@@ -544,14 +528,12 @@ let sx := (snd (snd ec)) ;
 
 Schema slope_jacobi_with (J P : Path K E) (y : IsJacobiField K E G GG c c' J P 0 1) (j w : Vec E) (e0 : J 0 =_E j)
     (e1 : P 0 =_E w) (z0 : j =_E 0_E) (u : Scalar) (l : 0 <= u) (l' : u <= 1) (L : Fun K E E)
-    (dL : IsDerivative K E E (fromPoint K E xp p) (u \Scaling_E v) L)
-    (D : MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (DD : (Pi (z a : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))
-    (t : TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E
+    (dL : IsDerivative K E E (fromPoint K E xp p) (u \Scaling_E v) L) (D : MapField K Plane Plane E) (DD : (Pi (z a : Vec Plane) -> Fun K Plane E))
+    (t : TwiceOn K Plane E
        (variationSet K E W (acceleration K E G) p j v w) (variationMap K E xp p j v w) D DD)
     : u \Scaling_E L w =_E J u :=
   calc u \Scaling_E L w
-    =_E (D ((timeLine K 0) u)) (vpair K (fieldNormed K) (fieldNormed K) 1 0)
+    =_E (D ((timeLine K 0) u)) (Point 1 0)
         by (slope_unique
           (side_path_slope hE z0 dL)
           (side_slope_one
@@ -559,14 +541,14 @@ Schema slope_jacobi_with (J P : Path K E) (y : IsJacobiField K E G GG c c' J P 0
             (variation_inside (acceleration_spray h) j w m l l')))
     =_E J u
         by sym (calc J u
-          =_E (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K 0) (vpair K (fieldNormed K) (fieldNormed K) 1 0)) u
+          =_E (variedDirection K E Plane D (timeLine K 0) (Point 1 0)) u
               by (field_is_varied em fl d tf ec m f y t e0
                 (calc P 0
                   =_E w                  by e1
                   =_E w +_E ((G p) v) j
                       by zero_symbol h (start_in_chart m) z0)
                 l l')
-          =_E (D ((timeLine K 0) u)) (vpair K (fieldNormed K) (fieldNormed K) 1 0)
+          =_E (D ((timeLine K 0) u)) (Point 1 0)
               by direction_at) ;
 Schema slope_jacobi_values (J P : Path K E) (y : IsJacobiField K E G GG c c' J P 0 1) (j w : Vec E) (e0 : J 0 =_E j)
     (e1 : P 0 =_E w) (z0 : j =_E 0_E) (u : Scalar) (l : 0 <= u) (l' : u <= 1) (L : Fun K E E)

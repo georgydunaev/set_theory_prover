@@ -3,6 +3,7 @@
 #
 # How to read the names:
 #   IsRiemannianManifold   M is a Hausdorff manifold with the charts c, the metric g and its Levi-Civita connection G
+#   IsMetricManifold       the same without G
 #   LikeCoordinates        what the proofs use of the coordinate space E. It holds for E = K^n (like_coordinates_power in ray_in_charts.obt)
 #
 # In a section with the premises pr (UsualPrinciples, usual_principles.obt), rm and lk the lines
@@ -28,6 +29,12 @@ abbrevFm IsRiemannianManifold (G : (Pi (i : I) -> ConnectionMap K E)) := Both
   (Both (SmoothChartAtlas K M E I (i. c i)) (Covers M I (i. domainOf (c i))))
   (Both (Both (IsManifoldMetric K M E I (i. c i) g) (PointsSeparated K M E I (i. c i)))
     (Both (Forall (i : I) -> IsConnectionMap K E (codomainOf (c i)) (G i)) (Forall (i : I) -> LeviCivitaIn K E (codomainOf (c i)) (g i) (G i)))) ;
+
+# The same without the Christoffel symbols, which the metric determines (manifold_has_connection in hopf_rinow_on_manifold.obt).
+# Example: the sphere with its two stereographic projections and the metric of R^3.
+# Counterexample: the line with two origins, as above.
+abbrevFm IsMetricManifold := Both
+  (Both (SmoothChartAtlas K M E I (i. c i)) (Covers M I (i. domainOf (c i)))) (Both (IsManifoldMetric K M E I (i. c i) g) (PointsSeparated K M E I (i. c i))) ;
 
 # E is like a space of finite dimension, complete, and its bounded sequences cluster; near each place the products g(i) are bounded from above and from
 # below by the square of the norm; and the derivatives of the changes of charts reach each vector.

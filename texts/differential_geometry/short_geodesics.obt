@@ -255,10 +255,12 @@ Schema radial_chart (g : (Pi (x v w : Vec E) -> Scalar)) (p : Vec E) (f log : Fu
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) (fl : IsFlowSpace K E) (W : Sets (el (vecs E))) (G : ConnectionMap K E)
-  (g : (Pi (x v w : (el (vecs E))) -> (rel (ring K)))) (lc : LeviCivitaIn K E W g G) (pos : IsPositive K E W g) (p : (el (vecs E))) (ip : W p)
-  (xp : Fun K (normedProduct K E E) E) (ec : IsExponentialChart K E W G xp) ;
+  (g : (Pi (x v w : (el (vecs E))) -> (rel (ring K)))) (mt : IsRiemannianIn K E W g G) (p : (el (vecs E))) (ip : W p) (xp : Fun K (normedProduct K E E) E)
+  (ec : IsExponentialChart K E W G xp) ;
 open normed_signs K ;
 open flow_parts fl ;
+let lc := (fst mt) ;
+let pos := (snd mt) ;
 let o := (fst (fst ec)) ;
 let k := (snd (fst ec)) ;
 let ie := (fst (snd ec)) ;
@@ -289,7 +291,7 @@ Schema short_with (low : BoundedBelowNear K E W g p) (GG : (Pi (x t u v : Vec E)
                       (short_from_chart em complete hE uc (metric_at_point (fst lc) ip)
                         (((positive_nonneg em (fst lc) pos) p) ip) y
                         (fn (v : Vec E) (u : U v) (s : Scalar) (s0 : 0 <= s) (q : s * s = ((g p) v) v) =>
-                          exponential_ray_piece em fl lc pos ip ec ((i v) u) s0 q)))))
+                          exponential_ray_piece em fl mt ip ec ((i v) u) s0 q)))))
                 y1))
             (radial_chart em ri u
               (exponential_at_zero em complete
@@ -300,7 +302,7 @@ Schema short_with (low : BoundedBelowNear K E W g p) (GG : (Pi (x t u v : Vec E)
               (fst (fst x))
               (snd (((snd x) p) (flt_eq (eq_sym norm_sub_itself) refl (snd (fst x)))))
               (fn (v : Vec E) (u : U v) (n : v ≠_E 0_E) =>
-                exponential_bound em fl lc pos ip ec d ((i v) u) n (fst (((regular_field ri) v) u))))))
+                exponential_bound em fl mt ip ec d ((i v) u) n (fst (((regular_field ri) v) u))))))
         x1))
     low) ;
 
@@ -319,7 +321,7 @@ Schema short_geodesics (low : BoundedBelowNear K E W g p)
                             U
                             (both
                               (snd (fst u))
-                              (short_with em fl lc pos ip ec low d (fst (fst u)) (snd (fst u)) (fst ri)))))
+                              (short_with em fl mt ip ec low d (fst (fst u)) (snd (fst u)) (fst ri)))))
                         j))
                     v))
                 (snd u)))
@@ -354,7 +356,7 @@ Schema power_short_geodesics (complete : SupremumLaw K) (n : Nat) (uc : AllUniqu
          (Within (Vec (normedPower K n)) U (ExpSet K (normedPower K n) W (acceleration K (normedPower K n) G) p))
          (Exists (R : Scalar) * Both (0 < R)
             (HasShortGeodesics K (normedPower K n) W g p (fromPoint K (normedPower K n) xp p) U R))) :=
-  (short_geodesics em (power_flow_space complete uc) lc pos ip (exponential_chart o k ie sx)
+  (short_geodesics em (power_flow_space complete uc) (riemannian_in lc pos) ip (exponential_chart o k ie sx)
     (power_metric_bound em ((uc (normedProduct K (normedPower K n) (normedPower K n))) (normedPower K n)) o (fst lc) pos ip)) ;
 
 End ;
