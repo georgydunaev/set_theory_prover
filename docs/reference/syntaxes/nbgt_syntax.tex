@@ -3,23 +3,10 @@
 % models in docs/reference/models/nbgt_model.tex). Source of truth: program/nbgt/nbgt_pedestal.ML.
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\sourcefile}[2]{\code{#2}}
-\newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\ab}[1]{\mathrm{#1}}
-\newtheorem{definition}{Definition}
-\newtheorem{remark}{Remark}
+\input{../article_preamble.tex}
+\input{class_notions.tex}
 
 \title{Syntax of NBGT}
-\author{Obelisk project (set\_theory\_prover)}
-\providecommand{\modelcommit}{(unknown)}
-\providecommand{\modeldate}{\today}
-\date{Describes the code at commit \code{\modelcommit}, \modeldate}
 
 \begin{document}
 \sloppy
@@ -150,26 +137,13 @@ $\mathrm{successor}(x)$ & $\bigcup\{x,\{x\}\}$ \\
 $\ab{isSet}(x)$ & $\exists y.\, x\in y$ \\
 $\ab{Subclass}(a,b)$ & $\forall x{\in}a.\, x\in b$ \\
 $\ab{isEmpty}(a)$ & $\forall x.\,\neg\, x\in a$ \\
-$\ab{isSingleValued}(f)$ & $\forall_S x\,\forall_S y\,\forall_S z.\,(\langle x,y\rangle\in f\wedge\langle x,z\rangle\in f\to y=z)$ \\
-$\ab{isIndClass}(a)$ & $\emptyset\in a\wedge\forall x{\in}a.\,\mathrm{successor}(x)\in a$ \\
-$\ab{isOneToOne}(g)$ & $\forall_S x\,\forall_S y\,\forall_S z.\,(\langle x,z\rangle\in g\wedge\langle y,z\rangle\in g\to x=y)$ \\
-$\ab{Injects}(a,b)$ & $\exists g.\,\big(\ab{isSingleValued}(g)\wedge\ab{isOneToOne}(g)\wedge\forall x{\in}a\,\exists y{\in}b.\,\langle x,y\rangle\in g\big)$ \\
-$\ab{isTransClass}(u)$ & $\forall x{\in}u.\,\ab{Subclass}(x,u)$ \\
-$\ab{isHereditary}(u)$ & $\forall x{\in}u\,\forall y.\,(\ab{Subclass}(y,x)\to y\in u)$ \\
-$\ab{isPowerful}(u)$ & $\forall x{\in}u.\,\mathcal{P}x\in u$ \\
-$\ab{isPairful}(u)$ & $\forall x{\in}u\,\forall y{\in}u.\,\{x,y\}\in u$ \\
-$\ab{isTight}(u)$ & $\forall b.\,(\ab{Subclass}(b,u)\to(\neg\ab{Injects}(u,b)\leftrightarrow b\in u))$ \\
-$\ab{isClassUniverse}(u)$ & $\omega\in u\wedge\ab{isTransClass}(u)\wedge\ab{isHereditary}(u)$ \\
- \multicolumn{1}{l}{} & $\qquad\wedge\,\ab{isPowerful}(u)\wedge\ab{isTight}(u)\wedge\ab{isPairful}(u)$ \\
+\classnotions
 $\ab{isUniverse}(u)$ & $\ab{isSet}(u)\wedge\ab{isClassUniverse}(u)$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-Conjunctions associate to the right. A proper class is an element of nothing, so $\{x,y\}$
-contains only those of $x$, $y$ that are sets. For a set $x$ and a proper class $y$ this gives
-$\langle x,y\rangle=\langle x,x\rangle$; this is why $\ab{isSingleValued}$ and $\ab{isOneToOne}$ quantify
-over sets.
+Conjunctions associate to the right. \pairsofproperclasses
 
 \section{Display}
 
@@ -179,8 +153,7 @@ connectives and the function symbols as in the signature table, and folds every 
 subformula that is an instance of an abbreviation back into the abbreviation, latest definition
 first. The site pages and this paper show formulas this way. The
 display is not trusted: only the pedestal decides what is a theorem.
-\paragraph{Sources.} Finite axiomatisations of class theory are due to von Neumann, Bernays and G\"odel \cite{Neumann25,Bernays37,Godel40}; Tarski's axiom is from \cite{Tarski38}.
+\paragraph{Sources.} \sourcesNBG
 
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}

@@ -13,9 +13,8 @@
 #
 # Idea: "[s, t] has a common bound" is a transitive relation that holds near each time (interval_chain), so no covering is needed.
 # Premises: excluded middle and the supremum law.
-use "geodesic_variation.obt";
-use "smooth_between.obt";
-use "../analysis/integral_schwarz.obt";
+use "field_derivative.obt";
+use "integral.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;

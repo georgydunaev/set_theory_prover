@@ -3,7 +3,9 @@
 #   InSpan K E m f x            x is a combination of f(0), ..., f(m-1)
 #   FewerVectors K E r f        r vectors have the same span as f(0), ..., f(r); true if these are dependent (can_drop)
 #   restOf K E g v x            x minus its part along v; it is orthogonal to v if g(v, v)^2 = 1
-use "ricci.obt";
+use "map_pair.obt";
+use "scaled_signs.obt";
+use "trace.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;

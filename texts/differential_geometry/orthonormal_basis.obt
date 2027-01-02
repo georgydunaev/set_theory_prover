@@ -12,7 +12,8 @@
 # So the choice of a subspace as a new space is not needed.
 # Premises: excluded middle, and the supremum law for the square root.
 # InSpan, FewerVectors and restOf are in finite_span.obt.
-use "finite_span.obt";
+use "../analysis/finite_span.obt";
+use "ricci.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;

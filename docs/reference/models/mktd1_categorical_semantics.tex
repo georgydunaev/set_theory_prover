@@ -1,12 +1,8 @@
-\documentclass[11pt]{article}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern,amsmath,amssymb}
-\usepackage[margin=1in]{geometry}
-\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black]{hyperref}
+\documentclass[11pt,a4paper]{article}
+\input{../article_preamble.tex}
 \hypersetup{pdftitle={Entailment and substitution in MKTD1A}}
 \newcommand{\Class}{\mathsf{Class}}
 \newcommand{\aq}[1]{[\![#1]\!]}
-\newcommand{\sem}[1]{[\![#1]\!]}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.5em}
 \raggedbottom
@@ -82,7 +78,7 @@ image. At each list, definable predicates ordered by inclusion form a
 Boolean algebra. Along the projection $X,y\to X$, existential
 quantification takes direct image and universal quantification selects
 the assignments whose whole fibre satisfies the predicate.
-So, by Definition 2 of \href{https://obeliskproofassistant.github.io/catmodels/categorical_definitions.pdf}{\emph{Definitions from Category Theory}}, the definable predicates, with inverse image, form a Boolean
+So, by Definition 2 of \catdefs, the definable predicates, with inverse image, form a Boolean
 hyperdoctrine over the category of lists: $\exists_y$ and $\forall_y$ are
 left and right adjoint to reindexing along $X,y\to X$.
 A sound sequent induces inclusion of its hypotheses' joint truth set
@@ -97,7 +93,7 @@ changes. Extending an inverse-image argument through quotation, evaluation
 and $\mathsf{Holds}$ therefore requires restriction R
 on syntax values and the environment-closure hypotheses of \emph{Models of MKTD1A}. The pedestal can
 also refuse a substitution when capture threatens. The categorical argument
-uses fresh binders in mathematical syntax. See \href{https://obeliskproofassistant.github.io/models/mktd1_model.pdf}{\emph{Models of MKTD1A}},
+uses fresh binders in mathematical syntax. See \sitelink{models/mktd1_model.pdf}{\emph{Models of MKTD1A}},
 especially its restriction-R valuation and soundness sections.
 
 \newpage
@@ -150,8 +146,7 @@ Thus a formula-code slot alone does not determine the truth of its
 evaluation; hence the common ambient assignment $\rho$. Reflection in arbitrary raw
 pedestal expressions still lies beyond this construction.
 
-\paragraph{Sources.} Hyperdoctrines are due to Lawvere \cite{Lawvere69,Lawvere70}.
+\paragraph{Sources.} \sourcesHyperdoctrines
 
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}

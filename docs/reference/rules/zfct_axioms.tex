@@ -4,22 +4,9 @@
 % axioms as a theory file: program/obt/zfct.obt. Its relation to NBGT: docs/explain/papers/nbgt/nbgt_and_zfct.tex.
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,booktabs,array}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\ab}[1]{\mathrm{#1}}
-\newtheorem{definition}{Definition}
-\newtheorem{remark}{Remark}
+\input{../article_preamble.tex}
 
 \title{Axioms of ZFCT}
-\author{Obelisk project (set\_theory\_prover)}
-\providecommand{\modelcommit}{(unknown)}
-\providecommand{\modeldate}{\today}
-\date{Commit \code{\modelcommit}, \modeldate}
 
 \input{rule_names.tex}
 
@@ -151,10 +138,9 @@ inaccessible cardinals $\kappa$
 (\sitelink{papers/math/cardinal_arithmetic.pdf}{\emph{Cardinal Arithmetic}}, last section), so
 \emph{tarski} is equivalent over ZFC to the statement that every ordinal is below a strongly inaccessible cardinal.
 \end{remark}
-\paragraph{Sources.} Textbooks on set theory are \cite{Jech,Kunen80}; Tarski's axiom is from \cite{Tarski38}.
+\paragraph{Sources.} \sourcesZFC
 
 \rulenames{zfct}{ZFCT}
 
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}

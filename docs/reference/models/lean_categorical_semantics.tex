@@ -2,31 +2,12 @@
 % The category with families of LEAN3 and LEAN4 (definitions: categorical_definitions.tex).
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,array}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\ab}[1]{\mathsf{#1}}
-\newcommand{\sem}[1]{[\![#1]\!]}
-\newtheorem{definition}{Definition}
-\newtheorem{lemma}[definition]{Lemma}
-\newtheorem{proposition}[definition]{Proposition}
-\newtheorem{theorem}[definition]{Theorem}
-\theoremstyle{remark}
-\newtheorem{remark}[definition]{Remark}
-
-% \leanversion is 3 or 4 (lean3_KIND.tex, lean4_KIND.tex): one text, and \three{for LEAN3}{for LEAN4} where they differ.
-\ifnum\leanversion=3 \newcommand{\three}[2]{#1}\else\newcommand{\three}[2]{#2}\fi
-\newcommand{\LEAN}{LEAN\leanversion}
+\input{../article_preamble.tex}
+\input{contexts_and_sets.tex}
+\renewcommand{\ab}[1]{\mathsf{#1}}
+\input{../lean_symbols.tex}
 
 \title{Categorical Semantics of \LEAN{}}
-\author{Obelisk project (set\_theory\_prover)}
-\providecommand{\modelcommit}{(unknown)}
-\providecommand{\modeldate}{\today}
-\date{Commit \code{\modelcommit}, \modeldate}
 
 \begin{document}
 \sloppy
@@ -44,24 +25,12 @@ equal by definition, and the quotient types are coequalisers. The set model is a
 \section{The category of contexts}
 
 Categories with families (CwF) are Definition 3 of
-\sitelink{catmodels/categorical_definitions.pdf}{\emph{Definitions from Category Theory}}. \LEAN{} is taken here with the rules of the theory file
+\catdefs. \LEAN{} is taken here with the rules of the theory file
 \sitelink{generated/LEAN\leanversion.obt}{\code{program/obt/lean\leanversion.obt}} and definitional proof irrelevance, without level variables.
 
-\begin{definition}
-The objects of $\mathcal C$ are the contexts $\Gamma=(x_1{:}A_1,\dots,x_n{:}A_n)$ of \LEAN{}, up to $\equiv$ in the types. A morphism
-$\Delta\to\Gamma$ is a list of terms $a_k$ with $\Delta\vdash a_k:A_k[a_1/x_1,\dots,a_{k-1}/x_{k-1}]$, up to $\equiv$. $\ab{Ty}(\Gamma)$ is the set of
-the $A$ with $\Gamma\vdash A:\ab{Sort}\,n$ for some $n$, and $\ab{Tm}(\Gamma,A)$ the set of the $a$ with $\Gamma\vdash a:A$, both up to $\equiv$.
-\end{definition}
+\contextcategory{\LEAN{}}{$\Gamma\vdash A:\ab{Sort}\,n$ for some $n$}
 
-\begin{proposition}
-$\mathcal C$ is a contextual CwF. The empty context is $\diamond$, $\Gamma.A$ is $(\Gamma,x{:}A)$, and $A[\sigma]$, $a[\sigma]$ are substitution. For
-$A\in\ab{Ty}(\Gamma)$ and $B\in\ab{Ty}(\Gamma.A)$ there is $\Pi(A,B)\in\ab{Ty}(\Gamma)$ with a bijection $\ab{Tm}(\Gamma.A,B)\cong\ab{Tm}(\Gamma,\Pi(A,B))$; both commute with
-substitution. If $A$ is in $\ab{Sort}\,m$ and $B$ in $\ab{Sort}\,n$, then $\Pi(A,B)$ is in $\ab{Sort}\,\ab{imax}(m,n)$.
-\end{proposition}
-\begin{proof}[Sketch]
-Substitution preserves typing and $\equiv$, and is associative. A morphism $\Delta\to\Gamma.A$ is a morphism $\sigma:\Delta\to\Gamma$ with one more term, of the type
-$A[\sigma]$; this is condition 3. The bijection is $b\mapsto\lambda x{:}A.\,b$ with the inverse $f\mapsto f\;x$, by $\beta$ and $\eta$.
-\end{proof}
+If $A$ is in $\ab{Sort}\,m$ and $B$ in $\ab{Sort}\,n$, then $\Pi(A,B)$ is in $\ab{Sort}\,\ab{imax}(m,n)$; this is the formation rule of $\Pi$.
 
 \section{Propositions are subobjects}
 
@@ -90,18 +59,9 @@ $g\circ\ab{Quot.mk}$ and $g'\circ\ab{Quot.mk}$ are equal, then $g\,q=g'\,q$ for 
 
 \section{The set model}
 
-Let $\mathcal S$ be the CwF of sets: $\ab{Ty}(X)$ are the families of sets $(A_x)_{x\in X}$, $\ab{Tm}(X,A)$ are the families of elements $a_x\in A_x$, and $X.A=\{(x,a)\mid x\in X,\ a\in A_x\}$. To a context
-$\Gamma$ assign the set $\sem\Gamma$ of the assignments that satisfy it.
+\setmodelmorphism{propositions to families of the sets $\emptyset$ and $\{\emptyset\}$, whose projections are inclusions of subsets up to isomorphism, and
+$\ab{Quot}\,A\,R$ to the quotient of the set $\sem A$ by the equivalence relation that $\sem R$ generates.}
+\paragraph{Sources.} \sourcesCwF{} \sourcesLean
 
-\begin{proposition}
-This is a morphism of CwFs $\mathcal C\to\mathcal S$. It sends propositions to families of the sets $\emptyset$ and $\{\emptyset\}$, whose projections are inclusions of subsets up to isomorphism, and
-$\ab{Quot}\,A\,R$ to the quotient of the set $\sem A$ by the equivalence relation that $\sem R$ generates.
-\end{proposition}
-\begin{proof}
-Soundness of the set model: equal terms have equal values, and substitution is composition of assignments.
-\end{proof}
-\paragraph{Sources.} Categories with families are from \cite{Dybjer96}; an introduction to the semantics of dependent types is \cite{Hofmann97}. \three{The type theory of Lean 3 is described in \cite{Carneiro19}.}{Lean 4 is described in \cite{MouraUllrich21}; its type theory in \cite{Carneiro26} and, for Lean 3, in \cite{Carneiro19}.}
-
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}

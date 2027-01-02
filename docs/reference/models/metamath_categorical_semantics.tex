@@ -2,28 +2,10 @@
 % The category of variables and substitutions of Metamath, with disjoint variables.
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,array}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\ab}[1]{\mathsf{#1}}
-\newcommand{\sem}[1]{[\![#1]\!]}
-\newtheorem{definition}{Definition}
-\newtheorem{lemma}[definition]{Lemma}
-\newtheorem{proposition}[definition]{Proposition}
-\newtheorem{theorem}[definition]{Theorem}
-\newtheorem{corollary}[definition]{Corollary}
-\theoremstyle{remark}
-\newtheorem{remark}[definition]{Remark}
+\input{../article_preamble.tex}
+\renewcommand{\ab}[1]{\mathsf{#1}}
 
 \title{Categorical Semantics of Metamath}
-\author{Obelisk project (set\_theory\_prover)}
-\providecommand{\modelcommit}{(unknown)}
-\providecommand{\modeldate}{\today}
-\date{Commit \code{\modelcommit}, \modeldate}
 
 \begin{document}
 \sloppy\frenchspacing
@@ -111,7 +93,7 @@ any constructor. (4) From right to left by (1). From left to right: by \code{ax\
 \end{proof}
 
 \begin{remark}
-In a Boolean hyperdoctrine (Definition 2 of \sitelink{catmodels/categorical_definitions.pdf}{\emph{Definitions from Category Theory}}) $\forall$ is a map $P(X\times\{x\})\to P(X)$, right adjoint to $P(\pi)$. Part (4) is the same equivalence, but $\forall_x\psi$ stays in
+In a Boolean hyperdoctrine (Definition 2 of \catdefs) $\forall$ is a map $P(X\times\{x\})\to P(X)$, right adjoint to $P(\pi)$. Part (4) is the same equivalence, but $\forall_x\psi$ stays in
 $P(X\otimes\{x\})$: the file has no operation that removes $x$. In (3) a variable of $\sigma$ may come under the quantifier. This is no error, because the conditions $D$ forbid it where it would be one. An algebra with operations $\forall_x$ and elements $x=y$ is
 the approach of cylindric algebras \cite{HenkinMonkTarski71}.
 \end{remark}
@@ -136,6 +118,5 @@ two products. (3) The connectives of $U_{\ab{wff}}$ are truth tables for each as
 The permutations of the set $V$ of the model act on each $U_c$, and $\ab{supp}$ is the support in the sense of nominal sets \cite{Pitts13}. So $F$ takes its values in nominal sets, $\#$ is freshness there, and $\otimes$ goes to the separated product.
 \end{remark}
 
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}

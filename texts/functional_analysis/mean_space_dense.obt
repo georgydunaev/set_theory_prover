@@ -5,7 +5,7 @@
 #   bump_near_parts       these sums come near to the bump u in the mean
 #   mean_space_separable  the theorem
 use "mean_space.obt" ;
-use "../analysis/listed_combinations.obt" ;
+use "listed_functions_dense.obt" ;
 use "../integration/point_sums.obt" ;
 use "../integration/simple_mean_dense.obt" ;
 
@@ -80,42 +80,22 @@ Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (F :
   (M : NormedSpace K) (R : (Pi (f : NumFun K (el (vecs F))) (x : el (vecs M)) -> prop)) (m : IsMeanSpace K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => IsBump K F f) J M R) ;
 open normed_signs K ;
 let Bump := (fn (f : NumFun K (Vec F)) => IsBump K F f) ;
-let listed q := (pieceOf K F (fn (i : Nat) => spotsFor K F b (fst (walk q)) i) (snd (walk q))) ;
-Schema mean_vector_of_same (f : NumFun K (Vec F)) (x : Vec M) (h : R f x) (g : NumFun K (Vec F)) (i : IsBump K F g) (e : (Forall (z : Vec F) -> f z = g z)) : R g x :=
-  (exists_elim (y. k. transport (u. R g u) (eq_sym (mean_vectors_same em complete w m h k (null_subset (null_empty w) (fn (z : Vec F) (n : Not (f z = g z)) => n (e z))))) k)
-    ((fst (fst m)) g (exists_intro (J g) (integral_is_simple em complete w i)))) ;
-Schema mean_zero_vector : R (fn (z : Vec F) => 0) 0_M :=
-  (exists_elim (x. h. mean_vector_of_same em complete b w m (transport (u. R (fn (z : Vec F) => 0 * 0) u) (zero_scaled x) ((snd (fst (snd m))) 0 (fn (z : Vec F) => 0) x h)) (simple_zero w) (fn (z : Vec F) => (calc 0 * 0 = 0 by algebra)))
-    ((fst (fst m)) (fn (z : Vec F) => 0) (exists_intro (J (fn (z : Vec F) => 0)) (integral_is_simple em complete w (simple_zero w))))) ;
-Schema listed_piece_bump (q : Nat) : Bump (listed q) := (part_is_bump (fn (j : Nat) (x : Vec F) => spots_between) (fn (j : Nat) => spots_are_bumps)) ;
-Schema piece_vectors_exist (cv : CountableChoice (Vec M)) : (Exists (p : (Pi (q : Nat) -> Vec M)) * (Forall (q : Nat) -> R (listed q) (p q))) :=
-  (cv (fn (q : Nat) (x : Vec M) => R (listed q) x) (fn (q : Nat) => (fst (fst m)) (listed q) (exists_intro (J (listed q)) (integral_is_simple em complete w (listed_piece_bump em complete w m))))) ;
-Section (p : (Pi (q : Nat) -> el (vecs M))) (h : (Forall (q : Nat) -> R (pieceOf K F (fn (i : Nat) => spotsFor K F b (fst (walk q)) i) (snd (walk q))) (p q))) (r : (Pi (n : Nat) -> rel (ring K))) (rd : IsDenseSequence K (fieldNormed K) r) ;
-Schema piece_vector_at (n j : Nat) : (Exists (q : Nat) * R (pieceOf K F (fn (i : Nat) => spotsFor K F b n i) j) (p q)) :=
-  (exists_elim (q. e. exists_intro q (transport (a. R (pieceOf K F (fn (i : Nat) => spotsFor K F b a i) j) (p q)) (fst e) (transport (a. R (pieceOf K F (fn (i : Nat) => spotsFor K F b (fst (walk q)) i) a) (p q)) (snd e) (h q)))) (walk_reaches_pair K n j)) ;
-Schema part_sum_vector (c : (Pi (j : Nat) -> Scalar)) (n k : Nat) : (Exists (x : Vec M) * Both (R (fn (z : Vec F) => psum K (fn (j : Nat) => c j * (pieceOf K F (fn (i : Nat) => spotsFor K F b n i) j) z) k) x) (IsNearCombinations K M r p x)) :=
-  (nat_rec (k. (Exists (x : Vec M) * Both (R (fn (z : Vec F) => psum K (fn (j : Nat) => c j * (pieceOf K F (fn (i : Nat) => spotsFor K F b n i) j) z) k) x) (IsNearCombinations K M r p x)))
-    (exists_intro 0_M (both (mean_zero_vector em complete b w m) near_combinations_zero))
-    (k. i. exists_elim (x. o. exists_elim (q. l. exists_intro (x +_M c k \Scaling_M (p q)) (both ((fst (fst (snd m))) (fn (z : Vec F) => psum K (fn (j : Nat) => c j * (pieceOf K F (fn (i : Nat) => spotsFor K F b n i) j) z) k) (fn (z : Vec F) => c k * (pieceOf K F (fn (i : Nat) => spotsFor K F b n i) k) z) x (c k \Scaling_M (p q)) (fst o)
-          ((snd (fst (snd m))) (c k) (pieceOf K F (fn (i : Nat) => spotsFor K F b n i) k) (p q) l))
-        (near_combinations_plus rd (snd o)))) (piece_vector_at em complete w m h rd n k)) i) k) ;
+let piece n j := (pieceOf K F (fn (i : Nat) => spotsFor K F b n i) j) ;
 Schema near_from_mean (f g : NumFun K (Vec F)) (x y : Vec M) (hf : R f x) (hg : R g y) (e : Scalar) (n : MeanNear K (Vec F) Bump J f g e) : |x -_M y|_M <= e :=
   (exists_elim (d. o. fle_trans (fle_of_eq (integral_determined em complete w (mean_space_difference em complete w m hf hg) (fst o))) (snd o)) n) ;
-Schema bump_vector_near (dense : IsDenseSequence K F b) (u : NumFun K (Vec F)) (bu : IsBump K F u) (x : Vec M) (hu : R u x) (e : Scalar) (e0 : 0 < e) : (Exists (y : Vec M) * Both (IsNearCombinations K M r p y) (|x -_M y|_M <= e)) :=
-  (exists_elim (N. a. exists_elim (Q. o. exists_elim (n. s. exists_elim (k. t. exists_elim (y. v. exists_intro y (both (snd v) (near_from_mean em complete w m h rd hu (fst v) t)))
-      (part_sum_vector em complete w m h rd (fn (j : Nat) => u (b j)) n k)) s) (bump_near_parts em complete w (fst (fst o)) (snd (fst o)) (fst (snd o)) (snd (snd o)) dense e0)) a) bu) ;
-Schema mean_vector_near (dense : IsDenseSequence K F b) (x : Vec M) (e : Scalar) (e0 : 0 < e) : (Exists (y : Vec M) * Both (IsNearCombinations K M r p y) (|x -_M y|_M <= e)) :=
+Schema mean_vector_near_bump (x : Vec M) (e : Scalar) (e0 : 0 < e) : (Exists (u : NumFun K (Vec F)) * Both (IsBump K F u) (Exists (y : Vec M) * Both (R u y) (|x -_M y|_M <= e))) :=
   proof
     obtain (f : NumFun K (Vec F)) where hf : R f x by ((snd (fst m)) x)
     obtain (A : Scalar) where a : IntegralIs K (Vec F) Bump J f A by (fst ((snd (snd m)) f x hf))
-    obtain (u : NumFun K (Vec F)) where n : Both (IsBump K F u) (MeanNear K (Vec F) Bump J f u (half * e)) by (simple_mean_near em complete w a (fhalf_of_pos e0))
+    obtain (u : NumFun K (Vec F)) where n : Both (IsBump K F u) (MeanNear K (Vec F) Bump J f u e) by (simple_mean_near em complete w a e0)
     obtain (y : Vec M) where hy : R u y by ((fst (fst m)) u (exists_intro (J u) (integral_is_simple em complete w (fst n))))
-    obtain (z : Vec M) where o : Both (IsNearCombinations K M r p z) (|y -_M z|_M <= half * e) by (bump_vector_near em complete w m h rd dense (fst n) hy (fhalf_of_pos e0))
-    show (Exists (y : Vec M) * Both (IsNearCombinations K M r p y) (|x -_M y|_M <= e)) by (exists_intro z (both (fst o) (fle_trans norm_by_steps (fle_trans (fle_add_both (near_from_mean em complete w m h rd hf hy (snd n)) (snd o)) (fle_of_eq (fhalf_sum e))))))
+    show (Exists (u : NumFun K (Vec F)) * Both (IsBump K F u) (Exists (y : Vec M) * Both (R u y) (|x -_M y|_M <= e))) by (exists_intro u (both (fst n) (exists_intro y (both hy (near_from_mean em complete b w m hf hy (snd n))))))
   qed ;
-End ;
+Schema mean_sums_near (dense : IsDenseSequence K F b) (u : NumFun K (Vec F)) (bu : IsBump K F u) (y : Vec M) (hu : R u y) (e : Scalar) (e0 : 0 < e) : (Exists (c : (Pi (j : Nat) -> Scalar)) * (Exists (n k : Nat) * (Forall (z : Vec M) (l : R (fn (x : Vec F) => psum K (fn (j : Nat) => c j * piece n j x) k) z) -> |y -_M z|_M <= e))) :=
+  (exists_elim (N. a. exists_elim (Q. o. exists_elim (n. s. exists_elim (k. t. exists_intro (fn (j : Nat) => u (b j)) (exists_intro n (exists_intro k (fn (z : Vec M) (l : R (fn (x : Vec F) => psum K (fn (j : Nat) => u (b j) * piece n j x) k) z) => near_from_mean em complete b w m hu l t))))
+    s) (bump_near_parts em complete w (fst (fst o)) (snd (fst o)) (fst (snd o)) (snd (snd o)) dense e0)) a) bu) ;
 Schema mean_space_separable (dense : IsDenseSequence K F b) (cv : CountableChoice (Vec M)) : (Exists (a : (Pi (n : Nat) -> Vec M)) * IsDenseSequence K M a) :=
-  (exists_elim (p. h. exists_intro (fn (n : Nat) => listedVector K M (fn (n : Nat) => listedNumber K n) p n) (combinations_dense
-      (fn (x : Vec M) (e : Scalar) (e0 : 0 < e) => mean_vector_near em complete w m h (listed_dense em complete) dense e0)))
-    (piece_vectors_exist em complete b w m cv)) ;
+  (listed_functions_dense K (Vec F) (fn (f : NumFun K (Vec F)) => IsIntegrable K (Vec F) Bump J f) (fn (f : NumFun K (Vec F)) (r : Scalar) => IntegralIs K (Vec F) Bump J (fn (z : Vec F) => |f z|) r) M R m (mean_sizes em complete w)
+    (exists_intro 0 (integral_of_zero_function em complete w)) (fn (n j : Nat) => piece n j) Bump (fn (x : Vec M) (e : Scalar) (e0 : 0 < e) => mean_vector_near_bump em complete b w m x e0) (fn (u : NumFun K (Vec F)) (bu : Bump u) (y : Vec M) (h : R u y) (e : Scalar) (e0 : 0 < e) => mean_sums_near em complete w m dense bu h e0)
+    em complete (fn (n j : Nat) => exists_intro (J (piece n j)) (integral_is_simple em complete w (part_is_bump (fn (j : Nat) (x : Vec F) => spots_between) (fn (j : Nat) => spots_are_bumps)))) cv) ;
 End ;
