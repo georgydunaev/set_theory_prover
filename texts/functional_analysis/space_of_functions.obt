@@ -89,10 +89,10 @@ Schema paired_space_laws : IsSpaceOfFunctions K X In Size E (fn (f : NumFun K X)
     (both (both (fn (f g : NumFun K X) (u z : Vec E) (h : Vector f u) (k : Vector g z) => paired_vector_sum complete w li bound products size s h k) (fn (c : Scalar) (f : NumFun K X) (u : Vec E) (h : Vector f u) => paired_vector_multiple complete w li bound products size s h))
       (fn (f : NumFun K X) (u : Vec E) (h : Vector f u) => both (fst h) (size f (fst h) (v u) (snd h) (|u|_E) ((fst (snd s)) u))))) ;
 End ;
-Schema pairing_functionals_space (S : prop) (h : EqualityPremises S) : (Exists (E : NormedSpace K) * (Exists (v : (Pi (x : Vec E) (t : T) -> Scalar)) * IsFunctionSpaceOf K T (fn (F : (Pi (t : T) -> Scalar)) => Given F) E v)) :=
-  (function_space_exists h complete (pairings_are_set complete w li bound)) ;
-Schema paired_space_exists (S : prop) (h : EqualityPremises S) : (Exists (E : NormedSpace K) * (Exists (R : (Pi (f : NumFun K X) (u : Vec E) -> prop)) * IsSpaceOfFunctions K X In Size E R)) :=
-  (exists_elim (E. e. exists_elim (v. s. exists_intro E (exists_intro (fn (f : NumFun K X) (u : Vec E) => Both (In f) (Paired f (v u))) (paired_space_laws complete w li bound products size s))) e) (pairing_functionals_space complete w li bound products size h)) ;
+Schema pairing_functionals_space : (Exists (E : NormedSpace K) * (Exists (v : (Pi (x : Vec E) (t : T) -> Scalar)) * IsFunctionSpaceOf K T (fn (F : (Pi (t : T) -> Scalar)) => Given F) E v)) :=
+  (function_space_exists complete (pairings_are_set complete w li bound)) ;
+Schema paired_space_exists : (Exists (E : NormedSpace K) * (Exists (R : (Pi (f : NumFun K X) (u : Vec E) -> prop)) * IsSpaceOfFunctions K X In Size E R)) :=
+  (exists_elim (E. e. exists_elim (v. s. exists_intro E (exists_intro (fn (f : NumFun K X) (u : Vec E) => Both (In f) (Paired f (v u))) (paired_space_laws complete w li bound products size s))) e) (pairing_functionals_space complete w li bound products size)) ;
 End ;
 End ;
 End ;

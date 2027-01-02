@@ -43,6 +43,7 @@ common/natural_number_examples | Examples for the natural numbers
 common/dependent_choice | Dependent choice, as a premise
 common/zorn | The lemma of Zorn, as a premise
 common/unique_choice_axiom | The axiom of unique choice
+common/equality_premises | The axioms of equal propositions, functions and proofs
 common/countable_choice_axiom | The axiom of countable choice
 common/dependent_choice_axiom | The axiom of dependent choice
 common/zorn_axiom | The lemma of Zorn as an axiom
