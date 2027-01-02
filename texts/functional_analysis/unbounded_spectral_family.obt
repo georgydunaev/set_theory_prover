@@ -316,7 +316,7 @@ Schema all_vectors_zero (s : Complex) (n : imaginarySquare E s ≠_R 0_R) (e : i
       (eq_trans Real (imaginarySquare E s *_R sqnorm x) (imaginarySquare E (conj s) *_R sqnorm x) 0_R
         (eq_sym Real (imaginarySquare E (conj s) *_R sqnorm x) (imaginarySquare E s *_R sqnorm x) (conjugate_imaginary_square E s x))
         (eq_trans Real (imaginarySquare E (conj s) *_R sqnorm x) (0_R *_R sqnorm x) 0_R
-          (eq_map Real Real (u. u *_R sqnorm x) (imaginarySquare E (conj s)) 0_R e) (ring_zero_mul Reals (sqnorm x)))))) ;
+          (eq_map Real Real (u. u *_R sqnorm x) (imaginarySquare E (conj s)) 0_R e) (ring_zero_mul (ring Reals) (sqnorm x)))))) ;
 
 # S = (s - A)^(-1), with a bound d for |S x|^2 / |x|^2.
 # Example: A x = 2 x on C and s = i: S w = w/(i - 2) and d = 1/5.

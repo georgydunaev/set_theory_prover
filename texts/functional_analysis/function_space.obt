@@ -265,5 +265,5 @@ Schema function_space_exists (T : prop) (h : EqualityPremises T) (complete : Sup
         (fn (c : Scalar) (p : FunctionClasses T h K P L l) (t : P) => class_value_multiple gv)
         (fn (p q : FunctionClasses T h K P L l) => classes_from_values gv) (fn (p : FunctionClasses T h K P L l) => class_values_bounded gv)
         (fn (p : FunctionClasses T h K P L l) => class_values_inside gv) (fn (f : Func) (a : L f) => each_function_reached gv a))
-    (values_exist)) ;
+    (values_exist T h K P L l)) ;
 End ;

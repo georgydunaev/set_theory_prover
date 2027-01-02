@@ -23,7 +23,7 @@ Schema square_area_nonneg (N r : Real) (r0 : 0_R <=_R r) : 0_R <=_R (N +_R N) *_
 Schema large_number (b : Real) : (Exists (n : Nat) * b <=_R fnat Reals n) :=
   (exists_elim (n. k. exists_intro (n. b <=_R fnat Reals n) (nadd n zero)
     (fle_trans Reals b (fnat Reals (nadd n zero) *_R 1_R) (fnat Reals (nadd n zero)) (k zero)
-    (fle_of_eq Reals (fnat Reals (nadd n zero) *_R 1_R) (fnat Reals (nadd n zero)) (ring_one_right Reals (fnat Reals (nadd n zero))))))
+    (fle_of_eq Reals (fnat Reals (nadd n zero) *_R 1_R) (fnat Reals (nadd n zero)) (ring_one_right (ring Reals) (fnat Reals (nadd n zero))))))
     (naturals_reach Reals complete 1_R b (fzero_lt_one Reals))) ;
 Schema zero_kept (N r x : Real) (l : N <=_R r) (a b : Real) (za : (Forall (k : r <=_R fabs Reals x) -> a =_R 0_R))
   (zb : (Forall (k : N <=_R fabs Reals x) -> b =_R 0_R)) (k : r <=_R fabs Reals x) : a =_R b :=

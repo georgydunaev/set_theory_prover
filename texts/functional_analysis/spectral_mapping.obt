@@ -76,7 +76,7 @@ Schema still_long (u y : Vec) (b h : Real) (h0 : pos E h) (k : h +_R h <=_R fabs
     have g0 : pos E g by fhalf_of_pos Reals h h0
     show G by or_elim G (sqnorm u <_Reals h *_R h *_R sqnorm y) G (i. i)
       (i. or_elim (sqnorm y =_R 0_R) (Not (sqnorm y =_R 0_R)) G
-        (z. fle_trans Reals (h *_R h *_R sqnorm y) 0_R (sqnorm u) (fle_of_eq Reals (h *_R h *_R sqnorm y) 0_R (eq_trans Real (h *_R h *_R sqnorm y) (h *_R h *_R 0_R) 0_R (eq_map Real Real (z. h *_R h *_R z) (sqnorm y) 0_R z) (ring_mul_zero Reals (h *_R h)))) (square_nonneg E u))
+        (z. fle_trans Reals (h *_R h *_R sqnorm y) 0_R (sqnorm u) (fle_of_eq Reals (h *_R h *_R sqnorm y) 0_R (eq_trans Real (h *_R h *_R sqnorm y) (h *_R h *_R 0_R) 0_R (eq_map Real Real (z. h *_R h *_R z) (sqnorm y) 0_R z) (ring_mul_zero (ring Reals) (h *_R h)))) (square_nonneg E u))
         (z. proof
           have y0 : pos E (sqnorm y) by both (0_R <=_R sqnorm y) (Not (0_R =_R sqnorm y)) (square_nonneg E y) (fn (o : 0_R =_R sqnorm y) => z (eq_sym Real 0_R (sqnorm y) o))
           have a : fabs Reals b <=_R g +_R h by number_from_multiple E u y b h g (fst h0) (fst g0) y0 (fst i) n

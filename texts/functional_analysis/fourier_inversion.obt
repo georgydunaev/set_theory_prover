@@ -63,7 +63,7 @@ Schema minus_sine_multiple (x : el V) (s I : Scalar) (i : HasFactor K V m ev (fn
 Schema minus_sine_factor (x : el V) (s I : Scalar) (i : HasFactor K V m ev (fn (t : Scalar) => Si (s * t)) x I) : HasFactor K V m ev
   (fn (t : Scalar) => ((laterChain K a) zero) (s * t)) x ((-1) * I) :=
   (factor_same K complete V m vl ev p sp sz (fn (t : Scalar) => (-1) * Si (s * t)) (fn (t : Scalar) => ((laterChain K a) zero) (s * t))
-    (fn (t : Scalar) => ring_minus_one_mul K (Si (s * t))) x ((-1) * I)
+    (fn (t : Scalar) => ring_minus_one_mul (ring K) (Si (s * t))) x ((-1) * I)
     (minus_sine_multiple K complete V m vl ev p sp sz T d mt dd Co Si cs D wv x s I i)) ;
 Schema minus_sine_value (S : (Pi (x : el V) -> el V)) (x : el V) (s : Scalar) : (-1) * (((ev (S x)) zero) s) = (((ev (-_V S x)) zero) s) :=
   (calc (-1) * (((ev (S x)) zero) s) = -(((ev (S x)) zero) s) by algebra =
@@ -113,10 +113,10 @@ Schema circle_pair : IsTransformPair K V m ev T d C S :=
           (cosine_as_fourth_wave K complete V m vl ev p sp sz T d mt dd Co Si cs C wC) x)))) ;
 Section (G : el V) (h : IsBell K V m ev d G) (g : (Forall (t : rel (ring K)) -> flt K (rzero (ring K)) (((ev G) zero) t))) ;
 Schema sine_part_nothing (t : Scalar) : Si (0 * t) = 0 := (eq_trans Scalar (Si (0 * t)) (Si 0) 0
-  (eq_map Scalar Scalar (z. Si z) (0 * t) 0 (ring_zero_mul K t))
+  (eq_map Scalar Scalar (z. Si z) (0 * t) 0 (ring_zero_mul (ring K) t))
   (sine_of_zero K Co Si cs)) ;
 Schema cosine_part_one (t : Scalar) : Co (0 * t) = 1 := (eq_trans Scalar (Co (0 * t)) (Co 0) 1
-  (eq_map Scalar Scalar (z. Co z) (0 * t) 0 (ring_zero_mul K t))
+  (eq_map Scalar Scalar (z. Co z) (0 * t) 0 (ring_zero_mul (ring K) t))
   (cosine_of_zero K Co Si cs)) ;
 Schema nothing_bounded (t : Scalar) : |Si (0 * t)| <= 0 * (Wt zero) t :=
   (calc |Si (0 * t)| = |0| by sine_part_nothing K complete V m vl ev p sp sz T d mt dd Co Si cs D wv C S wC wS G h g t = 0 by fabs_zero K = 0 *

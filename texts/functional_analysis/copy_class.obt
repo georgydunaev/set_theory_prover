@@ -134,7 +134,7 @@ Schema copy_in_side (s b : Scalar) (s0 : 0 < s) (k : 1 < |b|) : Side (copyOf K F
       (side_of_unit K F h b k)) ;
 # ---- zeros ----
 Schema above_copy_zero (s b x : Scalar) (s0 : 0 < s) (k : 1 < b) (l : x <= inv s * (b - 1)) : (copyOf K F s b) x = 0 :=
-  (transport Scalar (z. (copyOf K F s b) z = 0) (x - inv s * (b - 1) + inv s * (b - 1)) x (ring_sub_add K x (inv s * (b - 1)))
+  (transport Scalar (z. (copyOf K F s b) z = 0) (x - inv s * (b - 1) + inv s * (b - 1)) x (ring_sub_add (ring K) x (inv s * (b - 1)))
     (copy_zero_left K F h s b s0 (x - inv s * (b - 1)) (inv s * (b - 1))
       (fsub_le_of_le_add K x (inv s * (b - 1)) 0 (transport Scalar (z. x <= z) (inv s * (b - 1)) (inv s * (b - 1) + 0)
       (eq_sym Scalar (inv s * (b - 1) + 0) (inv s * (b - 1)) (radd_zero_value K F h (inv s * (b - 1)))) l)) (fle_refl K (inv s * (b - 1))))) ;

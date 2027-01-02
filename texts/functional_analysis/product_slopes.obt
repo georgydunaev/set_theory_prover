@@ -79,7 +79,7 @@ Schema good_product_by (N M : Scalar) (a w : RealMap) (g : IsLineGood K N a) (g'
       (larger_line_factor K (N * M) (N * M + (N + M)) (|p - q|) (fle_add_nonneg K (N * M) (N + M) S0) (fabs_nonneg K (p - q))))
     (fn (x y : Scalar) => fle_trans K (|a x * w y|) (N * M) (N * M + (N + M))
       (fabs_mul_le K (a x) (w y) N M ((fst (snd (snd g))) x) ((fst (snd (snd g'))) y)) (fle_add_nonneg K (N * M) (N + M) S0))
-    (fn (x y : Scalar) (k : N * M + (N + M) <= |x|) => ring_zero_factor K (a x) (w y)
+    (fn (x y : Scalar) (k : N * M + (N + M) <= |x|) => ring_zero_factor (ring K) (a x) (w y)
       ((snd (snd (snd g))) x (fle_trans K N (N + M) (|x|) (fle_add_nonneg K N M (fst g'))
       (fle_trans K (N + M) (N * M + (N + M)) (|x|) (fle_add_before K (N * M) (N + M) B0) k))))
     (fn (x y : Scalar) (k : N * M + (N + M) <= |y|) => ring_zero_factor_right K (a x) (w y)

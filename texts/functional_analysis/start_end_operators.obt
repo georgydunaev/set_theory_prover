@@ -100,7 +100,7 @@ Schema two_shares_small (e : Real) (x y : Complex) (q N : Real) (b1 : sqabs x <=
 Section (D : Set) (d : IsDense E D) ;
 Schema equal_from_dense_set (x y : Vec) (h : (Forall (v : Vec) (m : D v) -> inner x v =_C inner y v)) : x = y :=
   (group_sub_zero (dense_perp_zero E D d (x - y) (fn (v : Vec) (m : D v) => eq_trans (ip_sub_left x y v)
-    (fsub_of_eq CR (inner x v) (inner y v) (h v m))))) ;
+    (products_no_difference CR (inner x v) (inner y v) (h v m))))) ;
 Schema sum_zero_by_dense (x y : Vec) (h : (Forall (v : Vec) (m : D v) -> inner x v +_C inner y v =_C 0_C)) : x + y = 0 :=
   (dense_perp_zero d (fn (v : Vec) (m : D v) => eq_trans (ip_add_left x y v) (h v m))) ;
 Section (h : HilbertSpace E) (J S : Operator E) (l : IsLinearOperator E J) (l' : IsLinearOperator E S) (b b' : Real)
@@ -156,7 +156,7 @@ Schema parts_from_pair (x y : Vec) : inner (J x) y +_C inner x (J y) =_C inner x
     =_C inner x u *_C inner u y by algebra) ;
 Section (uu : inner u u =_C complex 1_R) (one : complex 1_R =_C rone (cf_ring (field_of E))) ;
 Schema orthogonal_rest (v : Vec) : inner u (v - inner u v \Scaling u) =_C 0_C :=
-  (eq_trans (minus_right v (inner u v \Scaling u) u) (fsub_of_eq CR (inner u v) (inner u (inner u v \Scaling u))
+  (eq_trans (minus_right v (inner u v \Scaling u) u) (products_no_difference CR (inner u v) (inner u (inner u v \Scaling u))
     (eq_sym (eq_trans (ip_scale_right (inner u v) u u) (eq_trans (eq_map (r. inner u v *_C r) (eq_trans uu one)) ring_one_right))))) ;
 Schema multiple_from_test (r : Vec) (o : (Forall (v : Vec) (z : inner u v =_C 0_C) -> inner r v =_C 0_C)) : r = inner u r \Scaling u :=
   proof
@@ -234,7 +234,7 @@ Schema ends_zero_dense (h : HilbertSpace E) (l : IsLinearOperator E J) : IsDense
   (domain_dense_from_perp h
     (both (both ip_zero_right (eq_sym (linear_at_zero l))) (both
       (fn (x x' y y' : Vec) (a : Zero x y) (b : Zero x' y') => both (eq_trans (minus_right y y' u)
-        (fsub_of_eq CR (inner u y) (inner u y') (eq_trans (fst a) (eq_sym (fst b)))))
+        (products_no_difference CR (inner u y) (inner u y') (eq_trans (fst a) (eq_sym (fst b)))))
         (eq_trans (eq_map2 (r. s. r - s) (snd a) (snd b)) (eq_sym (group_hom_sub (r. s. (fst l) r s) y y'))))
       (fn (c : Complex) (x y : Vec) (a : Zero x y) => both (eq_trans ip_scale_right (eq_trans (eq_map (r. c *_C r) (fst a)) (ring_mul_zero CR c)))
         (eq_trans (eq_map (r. c \Scaling r) (snd a)) (eq_sym ((snd l) c y))))))

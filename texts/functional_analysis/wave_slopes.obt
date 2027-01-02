@@ -18,10 +18,10 @@ Schema cosine_gap (c a w : Scalar) : (c - 1) * a * w = c * a * w - a * w := (cal
 Schema sine_gap (s h x a w : Scalar) : (s - h * x) * a * w = s * a * w - h * (x * a * w) :=
   (calc (s - h * x) * a * w = s * a * w - h * (x * a * w) by algebra) ;
 Schema both_sides_zero (u v w z : Scalar) (e : u = 0) (e' : v = 0) : u * w = v * z :=
-  (eq_trans Scalar (u * w) 0 (v * z) (ring_zero_factor K u w e) (eq_sym Scalar (v * z) 0 (ring_zero_factor K v z e'))) ;
+  (eq_trans Scalar (u * w) 0 (v * z) (ring_zero_factor (ring K) u w e) (eq_sym Scalar (v * z) 0 (ring_zero_factor (ring K) v z e'))) ;
 Schema both_sides_zero_scaled (u v w h : Scalar) (e : u = 0) (e' : v = 0) : u * w = h * (v * w) :=
-  (eq_trans Scalar (u * w) 0 (h * (v * w)) (ring_zero_factor K u w e) (eq_sym Scalar (h * (v * w)) 0
-    (ring_zero_factor_right K h (v * w) (ring_zero_factor K v w e')))) ;
+  (eq_trans Scalar (u * w) 0 (h * (v * w)) (ring_zero_factor (ring K) u w e) (eq_sym Scalar (h * (v * w)) 0
+    (ring_zero_factor_right K h (v * w) (ring_zero_factor (ring K) v w e')))) ;
 Schema both_sides_zero_right (u v w h : Scalar) (e : w = 0) : u * w = h * (v * w) :=
   (eq_trans Scalar (u * w) 0 (h * (v * w)) (ring_zero_factor_right K u w e) (eq_sym Scalar (h * (v * w)) 0
     (ring_zero_factor_right K h (v * w) (ring_zero_factor_right K v w e)))) ;

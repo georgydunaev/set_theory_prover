@@ -63,7 +63,7 @@ Schema rest_after (m : Nat) (x : Vec) : (S m) x = (S zero) x - eigenSum E l v m 
 
 Schema top_value_below (T : Operator E) (r c : Real) (w : Vec) (h : IsTopPair E T r w) (c0 : 0_R <=_R c) (b : (Forall (x : Vec) -> sqnorm (T x) <=_R c *_R sqnorm x)) : r *_R r <=_R c :=
   (or_elim (Both (sqnorm w =_R 1_R) (r ≠_R 0_R)) (Both (w = 0) (r =_R 0_R)) (r *_R r <=_R c)
-    (g. fle_eq Reals (sqnorm (T w)) (r *_R r) (c *_R sqnorm w) c (square_of_eigenvector E T r w (fst g) (fst h)) (eq_trans Real (c *_R sqnorm w) (c *_R 1_R) c (eq_map Real Real (z. c *_R z) (sqnorm w) 1_R (fst g)) (ring_one_right Reals c)) (b w))
+    (g. fle_eq Reals (sqnorm (T w)) (r *_R r) (c *_R sqnorm w) c (square_of_eigenvector E T r w (fst g) (fst h)) (eq_trans Real (c *_R sqnorm w) (c *_R 1_R) c (eq_map Real Real (z. c *_R z) (sqnorm w) 1_R (fst g)) (ring_one_right (ring Reals) c)) (b w))
     (g. transport Real (z. z <=_R c) 0_R (r *_R r) (eq_sym Real (r *_R r) 0_R (ring_zero_factor (ring Reals) r r (snd g))) c0) (snd (snd h))) ;
 Schema step_below (n : Nat) (x : Vec) : sqnorm ((S (succ n)) x) <=_R l n *_R l n *_R sqnorm x :=
   (transport Vec (w. sqnorm w <=_R l n *_R l n *_R sqnorm x) ((deflated E (S n) (l n) (v n)) x) ((S (succ n)) x) (eq_sym Vec ((S (succ n)) x) ((deflated E (S n) (l n) (v n)) x) (next n x))

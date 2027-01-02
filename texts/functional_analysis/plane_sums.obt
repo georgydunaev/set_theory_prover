@@ -43,7 +43,7 @@ Schema grid_sum_far (f : RealMap) (z : (Forall (x : Scalar) (k : R <= |x|) -> f 
       (F (s * x + (-gridShift K s R j)) * f (gridNode K s R j) = 0)
       (m. ring_zero_factor_right K (F (s * x + (-gridShift K s R j))) (f (gridNode K s R j))
         (z (gridNode K s R j) (node_beyond K F h s R s1 (gridShift K s R j) x m k)))
-      (m. ring_zero_factor K (F (s * x + (-gridShift K s R j))) (f (gridNode K s R j)) (hump_far K F h (s * x + (-gridShift K s R j)) m))
+      (m. ring_zero_factor (ring K) (F (s * x + (-gridShift K s R j))) (f (gridNode K s R j)) (hump_far K F h (s * x + (-gridShift K s R j)) m))
       (fle_total K (|s * x + (-gridShift K s R j)|) 1)) n) ;
 Schema grid_sum_of_zeros (f : RealMap) (z : (Forall (x : Scalar) -> f x = 0)) (n : Nat) (x : Scalar) : gridSum K F f s R n x = 0 :=
   (psum_of_zeros K F h s R s1 (fn (j : Nat) => (copyOf K F s (gridShift K s R j)) x * f (gridNode K s R j))

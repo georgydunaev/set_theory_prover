@@ -43,7 +43,7 @@ Section (E : InnerProductSpace) (T : Operator E) ;
 open inner_signs E ;
 Schema square_of_eigenvector (r : Real) (x : Vec) (o : sqnorm x =_R 1_R) (e : T x = complex r \Scaling x) : sqnorm (T x) =_R r *_R r :=
   (eq_trans Real (sqnorm (T x)) (sqnorm (complex r \Scaling x)) (r *_R r) (eq_map Vec Real (z. sqnorm z) (T x) (complex r \Scaling x) e)
-    (eq_trans Real (sqnorm (complex r \Scaling x)) (r *_R r *_R sqnorm x) (r *_R r) (square_real_multiple E r x) (eq_trans Real (r *_R r *_R sqnorm x) (r *_R r *_R 1_R) (r *_R r) (eq_map Real Real (z. r *_R r *_R z) (sqnorm x) 1_R o) (ring_one_right Reals (r *_R r))))) ;
+    (eq_trans Real (sqnorm (complex r \Scaling x)) (r *_R r *_R sqnorm x) (r *_R r) (square_real_multiple E r x) (eq_trans Real (r *_R r *_R sqnorm x) (r *_R r *_R 1_R) (r *_R r) (eq_map Real Real (z. r *_R r *_R z) (sqnorm x) 1_R o) (ring_one_right (ring Reals) (r *_R r))))) ;
 Schema orthogonal_images (r q : Real) (x z : Vec) (o : inner x z =_C 0_C) (e : T x = complex r \Scaling x) (f : T z = complex q \Scaling z) : inner (T x) (- T z) =_C 0_C :=
   (calc inner (T x) (- T z) =_C inner (complex r \Scaling x) (- T z) by e in Vec =_C inner (complex r \Scaling x) (- (complex q \Scaling z)) by f in Vec =_C inner (complex r \Scaling x) (complex (gneg R q) \Scaling z) by sym scale_real_neg E q z in Vec
     =_C complex (gneg R q) *_C inner (complex r \Scaling x) z by ip_scale_right E (complex (gneg R q)) (complex r \Scaling x) z =_C complex (gneg R q) *_C (conj (complex r) *_C inner x z) by ip_scale_left E (complex r) x z
@@ -102,7 +102,7 @@ Schema cluster_is_eigen (t : SymmetricOperator E T) (c : Real) (b : OperatorBoun
     (fmul_pos Reals (finv Reals (c +_R sqabs s)) (quarterReal E (quarterReal E q)) (finv_pos Reals (c +_R sqabs s) (bound_and_modulus_pos E T s c (fst b) n)) (fquarter_pos Reals (quarterReal E q) (fquarter_pos Reals q q0))))))) ;
 Schema square_of_unit_multiple (x : Vec) (o : sqnorm x =_R 1_R) : dsq E (s x) 0 =_R sqabs s :=
   (eq_trans Real (dsq E (s x) 0) (sqnorm (s x)) (sqabs s) (eq_map Vec Real (z. sqnorm z) (vsub E (s x) 0) (s x) (calc s x - 0 = s x by algebra))
-    (eq_trans Real (sqnorm (s x)) (sqabs s *_R sqnorm x) (sqabs s) (square_scale E s x) (eq_trans Real (sqabs s *_R sqnorm x) (sqabs s *_R 1_R) (sqabs s) (eq_map Real Real (z. sqabs s *_R z) (sqnorm x) 1_R o) (ring_one_right Reals (sqabs s))))) ;
+    (eq_trans Real (sqnorm (s x)) (sqabs s *_R sqnorm x) (sqabs s) (square_scale E s x) (eq_trans Real (sqabs s *_R sqnorm x) (sqabs s *_R 1_R) (sqabs s) (eq_map Real Real (z. sqabs s *_R z) (sqnorm x) 1_R o) (ring_one_right (ring Reals) (sqabs s))))) ;
 Schema cluster_eigen_not_zero (n : pos E (sqabs s)) (y : Vec) (h : IsClusterOfImages E T (almostEigenvectors E T s) y) : Not (y = 0) :=
   proof
     assume e : y = 0

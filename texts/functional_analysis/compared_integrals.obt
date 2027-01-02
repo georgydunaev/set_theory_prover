@@ -31,7 +31,7 @@ Schema smaller_terms_sum (u v : (Pi (n : Nat) -> Scalar)) (h : (Forall (n : Nat)
   (nat_rec (k. psum K u k <= psum K v k) (fle_refl K 0) (k. i. fle_add_both K (psum K u k) (psum K v k) (u k) (v k) i (h k)) k) ;
 Schema psum_of_differences (u v : (Pi (n : Nat) -> Scalar)) (k : Nat) : psum K u k - psum K v k = psum K (fn (n : Nat) => u n - v n) k :=
   (nat_rec (k. psum K u k - psum K v k = psum K (fn (n : Nat) => u n - v n) k) (calc 0 - 0 = 0 by algebra)
-    (k. i. eq_trans Scalar (psum K u k + u k - (psum K v k + v k)) (psum K u k - psum K v k + (u k - v k)) (psum K (fn (n : Nat) => u n - v n) k + (u k - v k)) (ring_sub_sum K (psum K u k) (u k) (psum K v k) (v k))
+    (k. i. eq_trans Scalar (psum K u k + u k - (psum K v k + v k)) (psum K u k - psum K v k + (u k - v k)) (psum K (fn (n : Nat) => u n - v n) k + (u k - v k)) (ring_sub_sum (ring K) (psum K u k) (u k) (psum K v k) (v k))
       (eq_map Scalar Scalar (z. z + (u k - v k)) (psum K u k - psum K v k) (psum K (fn (n : Nat) => u n - v n) k) i)) k) ;
 Schema sums_of_differences (u v : (Pi (n : Nat) -> Scalar)) (J H : Scalar) (h : SumsTo K u J) (l : SumsTo K v H) : SumsTo K (fn (n : Nat) => u n - v n) (J - H) :=
   (fn (e : Scalar) (e0 : 0 < e) => eventually_map (k. |(psum K u k - psum K v k) - (J - H)| <= e) (k. |psum K (fn (n : Nat) => u n - v n) k - (J - H)| <= e)
@@ -93,7 +93,7 @@ Schema integral_rest_simple : IsSimpleIntegral K X L (fn (f : PointFun) => N f -
     have su : SimpleSum K X L S by (fn (f g : PointFun) (h : L f) (k : L g) =>
       both (L (fn (x : X) => f x + g x)) (S (fn (x : X) => f x + g x) = S f + S g) (fst (simple_sum K X L M m f h g k))
         (eq_trans Scalar (S (fn (x : X) => f x + g x)) (N f + N g - (M f + M g)) (S f + S g) (eq_map2 Scalar Scalar Scalar (a. b. a - b) (N (fn (x : X) => f x + g x)) (N f + N g) (M (fn (x : X) => f x + g x)) (M f + M g) (snd (simple_sum K X L N n f h g k)) (snd (simple_sum K X L M m f h g k)))
-          (ring_sub_sum K (N f) (N g) (M f) (M g))))
+          (ring_sub_sum (ring K) (N f) (N g) (M f) (M g))))
     have mu : SimpleMultiple K X L S by (fn (c : Scalar) (f : PointFun) (h : L f) =>
       both (L (fn (x : X) => c * f x)) (S (fn (x : X) => c * f x) = c * S f) (fst (simple_multiple K X L M m c f h))
         (eq_trans Scalar (S (fn (x : X) => c * f x)) (c * N f - c * M f) (c * S f) (eq_map2 Scalar Scalar Scalar (a. b. a - b) (N (fn (x : X) => c * f x)) (c * N f) (M (fn (x : X) => c * f x)) (c * M f) (snd (simple_multiple K X L N n c f h)) (snd (simple_multiple K X L M m c f h)))

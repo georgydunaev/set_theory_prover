@@ -146,7 +146,7 @@ Schema tents_under_value (f : PlaneMap) (N : Scalar) (N0 : 0 <= N) (l : Lipschit
     : half * |f x y| * (half * |f x y|) * ((highTent K d x) p * (highTent K d y) q) <= Four * (f p q * f p q) :=
   (or_elim (d <= |p + (-x)|) (|p + (-x)| <= d) (half * |f x y| * (half * |f x y|) * ((highTent K d x) p * (highTent K d y) q) <= Four * (f p q * f p q))
     (a. zero_tent_term K (half * |f x y|) ((highTent K d x) p) ((highTent K d y) q) (f p q)
-      (ring_zero_factor K ((highTent K d x) p) ((highTent K d y) q) (high_tent_far K d d0 x p a)))
+      (ring_zero_factor (ring K) ((highTent K d x) p) ((highTent K d y) q) (high_tent_far K d d0 x p a)))
     (a. or_elim (d <= |q + (-y)|) (|q + (-y)| <= d) (half * |f x y| * (half * |f x y|) * ((highTent K d x) p * (highTent K d y) q) <= Four * (f p q * f p q))
       (b. zero_tent_term K (half * |f x y|) ((highTent K d x) p) ((highTent K d y) q) (f p q)
         (ring_zero_factor_right K ((highTent K d x) p) ((highTent K d y) q) (high_tent_far K d d0 y q b)))

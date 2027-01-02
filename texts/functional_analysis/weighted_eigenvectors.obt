@@ -47,7 +47,7 @@ Schema segment_step (p q x : Vec) (v r r' s : Real) (n : sqnorm x =_R 1_R) (a : 
           (eq_trans Complex (inner p x -_C inner q x) (0_C -_C 0_C) 0_C (eq_map2 Complex Complex Complex (a. b. a -_C b) (inner p x) 0_C (inner q x) 0_C a b)
           (group_neg_right C 0_C)))) (ring_mul_zero (cf_ring (field_of E)) (complex v)))
     have l : sqnorm y =_R v *_R v by eq_trans Real (sqnorm y) (v *_R v *_R sqnorm x) (v *_R v) (square_real_multiple E v x)
-      (eq_trans Real (v *_R v *_R sqnorm x) (v *_R v *_R 1_R) (v *_R v) (eq_map Real Real (z. v *_R v *_R z) (sqnorm x) 1_R n) (ring_one_right Reals (v *_R v)))
+      (eq_trans Real (v *_R v *_R sqnorm x) (v *_R v *_R 1_R) (v *_R v) (eq_map Real Real (z. v *_R v *_R z) (sqnorm x) 1_R n) (ring_one_right (ring Reals) (v *_R v)))
     have m : sqnorm (p + y - q) =_R sqnorm (p - q) +_R v *_R v by eq_trans Real (sqnorm (p + y - q)) (sqnorm (p - q + y)) (sqnorm (p - q) +_R v *_R v)
       (eq_map Vec Real (z. sqnorm z) (p + y - q) (p - q + y) (move_first_part E p q y))
       (eq_trans Real (sqnorm (p - q + y)) (sqnorm (p - q) +_R sqnorm y) (sqnorm (p - q) +_R v *_R v) (square_pythagoras E (p - q) y g)
@@ -59,7 +59,7 @@ Schema segment_step (p q x : Vec) (v r r' s : Real) (n : sqnorm x =_R 1_R) (a : 
 Schema product_with_unit_multiple (x : Vec) (r : Real) (n : sqnorm x =_R 1_R) : inner (complex r \Scaling x) x =_C complex r :=
   (calc inner (complex r \Scaling x) x =_C complex r *_C inner x x by real_moves_left E r x x =_C complex r *_C complex
     (sqnorm x) by sym square_real E x =_C complex r *_C complex 1_R by n in Real =_C complex
-    (r *_R 1_R) by sym creal_mul E r 1_R =_C complex r by ring_one_right Reals r in Real) ;
+    (r *_R 1_R) by sym creal_mul E r 1_R =_C complex r by ring_one_right (ring Reals) r in Real) ;
 Schema turned_real_product (x psi : Vec) (r : Real) (n : sqnorm x =_R 1_R) (h : inner x psi =_C inner x (complex r \Scaling x)) : inner psi x =_C complex r :=
   (calc inner psi x =_C conj (inner x psi) by ip_hermitian E psi x =_C conj (inner x (complex r \Scaling x)) by h at inner x psi =_C inner
     (complex r \Scaling x) x by sym ip_hermitian E (complex r \Scaling x) x =_C complex r by product_with_unit_multiple E x r n) ;

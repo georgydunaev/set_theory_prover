@@ -178,7 +178,7 @@ let bar := (fn (r : Real) => conj (f r)) ;
 let a := (reOf f) ; let b := (imOf f) ;
 let m := (-_R 1_R) ;
 Schema bar_real (r : Real) : a r =_R rpart (bar r) := (eq_sym Real (rpart (bar r)) (a r) (conj_real_part Z rpart ipart join p (f r))) ;
-Schema bar_imag (r : Real) : m *_R b r =_R ipart (bar r) := (eq_trans Real (m *_R b r) (-_R (b r)) (ipart (bar r)) (ring_minus_one_mul Reals (b r)) (eq_sym Real (ipart (bar r)) (-_R (b r)) (conj_imag_part Z rpart ipart join p (f r)))) ;
+Schema bar_imag (r : Real) : m *_R b r =_R ipart (bar r) := (eq_trans Real (m *_R b r) (-_R (b r)) (ipart (bar r)) (ring_minus_one_mul (ring Reals) (b r)) (eq_sym Real (ipart (bar r)) (-_R (b r)) (conj_imag_part Z rpart ipart join p (f r)))) ;
 Schema good_conjugate : Good bar :=
   (both (IsBoundedContinuous E (reOf bar)) (IsBoundedContinuous E (imOf bar)) (bounded_continuous_same E a (fst hf) (reOf bar) (fn (r : Real) => bar_real E M Phi c rpart ipart join p i u i0 i1 f hf r))
     (bounded_continuous_same E (fn (r : Real) => m *_R b r) (bounded_continuous_multiple E b (snd hf) m) (imOf bar) (fn (r : Real) => bar_imag E M Phi c rpart ipart join p i u i0 i1 f hf r))) ;

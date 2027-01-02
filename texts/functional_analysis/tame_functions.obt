@@ -129,8 +129,8 @@ Schema tame_with_factor (f : PlaneMap) (g : RealMap) (D : Scalar) (D0 : 0 <= D) 
         (fst i)) (fle_of_eq K (N * |p - q| + N * (D * |p - q|)) ((N + N * D) * |p - q|)
         (calc N * |p - q| + N * (D * |p - q|) = (N + N * D) * |p - q| by algebra)))
     (fn (x y : Scalar) => fle_trans K (|f x y * g y|) N (N + N * D) (size_in_product K (f x y) (g y) N ((fst (snd (snd i))) x y) (g1 y)) l)
-    (fn (x y : Scalar) (k : N + N * D <= |x|) => ring_zero_factor K (f x y) (g y) ((fst (snd (snd (snd i)))) x y (fle_trans K N (N + N * D) (|x|) l k)))
-    (fn (x y : Scalar) (k : N + N * D <= |y|) => ring_zero_factor K (f x y) (g y) ((snd (snd (snd (snd i)))) x y (fle_trans K N (N + N * D) (|y|) l k))))
+    (fn (x y : Scalar) (k : N + N * D <= |x|) => ring_zero_factor (ring K) (f x y) (g y) ((fst (snd (snd (snd i)))) x y (fle_trans K N (N + N * D) (|x|) l k)))
+    (fn (x y : Scalar) (k : N + N * D <= |y|) => ring_zero_factor (ring K) (f x y) (g y) ((snd (snd (snd (snd i)))) x y (fle_trans K N (N + N * D) (|y|) l k))))
     (fle_add_nonneg K N (N * D) (fmul_nonneg K N D (fst i) D0))) t) ;
 # ---- products of two functions of one variable ----
 Schema line_tame_from (A B : Scalar) (a : RealMap) (A0 : 0 <= A) (B0 : 0 <= B) (l : (Forall (p q : Scalar) -> |a p - a q| <= A * |p - q|))
@@ -161,7 +161,7 @@ Schema products_are_tame (N M : Scalar) (a b : RealMap) (h : IsLineTame K N a) (
         (same_factor_change K (b p) (b q) (a x) M (|p - q|) ((fst (snd k)) p q) ((fst (snd (snd h))) x)))
         (fmul_le_right K M C (|p - q|) (fabs_nonneg K (p - q)) m))
       (fn (x y : Scalar) => fle_trans K (|a x * b y|) 1 C (size_in_product K (a x) (b y) 1 ((fst (snd (snd h))) x) ((fst (snd (snd k))) y)) one)
-      (fn (x y : Scalar) (l : C <= |x|) => ring_zero_factor K (a x) (b y) ((snd (snd (snd h))) x (fle_trans K N C (|x|) n l)))
+      (fn (x y : Scalar) (l : C <= |x|) => ring_zero_factor (ring K) (a x) (b y) ((snd (snd (snd h))) x (fle_trans K N C (|x|) n l)))
       (fn (x y : Scalar) (l : C <= |y|) => ring_zero_factor_right K (a x) (b y) ((snd (snd (snd k))) y (fle_trans K M C (|y|) m l)))
   qed ;
 End ;

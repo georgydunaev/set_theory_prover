@@ -145,7 +145,7 @@ Schema product_with_number_borel : IsBoundedBorel E (fn (r : Real) => g r *_R r)
       (l r r fle_refl))) ;
 Schema scaled_solves (x : Vec) : A ((Phi (fn (r : Real) => finv Reals cb *_R g r)) x) ((Phi (fn (r : Real) => finv Reals cb *_R (g r *_R r))) x) :=
   (calculus_solves sup sa c
-    (borel_multiple sup sa c (finv Reals cb) hg) (fn (r : Real) => ring_put_rest Reals (finv Reals cb) (g r) r (g r *_R r) refl)
+    (borel_multiple sup sa c (finv Reals cb) hg) (fn (r : Real) => ring_put_rest (ring Reals) (finv Reals cb) (g r) r (g r *_R r) refl)
     (fn (r v : Real) (h : fabs Reals v <=_R fabs Reals r) => scaled_kernel_size cb0 (l r v h))) ;
 # See the head of the file.
 Schema kernel_solves (x : Vec) : A ((Phi g) x) ((Phi (fn (r : Real) => g r *_R r)) x) :=

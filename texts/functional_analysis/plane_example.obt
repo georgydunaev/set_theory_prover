@@ -201,11 +201,11 @@ Schema start_kept : G (Phi f0) = Phi f0 := ((fst q) f0 (start_tame E n nq Phi Ar
 Schema moved_first_kept : G (Phi fU) = Phi fU := ((fst q) fU (moved_first_tame E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' qm c g zl zr) (fn (x y : Real) (l : y <=_R 0_R) => ring_zero_factor_right Reals (c (x +_R Two)) (c y) (zl y l))) ;
 Schema moved_second_kept : G (Phi fW) = Phi fW := ((fst q') (fn (x y : Real) => fW y x)
   (tame_swapped Reals fW (moved_second_tame E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' qm c g zl zr))
-  (fn (x y : Real) (l : y <=_R 0_R) => ring_zero_factor Reals (c y) (c (x +_R Two)) (zl y l))) ;
+  (fn (x y : Real) (l : y <=_R 0_R) => ring_zero_factor (ring Reals) (c y) (c (x +_R Two)) (zl y l))) ;
 Schema moved_both_turned : G (Phi fB) = - Phi fB :=
   (eq_trans Vec (G (Phi fB)) (H (Phi fB)) (- Phi fB) ((fst (snd q)) fB (moved_both_tame E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' qm c g zl zr) (fn (x y : Real) (l : 0_R <=_R y) => ring_zero_factor_right Reals (c (x +_R Two)) (c (y +_R Two)) (zr y l)))
     (qm fB (moved_both_tame E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' qm c g zl zr)
-      (fn (x y : Real) (l : 0_R <=_R x) => ring_zero_factor Reals (c (x +_R Two)) (c (y +_R Two)) (zr x l)))) ;
+      (fn (x y : Real) (l : 0_R <=_R x) => ring_zero_factor (ring Reals) (c (x +_R Two)) (c (y +_R Two)) (zr x l)))) ;
 Schema not_commuting_at (x0 : Phi f0 ≠ 0) : (U Two) ((V Two) (Phi f0)) ≠ (V Two) ((U Two) (Phi f0)) :=
   (reflected_not_commuting E n nq W gW G r U gU (x. P x) (x. Q x) (second_common E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q)
     (first_common E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q)

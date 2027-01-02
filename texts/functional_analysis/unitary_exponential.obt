@@ -250,9 +250,9 @@ Schema exponential_sum (s t : Real) (S T U : Op) (hs : IsExponentialOf E sup P p
     have k : IsComplexFunctionOf E sup P p c w a d i (fn (x : Vec) => S (T x)) by complex_function_product E sup P p c w i u (fn (r : Real) => Co (s *_R r)) (fn (r : Real) => Si (s *_R r)) (cosine_time_continuous E sup P p c w i u Co Si cs s) (sine_time_continuous E sup P p c w i u Co Si cs s)
       (fn (r : Real) => Co (t *_R r)) (fn (r : Real) => Si (t *_R r)) S T hs ht (cosine_time_continuous E sup P p c w i u Co Si cs t) (sine_time_continuous E sup P p c w i u Co Si cs t)
     show U x = S (T x) by complex_same_values E sup P p c w i (fn (r : Real) => Co ((s +_R t) *_R r)) (fn (r : Real) => Si ((s +_R t) *_R r)) a d U (fn (x : Vec) => S (T x)) hu k
-      (fn (r : Real) => eq_trans Real (Co ((s +_R t) *_R r)) (Co (s *_R r +_R t *_R r)) (a r) (eq_map Real Real (z. Co z) ((s +_R t) *_R r) (s *_R r +_R t *_R r) (ring_distrib_right Reals s t r))
+      (fn (r : Real) => eq_trans Real (Co ((s +_R t) *_R r)) (Co (s *_R r +_R t *_R r)) (a r) (eq_map Real Real (z. Co z) ((s +_R t) *_R r) (s *_R r +_R t *_R r) (ring_distrib_right (ring Reals) s t r))
         (eq_trans Real (Co (s *_R r +_R t *_R r)) (Co (s *_R r) *_R Co (t *_R r) -_R Si (s *_R r) *_R Si (t *_R r)) (a r) (cosine_sum Reals Co Si cs (s *_R r) (t *_R r)) (ring_sub_as_multiple Reals (Co (s *_R r) *_R Co (t *_R r)) (Si (s *_R r) *_R Si (t *_R r)))))
-      (fn (r : Real) => eq_trans Real (Si ((s +_R t) *_R r)) (Si (s *_R r +_R t *_R r)) (d r) (eq_map Real Real (z. Si z) ((s +_R t) *_R r) (s *_R r +_R t *_R r) (ring_distrib_right Reals s t r))
+      (fn (r : Real) => eq_trans Real (Si ((s +_R t) *_R r)) (Si (s *_R r +_R t *_R r)) (d r) (eq_map Real Real (z. Si z) ((s +_R t) *_R r) (s *_R r +_R t *_R r) (ring_distrib_right (ring Reals) s t r))
         (eq_trans Real (Si (s *_R r +_R t *_R r)) (Si (s *_R r) *_R Co (t *_R r) +_R Co (s *_R r) *_R Si (t *_R r)) (d r) (sine_sum Reals Co Si cs (s *_R r) (t *_R r)) (other_sum Reals (Si (s *_R r) *_R Co (t *_R r)) (Co (s *_R r) *_R Si (t *_R r))))) x
   qed ;
 Schema unitary_exponential_start (T : Op) (h : IsExponentialOf E sup P p c w i u Co Si cs 0_R T) (x : Vec) : T x = x :=
@@ -261,8 +261,8 @@ Schema unitary_exponential_start (T : Op) (h : IsExponentialOf E sup P p c w i u
     let S := (sumWithImaginary E i (fn (x : Vec) => x) Z)
     have k : IsComplexFunctionOf E sup P p c w (fn (r : Real) => 1_R) (fn (r : Real) => 0_R) i S by complex_function_intro E sup P p c w (fn (r : Real) => 1_R) (fn (r : Real) => 0_R) i (fn (x : Vec) => x) Z S (function_of_one E P c p) (function_of_constant E P c p 0_R) (fn (x : Vec) => refl (S x))
     have e : T x = S x by complex_same_values E sup P p c w i (fn (r : Real) => Co (0_R *_R r)) (fn (r : Real) => Si (0_R *_R r)) (fn (r : Real) => 1_R) (fn (r : Real) => 0_R) T S h k
-      (fn (r : Real) => eq_trans Real (Co (0_R *_R r)) (Co 0_R) 1_R (eq_map Real Real (z. Co z) (0_R *_R r) 0_R (ring_zero_mul Reals r)) (cosine_of_zero Reals Co Si cs))
-      (fn (r : Real) => eq_trans Real (Si (0_R *_R r)) (Si 0_R) 0_R (eq_map Real Real (z. Si z) (0_R *_R r) 0_R (ring_zero_mul Reals r)) (sine_of_zero Reals Co Si cs)) x
+      (fn (r : Real) => eq_trans Real (Co (0_R *_R r)) (Co 0_R) 1_R (eq_map Real Real (z. Co z) (0_R *_R r) 0_R (ring_zero_mul (ring Reals) r)) (cosine_of_zero Reals Co Si cs))
+      (fn (r : Real) => eq_trans Real (Si (0_R *_R r)) (Si 0_R) 0_R (eq_map Real Real (z. Si z) (0_R *_R r) 0_R (ring_zero_mul (ring Reals) r)) (sine_of_zero Reals Co Si cs)) x
     show T x = x by eq_trans Vec (T x) (x + i \Scaling (complex 0_R \Scaling x)) x e
       (eq_trans Vec (x + i \Scaling (complex 0_R \Scaling x)) (x + 0) x (eq_map Vec Vec (v. x + v) (i \Scaling (complex 0_R \Scaling x)) 0 (eq_trans Vec (i \Scaling (complex 0_R \Scaling x)) (i \Scaling 0) 0 (eq_map Vec Vec (v. i \Scaling v) (complex 0_R \Scaling x) 0 (real_zero_scales E x)) (scale_zero_vector E i))) (group_zero_right (vectors E) x))
   qed ;

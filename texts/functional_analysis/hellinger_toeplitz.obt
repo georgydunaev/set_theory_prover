@@ -99,7 +99,7 @@ Schema along_bounded (n : Map (vectors E) R) (nq : NormOf E n) (z u : Vec)
         (n z *_Reals n x *_Reals n u)
         (n z *_Reals n u *_Reals norm (normedFrom E n nq) x)
         (refl (norm (normedFrom E n nq) ((alongVector E z u) x)))
-        (ring_swap_last (ring Reals) (n z) (n x) (n u))
+        (ring_swap_last Reals (n z) (n x) (n u))
         (along_norm E n nq z x u)))) ;
 # |<z, z> u| = |z|^2 |u|
 Schema along_itself (n : Map (vectors E) R) (nq : NormOf E n) (z u : Vec)

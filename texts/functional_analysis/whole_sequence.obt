@@ -31,7 +31,7 @@ Schema sum_beside (u p y : Vec) (c : Complex) (h : inner u p =_C 0_C) (k : inner
   (calc inner u (p + c \Scaling y) =_C inner u p +_C inner u (c \Scaling y) by ip_add_right =_C inner u p +_C c *_C inner u y by ip_scale_right
     =_C 0_C +_C c *_C inner u y by h =_C 0_C +_C c *_C 0_C by k =_C 0_C +_C 0_C by ring_mul_zero (cf_ring (field_of E)) c =_C 0_C by algebra) ;
 Schema own_part_length (u x : Vec) (o : Or (sqnorm u =_R 1_R) (u = 0)) : sqnorm (inner u x \Scaling u) =_R sqabs (inner u x) :=
-  (or_elim (h. (eq_trans square_scale (eq_trans (eq_map (z. sqabs (inner u x) *_R z) h) (ring_one_right Reals (sqabs (inner u x))))))
+  (or_elim (h. (eq_trans square_scale (eq_trans (eq_map (z. sqabs (inner u x) *_R z) h) (ring_one_right (ring Reals) (sqabs (inner u x))))))
     (h. (transport (z. sqnorm (inner z x \Scaling z) =_R sqabs (inner z x)) (eq_sym h)
       (eq_trans (eq_map (z. sqnorm z) (group_hom_zero (vectors E) (r. s. scale_sum_of_vectors (inner 0 x) r s)))
         (eq_trans square_zero (eq_sym (eq_trans (eq_map (z. sqabs z) (ip_zero_turned (ip_zero_right x))) (modulus_zero E))))))) o) ;

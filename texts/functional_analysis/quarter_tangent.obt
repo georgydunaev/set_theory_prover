@@ -51,7 +51,7 @@ Schema gentle_sum (f g : RealMap) (a b : Scalar) (h : IsGentle K f a b) (k : IsG
     (fn (t : Scalar) (w : IsBetweenEnds K a b t) => fle_trans K (|f t + g t|) (|f t| + |g t|) (L + N) (fabs_triangle K (f t) (g t))
       (fle_add_both K (|f t|) L (|g t|) N ((fst (snd i)) t w) ((fst (snd j)) t w)))
     (fn (p q : Scalar) (w : IsBetweenEnds K a b p) (w' : IsBetweenEnds K a b q) =>
-      (calc |f p + g p - (f q + g q)| = |f p - f q + (g p - g q)| by ring_sub_sum K (f p) (g p) (f q) (g q) <= |f p - f q| + |g p - g q| by fabs_triangle K
+      (calc |f p + g p - (f q + g q)| = |f p - f q + (g p - g q)| by ring_sub_sum (ring K) (f p) (g p) (f q) (g q) <= |f p - f q| + |g p - g q| by fabs_triangle K
       (f p - f q) (g p - g q)
       <= L * |p - q| + N * |p - q| by fle_add_both K (|f p - f q|) (L * |p - q|) (|g p - g q|) (N * |p - q|) ((snd (snd i)) p q w w')
         ((snd (snd j)) p q w w') = (L + N) * |p - q| by algebra))) k) h) ;

@@ -85,7 +85,7 @@ Schema norm_makes_unit (y : Vec) (d : Not (y = 0)) : sqnorm (one y) =_R 1_R :=
   (eq_trans (calc sqnorm (one y) =_R finv Reals (n y) *_R finv Reals (n y) *_R sqnorm y by square_real_multiple
     =_R finv Reals (n y) *_R finv Reals (n y) *_R (n y *_R n y) by sym (fst (nq y))
     =_R (finv Reals (n y) *_R n y) *_R (finv Reals (n y) *_R n y) by ring_squares_paired (finv Reals (n y)) (n y))
-    (eq_trans (eq_map (z. z *_R z) (finv_left Reals (n y) (fn (e : n y =_R 0_R) => (length_not_zero nq d e)))) (ring_one_right Reals 1_R))) ;
+    (eq_trans (eq_map (z. z *_R z) (finv_left Reals (n y) (fn (e : n y =_R 0_R) => (length_not_zero nq d e)))) (ring_one_right (ring Reals) 1_R))) ;
 Schema unit_times_length (y : Vec) (d : Not (y = 0)) : y = complex (n y) \Scaling one y :=
   (eq_sym (calc complex (n y) \Scaling (complex (finv Reals (n y)) \Scaling y) = (complex (n y) *_C complex (finv Reals (n y))) \Scaling y by scale_product
     = complex (n y *_R finv Reals (n y)) \Scaling y by sym creal_mul in Complex

@@ -28,7 +28,7 @@ Schema square_with_multiple (w u : Vec) (c : Complex) (n : sqnorm u =_R 1_R) (h 
   proof
     have g : inner w (c \Scaling u) =_C 0_C by (calc inner w (c \Scaling u) =_C c *_C inner w u by ip_scale_right =_C c *_C 0_C by ip_zero_turned h =_C 0_C by ring_mul_zero (cf_ring (field_of E)) c)
     have l : sqnorm (c \Scaling u) =_R sqabs c by eq_trans square_scale
-      (eq_trans (eq_map (z. sqabs c *_R z) n) (ring_one_right Reals (sqabs c)))
+      (eq_trans (eq_map (z. sqabs c *_R z) n) (ring_one_right (ring Reals) (sqabs c)))
     show sqnorm (w + c \Scaling u) =_R sqnorm w +_R sqabs c by eq_trans
       (square_pythagoras g) (eq_map (z. sqnorm w +_R z) l)
   qed ;

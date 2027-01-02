@@ -33,6 +33,7 @@ Schema green_ring (i j p s t q a b : F) (m : j = -i) (e : p + s = t * q) : i * (
     (t * q + b * q + a * t) by e = i * ((b + t) * (a + q) - b * a) by algebra) ;
 Schema number_turned_back (i j x : F) (m : j * i = 1) (h : i * x = 0) : x = 0 :=
   (calc x = 1 * x by algebra = j * i * x by sym m = j * (i * x) by algebra = j * 0 by h = 0 by algebra) ;
+Schema products_no_difference (x y : F) (h : x = y) : x - y = 0 := (calc x - y = y - y by h = 0 by algebra) ;
 Schema twisted_products (s s' a b c d : F) (m : s' * s = 1) (h : a = s * c) (k : b = s' * d) : d * c - b * a = 0 :=
   (calc d * c - b * a = d * c - (s' * d) * a by k = d * c - (s' * d) * (s * c) by h = d * c - s' * s * (d * c) by algebra = d * c - 1 *
     (d * c) by m = 0 by algebra) ;
@@ -107,12 +108,12 @@ Schema green (h y : Vec) (a b : Complex) : inner (J h + b \Scaling u) (i \Scalin
     (green_ring CR i (conj i) (inner (J h) y) (inner h (J y)) (inner h u) (inner u y) a (conj b) (fst im) (parts_law l im one h y))) ;
 Schema green_zero (h y : Vec) (a b : Complex) (e : ends h b y a =_C 0_C) : inner (J h + b \Scaling u) (i \Scaling y) =_C inner (i \Scaling h)
   (J y + a \Scaling u) :=
-  (fsub_zero_eq CR (inner (J h + b \Scaling u) (i \Scaling y)) (inner (i \Scaling h) (J y + a \Scaling u))
+  (group_sub_zero C (inner (J h + b \Scaling u) (i \Scaling y)) (inner (i \Scaling h) (J y + a \Scaling u))
     (eq_trans (green l im one h y a b) (eq_trans (eq_map (r. i *_C r) e) (ring_mul_zero CR i)))) ;
 Schema green_back (h y : Vec) (a b : Complex) (e : inner (J h + b \Scaling u) (i \Scaling y) =_C inner (i \Scaling h) (J y + a \Scaling u))
   : ends h b y a =_C 0_C :=
   (number_turned_back CR i (conj i) (ends h b y a) (eq_trans (snd im) one)
-    (eq_trans (eq_sym (green l im one h y a b)) (fsub_of_eq CR (inner (J h + b \Scaling u) (i \Scaling y))
+    (eq_trans (eq_sym (green l im one h y a b)) (products_no_difference CR (inner (J h + b \Scaling u) (i \Scaling y))
     (inner (i \Scaling h) (J y + a \Scaling u)) e))) ;
 Schema without_end (y : Vec) : J y = J y + 0_C \Scaling u := (eq_sym (eq_trans (eq_map (r. J y + r) (zero_scales u)) (calc J y + 0 = J y by algebra))) ;
 Schema start_in_full (y : Vec) : (fullGraph E J u i) (J y) (i \Scaling y) := (exists_intro y (exists_intro 0_C (both (without_end l im one) refl))) ;
@@ -154,14 +155,14 @@ Schema rest_beside_kernel (D : Set) (w v : Vec) (a : (AdjointGraph E (closedEnds
       =_C inner (J h + 0_C \Scaling u) (i \Scaling g) by sym green_zero l im one (with_zero_end (conj 0_C) (inner h u) (zero_and_zero CR (inner u g) o) refl)
       =_C inner (J h) (i \Scaling g) by sym without_end l im one in Vec)
     have c : i *_C inner (w - J h) g =_C 0_C by eq_trans (eq_sym ip_scale_right)
-      (eq_trans (ip_sub_left w (J h) (i \Scaling g)) (fsub_of_eq CR (inner w (i \Scaling g)) (inner (J h) (i \Scaling g)) b))
+      (eq_trans (ip_sub_left w (J h) (i \Scaling g)) (products_no_difference CR (inner w (i \Scaling g)) (inner (J h) (i \Scaling g)) b))
     show inner (w - J h) g =_C 0_C by number_turned_back CR i (conj i) (inner (w - J h) g) (eq_trans (snd im) one) c
   qed ;
 Schema unit_part_removed (r p : Complex) : r -_C p *_C complex 1_R =_C r -_C p :=
   (eq_map (t. r -_C t) (eq_trans (eq_map (t. p *_C t) one) (ring_one_right CR p))) ;
 Schema orthogonal_part (g : Vec) : inner u (g - inner u g \Scaling u) =_C 0_C :=
   (eq_trans minus_right (eq_trans (eq_map (r. inner u g -_C r) (eq_trans (ip_scale_right (inner u g) u u) (eq_map (r. inner u g *_C r) (fst (snd l)))))
-    (eq_trans (unit_part_removed l im one (inner u g) (inner u g)) (fsub_of_eq CR (inner u g) (inner u g) refl)))) ;
+    (eq_trans (unit_part_removed l im one (inner u g) (inner u g)) (products_no_difference CR (inner u g) (inner u g) refl)))) ;
 Schema multiple_of_end (D : Set) (d : IsDense E D) (k : KeepsEnds E J u l i im one D) (r : Vec)
   (o : (Forall (g : Vec) (m : D g) (o : inner u g =_C 0_C) -> inner r g =_C 0_C)) : r = inner u r \Scaling u :=
   proof
