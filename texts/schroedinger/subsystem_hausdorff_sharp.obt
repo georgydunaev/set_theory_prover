@@ -121,7 +121,7 @@ Schema semigroup_value_nonneg (y : Om) (l1 : Scalar) (sp : Value y l1) : 0 <= l1
     (transport (w. |l1 \Scaling_N x -_N w|_N <= e * |x|_N) (eq_sym (orbit_halves bv M0 im mz jz gz fz pz t0 y x)) (snd o))))) (point_vectors bv M0 im mz jz gz fz pz t0 sp e0)))) ;
 Schema some_spectral_value (z y : Om) (l1 : Scalar) (sp : Value z l1) : (Exists (l2 : Scalar) * Value y l2) :=
   (exists_elim (x. o. (exists_elim (m1. k. (or_elim (a. (exists_intro m1 a)) (a. (exists_intro (-(m1)) a)) (snd k)))
-      (norm_exists_in_spectrum excluded_middle Space uv hE ((Sz y) t) (orbit_linear bv M0 im mz jz gz fz pz t0) (grow * grow) (orbit_square_bound bv M0 im mz jz gz fz pz t0) (orbit_symmetric bv M0 im mz jz gz fz pz t0) x (fn (e : (Id (el G) x (gzero G))) => ((snd (fst o)) (eq_sym (eq_trans (eq_map (f1. n f1) e) (norm_zero N))))))))
+      (norm_exists_in_spectrum Space hE ((Sz y) t) (orbit_linear bv M0 im mz jz gz fz pz t0) (grow * grow) (orbit_square_bound bv M0 im mz jz gz fz pz t0) (orbit_symmetric bv M0 im mz jz gz fz pz t0) x (fn (e : (Id (el G) x (gzero G))) => ((snd (fst o)) (eq_sym (eq_trans (eq_map (f1. n f1) e) (norm_zero N))))))))
     (point_vectors bv M0 im mz jz gz fz pz t0 sp (fzero_lt_one K))) ;
 Schema semigroup_values_near (z y : Om) (l1 l2 : Scalar) (sp : Value z l1) (k : Value y l2) : |l1 - l2| <= grow :=
   (gap_of_nonneg (semigroup_value_nonneg bv M0 im mz jz gz fz pz t0 sp) (semigroup_value_nonneg bv M0 im mz jz gz fz pz t0 k) (fle_trans fle_abs (point_below_growth bv M0 im mz jz gz fz pz t0 sp)) (fle_trans fle_abs (point_below_growth bv M0 im mz jz gz fz pz t0 k))) ;

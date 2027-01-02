@@ -118,7 +118,7 @@ End ;
 
 # ---- a top pair exists ----
 
-Section (em : ExcludedMiddle) (E : InnerProductSpace) (S : Operator E) (t : SymmetricOperator E S) ;
+Section (E : InnerProductSpace) (S : Operator E) (t : SymmetricOperator E S) ;
 open inner_signs E ;
 Schema nothing_is_top (s : Real) (b : (Forall (x : Vec) -> sqnorm (S x) <=_R s *_R sqnorm x)) (z : s =_R 0_R) : IsTopPair E S 0_R 0 :=
   (both (S 0 = complex 0_R \Scaling 0) (Both (Forall (x : Vec) -> sqnorm (S x) <=_R 0_R *_R 0_R *_R sqnorm x) (IsUnitOrNothing E 0_R 0))
@@ -134,14 +134,14 @@ Schema unit_is_top (s r : Real) (n : r ≠_R 0_R) (b : (Forall (x : Vec) -> sqno
     (both (Forall (x : Vec) -> sqnorm (S x) <=_R r *_R r *_R sqnorm x) (IsUnitOrNothing E r v) (fn (x : Vec) => transport Real (z. sqnorm (S x) <=_R z *_R sqnorm x) s (r *_R r) (eq_sym Real (r *_R r) s q) (b x))
       (or_left (Both (sqnorm v =_R 1_R) (r ≠_R 0_R)) (Both (v = 0) (r =_R 0_R)) (both (sqnorm v =_R 1_R) (r ≠_R 0_R) o n)))) ;
 Schema eigenvector_is_top (sup : SupremumLaw Reals) (s r : Real) (s0 : pos E s) (b : (Forall (x : Vec) -> sqnorm (S x) <=_R s *_R sqnorm x)) (q : r *_R r =_R s) (x : Vec) (g : IsRealEigenvector E S r x) : (Exists (v : Vec) * IsTopPair E S r v) :=
-  (exists_elim (c. j. exists_intro (v. IsTopPair E S r v) (complex c \Scaling x) (unit_is_top em E S t s r (root_not_zero Reals r s s0 q) b q (complex c \Scaling x) (multiple_is_eigen em E S t r (complex c) x (snd g)) (snd j)))
+  (exists_elim (c. j. exists_intro (v. IsTopPair E S r v) (complex c \Scaling x) (unit_is_top E S t s r (root_not_zero Reals r s s0 q) b q (complex c \Scaling x) (multiple_is_eigen E S t r (complex c) x (snd g)) (snd j)))
     (unit_multiple E sup x (fpos_of_nonneg Reals (sqnorm x) (square_nonneg E x) (fn (z : sqnorm x =_R 0_R) => (fst g) (square_definite E x z))))) ;
-Schema top_from_bound (sup : SupremumLaw Reals) (k : IsCompactOperator E S) (s : Real) (b : IsLeastSquareBound E S (allVectors em E S t) s) : (Exists (r : Real) (v : Vec) * IsTopPair E S r v) :=
+Schema top_from_bound (sup : SupremumLaw Reals) (k : IsCompactOperator E S) (s : Real) (b : IsLeastSquareBound E S (allVectors E S t) s) : (Exists (r : Real) (v : Vec) * IsTopPair E S r v) :=
   (or_elim (s =_R 0_R) (pos E s) (Exists (r : Real) (v : Vec) * IsTopPair E S r v)
-    (z. exists_intro (r. (Exists (v : Vec) * IsTopPair E S r v)) 0_R (exists_intro (v. IsTopPair E S 0_R v) 0 (nothing_is_top em E S t s (fn (x : Vec) => (fst (snd b)) x (refl x)) z)))
-    (p. exists_elim (r. h. exists_elim (x. a. exists_intro (r. (Exists (v : Vec) * IsTopPair E S r v)) r (eigenvector_is_top em E S t sup s r p (fn (x : Vec) => (fst (snd b)) x (refl x)) (fst (snd a)) x (snd (snd a)))) h)
-      (compact_eigenvector em E S t (allVectors em E S t) (all_vectors_subspace em E S t) sup (fn (x : Vec) (w : x = x) => refl (S x)) k (fn (x : Vec) (c : (Closure E (allVectors em E S t)) x) => refl x) s p b))
+    (z. exists_intro (r. (Exists (v : Vec) * IsTopPair E S r v)) 0_R (exists_intro (v. IsTopPair E S 0_R v) 0 (nothing_is_top E S t s (fn (x : Vec) => (fst (snd b)) x (refl x)) z)))
+    (p. exists_elim (r. h. exists_elim (x. a. exists_intro (r. (Exists (v : Vec) * IsTopPair E S r v)) r (eigenvector_is_top E S t sup s r p (fn (x : Vec) => (fst (snd b)) x (refl x)) (fst (snd a)) x (snd (snd a)))) h)
+      (compact_eigenvector E S t (allVectors E S t) (all_vectors_subspace E S t) sup (fn (x : Vec) (w : x = x) => refl (S x)) k (fn (x : Vec) (c : (Closure E (allVectors E S t)) x) => refl x) s p b))
     (fzero_or_pos Reals s (fst b))) ;
 Schema top_pair_exists (sup : SupremumLaw Reals) (k : IsCompactOperator E S) : (Exists (r : Real) (v : Vec) * IsTopPair E S r v) :=
-  (exists_elim (c. h. exists_elim (s. b. top_from_bound em E S t sup k s b) (least_square_bound_exists em E S t (allVectors em E S t) (all_vectors_subspace em E S t) sup c (snd h))) (compact_bounded em E S k)) ;
+  (exists_elim (c. h. exists_elim (s. b. top_from_bound E S t sup k s b) (least_square_bound_exists E S t (allVectors E S t) (all_vectors_subspace E S t) sup c (snd h))) (compact_bounded E S k)) ;
 End ;

@@ -16,6 +16,8 @@ use "symmetric_norm.obt";
 use "unbounded_selfadjoint.obt";
 use "../common/number_steps.obt" ;
 use "vector_steps.obt" ;
+use "../common/excluded_middle.obt" ;
+use "../common/unique_choice_axiom.obt" ;
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
@@ -229,7 +231,7 @@ Schema near_values_above (v : (Pi (n : Nat) -> Scalar)) (t B : Scalar)
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) ;
+Section (K : OrderedField) ;
 open scalar_signs K ;
 let x - y := (rsub Ring x y) ;
 
@@ -258,7 +260,7 @@ Schema sup_nearly_reached (complete : SupremumLaw K) (v : (Pi (n : Nat) -> Scala
                           (y. (false_elim (v n <= s - e) (no (exists_intro (N. s - e <= v N) n (fst y)))))
                           (fle_or_lt K (v n) (s - e)))))
                     m))))))
-        (em (Exists (N : Nat) * s - e <= v N))))
+        (excluded_middle (Exists (N : Nat) * s - e <= v N))))
     (((complete (fn (x : Scalar) => (Exists (n : Nat) * x = v n)))
         (exists_intro (x. (Exists (n : Nat) * x = v n)) (v zero) (exists_intro (n. v zero = v n) zero (refl (v zero)))))
       (exists_intro (c. (Forall (x : Scalar) (m : (Exists (n : Nat) * x = v n)) -> x <= c)) B
@@ -373,7 +375,7 @@ Schema limit_within (S : (Pi (n : Nat) -> Operator E)) (s : (Forall (n : Nat) ->
 
 End ;
 
-Section (em : ExcludedMiddle) (E : InnerProductSpace) ;
+Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
 Schema growing_cauchy (sup : SupremumLaw Reals) (S : (Pi (n : Nat) -> Operator E)) (s : (Forall (n : Nat) -> SymmetricOperator E (S n)))
@@ -393,13 +395,13 @@ Schema growing_cauchy (sup : SupremumLaw Reals) (S : (Pi (n : Nat) -> Operator E
                     (fle_trans Reals ((c +_R c) *_R (formValue E (S (nadd N k)) x -_R formValue E (S N) x)) ((c +_R c) *_R d) (quarterReal E e)
                       (fmul_le Reals (formValue E (S (nadd N k)) x -_R formValue E (S N) x) d (c +_R c) (fadd_nonneg Reals c c c0 c0) (j (nadd N k)))
                       (snd i)))))))
-          (sup_nearly_reached em Reals sup (fn (n : Nat) => formValue E (S n) x) (c *_R sqnorm x)
+          (sup_nearly_reached Reals sup (fn (n : Nat) => formValue E (S n) x) (c *_R sqnorm x)
             (fn (n : Nat) => fle_trans Reals (formValue E (S n) x) (fabs Reals (formValue E (S n) x)) (c *_R sqnorm x) (fle_abs Reals (formValue E (S n) x)) (h n x))
             d (fst i))))
       (short_enough Reals (c +_R c) (fadd_nonneg Reals c c c0 c0) (quarterReal E e) (fquarter_pos Reals e e0)))) ;
 
 # A growing sequence of symmetric operators with a common bound has a limit T at each vector.
-Schema growing_operators_converge (uc : UniqueChoice Vec Vec) (h : HilbertSpace E) (S : (Pi (n : Nat) -> Operator E))
+Schema growing_operators_converge (h : HilbertSpace E) (S : (Pi (n : Nat) -> Operator E))
     (s : (Forall (n : Nat) -> SymmetricOperator E (S n))) (g : IsGrowingSequence E S) (c : Real) (c0 : 0_R <=_R c)
     (b : (Forall (n : Nat) -> FormWithin E (S n) c)) : (Exists (T : Operator E) * ConvergesAtEach E S T) :=
   ((uc (fn (x y : Vec) => Converges E (fn (n : Nat) => (S n) x) y))
@@ -410,6 +412,6 @@ Schema growing_operators_converge (uc : UniqueChoice Vec Vec) (h : HilbertSpace 
             y
             (both (Converges E (fn (n : Nat) => (S n) x) y) (Forall (z : Vec) (k : Converges E (fn (n : Nat) => (S n) x) z) -> z = y) l
               (fn (z : Vec) (k : Converges E (fn (n : Nat) => (S n) x) z) => sequence_limit_unique E (fn (n : Nat) => (S n) x) z y k l))))
-        (((complete_for_sequences E (snd h)) (fn (n : Nat) => (S n) x)) (growing_cauchy em E (fst h) S s g c c0 b x))))) ;
+        (((complete_for_sequences E (snd h)) (fn (n : Nat) => (S n) x)) (growing_cauchy E (fst h) S s g c c0 b x))))) where uc := (unique_choice Vec Vec) ;
 
 End ;

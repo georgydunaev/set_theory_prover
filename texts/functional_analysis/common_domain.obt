@@ -142,8 +142,7 @@ Schema generators_commute_on (P(x : Vec) : prop) (p : IsLinearDomain E (x. P x))
 End ;
 End ;
 Section (U : (Pi (t : Real) -> Operator E)) (g : IsUnitaryFlow E n nq U) (i : Complex) (u : IsImaginaryNumber E i)
-  (one : complex 1_R =_C rone (cf_ring (field_of E))) (em : ExcludedMiddle) (hs : HilbertSpace E) (cc : CountableChoice (Path Reals N))
-  (us : UniqueChoice Real Vec) (uv : UniqueChoice Vec Vec) ;
+  (one : complex 1_R =_C rone (cf_ring (field_of E))) (hs : HilbertSpace E) ;
 let A := (generatorGraph E n nq U g i u one) ;
 let ClosedOn D := (closureGraph E (restrictedGraph E A (x. D x))) ;
 Schema closure_of_larger (G H : Relation E) (to : (Forall (x z : Vec) (a : G x z) -> H x z)) (x z : Vec) (a : (closureGraph E G) x z) : (closureGraph E H) x z
@@ -153,12 +152,12 @@ Schema closure_of_larger (G H : Relation E) (to : (Forall (x z : Vec) (a : G x z
 Schema larger_domain (P(x : Vec) : prop) (D(x : Vec) : prop) (p : IsInvariantDomain Reals N U (x. P x)) (l : (Forall (x : Vec) (a : P x) -> D x))
   : IsEssentiallySelfAdjoint E (restrictedGraph E A (x. D x)) :=
   proof
-    let whole := (generator_is_selfadjoint E n nq i u one U g em hs cc us uv (x. P x) p)
-    let core x z := (closure_is_generator E n nq i u one U g em hs cc us uv (x. P x) p x z)
+    let whole := (generator_is_selfadjoint E n nq i u one U g hs (x. P x) p)
+    let core x z := (closure_is_generator E n nq i u one U g hs (x. P x) p x z)
     have to : (Forall (x z : Vec) (a : (ClosedOn D) x z) -> A x z) by (fn (x z : Vec) (a : (ClosedOn D) x z) => closure_inside E
       (restrictedGraph E A (x. D x)) A (selfadjoint_graph_closed E A whole) (fn (x z : Vec) (b : (restrictedGraph E A (x. D x)) x z) => snd b) x z a)
     have back : (Forall (x z : Vec) (a : A x z) -> (ClosedOn D) x z) by
-      (fn (x z : Vec) (a : A x z) => closure_of_larger E n nq U g i u one em hs cc us uv (restrictedGraph E A (x. P x)) (restrictedGraph E A (x. D x))
+      (fn (x z : Vec) (a : A x z) => closure_of_larger E n nq U g i u one hs (restrictedGraph E A (x. P x)) (restrictedGraph E A (x. D x))
       (fn (x z : Vec) (b : (restrictedGraph E A (x. P x)) x z) => both (D x) (A x z) (l x (fst b)) (snd b)) x z ((snd (core x z)) a))
     show IsEssentiallySelfAdjoint E (restrictedGraph E A (x. D x)) by selfadjoint_same E (ClosedOn D) A to back whole
   qed ;

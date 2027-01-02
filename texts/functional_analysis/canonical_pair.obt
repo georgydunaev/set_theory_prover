@@ -175,8 +175,8 @@ Schema second_part_twisted : HasTwistedValues E i (Sl U) (Sl V) (x. Q (G x)) :=
       (exchanged_slope E n nq W g G r U z (t + i \Scaling G x) (eQ z (snd (fst k))) (fst (snd (snd k)))))
         (slope_of_reflected E n nq W g G r y t (snd (snd (snd k))))) h2) h1)
       (cQ (G x) a)) ;
-Section (kP : IsKeptPart E n nq U (x. P x)) (kQ : IsKeptPart E n nq W (x. Q x)) (one : complex 1_R =_C rone (cf_ring (field_of E))) (em : ExcludedMiddle)
-  (hs : HilbertSpace E) (cc : CountableChoice (Path Reals N)) (us : UniqueChoice Real Vec) (uv : UniqueChoice Vec Vec) ;
+Section (kP : IsKeptPart E n nq U (x. P x)) (kQ : IsKeptPart E n nq W (x. Q x)) (one : complex 1_R =_C rone (cf_ring (field_of E)))
+  (hs : HilbertSpace E) ;
 let hV := (reflected_flow E n nq W g G r) ;
 let A := (generatorGraph E n nq U gU i u one) ;
 let B := (generatorGraph E n nq V hV i u one) ;
@@ -187,13 +187,13 @@ Schema canonical_first_essential : Essential A :=
   (kept_part_essential E n nq U gU (x. P x) (x. Dom x) kP
     (fn (x : Vec) (a : P x) => exists_elim (y. h1. exists_elim (z. h2. exists_elim
       (t. k. exists_intro (y. HasSlope0 Reals N U x y) y (fst (fst (snd k)))) h2) h1) (cP x a))
-    (fn (x : Vec) (a : P x) => first_in_sum E (x. P x) (x. Q (G x)) (zero_in_kept E n nq V (x. Q (G x)) turned) x a) i u one em hs cc us uv) ;
+    (fn (x : Vec) (a : P x) => first_in_sum E (x. P x) (x. Q (G x)) (zero_in_kept E n nq V (x. Q (G x)) turned) x a) i u one hs) ;
 Schema canonical_second_essential : Essential B :=
   (kept_part_essential E n nq V hV (x. Q (G x)) (x. Dom x) turned
     (fn (x : Vec) (a : Q (G x)) => exists_elim (y. h1. exists_elim (z. h2. exists_elim
       (t. k. exists_intro (y. HasSlope0 Reals N V x y) z (snd (fst (snd k)))) h2) h1)
       ((second_part_twisted E n nq i u W g G r U gU (x. P x) (x. Q x) cP cQ eP eQ) x a))
-    (fn (x : Vec) (a : Q (G x)) => second_in_sum E (x. P x) (x. Q (G x)) (zero_in_kept E n nq U (x. P x) kP) x a) i u one em hs cc us uv) ;
+    (fn (x : Vec) (a : Q (G x)) => second_in_sum E (x. P x) (x. Q (G x)) (zero_in_kept E n nq U (x. P x) kP) x a) i u one hs) ;
 Schema twisted_on_sum : HasTwistedValues E i (Sl U) (Sl V) (x. Dom x) :=
   (twisted_values_of_sum E i (Sl U) (Sl V) (fn (x y a b : Vec) (s : (Sl U) x y) (s' : (Sl U) a b) => slope_of_sum E n nq U gU x y a b s s')
     (fn (x y a b : Vec) (s : (Sl V) x y) (s' : (Sl V) a b) => slope_of_sum E n nq V hV x y a b s s') (x. P x) (x. Q (G x))
@@ -204,13 +204,13 @@ Schema canonical_on_sum : IsCanonicalOn E i A B (x. Dom x) :=
     (fn (x y : Vec) (a : (Sl U) x y) => pair_from_slope E n nq U gU i u one x y a)
       (fn (x y : Vec) (a : (Sl V) x y) => pair_from_slope E n nq V hV i u one x y a)
     (x. Dom x) (sum_of_subspaces E (x. P x) (x. Q (G x)) (fst kP) (turned_domain E n nq W g G r (x. Q x) kQ))
-    (twisted_on_sum E n nq i u W g G r U gU (x. P x) (x. Q x) cP cQ eP eQ kP kQ one em hs cc us uv)) ;
+    (twisted_on_sum E n nq i u W g G r U gU (x. P x) (x. Q x) cP cQ eP eQ kP kQ one hs)) ;
 # See the head of the file.
 Schema canonical_domain : Both (Both (Essential A) (Essential B)) (IsCanonicalOn E i A B (x. Dom x)) :=
   (both (Both (Essential A) (Essential B)) (IsCanonicalOn E i A B (x. Dom x))
-    (both (Essential A) (Essential B) (canonical_first_essential E n nq i u W g G r U gU (x. P x) (x. Q x) cP cQ eP eQ kP kQ one em hs cc us uv)
-      (canonical_second_essential E n nq i u W g G r U gU (x. P x) (x. Q x) cP cQ eP eQ kP kQ one em hs cc us uv))
-    (canonical_on_sum E n nq i u W g G r U gU (x. P x) (x. Q x) cP cQ eP eQ kP kQ one em hs cc us uv)) ;
+    (both (Essential A) (Essential B) (canonical_first_essential E n nq i u W g G r U gU (x. P x) (x. Q x) cP cQ eP eQ kP kQ one hs)
+      (canonical_second_essential E n nq i u W g G r U gU (x. P x) (x. Q x) cP cQ eP eQ kP kQ one hs))
+    (canonical_on_sum E n nq i u W g G r U gU (x. P x) (x. Q x) cP cQ eP eQ kP kQ one hs)) ;
 End ;
 End ;
 End ;

@@ -87,7 +87,7 @@ Schema sums_from_groups (UG : (Pi (t : Real) -> Operator E)) (gUG : IsGroupOf E 
   (exists_elim (F. a. (sums_everywhere E n nq i one u hs G sG dG pG V sV M M0 v dm im P gP S gS UG gUG UH gUH F (snd a) (fst a))) (extension_is_product E n nq one i u hs M M0 dm im (SumWith E G V) sH (sum_dense E G dG V) S gS UH gUH)) ;
 # F is a holomorphic extension of S(t) = e^(-t(A + V)) to Re z > 0, and F(z) is the sum of the Dyson series at each z. There UG is the unitary group of A.
 Schema complex_dyson_sum : (Exists (F : (Pi (s t : Real) -> Operator E)) * Both (IsComplexExtension E n nq i (fn (s : Real) => finv Reals (dm s)) S F) (Exists (UG : (Pi (t : Real) -> Operator E)) * Both (IsGroupOf E one G sG i u n nq UG) (Forall (s t : Real) (s0 : pos E s) -> HasDysonSum E n nq i P UG V M (fn (s : Real) => finv Reals (dm s)) F s t))) :=
-  (exists_elim (UG. a. (exists_elim (UH. b. (sums_from_groups E n nq i one u hs G sG dG pG V sV M M0 v dm im P gP S gS UG a UH b)) (stone_group_exists E one (SumWith E G V) sH i u n nq excluded_middle hs uc (sum_dense E G dG V)))) (stone_group_exists E one G sG i u n nq excluded_middle hs uc dG)) ;
+  (exists_elim (UG. a. (exists_elim (UH. b. (sums_from_groups E n nq i one u hs G sG dG pG V sV M M0 v dm im P gP S gS UG a UH b)) (stone_group_exists E one (SumWith E G V) sH i u n nq hs (sum_dense E G dG V)))) (stone_group_exists E one G sG i u n nq hs dG)) ;
 End ;
 End ;
 End ;

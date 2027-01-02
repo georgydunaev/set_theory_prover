@@ -16,6 +16,7 @@
 use "orthonormal_sequences.obt";
 use "../common/number_steps.obt" ;
 use "vector_steps.obt" ;
+use "../common/excluded_middle.obt" ;
 
 Section (K : OrderedField) ;
 open scalar_signs K ;
@@ -104,9 +105,9 @@ Schema nothing_less_part (y u : Vec) (e : y = 0) (g : u = 0) : y - inner u y \Sc
   (eq_trans (eq_map (z. y - inner u y \Scaling z) g) (eq_trans (eq_map (z. z - inner u y \Scaling 0) e)
     (eq_trans (eq_map (z. 0 - z) (group_hom_zero (vectors E) (r. s. scale_sum_of_vectors (inner u y) r s))) (group_neg_right 0)))) ;
 # See the head of the file.
-Schema normalizer_from_norm (em : ExcludedMiddle) : IsNormalizer E one :=
+Schema normalizer_from_norm : IsNormalizer E one :=
   (fn (y : Vec) => (or_elim
     (e. (both (or_right (nothing_from_nothing nq e)) (both (nothing_less_part nq e (nothing_from_nothing nq e)) (exists_intro (complex (finv Reals (n y))) refl))))
     (d. (both (or_left (norm_makes_unit nq d)) (both (nothing_beside_unit nq (norm_makes_unit nq d) (unit_times_length nq d)) (exists_intro (complex (finv Reals (n y))) refl))))
-    (em (y = 0)))) ;
+    (excluded_middle (y = 0)))) ;
 End ;

@@ -62,7 +62,7 @@ let posX := (snd (fst ex)) ;
 let tanX := (fst (snd ex)) ;
 Schema growth_map_continuous : IsContinuousMap K (fieldNormed K) (fieldNormed K) X :=
   (fn (s : Scalar) => continuous_if_less (fn (x y : Scalar) => fle_of_eq (eq_trans (eq_map (z. |z|) (calc X x - X y = -((0 - X x) - (0 - X y)) by algebra)) (fabs_neg ((0 - X x) - (0 - X y))))) (exponential_gap_continuous sumX posX tanX 0 s)) ;
-Schema decay_by_exponential (s : Scalar) (s0 : 0 <= s) : d s = X (-s) := (decay_unique excluded_middle K complete 1 d (fn (t : Scalar) => X (-t)) i (exponential_is_decay ex) s s0) ;
+Schema decay_by_exponential (s : Scalar) (s0 : 0 <= s) : d s = X (-s) := (decay_unique K complete 1 d (fn (t : Scalar) => X (-t)) i (exponential_is_decay ex) s s0) ;
 Schema exponential_undoes_decay (s : Scalar) (s0 : 0 <= s) : X s * d s = 1 := (eq_trans (eq_map (z. X s * z) (decay_by_exponential complete i ex s0)) (real_exponential_inverse sumX posX tanX s)) ;
 Schema inverse_decay_is (s : Scalar) (s0 : 0 <= s) : inv (d s) = X s :=
   (eq_trans (calc inv (d s) = 1 * inv (d s) by algebra) (eq_trans (eq_map (z. z * inv (d s)) (eq_sym (exponential_undoes_decay complete i ex s0)))

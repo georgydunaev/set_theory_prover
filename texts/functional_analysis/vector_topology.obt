@@ -16,6 +16,7 @@
 # Premises: only gauges_exist needs excluded middle, the supremum law and unique choice.
 use "minkowski.obt";
 use "../common/number_steps.obt" ;
+use "../common/unique_choice_axiom.obt" ;
 
 Section (K : OrderedField) (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (x : el V) -> el V)) ;
 open scalar_signs K ;
@@ -154,12 +155,12 @@ open groups_signs ;
 let x - y := (rsub Ring x y) ;
 
 # For a topology with these premises there is a family of Minkowski functionals as above.
-Schema gauges_exist (em : ExcludedMiddle) (complete : SupremumLaw K) (un : UniqueChoice (Sigma (U : ConvexMember K V m O) * el V) Scalar)
+Schema gauges_exist (complete : SupremumLaw K)
     : (Exists (g : (Pi (U : ConvexMember K V m O) -> SizeOn K V m)) * (Forall (U : ConvexMember K V m O) -> IsMinkowski K V m (fst U) (g U))) :=
   (exists_elim (h. i. (exists_intro (g. (Forall (U : ConvexMember K V m O) -> IsMinkowski K V m (fst U) (g U))) (fn (U : ConvexMember K V m O) (x : el V) => h (pair (U. el V) U x))
       (fn (U : ConvexMember K V m O) (x : el V) => i (pair (U. el V) U x))))
     ((un (fn (z : (Sigma (U : ConvexMember K V m O) * el V)) (r : Scalar) => IsInfimum K (t. IsScaledInto K V m (fst (fst z)) (snd z) t) r))
-      (fn (z : (Sigma (U : ConvexMember K V m O) * el V)) => minkowski_value K V m (fst (fst z)) (vector_open_absorbing K V m vl O tv (fst (fst z)) (fst (fst (snd (fst z)))) (snd (fst (snd (fst z))))) em complete (snd z)))) ;
+      (fn (z : (Sigma (U : ConvexMember K V m O) * el V)) => minkowski_value K V m (fst (fst z)) (vector_open_absorbing K V m vl O tv (fst (fst z)) (fst (fst (snd (fst z)))) (snd (fst (snd (fst z))))) complete (snd z)))) where un := (unique_choice (Sigma (U : ConvexMember K V m O) * el V) Scalar) ;
 
 End ;
 

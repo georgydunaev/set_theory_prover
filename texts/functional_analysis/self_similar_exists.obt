@@ -11,6 +11,8 @@
 # and the fixed point.
 use "self_similar_bump.obt" ;
 use "../common/number_steps.obt" ;
+use "../common/countable_choice_axiom.obt" ;
+use "../common/unique_choice_axiom.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -116,27 +118,27 @@ Schema tent_is_hump : IsHump K Tent :=
         (fn (x : Scalar) (l : 0 <= x) (m : x <= 1) => tent_total K x l m) (fn (p q : Scalar) => tent_lipschitz K p q)))) ;
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) ;
+Section (K : OrderedField) (complete : SupremumLaw K) ;
 open normed_signs K ;
 let Line := (fieldNormed K) ;
 let RealMap := (Pi (t : Scalar) -> Scalar) ;
 Schema reached_is_hump (n : Nat) : (Forall (F : RealMap) (r : (reachedIn K n) F) -> IsHump K F) :=
   (nat_rec (n. (Forall (F : RealMap) (r : (reachedIn K n) F) -> IsHump K F)) (fn (F : RealMap) (r : IsHump K F) => r)
-    (n. h. (fn (G : RealMap) (r : (reachedIn K (succ n)) G) => exists_elim (F. i. averaged_hump em K complete F G (h F (fst i)) (snd i)) r)) n) ;
+    (n. h. (fn (G : RealMap) (r : (reachedIn K (succ n)) G) => exists_elim (F. i. averaged_hump K complete F G (h F (fst i)) (snd i)) r)) n) ;
 Schema reached_before (n : Nat) : (Forall (F : RealMap) (r : (reachedIn K (succ n)) F) -> (reachedIn K n) F) :=
   (nat_rec (n. (Forall (F : RealMap) (r : (reachedIn K (succ n)) F) -> (reachedIn K n) F))
-    (fn (F : RealMap) (r : (reachedIn K (succ zero)) F) => (reached_is_hump em K complete (succ zero)) F r)
+    (fn (F : RealMap) (r : (reachedIn K (succ zero)) F) => (reached_is_hump K complete (succ zero)) F r)
     (n. h. (fn (G : RealMap) (r : (reachedIn K (succ (succ n))) G) => exists_elim
       (F. i. exists_intro (F. Both ((reachedIn K n) F) (Averages K F G)) F (both ((reachedIn K n) F) (Averages K F G) (h F (fst i)) (snd i))) r)) n) ;
 Schema reached_close (n : Nat) : (Forall (F G : RealMap) (r : (reachedIn K n) F) (s : (reachedIn K n) G) (x : Scalar) -> |F x - G x| <= halfPower K n) :=
   (nat_rec (n. (Forall (F G : RealMap) (r : (reachedIn K n) F) (s : (reachedIn K n) G) (x : Scalar) -> |F x - G x| <= halfPower K n))
     (fn (F G : RealMap) (r : IsHump K F) (s : IsHump K G) (x : Scalar) => unit_distance K (F x) (G x) ((fst r) x) ((fst s) x))
     (n. h. (fn (F G : RealMap) (r : (reachedIn K (succ n)) F) (s : (reachedIn K (succ n)) G) (x : Scalar) => exists_elim (F'. i. exists_elim
-      (G'. j. averages_closer em K complete F' F G' G ((reached_is_hump em K complete n) F' (fst i)) (snd i) ((reached_is_hump em K complete n) G' (fst j))
+      (G'. j. averages_closer K complete F' F G' G ((reached_is_hump K complete n) F' (fst i)) (snd i) ((reached_is_hump K complete n) G' (fst j))
         (snd j) (halfPower K n) (h F' G' (fst i) (fst j)) x) s) r)) n) ;
 Schema reached_later (N k : Nat) : (Forall (F : RealMap) (r : (reachedIn K (nadd N k)) F) -> (reachedIn K N) F) :=
   (nat_rec (k. (Forall (F : RealMap) (r : (reachedIn K (nadd N k)) F) -> (reachedIn K N) F)) (fn (F : RealMap) (r : (reachedIn K N) F) => r)
-    (k. h. (fn (F : RealMap) (r : (reachedIn K (succ (nadd N k))) F) => h F ((reached_before em K complete (nadd N k)) F r))) k) ;
+    (k. h. (fn (F : RealMap) (r : (reachedIn K (succ (nadd N k))) F) => h F ((reached_before K complete (nadd N k)) F r))) k) ;
 Schema limit_bound (w : Scalar) (n : Nat) (y : Scalar) (u : (Pi (k : Nat) -> Scalar)) (l : HasLimit K Line u w)
   (h : (Forall (k : Nat) -> |u (nadd n k) - y| <= halfPower K n)) : |w - y| <= halfPower K n :=
   (fle_with_room K (|w - y|) (halfPower K n) (fn (e : Scalar) (e0 : 0 < e) => exists_elim
@@ -149,53 +151,55 @@ Schema close_to_all (z w : Scalar) (h : (Forall (n : Nat) -> (Exists (y : Scalar
   (equal_with_room K z w (fn (e : Scalar) (e0 : 0 < e) => exists_elim (n. i. exists_elim
     (y. j. near_through_equal K z w y y e (fle_trans K (|z - y|) (halfPower K n) (half * e) (fst j) (fst i))
     (fle_trans K (|w - y|) (halfPower K n) (half * e) (snd j) (fst i)) (refl y))
-    (h n)) (half_powers_reach K em complete (half * e) (fhalf_of_pos K e e0)))) ;
+    (h n)) (half_powers_reach K complete (half * e) (fhalf_of_pos K e e0)))) ;
 Schema two_half_steps (x b c h : Scalar) (l : |x - c| <= half * h) (m : |c - b| <= half * h) : |x - b| <= h :=
   (calc |x - b| = |x - c + (c - b)| by algebra <= |x - c| + |c - b| by fabs_triangle K (x - c) (c - b) <= half * h + half * h by fle_add_both K (|x - c|)
     (half * h) (|c - b|) (half * h) l m = h by fhalf_sum K h) ;
-Section (cc : CountableChoice (Path K (fieldNormed K))) (us : UniqueChoice (rel (ring K)) (el (vecs (fieldNormed K)))) ;
+Section ;
+let cc := (countable_choice (Path K (fieldNormed K))) ;
+let us := (unique_choice (rel (ring K)) (el (vecs (fieldNormed K)))) ;
 Schema average_of_hump (F : RealMap) (h : IsHump K F) : (Exists (G : RealMap) * Averages K F G) :=
   (exists_elim (P. i. exists_intro (G. Averages K F G) (fn (x : Scalar) => P (x + x + 1) - P (x + x + (-1)))
     (exists_intro (Q. Both (IsLinePrimitive K F Q) (Forall (x : Scalar) -> P (x + x + 1) - P (x + x + (-1)) = Q (x + x + 1) - Q (x + x + (-1)))) P
       (both (IsLinePrimitive K F P) (Forall (x : Scalar) -> P (x + x + 1) - P (x + x + (-1)) = P (x + x + 1) - P (x + x + (-1))) i
         (fn (x : Scalar) => refl (P (x + x + 1) - P (x + x + (-1)))))))
-    (line_primitive_exists em K complete cc us F (fn (a b : Scalar) => hump_continuous K F h a b))) ;
+    (line_primitive_exists K complete F (fn (a b : Scalar) => hump_continuous K F h a b))) ;
 Schema reached_exists (n : Nat) : (Exists (F : RealMap) * (reachedIn K n) F) :=
   (nat_rec (n. (Exists (F : RealMap) * (reachedIn K n) F)) (exists_intro (F. IsHump K F) (fn (x : Scalar) => max 0 (1 - |x|)) (tent_is_hump K))
     (n. h. exists_elim (F. i. exists_elim (G. j. exists_intro (G. (reachedIn K (succ n)) G) G
       (exists_intro (F. Both ((reachedIn K n) F) (Averages K F G)) F (both ((reachedIn K n) F) (Averages K F G) i j)))
-      (average_of_hump em K complete cc us F ((reached_is_hump em K complete n) F i))) h) n) ;
+      (average_of_hump K complete F ((reached_is_hump K complete n) F i))) h) n) ;
 # the limit of the functions that are reached
 Schema reached_step_near (S : (Pi (n : Nat) -> RealMap)) (r : (Forall (n : Nat) -> (reachedIn K n) (S n))) (x : Scalar) (N k : Nat) : |S
   (nadd N k) x - S N x| <= halfPower K N :=
-  ((reached_close em K complete N) (S (nadd N k)) (S N) ((reached_later em K complete N k) (S (nadd N k)) (r (nadd N k))) (r N) x) ;
+  ((reached_close K complete N) (S (nadd N k)) (S N) ((reached_later K complete N k) (S (nadd N k)) (r (nadd N k))) (r N) x) ;
 Schema steady_is_cauchy (u : (Pi (n : Nat) -> Scalar)) (h : (Forall (N k : Nat) -> |u (nadd N k) - u N| <= halfPower K N)) : IsNormCauchy K Line u :=
   (fn (e : Scalar) (e0 : 0 < e) => exists_elim (N. i. exists_intro (N. (Forall (k l : Nat) -> IsNear K Line e (u (nadd N k)) (u (nadd N l)))) N
-    (fn (k l : Nat) => two_half_steps em K complete (u (nadd N k)) (u (nadd N l)) (u N) e
+    (fn (k l : Nat) => two_half_steps K complete (u (nadd N k)) (u (nadd N l)) (u N) e
       (fle_trans K (|u (nadd N k) - u N|) (halfPower K N) (half * e) (h N k) (fst i))
       (transport Scalar (z. z <= half * e) (|u (nadd N l) - u N|) (|u N - u (nadd N l)|) (fabs_sub_comm K (u (nadd N l)) (u N))
         (fle_trans K (|u (nadd N l) - u N|) (halfPower K N) (half * e) (h N l) (fst i)))))
-    (half_powers_reach K em complete (half * e) (fhalf_of_pos K e e0))) ;
+    (half_powers_reach K complete (half * e) (fhalf_of_pos K e e0))) ;
 Schema steady_limit (u : (Pi (n : Nat) -> Scalar)) (h : (Forall (N k : Nat) -> |u (nadd N k) - u N| <= halfPower K N)) :
   (Exists (w : Scalar) * (Forall (n : Nat) -> |w - u n| <= halfPower K n)) :=
-  (exists_elim (w. l. exists_intro (w. (Forall (n : Nat) -> |w - u n| <= halfPower K n)) w (fn (n : Nat) => limit_bound em K complete w n (u n) u l (h n)))
-    ((field_banach K complete) u (steady_is_cauchy em K complete cc us u h))) ;
+  (exists_elim (w. l. exists_intro (w. (Forall (n : Nat) -> |w - u n| <= halfPower K n)) w (fn (n : Nat) => limit_bound K complete w n (u n) u l (h n)))
+    ((field_banach K complete) u (steady_is_cauchy K complete u h))) ;
 Schema limit_values (S : (Pi (n : Nat) -> RealMap)) (r : (Forall (n : Nat) -> (reachedIn K n) (S n))) (x : Scalar)
   : (Exists (w : Scalar) * (Forall (n : Nat) -> |w - S n x| <= halfPower K n)) :=
-  (steady_limit em K complete cc us (fn (n : Nat) => S n x) (fn (N k : Nat) => reached_step_near em K complete cc us S r x N k)) ;
+  (steady_limit K complete (fn (n : Nat) => S n x) (fn (N k : Nat) => reached_step_near K complete S r x N k)) ;
 Schema reached_limit : (Exists (F : RealMap) * (Forall (n : Nat) -> (Exists (G : RealMap) * Both ((reachedIn K n) G)
   (Forall (x : Scalar) -> |F x - G x| <= halfPower K n)))) :=
   proof
     obtain (S : (Pi (n : Nat) -> RealMap)) where r by cc (fn (n : Nat) (F : RealMap) => (reachedIn K n) F)
-      (fn (n : Nat) => reached_exists em K complete cc us n)
+      (fn (n : Nat) => reached_exists K complete n)
     obtain (F : RealMap) where l by us (fn (x w : Scalar) => (Forall (n : Nat) -> |w - S n x| <= halfPower K n))
       (fn (x : Scalar) => exists_elim (w. h. exists_intro
       (w. Both (Forall (n : Nat) -> |w - S n x| <= halfPower K n) (Forall (z : Scalar) (k : (Forall (n : Nat) -> |z - S n x| <= halfPower K n)) -> z = w)) w
       (both (Forall (n : Nat) -> |w - S n x| <= halfPower K n) (Forall (z : Scalar) (k : (Forall (n : Nat) -> |z - S n x| <= halfPower K n)) -> z = w) h
-        (fn (z : Scalar) (k : (Forall (n : Nat) -> |z - S n x| <= halfPower K n)) => close_to_all em K complete z w
+        (fn (z : Scalar) (k : (Forall (n : Nat) -> |z - S n x| <= halfPower K n)) => close_to_all K complete z w
           (fn (n : Nat) => exists_intro (y. Both (|z - y| <= halfPower K n) (|w - y| <= halfPower K n)) (S n x)
           (both (|z - S n x| <= halfPower K n) (|w - S n x| <= halfPower K n) (k n) (h n))))))
-      (limit_values em K complete cc us S r x))
+      (limit_values K complete S r x))
     show (Exists (F : RealMap) * (Forall (n : Nat) -> (Exists (G : RealMap) * Both ((reachedIn K n) G)
       (Forall (x : Scalar) -> |F x - G x| <= halfPower K n)))) by
       exists_intro (F. (Forall (n : Nat) -> (Exists (G : RealMap) * Both ((reachedIn K n) G) (Forall (x : Scalar) -> |F x - G x| <= halfPower K n)))) F
@@ -204,27 +208,27 @@ Schema reached_limit : (Exists (F : RealMap) * (Forall (n : Nat) -> (Exists (G :
   qed ;
 Schema self_similar_exists : (Exists (F : RealMap) * Both (IsHump K F) (Averages K F F)) :=
   proof
-    obtain (F : RealMap) where l by reached_limit em K complete cc us
+    obtain (F : RealMap) where l by reached_limit K complete
     have h : IsHump K F by hump_near_humps K F (fn (e : Scalar) (e0 : 0 < e) => exists_elim
       (n. i. exists_elim (G. j. exists_intro (G. Both (IsHump K G) (Forall (x : Scalar) -> |F x - G x| <= e)) G
-      (both (IsHump K G) (Forall (x : Scalar) -> |F x - G x| <= e) ((reached_is_hump em K complete n) G (fst j))
-        (fn (x : Scalar) => fle_trans K (|F x - G x|) (halfPower K n) e ((snd j) x) (fst i)))) (l n)) (half_powers_reach K em complete e e0))
-    obtain (A : RealMap) where a by average_of_hump em K complete cc us F h
+      (both (IsHump K G) (Forall (x : Scalar) -> |F x - G x| <= e) ((reached_is_hump K complete n) G (fst j))
+        (fn (x : Scalar) => fle_trans K (|F x - G x|) (halfPower K n) e ((snd j) x) (fst i)))) (l n)) (half_powers_reach K complete e e0))
+    obtain (A : RealMap) where a by average_of_hump K complete F h
     have close : (Forall (x : Scalar) (n : Nat) -> (Exists (y : Scalar) * Both (|F x - y| <= halfPower K n) (|A x - y| <= halfPower K n))) by
       (fn (x : Scalar) (n : Nat) => exists_elim (G. j. exists_elim (B. b. exists_elim
         (C. c. exists_intro (y. Both (|F x - y| <= halfPower K n) (|A x - y| <= halfPower K n)) (B x)
         (both (|F x - B x| <= halfPower K n) (|A x - B x| <= halfPower K n)
-          (two_half_steps em K complete (F x) (B x) (C x) (halfPower K n) ((snd c) x) ((reached_close em K complete (succ n)) C B (fst c)
+          (two_half_steps K complete (F x) (B x) (C x) (halfPower K n) ((snd c) x) ((reached_close K complete (succ n)) C B (fst c)
             (exists_intro (G. Both ((reachedIn K n) G) (Averages K G B)) G (both ((reachedIn K n) G) (Averages K G B) (fst j) b)) x))
           (fle_trans K (|A x - B x|) (half * halfPower K n) (halfPower K n)
-            (averages_closer em K complete F A G B h a ((reached_is_hump em K complete n) G (fst j)) b (halfPower K n) (snd j) x)
+            (averages_closer K complete F A G B h a ((reached_is_hump K complete n) G (fst j)) b (halfPower K n) (snd j) x)
             (fhalf_le_self K (halfPower K n) (fst (half_power_positive K n))))))
-        (l (succ n))) (average_of_hump em K complete cc us G ((reached_is_hump em K complete n) G (fst j)))) (l n))
+        (l (succ n))) (average_of_hump K complete G ((reached_is_hump K complete n) G (fst j)))) (l n))
     show (Exists (F : RealMap) * Both (IsHump K F) (Averages K F F)) by exists_intro (F. Both (IsHump K F) (Averages K F F)) F
       (both (IsHump K F) (Averages K F F) h
       (exists_elim (P. i. exists_intro (P. Both (IsLinePrimitive K F P) (Forall (x : Scalar) -> F x = P (x + x + 1) - P (x + x + (-1)))) P
         (both (IsLinePrimitive K F P) (Forall (x : Scalar) -> F x = P (x + x + 1) - P (x + x + (-1))) (fst i)
-        (fn (x : Scalar) => eq_trans Scalar (F x) (A x) (P (x + x + 1) - P (x + x + (-1))) (close_to_all em K complete (F x) (A x) (close x)) ((snd i) x)))) a))
+        (fn (x : Scalar) => eq_trans Scalar (F x) (A x) (P (x + x + 1) - P (x + x + (-1))) (close_to_all K complete (F x) (A x) (close x)) ((snd i) x)))) a))
   qed ;
 End ;
 End ;

@@ -244,12 +244,12 @@ Schema slope_domain_dense : DenseDomain E (slopeGraph E n nq T) :=
         (both ((DomainOf E (slopeGraph E n nq T)) y) (dsq E y x <=_R e) (fst j)
           (fle_trans Reals (dsq E y x) (d *_R d) e (square_distance_near E n nq y x d (d *_R d) (refl (d *_R d)) (snd j))
             (fle_trans Reals (d *_R d) (d *_R 1_R) e (fmul_le Reals d 1_R d (fst (fst i)) (fst (snd i))) (snd (snd i)))))))
-      ((generated_domain_dense excluded_middle Reals (normedFrom E n nq) (fst hs) (hilbert_is_banach E n nq hs) cc uc (x. y. (slopeGraph E n nq T) x y) T (slope_is_generated E n nq T hs fl sg c sc sy)) x d (fst i))))
+      ((generated_domain_dense Reals (normedFrom E n nq) (fst hs) (hilbert_is_banach E n nq hs) (x. y. (slopeGraph E n nq T) x y) T (slope_is_generated E n nq T hs fl sg c sc sy)) x d (fst i))))
     (small_factor Reals 1_R e (fst (fzero_lt_one Reals)) e0)))) ;
 # -1 - A takes every value
 Schema shift_onto (w : Vec) : (ValuesOf E (ShiftedGraph E (slopeGraph E n nq T) (complex (gneg (Rx E) 1_R)))) w :=
   (shift_from_solution E n nq (slopeGraph E n nq T) w
-    ((generated_solves excluded_middle Reals (normedFrom E n nq) (fst hs) (hilbert_is_banach E n nq hs) cc uc (x. y. (slopeGraph E n nq T) x y) T (slope_is_generated E n nq T hs fl sg c sc sy)) 1_R (fzero_lt_one Reals) (-w))) ;
+    ((generated_solves Reals (normedFrom E n nq) (fst hs) (hilbert_is_banach E n nq hs) (x. y. (slopeGraph E n nq T) x y) T (slope_is_generated E n nq T hs fl sg c sc sy)) 1_R (fzero_lt_one Reals) (-w))) ;
 # The operator A of a symmetric strongly continuous semigroup of contractions on a Hilbert space is self-adjoint.
 Schema slope_selfadjoint : SelfAdjointGraph E (slopeGraph E n nq T) :=
   (selfadjoint_from_shifts E (slopeGraph E n nq T) (slope_symmetric E n nq T sy) (complex (gneg (Rx E) 1_R)) (fn (w : Vec) => shift_onto E n nq T hs fl sg c sc sy w)

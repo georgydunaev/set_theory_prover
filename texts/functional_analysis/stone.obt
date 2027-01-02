@@ -112,26 +112,26 @@ End ;
 End ;
 End ;
 
-Section (em : ExcludedMiddle) (E : InnerProductSpace) (h : HilbertSpace E) ;
+Section (E : InnerProductSpace) (h : HilbertSpace E) ;
 open inner_signs E ;
-Section (n : Map (vectors E) R) (nq : NormOf E n) (cc : CountableChoice (Path Reals (normedFrom E n nq))) (us : UniqueChoice Real Vec) (uv : UniqueChoice Vec Vec)
+Section (n : Map (vectors E) R) (nq : NormOf E n) 
     (U : (Pi (t : Real) -> Operator E)) (g : IsUnitaryFlow E n nq U) (i : Complex) (u : IsImaginaryNumber E i) (one : complex 1_R =_C rone (cf_ring (field_of E))) ;
 let N := (normedFrom E n nq) ;
-Schema difference_reached (w : Vec) : (Exists (x : Vec) * (Exists (y : Vec) * Both (HasSlope0 Reals N U x y) (x - y = w))) := (group_onto_reversed em Reals N (fst h) (hilbert_is_banach E n nq h) cc us uv U (snd g) w) ;
-Schema sum_reached (w : Vec) : (Exists (x : Vec) * (Exists (y : Vec) * Both (HasSlope0 Reals N U x y) (x + y = w))) := (group_onto em Reals N (fst h) (hilbert_is_banach E n nq h) cc us uv U (snd g) w) ;
+Schema difference_reached (w : Vec) : (Exists (x : Vec) * (Exists (y : Vec) * Both (HasSlope0 Reals N U x y) (x - y = w))) := (group_onto_reversed Reals N (fst h) (hilbert_is_banach E n nq h) U (snd g) w) ;
+Schema sum_reached (w : Vec) : (Exists (x : Vec) * (Exists (y : Vec) * Both (HasSlope0 Reals N U x y) (x + y = w))) := (group_onto Reals N (fst h) (hilbert_is_banach E n nq h) U (snd g) w) ;
 Schema generator_shift_value (s : Complex) (x y v : Vec) (a : HasSlope0 Reals N U x y) (e : i \Scaling y = s x - v) : (ValuesOf E (ShiftedGraph E (generatorGraph E n nq U g i u one) s)) v :=
   (value_in_shift E (generatorGraph E n nq U g i u one) s x (i \Scaling y) v (generator_pair E n nq U g i u one x y a) e) ;
 Schema generator_minus_onto (v : Vec) : (ValuesOf E (ShiftedGraph E (generatorGraph E n nq U g i u one) i)) v :=
-  (exists_elim (x. a. (exists_elim (y. b. generator_shift_value em E h n nq cc us uv U g i u one i x y v (fst b) (shifted_minus E n nq U g i u one x y v (snd b))) a)) (difference_reached em E h n nq cc us uv U g i u one (conj i \Scaling v))) ;
+  (exists_elim (x. a. (exists_elim (y. b. generator_shift_value E h n nq U g i u one i x y v (fst b) (shifted_minus E n nq U g i u one x y v (snd b))) a)) (difference_reached E h n nq U g i u one (conj i \Scaling v))) ;
 Schema generator_plus_onto (v : Vec) : (ValuesOf E (ShiftedGraph E (generatorGraph E n nq U g i u one) (conj i))) v :=
-  (exists_elim (x. a. (exists_elim (y. b. generator_shift_value em E h n nq cc us uv U g i u one (conj i) x y v (fst b) (shifted_plus E n nq U g i u one x y v (snd b))) a)) (sum_reached em E h n nq cc us uv U g i u one (- (conj i \Scaling v)))) ;
+  (exists_elim (x. a. (exists_elim (y. b. generator_shift_value E h n nq U g i u one (conj i) x y v (fst b) (shifted_plus E n nq U g i u one x y v (snd b))) a)) (sum_reached E h n nq U g i u one (- (conj i \Scaling v)))) ;
 # Theorem 2.77 (Stone): the generator of a strongly continuous unitary group is self-adjoint.
 Schema stone_generator_selfadjoint : SelfAdjointGraph E (generatorGraph E n nq U g i u one) :=
-  selfadjoint_from_shifts E (generatorGraph E n nq U g i u one) (generator_symmetric E n nq U g i u one) i (fn (v : Vec) => generator_minus_onto em E h n nq cc us uv U g i u one v) (fn (v : Vec) => generator_plus_onto em E h n nq cc us uv U g i u one v) ;
+  selfadjoint_from_shifts E (generatorGraph E n nq U g i u one) (generator_symmetric E n nq U g i u one) i (fn (v : Vec) => generator_minus_onto E h n nq U g i u one v) (fn (v : Vec) => generator_plus_onto E h n nq U g i u one v) ;
 # Its domain is dense: near each w there is an x with a slope.
 Schema stone_domain_dense (w : Vec) (e : Real) (e0 : pos E e) : (Exists (x : Vec) * Both ((DomainOf E (generatorGraph E n nq U g i u one)) x) (n (vsub E x w) <=_R e)) :=
   (exists_elim (x. a. (exists_elim (y. s. (exists_intro (x. Both ((DomainOf E (generatorGraph E n nq U g i u one)) x) (n (vsub E x w) <=_R e)) x (both ((DomainOf E (generatorGraph E n nq U g i u one)) x) (n (vsub E x w) <=_R e)
       (exists_intro (z. (generatorGraph E n nq U g i u one) x z) (i \Scaling y) (generator_pair E n nq U g i u one x y s)) (snd a)))) (fst a)))
-    ((slope0_dense em Reals N (fst h) U (fst (snd g)) (group_semigroup Reals N U (snd g)) (group_contraction Reals N U (snd g)) (snd (snd (snd (snd (snd g))))) (hilbert_is_banach E n nq h) cc us) w e e0)) ;
+    ((slope0_dense Reals N (fst h) U (fst (snd g)) (group_semigroup Reals N U (snd g)) (group_contraction Reals N U (snd g)) (snd (snd (snd (snd (snd g))))) (hilbert_is_banach E n nq h)) w e e0)) ;
 End ;
 End ;

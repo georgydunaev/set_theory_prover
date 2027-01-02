@@ -82,7 +82,7 @@ Schema shifted_pairs_tend (s : Scalar) (y : Vec F) (n : Not (s = 0)) : TendsTo K
             (eq_trans (eq_sym (fabs_of_nonneg (fst (freciprocal_pos K k))))
               (eq_map (z. |z|) (calc freciprocal K k = (|s| + freciprocal K k) - |s| by algebra))) refl l) (fhalf_less (fst o)))
         (fle_lt_trans (fle_of_eq self_distance) (fst o))))
-      (freciprocals_vanish em complete (fhalf_of_pos (fst o)))))
+      (freciprocals_vanish complete (fhalf_of_pos (fst o)))))
     (hc (|s|) (both fabs_nonneg (fn (o : 0 = |s|) => n (norm_definite K Line s (eq_sym o)))) y e e0))) ;
 Schema unshifted_measurable : IsMeasurable K Pt Bump2 I2 (fn (p : Pt) => (h (|fst p|)) (snd p)) :=
   (measurable_limit em K complete Pt Bump2 I2 w2 cp un uq (fn (n : Nat) (p : Pt) => (h (|fst p| + freciprocal K n)) (snd p)) (fn (n : Nat) => shifted_pairs_measurable em complete v T uq cp un ux i c0 hc hb)

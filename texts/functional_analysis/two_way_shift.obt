@@ -77,9 +77,9 @@ Schema shift_set_subspace (L S : Op) (e : Vec) (D : Subset (vectors E)) (d : IsS
 Schema steps_inside (T : Op) (e : Vec) (D : Subset (vectors E)) (a : D e) (h : (Forall (v : Vec) (a : D v) -> D (T v))) (n : Nat) : D (stepsOf E T e n) :=
   (nat_rec (n. D (stepsOf E T e n)) a (n. b. h (stepsOf E T e n) b) n) ;
 # See the head of the file.
-Schema shift_dense (em : ExcludedMiddle) (hE : HilbertSpace E) (L S : Op) (e : Vec) (s : IsTwoWayShift E L S e) (D : Subset (vectors E))
+Schema shift_dense (hE : HilbertSpace E) (L S : Op) (e : Vec) (s : IsTwoWayShift E L S e) (D : Subset (vectors E))
   (d : IsShiftSet E L S e D) : IsDense E D :=
-  (fn (v : Vec) => (snd (closure_double_perp em E hE D (shift_set_subspace E L S e D d))) v
+  (fn (v : Vec) => (snd (closure_double_perp E hE D (shift_set_subspace E L S e D d))) v
     (fn (w : Vec) (a : (PerpOf E D) w) => (calc inner v w =_C inner v 0
       by (snd (snd s)) w (fn (n : Nat) => ip_zero_turned E w (stepsOf E L e n) (a (stepsOf E L e n) (steps_inside E L e D (fst (fst d)) (fst (snd d)) n)))
         (fn (n : Nat) => ip_zero_turned E w (stepsOf E S e n) (a (stepsOf E S e n) (steps_inside E S e D (fst (fst d)) (snd (snd d)) n))) in Vec
@@ -242,21 +242,21 @@ Schema seconds_shift_set : IsShiftSet Other M N f (fn (u : VecF) => (Exists (v :
         (fn (v : VecF) (a : D v) => exists_elim (u. h. exists_intro (u. Wp u (M v)) (L u) (pairs_forward E F L S e M N f u v h)) a)
           (fn (v : VecF) (a : D v) => exists_elim (u. h. exists_intro (u. Wp u (N v)) (S u) (pairs_back E F L S e M N f u v h)) a))
   qed ;
-Section (em : ExcludedMiddle) (hE : HilbertSpace E) (hF : HilbertSpace (asSpace (field_of E) F)) ;
+Section (hE : HilbertSpace E) (hF : HilbertSpace (asSpace (field_of E) F)) ;
 Schema pairs_from : IsReachedFrom E F Wp :=
   (fn (x : Vec) (d : Real) (d0 : pos E d) => exists_elim (v. h. exists_elim
     (u. k. exists_intro (v. (Exists (u : VecF) * Both (Wp v u) (dsq E v x <=_R d))) v
     (exists_intro (u. Both (Wp v u) (dsq E v x <=_R d)) u (both (Wp v u) (dsq E v x <=_R d) k (snd h)))) (fst h))
-    (((shift_dense E em hE L S e s (fn (v : Vec) => (Exists (u : VecF) * Wp v u)) (firsts_shift_set E F L S e s M N f t)) x) d d0)) ;
+    (((shift_dense E hE L S e s (fn (v : Vec) => (Exists (u : VecF) * Wp v u)) (firsts_shift_set E F L S e s M N f t)) x) d d0)) ;
 Schema pairs_into : IsReachedInto E F Wp :=
   (fn (y : VecF) (d : Real) (d0 : pos E d) => exists_elim (u. h. exists_elim
     (v. k. exists_intro (v. (Exists (u : VecF) * Both (Wp v u) (dsq Other u y <=_R d))) v
     (exists_intro (u. Both (Wp v u) (dsq Other u y <=_R d)) u (both (Wp v u) (dsq Other u y <=_R d) k (snd h)))) (fst h))
-    (((shift_dense Other em hF M N f t (fn (u : VecF) => (Exists (v : Vec) * Wp v u)) (seconds_shift_set E F L S e s M N f t)) y) d d0)) ;
+    (((shift_dense Other hF M N f t (fn (u : VecF) => (Exists (v : Vec) * Wp v u)) (seconds_shift_set E F L S e s M N f t)) y) d d0)) ;
 Schema shifts_carried (U : MapInto E F) (k : (Forall (x z : Vec) -> inner x z =_C innerF (U x) (U z)))
   (h : (Forall (v : Vec) (u : VecF) (a : Wp v u) -> Id VecF (U v) u)) (x : Vec) : Id VecF (U (L x)) (M (U x)) :=
   (dense_products_determine Other (fn (u : VecF) => (Exists (v : Vec) * Wp v u))
-    (shift_dense Other em hF M N f t (fn (u : VecF) => (Exists (v : Vec) * Wp v u)) (seconds_shift_set E F L S e s M N f t)) (U (L x)) (M (U x))
+    (shift_dense Other hF M N f t (fn (u : VecF) => (Exists (v : Vec) * Wp v u)) (seconds_shift_set E F L S e s M N f t)) (U (L x)) (M (U x))
     (fn (u : VecF) (a : (Exists (v : Vec) * Wp v u)) => exists_elim (v. w.
       (calc innerF (U (L x)) u =_C innerF (U (L x)) (U v) by eq_sym VecF (U v) u (h v u w) in VecF =_C inner (L x) v by sym k (L x) v =_C inner x (S v) by
         (fst (fst s)) x v
@@ -266,10 +266,10 @@ Schema shifts_carried_back (U : MapInto E F) (k : (Forall (x z : Vec) -> inner x
   (h : (Forall (v : Vec) (u : VecF) (a : Wp v u) -> Id VecF (U v) u)) (x : Vec) : Id VecF (U (S x)) (N (U x)) :=
   (eq_trans VecF (U (S x)) (N (M (U (S x)))) (N (U x)) (eq_sym VecF (N (M (U (S x)))) (U (S x)) ((snd (snd (fst t))) (U (S x))))
     (eq_map VecF VecF (z. N z) (M (U (S x))) (U x) (eq_trans VecF (M (U (S x))) (U (L (S x))) (U x)
-      (eq_sym VecF (U (L (S x))) (M (U (S x))) (shifts_carried E F L S e s M N f t em hE hF U k h (S x)))
+      (eq_sym VecF (U (L (S x))) (M (U (S x))) (shifts_carried E F L S e s M N f t hE hF U k h (S x)))
       (eq_map Vec VecF (z. U z) (L (S x)) x ((fst (snd (fst s))) x))))) ;
 # See the head of the file.
-Schema shifts_equivalent (ui : UniqueChoice Vec VecF) (ub : UniqueChoice VecF Vec)
+Schema shifts_equivalent 
     : (Exists (U : MapInto E F) * (Exists (V : MapFrom E F) * Both (IsUnitaryBetween E F U V)
       (Both (Id VecF (U e) f) (Forall (x : Vec) -> Both (Id VecF (U (L x)) (M (U x))) (Id VecF (U (S x)) (N (U x))))))) :=
   (exists_elim (U. h. exists_elim (V. k. exists_intro (U. (Exists (V : MapFrom E F) * Both (IsUnitaryBetween E F U V)
@@ -280,10 +280,10 @@ Schema shifts_equivalent (ui : UniqueChoice Vec VecF) (ub : UniqueChoice VecF Ve
           (both (Id VecF (U e) f) (Forall (x : Vec) -> Both (Id VecF (U (L x)) (M (U x))) (Id VecF (U (S x)) (N (U x))))
             ((snd k) e f (pairs_start E F L S e M N f))
             (fn (x : Vec) => both (Id VecF (U (L x)) (M (U x))) (Id VecF (U (S x)) (N (U x)))
-              (shifts_carried E F L S e s M N f t em hE hF U (snd (snd (fst k))) (snd k) x)
-              (shifts_carried_back E F L S e s M N f t em hE hF U (snd (snd (fst k))) (snd k) x)))))) h)
-    (unitary_extension E F Wp (pairs_isometric E F L S e s M N f t) em hE hF ui ub (pairs_from E F L S e s M N f t em hE hF)
-      (pairs_into E F L S e s M N f t em hE hF))) ;
+              (shifts_carried E F L S e s M N f t hE hF U (snd (snd (fst k))) (snd k) x)
+              (shifts_carried_back E F L S e s M N f t hE hF U (snd (snd (fst k))) (snd k) x)))))) h)
+    (unitary_extension E F Wp (pairs_isometric E F L S e s M N f t) hE hF (pairs_from E F L S e s M N f t hE hF)
+      (pairs_into E F L S e s M N f t hE hF))) ;
 End ;
 End ;
 End ;

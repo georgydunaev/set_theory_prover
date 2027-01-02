@@ -18,6 +18,8 @@ use "operator_sign.obt";
 use "spectral_parts.obt";
 use "splitting_sequence.obt";
 use "../common/number_steps.obt" ;
+use "../common/excluded_middle.obt" ;
+use "../common/unique_choice_axiom.obt" ;
 
 Section (K : OrderedField) ;
 open scalar_signs K ;
@@ -193,7 +195,8 @@ End ;
 abbrevFm GivesDigits (Q : (Pi (X : Op) -> Op)) := (Forall (X : Op) (b : IsBetweenZeroAndOne E X) -> IsDigit E X (Q X)) ;
 End ;
 
-Section (em : ExcludedMiddle) (E : InnerProductSpace) (hs : HilbertSpace E) (ux : UniqueChoice (el (vectors E)) (el (vectors E))) (uc : UniqueChoice (Sigma (X : Operator E) * (el (vectors E))) (el (vectors E))) ;
+Section (E : InnerProductSpace) (hs : HilbertSpace E) ;
+let uc := (unique_choice (Sigma (X : Operator E) * (el (vectors E))) (el (vectors E))) ;
 open inner_signs E ;
 let Op := (Operator E) ;
 # v is the part of x for X - 1/2, if 0 <= X <= 1; and 0 for the other X
@@ -203,17 +206,17 @@ Schema part_value_exists (X : Op) (x : Vec) : (Exists (v : Vec) * Both (Part X x
     (b. exists_elim (W. w. exists_elim (v. h. exists_intro (v. Both (Part X x v) (Forall (z : Vec) (h : Part X x z) -> z = v)) v
         (both (Part X x v) (Forall (z : Vec) (h : Part X x z) -> z = v) (or_left (Both (IsBetweenZeroAndOne E X) (PartIn E (NonpositivePart E (lessHalf E X)) x v)) (Both (Not (IsBetweenZeroAndOne E X)) (v = 0)) (both (IsBetweenZeroAndOne E X) (PartIn E (NonpositivePart E (lessHalf E X)) x v) b (fst h)))
           (fn (z : Vec) (k : Part X x z) => or_elim (Both (IsBetweenZeroAndOne E X) (PartIn E (NonpositivePart E (lessHalf E X)) x z)) (Both (Not (IsBetweenZeroAndOne E X)) (z = 0)) (z = v) (k. (snd h) z (snd k)) (k. false_elim (z = v) ((fst k) b)) k)))
-        (orthogonal_decomposition em E hs (NonpositivePart E (lessHalf E X)) (part_closed E (lessHalf E X) (less_half_bounded E X b) W w) (part_subspace E (lessHalf E X) (less_half_bounded E X b) W w) x))
-      (operator_modulus_exists em E ux hs (lessHalf E X) (less_half_bounded E X b)))
+        (orthogonal_decomposition E hs (NonpositivePart E (lessHalf E X)) (part_closed E (lessHalf E X) (less_half_bounded E X b) W w) (part_subspace E (lessHalf E X) (less_half_bounded E X b) W w) x))
+      (operator_modulus_exists E hs (lessHalf E X) (less_half_bounded E X b)))
     (n. exists_intro (v. Both (Part X x v) (Forall (z : Vec) (h : Part X x z) -> z = v)) 0
       (both (Part X x 0) (Forall (z : Vec) (h : Part X x z) -> z = 0) (or_right (Both (IsBetweenZeroAndOne E X) (PartIn E (NonpositivePart E (lessHalf E X)) x 0)) (Both (Not (IsBetweenZeroAndOne E X)) (0 = 0)) (both (Not (IsBetweenZeroAndOne E X)) (0 = 0) n (refl 0)))
         (fn (z : Vec) (k : Part X x z) => or_elim (Both (IsBetweenZeroAndOne E X) (PartIn E (NonpositivePart E (lessHalf E X)) x z)) (Both (Not (IsBetweenZeroAndOne E X)) (z = 0)) (z = 0) (k. false_elim (z = 0) (n (fst k))) (k. snd k) k)))
-    (em (IsBetweenZeroAndOne E X))) ;
+    (excluded_middle (IsBetweenZeroAndOne E X))) ;
 Schema part_of_good (X : Op) (b : IsBetweenZeroAndOne E X) (x v : Vec) (h : Part X x v) : PartIn E (NonpositivePart E (lessHalf E X)) x v :=
   (or_elim (Both (IsBetweenZeroAndOne E X) (PartIn E (NonpositivePart E (lessHalf E X)) x v)) (Both (Not (IsBetweenZeroAndOne E X)) (v = 0)) (PartIn E (NonpositivePart E (lessHalf E X)) x v) (k. snd k) (k. false_elim (PartIn E (NonpositivePart E (lessHalf E X)) x v) ((fst k) b)) h) ;
 # See the head of the file.
 Schema digits_exist : (Exists (Q : (Pi (X : Op) -> Op)) * GivesDigits E Q) :=
   (exists_elim (f. h. exists_intro (Q. GivesDigits E Q) (fn (X : Op) (x : Vec) => vsub E x (f (pair (z. Vec) X x)))
-      (fn (X : Op) (b : IsBetweenZeroAndOne E X) => exists_elim (W. w. digit_from_part E X b W w (fn (x : Vec) => f (pair (z. Vec) X x)) (fn (x : Vec) => part_of_good em E hs ux uc X b x (f (pair (z. Vec) X x)) (h (pair (z. Vec) X x)))) (operator_modulus_exists em E ux hs (lessHalf E X) (less_half_bounded E X b))))
-    (uc (fn (t : (Sigma (X : Op) * Vec)) (v : Vec) => Part (fst t) (snd t) v) (fn (t : (Sigma (X : Op) * Vec)) => part_value_exists em E hs ux uc (fst t) (snd t)))) ;
+      (fn (X : Op) (b : IsBetweenZeroAndOne E X) => exists_elim (W. w. digit_from_part E X b W w (fn (x : Vec) => f (pair (z. Vec) X x)) (fn (x : Vec) => part_of_good E hs X b x (f (pair (z. Vec) X x)) (h (pair (z. Vec) X x)))) (operator_modulus_exists E hs (lessHalf E X) (less_half_bounded E X b))))
+    (uc (fn (t : (Sigma (X : Op) * Vec)) (v : Vec) => Part (fst t) (snd t) v) (fn (t : (Sigma (X : Op) * Vec)) => part_value_exists E hs (fst t) (snd t)))) ;
 End ;

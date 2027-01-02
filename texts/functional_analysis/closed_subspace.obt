@@ -14,6 +14,7 @@
 use "projection_theorem.obt";
 use "projection_order.obt";
 use "norm.obt";
+use "../common/unique_choice_axiom.obt" ;
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
@@ -43,7 +44,7 @@ Schema part_of_double_perp (M : Subset (vectors E)) (x u : Vec) (a : PartIn E M 
 
 End ;
 
-Section (em : ExcludedMiddle) (E : InnerProductSpace) ;
+Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
 Schema closed_double_perp (h : HilbertSpace E) (M : Subset (vectors E)) (cl : ClosedSet E M) (s : SubspaceOf E M)
@@ -53,7 +54,7 @@ Schema closed_double_perp (h : HilbertSpace E) (M : Subset (vectors E)) (cl : Cl
     (fn (x : Vec) (p : (PerpOf E (PerpOf E M)) x) =>
       (exists_elim
         (u. a. transport Vec (z. M z) u x (eq_sym Vec x u (part_of_double_perp E M x u a p)) (fst a))
-        (part_exists em E h M cl s x)))
+        (part_exists E h M cl s x)))
     (perp_double (vectors E) C (cf_conj (field_of E)) (scale_of E) (RingMul (cf_ring (field_of E)))
       (form_of E)
       (fst (space_laws E))
@@ -166,7 +167,7 @@ Schema perp_closure (U : Subset (vectors E)) : Included (vectors E) (PerpOf E U)
 
 End ;
 
-Section (em : ExcludedMiddle) (E : InnerProductSpace) ;
+Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
 # Corollary 7.2.11: the closure of a subspace U is (U^perp)^perp.
@@ -180,7 +181,7 @@ Schema closure_double_perp (h : HilbertSpace E) (U : Subset (vectors E)) (s : Su
         (fst (space_laws E))
         U))
     (fn (x : Vec) (p : (PerpOf E (PerpOf E U)) x) =>
-      (((fst (closed_double_perp em E h (Closure E U) (closure_closed E U) (closure_subspace E U s))) x)
+      (((fst (closed_double_perp E h (Closure E U) (closure_closed E U) (closure_subspace E U s))) x)
         (((perp_antitone (vectors E) C (form_of E) (PerpOf E (Closure E U)) (PerpOf E U)
             (perp_antitone (vectors E) C (form_of E) U (Closure E U) (closure_contains E U)))
            x)
@@ -269,15 +270,15 @@ Schema parts_give_projection (M : Subset (vectors E)) (s : SubspaceOf E M) (P : 
 
 End ;
 
-Section (em : ExcludedMiddle) (E : InnerProductSpace) ;
+Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
 # Corollary 7.2.9, the existence
-Schema orthogonal_projection_exists (uc : UniqueChoice Vec Vec) (h : HilbertSpace E) (M : Subset (vectors E))
+Schema orthogonal_projection_exists (h : HilbertSpace E) (M : Subset (vectors E))
     (cl : ClosedSet E M) (s : SubspaceOf E M) : (Exists (P : Operator E) * ProjectionOnto E M P) :=
   (exists_elim
     (P. a. exists_intro (P. ProjectionOnto E M P) P (parts_give_projection E M s P a))
-    ((uc (fn (x u : Vec) => PartIn E M x u)) (fn (x : Vec) => orthogonal_decomposition em E h M cl s x))) ;
+    ((uc (fn (x u : Vec) => PartIn E M x u)) (fn (x : Vec) => orthogonal_decomposition E h M cl s x))) where uc := (unique_choice Vec Vec) ;
 
 End ;
 

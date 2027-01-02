@@ -165,7 +165,7 @@ Schema total_sequence_exists : (Exists (w : Sequence Space) * IsTotalSequence Sp
     (heat_rows_exist s hE i jV h))) (power_dense excluded_middle complete (succ r))) ;
 # The premises are those of heat_family.obt: they hold for L^2(K^(r + 1)) with the translations V and the semigroups D(j) of the directions.
 Schema power_whole_sequence : (Exists (e : Sequence Space) * IsWholeSequence Space e) :=
-  (exists_elim (w. t. (exists_elim (g. og. (whole_sequence_exists excluded_middle cn nq t og)) (spread_sequence_exists s hE jV h))) (total_sequence_exists s hE jV h)) ;
+  (exists_elim (w. t. (exists_elim (g. og. (whole_sequence_exists nq t og)) (spread_sequence_exists s hE jV h))) (total_sequence_exists s hE jV h)) ;
 End ;
 End ;
 End ;

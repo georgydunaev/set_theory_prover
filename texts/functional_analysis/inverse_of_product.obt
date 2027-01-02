@@ -33,7 +33,7 @@ Schema inverse_only_zero_perp (w : Vec) (a : (PerpOf E (DomainOf E (inverseOfPro
     have k : (AdjointGraph E (inverseOfProduct E F J' J t)) 0 w by (fn (x y : Vec) (g : J (J' y) = x) => eq_trans Complex (inner 0 y) 0_C (inner w x) (ip_zero_left E y) (eq_sym Complex (inner w x) 0_C (a x (exists_intro (z. J (J' z) = x) y g))))
     show w = 0 by inverse_one_value E F J' J t i l d 0 w 0 ((snd (inverse_selfadjoint E F J' J t)) 0 w k) g
   qed ;
-Schema inverse_dense (em : ExcludedMiddle) (h : HilbertSpace E) : DenseDomain E (inverseOfProduct E F J' J t) :=
-  (domain_dense_from_perp em E h (inverseOfProduct E F J' J t) (selfadjoint_graph_linear E (inverseOfProduct E F J' J t) (inverse_selfadjoint E F J' J t)) (fn (w : Vec) (a : (PerpOf E (DomainOf E (inverseOfProduct E F J' J t))) w) => inverse_only_zero_perp E F J' J t i l d w a)) ;
+Schema inverse_dense (h : HilbertSpace E) : DenseDomain E (inverseOfProduct E F J' J t) :=
+  (domain_dense_from_perp E h (inverseOfProduct E F J' J t) (selfadjoint_graph_linear E (inverseOfProduct E F J' J t) (inverse_selfadjoint E F J' J t)) (fn (w : Vec) (a : (PerpOf E (DomainOf E (inverseOfProduct E F J' J t))) w) => inverse_only_zero_perp E F J' J t i l d w a)) ;
 End ;
 End ;

@@ -126,8 +126,8 @@ Schema digit_limit_between (C' : Op) (l : ConvergesAtEach E S C') : ValuesBetwee
 Schema sums_within_one (N : Nat) : FormWithin E (S N) 1_R :=
   (fn (x : Vec) => fle_eq Reals (formValue E (S N) x) (fabs Reals (formValue E (S N) x)) (sqnorm x) (1_R *_R sqnorm x) (eq_sym Real (fabs Reals (formValue E (S N) x)) (formValue E (S N) x) (fabs_of_nonneg Reals (formValue E (S N) x) (fst ((snd (sum_between E k k0 k1 N G g)) x))))
     (eq_sym Real (1_R *_R sqnorm x) (sqnorm x) (rone_left (ring Reals) (sqnorm x))) (snd ((snd (sum_between E k k0 k1 N G g)) x))) ;
-Schema digit_limit_exists (em : ExcludedMiddle) (uc : UniqueChoice Vec Vec) (h : HilbertSpace E) : (Exists (C' : Op) * ConvergesAtEach E S C') :=
-  (growing_operators_converge em E uc h S sS (sums_grow E k k0 k1 G g) 1_R (fst (fzero_lt_one Reals)) (fn (N : Nat) => sums_within_one E k k0 k1 G g N)) ;
+Schema digit_limit_exists (h : HilbertSpace E) : (Exists (C' : Op) * ConvergesAtEach E S C') :=
+  (growing_operators_converge E h S sS (sums_grow E k k0 k1 G g) 1_R (fst (fzero_lt_one Reals)) (fn (N : Nat) => sums_within_one E k k0 k1 G g N)) ;
 Schema limit_is_mixed (C' D : Op) (l : ConvergesAtEach E S C') (m : ConvergesAtEach E (fn (N : Nat) => digitSum E k N (laterOnes E G)) D) (x : Vec) : C' x = (mixed E k (G zero) D) x :=
   (sequence_limit_unique E (fn (N : Nat) => (S (succ N)) x) (C' x) ((mixed E k (G zero) D) x) (next_converges E (fn (N : Nat) => (S N) x) (C' x) (l x))
     (multiple_converges E (fhalf Reals) (fst (fhalf_pos Reals)) (half_not_above_one Reals) (fn (N : Nat) => (G zero) x + complex k \Scaling (digitSum E k N (laterOnes E G)) x) ((G zero) x + complex k \Scaling D x)

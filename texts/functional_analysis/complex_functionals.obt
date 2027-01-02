@@ -19,6 +19,7 @@ use "functionals.obt";
 use "complex_normed_space.obt";
 use "complex_numbers.obt";
 use "../common/number_steps.obt" ;
+use "../common/excluded_middle.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -252,11 +253,11 @@ Schema complex_from_agrees (V : AbelianGroup) (M : Scaling (ComplexGroup K) V) (
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) ;
+Section (K : OrderedField) ;
 open normed_signs K ;
 
-Schema hahn_banach_complex (complete : SupremumLaw K) (V : AbelianGroup) (zorn : ZornLaw (GraphOn K V))
-    (uc : UniqueChoice (el V) Scalar) (M : Scaling (ComplexGroup K) V) (s : ComplexSpace K V M)
+Schema hahn_banach_complex (complete : SupremumLaw K) (V : AbelianGroup)
+    (M : Scaling (ComplexGroup K) V) (s : ComplexSpace K V M)
     (p(x : el V) : Scalar) (sub : IsSublinear K V (c. x. (M (cof K c)) x) (x. p x)) (U : (Pi (x : el V) -> prop))
     (u : IsComplexSubspace K V M U) (t : (Pi (x : el V) -> ComplexPairs K)) (h : IsComplexOnSubspace K V M U t)
     (b : (Forall (x : el V) (i : U x) -> re K (t x) <= p x))
@@ -277,7 +278,7 @@ Schema hahn_banach_complex (complete : SupremumLaw K) (V : AbelianGroup) (zorn :
  by (complex_from_linear K V M s L (fst j))
  and (fst (snd j))
  and (fn (x : el V) (i : U x) => complex_from_agrees K V M U u t h L (snd (snd j)) x i) qed)))
-    (hahn_banach em K complete V zorn uc (c. x. (M (cof K c)) x) (real_space K V M s) (x. p x) sub U
+    (hahn_banach K complete V (c. x. (M (cof K c)) x) (real_space K V M s) (x. p x) sub U
       (x. re K (t x))
       (real_subspace K V M U u)
       (real_on_subspace K V M U t h)
@@ -430,11 +431,11 @@ Schema complex_norm_sublinear (M : Scaling (ComplexGroup K) (vecs E)) (l : Compl
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) ;
+Section (K : OrderedField) ;
 open normed_signs K ;
 
 Schema hahn_banach_complex_normed (complete : SupremumLaw K) (E : NormedSpace K)
-    (zorn : ZornLaw (GraphOn K (vecs E))) (uc : UniqueChoice (Vec E) Scalar) (M : Scaling (ComplexGroup K) (vecs E))
+    (M : Scaling (ComplexGroup K) (vecs E))
     (l : ComplexScaling (ComplexNumbers K) E M) (U : (Pi (x : Vec E) -> prop))
     (u : IsComplexSubspace K (vecs E) M U) (t : (Pi (x : Vec E) -> ComplexPairs K))
     (h : IsComplexOnSubspace K (vecs E) M U t) (B : Scalar) (B0 : 0 <= B)
@@ -451,7 +452,7 @@ Schema hahn_banach_complex_normed (complete : SupremumLaw K) (E : NormedSpace K)
           (both (IsComplexFunctional K (vecs E) M T) (ComplexBound K E T B) (fst j)
             (bound_of_real_bound K E M l T (fst j) B B0 (fst (snd j))))
           (snd (snd j)))))
-    (hahn_banach_complex em K complete (vecs E) zorn uc M (space_of_scaling K E M l) (x. B * |x|_E)
+    (hahn_banach_complex K complete (vecs E) M (space_of_scaling K E M l) (x. B * |x|_E)
       (complex_norm_sublinear K E M l B B0)
       U
       u
@@ -510,11 +511,11 @@ Schema only_real_part (z : ComplexPairs K) (a : Scalar) (e : re K z = a) (h : cs
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) ;
+Section (K : OrderedField) ;
 open normed_signs K ;
 
 Schema norming_complex_functional (complete : SupremumLaw K) (E : NormedSpace K)
-    (zorn : ZornLaw (GraphOn K (vecs E))) (uc : UniqueChoice (Vec E) Scalar) (M : Scaling (ComplexGroup K) (vecs E))
+    (M : Scaling (ComplexGroup K) (vecs E))
     (l : ComplexScaling (ComplexNumbers K) E M) (w : Vec E)
     : (Exists (T : (Pi (x : Vec E) -> ComplexPairs K)) * Both (ComplexBounded K E M T 1) (Id (ComplexPairs K) (T w) (cof K (|w|_E)))) :=
   (exists_elim
@@ -526,7 +527,7 @@ Schema norming_complex_functional (complete : SupremumLaw K) (E : NormedSpace K)
                 (Id (ComplexPairs K) ((complexFrom K (vecs E) M L) w) (cof K (|w|_E))) b
                 (only_real_part K ((complexFrom K (vecs E) M L) w) (|w|_E) (snd j) ((snd b) w))))
         (complex_from_bounded K E M l L 1 (fst (fzero_lt_one K)) (fst j))))
-    (norming_functional em K complete E zorn uc w)) ;
+    (norming_functional K complete E w)) ;
 
 End ;
 
@@ -552,11 +553,11 @@ abbrevFm ZeroOnSet (U : (Pi (x : Vec E) -> prop)) (T : (Pi (x : Vec E) -> Comple
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) ;
+Section (K : OrderedField) ;
 open normed_signs K ;
 
 Schema complex_functional_off_subspace (complete : SupremumLaw K) (E : NormedSpace K)
-    (zorn : ZornLaw (GraphOn K (vecs E))) (uc : UniqueChoice (Vec E) Scalar) (M : Scaling (ComplexGroup K) (vecs E))
+    (M : Scaling (ComplexGroup K) (vecs E))
     (l : ComplexScaling (ComplexNumbers K) E M) (U : (Pi (x : Vec E) -> prop))
     (u : IsComplexSubspace K (vecs E) M U) (w : Vec E) (h : HasNormBall K E (fn (x : Vec E) => Not (U x)) w)
     :
@@ -578,7 +579,7 @@ Schema complex_functional_off_subspace (complete : SupremumLaw K) (E : NormedSpa
                   = 0   by group_neg_zero Group)))
  and (fn (e : Id (ComplexPairs K) ((complexFrom K (vecs E) M L) w) (cof K 0)) =>
               (snd (snd j)) (same_real_part K ((complexFrom K (vecs E) M L) w) (cof K 0) e)) qed)))
-    (functional_off_subspace em K complete E zorn uc U (complex_is_real_subspace K E M l U u) w h)) ;
+    (functional_off_subspace K complete E U (complex_is_real_subspace K E M l U u) w h)) ;
 
 End ;
 
@@ -594,19 +595,19 @@ abbrevFm OnlyComplexZeroVanishes (M : Scaling (ComplexGroup K) (vecs E)) (U : (P
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) ;
+Section (K : OrderedField) ;
 open normed_signs K ;
 
-Schema complex_dense (complete : SupremumLaw K) (E : NormedSpace K) (zorn : ZornLaw (GraphOn K (vecs E)))
-    (uc : UniqueChoice (Vec E) Scalar) (M : Scaling (ComplexGroup K) (vecs E))
+Schema complex_dense (complete : SupremumLaw K) (E : NormedSpace K)
+    (M : Scaling (ComplexGroup K) (vecs E))
     (l : ComplexScaling (ComplexNumbers K) E M) (U : (Pi (x : Vec E) -> prop))
     (u : IsComplexSubspace K (vecs E) M U) (o : OnlyComplexZeroVanishes K E M U) : MeetsEachBall K E U :=
   (fn (w : Vec E) (e : Scalar) (p : 0 < e) =>
-    (by_contradiction em
+    (by_contradiction excluded_middle
       (Exists (u : Vec E) * Both (U u) (IsNear K E e u w))
       (n. (exists_elim
           (T. j. (snd (snd j)) ((((((o T) 1) (fst (fzero_lt_one K))) (fst j)) (fst (snd j))) w))
-          (complex_functional_off_subspace em K complete E zorn uc M l U u w
+          (complex_functional_off_subspace K complete E M l U u w
             (exists_intro
               (e. Both (0 < e) (Within (Vec E) (normBall K E w e) (fn (x : Vec E) => Not (U x))))
               e

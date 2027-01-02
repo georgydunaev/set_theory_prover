@@ -105,9 +105,9 @@ Schema complex_multiplier_onto (h : (HilbertSpace Space)) (v : Vec) : ((ValuesOf
       (exists_intro u (complex_multiplier_pair (conjugate_quotient_in cc un uc pr l s co q mD e0 null (fst (fst i)) (snd (fst i))) (snd (fst i))
         (same_everywhere w (fn (x : X) => (modulus_factored cc un uc pr l s co q mD e0 null))) j (snd (snd i)))))
       (function_has_class em complete w p cc un uc pr l s (conjugate_quotient_in cc un uc pr l s co q mD e0 null (fst (fst i)) (snd (fst i)))))) a))
-    (selfadjoint_large_onto em h (multiplier_graph_selfadjoint co (square_size_measurable cc un uc pr mD)) (multiplier_large em complete w p cc un uc pr l s q (fmul_pos e0 e0) (modulus_null cc un uc pr l s co q mD e0 null)) v)) ;
+    (selfadjoint_large_onto h (multiplier_graph_selfadjoint co (square_size_measurable cc un uc pr mD)) (multiplier_large em complete w p cc un uc pr l s q (fmul_pos e0 e0) (modulus_null cc un uc pr l s co q mD e0 null)) v)) ;
 Schema complex_multiplier_inverse (h : (HilbertSpace Space)) (uv : (UniqueChoice Vec Vec)) : (Exists (S' : (Map G G)) * (IsGraphInverse Space (Graph D) (finv K (e * e)) S')) :=
-  (graph_inverse_exists uv (complex_graph_linear co mD) (complex_multiplier_large cc un uc pr l s co q mD e0 null) (fn (v : Vec) => (complex_multiplier_onto co mD e0 null h))) ;
+  (graph_inverse_exists (complex_graph_linear co mD) (complex_multiplier_large cc un uc pr l s co q mD e0 null) (fn (v : Vec) => (complex_multiplier_onto co mD e0 null h))) ;
 End ;
 Section (W : Fun) (mW : (Parts W)) ;
 Schema complex_multiplier_resolvent (h : (HilbertSpace Space)) (uv : (UniqueChoice Vec Vec)) (c : Complex) (e : Scalar) (e0 : 0 < e) (null : (IsNull K X L I (fn (x : X) => (sqabs (c -_Z (W x))) < e * e))) : (InGraphResolvent Space (Graph W) c) :=

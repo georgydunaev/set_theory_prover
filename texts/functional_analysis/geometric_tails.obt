@@ -10,6 +10,7 @@
 # a series is needed.
 # Premises: em (excluded middle) and complete (the law of the supremum), only to make c / 8^n small.
 use "spectral_radius.obt";
+use "../common/excluded_middle.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -161,13 +162,13 @@ Schema tail_near (c : Scalar) (c0 : 0 <= c) (E : NormedSpace K) (u : NormSequenc
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) ;
+Section (K : OrderedField) ;
 open normed_signs K ;
 
 Schema tails_cauchy (complete : SupremumLaw K) (c : Scalar) (c0 : 0 <= c) (E : NormedSpace K) (u : NormSequence K E)
     (h : (Forall (n : Nat) -> |u (succ n) -_E u n|_E <= reachFrom K c n)) : IsNormCauchy K E u :=
   (fn (e : Scalar) (e0 : 0 < e) =>
-    ((fn (d0 : 0 < half * (half * e)) => exists_elim (N. g. exists_intro (N. (Forall (k l : Nat) -> IsNear K E e (u (nadd N k)) (u (nadd N l)))) N (fn (i j : Nat) => (fn (r : reachFrom K c N + reachFrom K c N <= half * e) => fle_eq K (|u (nadd N i) -_E u (nadd N j)|_E) (|u (nadd N i) -_E u (nadd N j)|_E) (half * e + half * e) e (refl (|u (nadd N i) -_E u (nadd N j)|_E)) (fhalf_sum K e) (fle_trans K (|u (nadd N i) -_E u (nadd N j)|_E) (reachFrom K c N + reachFrom K c N + (reachFrom K c N + reachFrom K c N)) (half * e + half * e) (near_trans K E (reachFrom K c N + reachFrom K c N) (reachFrom K c N + reachFrom K c N) (u (nadd N i)) (u N) (u (nadd N j)) (tail_near K c c0 E u h N i) (near_flip K E (reachFrom K c N + reachFrom K c N) (u (nadd N j)) (u N) (tail_near K c c0 E u h N j))) (fle_add_both K (reachFrom K c N + reachFrom K c N) (half * e) (reachFrom K c N + reachFrom K c N) (half * e) r r))) (fle_eq K (reachFrom K c N + reachFrom K c N) (reachFrom K c N + reachFrom K c N) (half * (half * e) + half * (half * e)) (half * e) (refl (reachFrom K c N + reachFrom K c N)) (fhalf_sum K (half * e)) (fle_add_both K (reachFrom K c N) (half * (half * e)) (reachFrom K c N) (half * (half * e)) g g)))) (powered_small em K complete (eighthOf K) (eighth_is_factor K) c c0 (half * (half * e)) d0))
+    ((fn (d0 : 0 < half * (half * e)) => exists_elim (N. g. exists_intro (N. (Forall (k l : Nat) -> IsNear K E e (u (nadd N k)) (u (nadd N l)))) N (fn (i j : Nat) => (fn (r : reachFrom K c N + reachFrom K c N <= half * e) => fle_eq K (|u (nadd N i) -_E u (nadd N j)|_E) (|u (nadd N i) -_E u (nadd N j)|_E) (half * e + half * e) e (refl (|u (nadd N i) -_E u (nadd N j)|_E)) (fhalf_sum K e) (fle_trans K (|u (nadd N i) -_E u (nadd N j)|_E) (reachFrom K c N + reachFrom K c N + (reachFrom K c N + reachFrom K c N)) (half * e + half * e) (near_trans K E (reachFrom K c N + reachFrom K c N) (reachFrom K c N + reachFrom K c N) (u (nadd N i)) (u N) (u (nadd N j)) (tail_near K c c0 E u h N i) (near_flip K E (reachFrom K c N + reachFrom K c N) (u (nadd N j)) (u N) (tail_near K c c0 E u h N j))) (fle_add_both K (reachFrom K c N + reachFrom K c N) (half * e) (reachFrom K c N + reachFrom K c N) (half * e) r r))) (fle_eq K (reachFrom K c N + reachFrom K c N) (reachFrom K c N + reachFrom K c N) (half * (half * e) + half * (half * e)) (half * e) (refl (reachFrom K c N + reachFrom K c N)) (fhalf_sum K (half * e)) (fle_add_both K (reachFrom K c N) (half * (half * e)) (reachFrom K c N) (half * (half * e)) g g)))) (powered_small excluded_middle K complete (eighthOf K) (eighth_is_factor K) c c0 (half * (half * e)) d0))
       (fhalf_of_pos K (half * e) (fhalf_of_pos K e e0)))) ;
 
 End ;

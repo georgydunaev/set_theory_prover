@@ -6,6 +6,7 @@ use "hilbert_space.obt";
 use "../analysis/contraction.obt";
 use "spectral_radius_theorem.obt";
 use "../common/number_steps.obt" ;
+use "../common/excluded_middle.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -61,7 +62,7 @@ Schema exp_growth (p q : Scalar) (p0 : 0 <= p) (pq : p <= q) (n : Nat) : ExpGrow
 End ;
 
 # ---- z^n/n! tends to 0 ----
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) ;
+Section (K : OrderedField) (complete : (SupremumLaw K)) ;
 open normed_signs K ;
 Schema exp_term_halves (z : Scalar) (z0 : 0 <= z) (N : Nat) (l : z + z <= fnat K N) (k : Nat) : expTerm K z (succ (nadd N k)) <= half * expTerm K z (nadd N k) :=
   proof
@@ -81,12 +82,12 @@ Schema exp_term_halves (z : Scalar) (z0 : 0 <= z) (N : Nat) (l : z + z <= fnat K
   qed ;
 Schema exp_term_below_power (z : Scalar) (z0 : 0 <= z) (N : Nat) (l : z + z <= fnat K N) (k : Nat) : expTerm K z (nadd N k) <= powered K half (expTerm K z N) k :=
   (nat_rec (k. expTerm K z (nadd N k) <= powered K half (expTerm K z N) k) (fle_refl K (expTerm K z N))
-    (k. h. (fle_trans K (expTerm K z (succ (nadd N k))) (half * expTerm K z (nadd N k)) (half * powered K half (expTerm K z N) k) (exp_term_halves em K complete z z0 N l k)
+    (k. h. (fle_trans K (expTerm K z (succ (nadd N k))) (half * expTerm K z (nadd N k)) (half * powered K half (expTerm K z N) k) (exp_term_halves K complete z z0 N l k)
       (fmul_le K (expTerm K z (nadd N k)) (powered K half (expTerm K z N) k) half (fst (fhalf_pos K)) h))) k) ;
 Schema exp_terms_fall (z : Scalar) (z0 : 0 <= z) (N : Nat) (l : z + z <= fnat K N) (k : Nat) : expTerm K z (nadd N k) <= expTerm K z N :=
   (nat_rec (k. expTerm K z (nadd N k) <= expTerm K z N) (fle_refl K (expTerm K z N))
     (k. h. (fle_trans K (expTerm K z (succ (nadd N k))) (expTerm K z (nadd N k)) (expTerm K z N)
-      (fle_trans K (expTerm K z (succ (nadd N k))) (half * expTerm K z (nadd N k)) (expTerm K z (nadd N k)) (exp_term_halves em K complete z z0 N l k)
+      (fle_trans K (expTerm K z (succ (nadd N k))) (half * expTerm K z (nadd N k)) (expTerm K z (nadd N k)) (exp_term_halves K complete z z0 N l k)
         (half_smaller K (expTerm K z (nadd N k)) (exp_term_nonneg K z z0 (nadd N k)))) h)) k) ;
 Schema exp_terms_small (z : Scalar) (z0 : 0 <= z) (e : Scalar) (e0 : 0 < e) : Eventually (n. expTerm K z n <= e) :=
   (exists_elim
@@ -94,8 +95,8 @@ Schema exp_terms_small (z : Scalar) (z0 : 0 <= z) (e : Scalar) (e0 : 0 < e) : Ev
       (j. i. (exists_intro (N. (Forall (k : Nat) -> expTerm K z (nadd N k) <= e)) (nadd N j)
         (fn (k : Nat) =>
           (fle_trans K (expTerm K z (nadd (nadd N j) k)) (expTerm K z (nadd N j)) e
-            (exp_terms_fall em K complete z z0 (nadd N j) (fle_trans K (z + z) (fnat K N) (fnat K (nadd N j)) (fst l) (fnat_le_sum K N j)) k)
-            (fle_trans K (expTerm K z (nadd N j)) (powered K half (expTerm K z N) j) e (exp_term_below_power em K complete z z0 N (fst l) j) i)))))
-      (powered_small em K complete half (half_factor K) (expTerm K z N) (exp_term_nonneg K z z0 N) e e0)))
-    (archimedean em (mkCompleteOrderedField K complete) (z + z))) ;
+            (exp_terms_fall K complete z z0 (nadd N j) (fle_trans K (z + z) (fnat K N) (fnat K (nadd N j)) (fst l) (fnat_le_sum K N j)) k)
+            (fle_trans K (expTerm K z (nadd N j)) (powered K half (expTerm K z N) j) e (exp_term_below_power K complete z z0 N (fst l) j) i)))))
+      (powered_small excluded_middle K complete half (half_factor K) (expTerm K z N) (exp_term_nonneg K z z0 N) e e0)))
+    (archimedean excluded_middle (mkCompleteOrderedField K complete) (z + z))) ;
 End ;

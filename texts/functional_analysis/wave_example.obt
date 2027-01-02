@@ -165,9 +165,9 @@ End ;
 
 Section (E : InnerProductSpace) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (Phi : (Pi (f : (Pi (x y : el (Rx E)) -> el (Rx E))) -> el (vectors E)))
   (Ar : el (Rx E)) (m : IsPlaneMap E Phi Ar)
-  (F : (Pi (x : el (Rx E)) -> el (Rx E))) (h : IsHump (cf_reals (field_of E)) F) (em : ExcludedMiddle) (complete : SupremumLaw (cf_reals (field_of E)))
+  (F : (Pi (x : el (Rx E)) -> el (Rx E))) (h : IsHump (cf_reals (field_of E)) F) (complete : SupremumLaw (cf_reals (field_of E)))
     (a : Averages (cf_reals (field_of E)) F F) (i : rel (cf_ring (field_of E)))
-  (total : IsTotalMap E n nq Phi Ar m F h em complete a i) (U : (Pi (t : el (Rx E)) -> Operator E)) (gU : IsUnitaryFlow E n nq U)
+  (total : IsTotalMap E n nq Phi Ar m F h complete a i) (U : (Pi (t : el (Rx E)) -> Operator E)) (gU : IsUnitaryFlow E n nq U)
   (mU : MovesFirst E n nq Phi Ar m U)
   (W : (Pi (t : el (Rx E)) -> Operator E)) (gW : IsUnitaryFlow E n nq W) (mW : MovesSecond E n nq Phi Ar m W) (G H H' : Operator E) (r : IsReflection E n nq G)
     (q : IsQuadrantSign E n nq W gW G r Phi Ar m H) (q' : IsQuadrantSign E n nq U gU G r (swappedMap E Phi Ar) Ar (swapped_plane_map E Phi Ar m) H')
@@ -217,8 +217,8 @@ Schema parts_multiply_by_waves : MultipliesByWaves E n nq Phi Ar m Co Si cs i M 
     = Phi (fn (x y : Real) => Co (t *_R x) *_R a x *_R w y) + i \Scaling (Sq t) (Phi (fn (x y : Real) => a x *_R w y)) by mC t a w g g'
     = Phi (fn (x y : Real) => Co (t *_R x) *_R a x *_R w y) + i \Scaling Phi (fn (x y : Real) => Si (t *_R x) *_R a x *_R w y) by mS t a w g g')) ;
 Schema parts_flow : IsUnitaryFlow E n nq M :=
-  (waves_flow E n nq Phi Ar m F h em complete a i total U gU u Co Si cs M
-    (parts_multiply_by_waves E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS) (fn (t : Real) => waves_linear E i u Cq Sq lC lS t)
+  (waves_flow E n nq Phi Ar m F h complete a i total U gU u Co Si cs M
+    (parts_multiply_by_waves E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS) (fn (t : Real) => waves_linear E i u Cq Sq lC lS t)
     (fn (t : Real) (x : Vec) => waves_keep_square E i u Cq Sq lC lS yC yS cc sq t x) (fn (x : Vec) => waves_start E i u Cq Sq lC lS zC zS x)
     (fn (s t : Real) (x : Vec) => waves_add E i u Cq Sq lC lS aC aS s t x)) ;
 Schema parts_meet_second (s t : Real) (x : Vec) : (M s) ((W t) x) = (W t) ((M s) x) :=
@@ -228,30 +228,30 @@ Schema parts_meet_corner (s : Real) (x : Vec) : (M s) (G x) = G ((M s) x) :=
 Schema parts_weyl : HasWeylRelation Reals N (fn (v : Vec) => i \Scaling v) Co Si U M :=
   (fn (t s : Real) (x : Vec) => waves_turned E i u Cq Sq (U t) ((fst gU) t) s (Co (t *_R s)) (Si (t *_R s)) x (tC s t x) (tS s t x)) ;
 let Zf := (timesFlow E n nq M W) ;
-let hZf := (combined_flow E n nq M W (parts_flow E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS) gW (fn (s t : Real) (x : Vec) => parts_meet_second E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS s t x)) ;
-let D1 := (planePart E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs M
-  (parts_flow E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS)
-  (parts_multiply_by_waves E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS) (fn (s t : Real) (x : Vec) => parts_meet_second E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS s t x) (fn (s : Real) (x : Vec) => parts_meet_corner E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS s x)) ;
-let D2 := (crossPart E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs M
-  (parts_flow E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS)
-  (parts_multiply_by_waves E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS) (fn (s t : Real) (x : Vec) => parts_meet_second E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS s t x) (fn (s : Real) (x : Vec) => parts_meet_corner E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS s x)) ;
+let hZf := (combined_flow E n nq M W (parts_flow E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS) gW (fn (s t : Real) (x : Vec) => parts_meet_second E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS s t x)) ;
+let D1 := (planePart E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs M
+  (parts_flow E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS)
+  (parts_multiply_by_waves E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS) (fn (s t : Real) (x : Vec) => parts_meet_second E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS s t x) (fn (s : Real) (x : Vec) => parts_meet_corner E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS s x)) ;
+let D2 := (crossPart E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs M
+  (parts_flow E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS)
+  (parts_multiply_by_waves E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS) (fn (s t : Real) (x : Vec) => parts_meet_second E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS s t x) (fn (s : Real) (x : Vec) => parts_meet_corner E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS s x)) ;
 # See the head of the file.
 Schema wave_example_from_parts (qm : (Forall (f : PlaneMap) (t : Tame f) (z : (Forall (x y : Real) (l : 0_R <=_R x) -> f x y =_R 0_R)) -> H (Phi f) = - Phi f))
   (nz : (Forall (f : PlaneMap) (t : Tame f) (e : Phi f = 0) (x y : Real) -> f x y =_R 0_R)) (one : complex 1_R =_C rone (cf_ring (field_of E)))
     (hs : HilbertSpace E)
-  (cp : CountableChoice (Path Reals N)) (us : UniqueChoice Real Vec) (uv : UniqueChoice Vec Vec) : HasWaveExample E n nq i u one Co Si :=
+  : HasWaveExample E n nq i u one Co Si :=
   (wave_example_intro E n nq i u one Co Si U (reflectedGroup E n nq Zf G) gU (reflected_flow E n nq Zf hZf G r)
-    (sumOfSpaces E (x. D1 x) (x. D2 (G x))) (wave_example_domain E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs M
-      (parts_flow E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS) (parts_multiply_by_waves E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS) (fn (s t : Real) (x : Vec) => parts_meet_second E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS s t x) (fn (s : Real) (x : Vec) => parts_meet_corner E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS s x) one hs cp us uv)
-    (wave_example_no_weyl E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs M
-      (parts_flow E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS) (parts_multiply_by_waves E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS) (fn (s t : Real) (x : Vec) => parts_meet_second E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS s t x) (fn (s : Real) (x : Vec) => parts_meet_corner E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS s x) qm nz (parts_weyl E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS))) ;
+    (sumOfSpaces E (x. D1 x) (x. D2 (G x))) (wave_example_domain E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs M
+      (parts_flow E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS) (parts_multiply_by_waves E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS) (fn (s t : Real) (x : Vec) => parts_meet_second E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS s t x) (fn (s : Real) (x : Vec) => parts_meet_corner E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS s x) one hs)
+    (wave_example_no_weyl E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs M
+      (parts_flow E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS) (parts_multiply_by_waves E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS) (fn (s t : Real) (x : Vec) => parts_meet_second E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS s t x) (fn (s : Real) (x : Vec) => parts_meet_corner E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS s x) qm nz (parts_weyl E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS))) ;
 End ;
 
 Section (E : InnerProductSpace) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (Phi : (Pi (f : (Pi (x y : el (Rx E)) -> el (Rx E))) -> el (vectors E)))
   (Ar : el (Rx E)) (m : IsPlaneMap E Phi Ar)
-  (F : (Pi (x : el (Rx E)) -> el (Rx E))) (h : IsHump (cf_reals (field_of E)) F) (em : ExcludedMiddle) (complete : SupremumLaw (cf_reals (field_of E)))
+  (F : (Pi (x : el (Rx E)) -> el (Rx E))) (h : IsHump (cf_reals (field_of E)) F) (complete : SupremumLaw (cf_reals (field_of E)))
     (a : Averages (cf_reals (field_of E)) F F) (i : rel (cf_ring (field_of E)))
-  (total : IsTotalMap E n nq Phi Ar m F h em complete a i) (U : (Pi (t : el (Rx E)) -> Operator E)) (gU : IsUnitaryFlow E n nq U)
+  (total : IsTotalMap E n nq Phi Ar m F h complete a i) (U : (Pi (t : el (Rx E)) -> Operator E)) (gU : IsUnitaryFlow E n nq U)
   (mU : MovesFirst E n nq Phi Ar m U)
   (W : (Pi (t : el (Rx E)) -> Operator E)) (gW : IsUnitaryFlow E n nq W) (mW : MovesSecond E n nq Phi Ar m W) (G H H' : Operator E) (r : IsReflection E n nq G)
     (q : IsQuadrantSign E n nq W gW G r Phi Ar m H) (q' : IsQuadrantSign E n nq U gU G r (swappedMap E Phi Ar) Ar (swapped_plane_map E Phi Ar m) H')
@@ -266,10 +266,10 @@ Schema wave_example_from_laws (Cq Sq : (Pi (t : el (Rx E)) -> Operator E)) (o1 :
   (qm : (Forall (f : PlaneMap) (t : Tame f) (z : (Forall (x y : Real) (l : 0_R <=_R x) -> f x y =_R 0_R)) -> H (Phi f) = - Phi f))
   (nz : (Forall (f : PlaneMap) (t : Tame f) (e : Phi f = 0) (x y : Real) -> f x y =_R 0_R)) (one : complex 1_R =_C rone (cf_ring (field_of E)))
     (hs : HilbertSpace E)
-  (cp : CountableChoice (Path Reals N)) (us : UniqueChoice Real Vec) (uv : UniqueChoice Vec Vec) : HasWaveExample E n nq i u one Co Si :=
-  (wave_example_from_parts E n nq Phi Ar m F h em complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq (fst o1) (fst (snd o1))
+  : HasWaveExample E n nq i u one Co Si :=
+  (wave_example_from_parts E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq (fst o1) (fst (snd o1))
     (fst (snd (snd o1))) (fst (snd (snd (snd o1)))) (fst (snd (snd (snd (snd o1))))) (fst (snd (snd (snd (snd (snd o1))))))
     (fst (snd (snd (snd (snd (snd (snd o1))))))) (fst (snd (snd (snd (snd (snd (snd (snd o1)))))))) (fst (snd (snd (snd (snd (snd (snd (snd (snd o1)))))))))
     (snd (snd (snd (snd (snd (snd (snd (snd (snd o1))))))))) (fst o2) (snd o2) (fst o3) (fst (snd o3)) (fst (snd (snd o3))) (fst (snd (snd (snd o3))))
-    (fst (snd (snd (snd (snd o3))))) (snd (snd (snd (snd (snd o3))))) qm nz one hs cp us uv) ;
+    (fst (snd (snd (snd (snd o3))))) (snd (snd (snd (snd (snd o3))))) qm nz one hs) ;
 End ;

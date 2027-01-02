@@ -84,7 +84,7 @@ Schema bound_can_grow (r : InGraphResolvent E G (complex m)) : (Exists (p : Real
               (both (pos E (finv (RealField E) (1_R +_R finv (RealField E) (finv (RealField E) (1_R +_R d))))) (BoundedBelowGraph E G (-_R (m +_R finv (RealField E) (1_R +_R finv (RealField E) (finv (RealField E) (1_R +_R d))))))
                 (finv_pos (RealField E) (1_R +_R finv (RealField E) (finv (RealField E) (1_R +_R d))) (one_plus_positive (RealField E) (finv (RealField E) (finv (RealField E) (1_R +_R d))) (fst (snd (snd j)))))
                 (bound_from_inverse E h G sG m b (finv (RealField E) (finv (RealField E) (1_R +_R d))) J j))))
-          (selfadjoint_large_inverse excluded_middle E h B (raised_selfadjoint E G sG (-_R m)) uc (finv (RealField E) (1_R +_R d)) (raised_large E h G sG m b (finv (RealField E) (1_R +_R d)) (resolvent_gives_large E (ShiftedGraph E G (complex m)) d S i)))))
+          (selfadjoint_large_inverse E h B (raised_selfadjoint E G sG (-_R m)) (finv (RealField E) (1_R +_R d)) (raised_large E h G sG m b (finv (RealField E) (1_R +_R d)) (resolvent_gives_large E (ShiftedGraph E G (complex m)) d S i)))))
       r1)) r) ;
 End ;
 Section (pG : PositiveGraph E G) (dG : DenseDomain E G) (v : (Vector E)) (nz : (Not (Id (Vector E) v (gzero (vectors E))))) (complete : SupremumLaw (RealField E)) ;

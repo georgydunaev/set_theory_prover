@@ -426,16 +426,16 @@ Schema positive_root_unique (A W V : Op) (i : IsPositiveRoot E A W) (a : Commute
 
 End ;
 
-Section (em : ExcludedMiddle) (E : InnerProductSpace) ;
+Section (E : InnerProductSpace) ;
 open inner_signs E ;
 let Op := (Operator E) ;
 
 # 0 <= A <= 1 has a positive root that commutes along A.
-Schema root_below_one (uc : UniqueChoice Vec Vec) (h : HilbertSpace E) (A : Op) (a : IsPositive E A) (k : (Forall (x : Vec) -> formValue E A x <=_R sqnorm x))
+Schema root_below_one (h : HilbertSpace E) (A : Op) (a : IsPositive E A) (k : (Forall (x : Vec) -> formValue E A x <=_R sqnorm x))
     : (Exists (W : Op) * Both (IsPositiveRoot E A W) (CommutesAlong E A W)) :=
   (exists_elim
     (Y. l. (exists_intro (W. Both (IsPositiveRoot E A W) (CommutesAlong E A W)) (fn (x : Vec) => vsub E x (Y x)) (root_from_limit E A a k Y l)))
-    (growing_operators_converge em E uc h (fn (n : Nat) => rootSteps E (fn (x : Vec) => vsub E x (A x)) n)
+    (growing_operators_converge E h (fn (n : Nat) => rootSteps E (fn (x : Vec) => vsub E x (A x)) n)
       (fn (n : Nat) => fst (step_positive E (fn (x : Vec) => vsub E x (A x)) (complement_positive E A (fst a) k) n))
       (fn (n : Nat) =>
         (cone_positive E (fn (x : Vec) => vsub E x (A x)) (complement_positive E A (fst a) k)
@@ -446,13 +446,13 @@ Schema root_below_one (uc : UniqueChoice Vec Vec) (h : HilbertSpace E) (A : Op) 
         (step_within_one E (fn (x : Vec) => vsub E x (A x)) (complement_positive E A (fst a) k) (fn (x : Vec) => complement_below_one E A a x) n)))) ;
 
 # Each positive operator with a bound has a positive root, and the root commutes along it.
-Schema positive_root_exists (uc : UniqueChoice Vec Vec) (h : HilbertSpace E) (A : Op) (a : IsPositive E A) (c : Real) (c0 : 0_R <=_R c)
+Schema positive_root_exists (h : HilbertSpace E) (A : Op) (a : IsPositive E A) (c : Real) (c0 : 0_R <=_R c)
     (k : (Forall (x : Vec) -> formValue E A x <=_R c *_R sqnorm x)) : (Exists (W : Op) * Both (IsPositiveRoot E A W) (CommutesAlong E A W)) :=
   (exists_elim
     (W. i. (exists_intro (W. Both (IsPositiveRoot E A W) (CommutesAlong E A W)) (fn (x : Vec) => complex (c +_R 1_R) \Scaling W x)
         (root_scaled E A W (c +_R 1_R) (finv Reals (c +_R 1_R) *_R finv Reals (c +_R 1_R)) (fst (fsuccessor_pos Reals c c0))
           (inverse_squares_cancel Reals (c +_R 1_R) (fsuccessor_pos Reals c c0)) i)))
-    (root_below_one em E uc h (fn (x : Vec) => complex (finv Reals (c +_R 1_R) *_R finv Reals (c +_R 1_R)) \Scaling A x)
+    (root_below_one E h (fn (x : Vec) => complex (finv Reals (c +_R 1_R) *_R finv Reals (c +_R 1_R)) \Scaling A x)
       (positive_multiple E (finv Reals (c +_R 1_R) *_R finv Reals (c +_R 1_R))
         (fmul_nonneg Reals (finv Reals (c +_R 1_R)) (finv Reals (c +_R 1_R)) (fst (finv_pos Reals (c +_R 1_R) (fsuccessor_pos Reals c c0)))
           (fst (finv_pos Reals (c +_R 1_R) (fsuccessor_pos Reals c c0)))) A a)

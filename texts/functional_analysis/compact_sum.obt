@@ -17,6 +17,8 @@
 use "compact_deflation.obt";
 use "../common/dependent_choice.obt";
 use "vector_steps.obt" ;
+use "../common/dependent_choice_axiom.obt" ;
+use "../common/excluded_middle.obt" ;
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
@@ -72,23 +74,23 @@ Schema later_square_below (n k : Nat) : l (nadd n k) *_R l (nadd n k) <=_R l n *
   (nat_rec (k. l (nadd n k) *_R l (nadd n k) <=_R l n *_R l n) (fle_refl Reals (l n *_R l n))
     (k. h. fle_trans Reals (l (succ (nadd n k)) *_R l (succ (nadd n k))) (l (nadd n k) *_R l (nadd n k)) (l n *_R l n) (next_square_below E S l v t p next (nadd n k)) h) k) ;
 
-Section (em : ExcludedMiddle) (sup : SupremumLaw Reals) (c : IsCompactOperator E (S zero)) ;
+Section (sup : SupremumLaw Reals) (c : IsCompactOperator E (S zero)) ;
 Schema unit_if_large (e : Real) (e0 : pos E e) (n : Nat) (h : e <=_R l n *_R l n) : sqnorm (v n) =_R 1_R :=
   (or_elim (Both (sqnorm (v n) =_R 1_R) (l n ≠_R 0_R)) (Both (v n = 0) (l n =_R 0_R)) (sqnorm (v n) =_R 1_R) (g. fst g)
     (g. false_elim (sqnorm (v n) =_R 1_R) ((fpos_ne_zero Reals e e0) (fle_zero Reals e (fst e0) (transport Real (z. e <=_R z) (l n *_R l n) 0_R (ring_zero_factor (ring Reals) (l n) (l n) (snd g)) h)))) (snd (snd (p n)))) ;
 Schema never_all_large (e : Real) (e0 : pos E e) (h : (Forall (n : Nat) -> e <=_R l n *_R l n)) : False :=
-  (compact_no_large_eigenvalues em E (S zero) sup c v (both (Forall (n : Nat) -> sqnorm (v n) =_R 1_R) (Forall (n k : Nat) -> inner (v n) (v (nadd (succ n) k)) =_C 0_C) (fn (n : Nat) => unit_if_large E S l v t p next em sup c e e0 n (h n)) (fn (n k : Nat) => earlier_orthogonal E S l v t p next n k))
+  (compact_no_large_eigenvalues E (S zero) sup c v (both (Forall (n : Nat) -> sqnorm (v n) =_R 1_R) (Forall (n k : Nat) -> inner (v n) (v (nadd (succ n) k)) =_C 0_C) (fn (n : Nat) => unit_if_large E S l v t p next sup c e e0 n (h n)) (fn (n k : Nat) => earlier_orthogonal E S l v t p next n k))
     l (fn (n : Nat) => chosen_is_eigen E S l v t p next n) e e0 h) ;
 Schema small_square_exists (e : Real) (e0 : pos E e) : (Exists (N : Nat) * l N *_R l N <=_R e) :=
-  (by_contradiction em (Exists (N : Nat) * l N *_R l N <=_R e) (no. never_all_large E S l v t p next em sup c e e0 (fn (n : Nat) =>
+  (by_contradiction excluded_middle (Exists (N : Nat) * l N *_R l N <=_R e) (no. never_all_large E S l v t p next sup c e e0 (fn (n : Nat) =>
     or_elim (l n *_R l n <=_R e) (flt Reals e (l n *_R l n)) (e <=_R l n *_R l n) (h. false_elim (e <=_R l n *_R l n) (no (exists_intro (N. l N *_R l N <=_R e) n h))) (h. fst h) (fle_or_lt Reals (l n *_R l n) e)))) ;
 Schema chosen_small (e : Real) (e0 : pos E e) : (Exists (N : Nat) * (Forall (k : Nat) -> l (nadd N k) *_R l (nadd N k) <=_R e)) :=
-  (exists_elim (N. h. exists_intro (N. (Forall (k : Nat) -> l (nadd N k) *_R l (nadd N k) <=_R e)) N (fn (k : Nat) => fle_trans Reals (l (nadd N k) *_R l (nadd N k)) (l N *_R l N) e (later_square_below E S l v t p next N k) h)) (small_square_exists E S l v t p next em sup c e e0)) ;
+  (exists_elim (N. h. exists_intro (N. (Forall (k : Nat) -> l (nadd N k) *_R l (nadd N k) <=_R e)) N (fn (k : Nat) => fle_trans Reals (l (nadd N k) *_R l (nadd N k)) (l N *_R l N) e (later_square_below E S l v t p next N k) h)) (small_square_exists E S l v t p next sup c e e0)) ;
 Schema chosen_rest_below (m : Nat) (e : Real) (h : l m *_R l m <=_R e) (x : Vec) : dsq E ((S zero) x) (eigenSum E l v m x) <=_R e *_R sqnorm x :=
   (transport Vec (w. sqnorm w <=_R e *_R sqnorm x) ((S m) x) ((S zero) x - eigenSum E l v m x) (rest_after E S l v t p next m x)
     (fle_trans Reals (sqnorm ((S m) x)) (l m *_R l m *_R sqnorm x) (e *_R sqnorm x) ((fst (snd (p m))) x) (fmul_le_both Reals (l m *_R l m) e (sqnorm x) (sqnorm x) (fsquare_nonneg Reals (l m)) h (square_nonneg E x) (fle_refl Reals (sqnorm x))))) ;
 Schema chosen_sum : IsSpectralSum E (S zero) l v :=
-  (fn (e : Real) (e0 : pos E e) => exists_elim (N. h. exists_intro (N. (Forall (k : Nat) (x : Vec) -> dsq E ((S zero) x) (eigenSum E l v (nadd N k) x) <=_R e *_R sqnorm x)) N (fn (k : Nat) (x : Vec) => chosen_rest_below E S l v t p next em sup c (nadd N k) e (h k) x)) (chosen_small E S l v t p next em sup c e e0)) ;
+  (fn (e : Real) (e0 : pos E e) => exists_elim (N. h. exists_intro (N. (Forall (k : Nat) (x : Vec) -> dsq E ((S zero) x) (eigenSum E l v (nadd N k) x) <=_R e *_R sqnorm x)) N (fn (k : Nat) (x : Vec) => chosen_rest_below E S l v t p next sup c (nadd N k) e (h k) x)) (chosen_small E S l v t p next sup c e e0)) ;
 End ;
 End ;
 
@@ -133,60 +135,60 @@ abbrevFm IsGoodState (a : StepState E) := Both (SymmetricOperator E (fst a)) (Bo
 abbrevFm FollowsState (a b : StepState E) := (Forall (g : IsGoodState E a) -> Both (IsGoodState E b) (Forall (x : Vec) -> (fst b) x = (deflated E (fst a) (fst (snd a)) (snd (snd a))) x)) ;
 End ;
 
-Section (em : ExcludedMiddle) (E : InnerProductSpace) ;
+Section (E : InnerProductSpace) ;
 open inner_signs E ;
 Section (sup : SupremumLaw Reals) ;
 Schema good_state_exists (S : Operator E) (t : SymmetricOperator E S) (k : IsCompactOperator E S) : (Exists (r : Real) (w : Vec) * IsGoodState E (pair (S. (Sigma (l : Real) * Vec)) S (pair (l. Vec) r w))) :=
   (exists_elim (r. h. exists_elim (w. p. exists_intro (r. (Exists (w : Vec) * IsGoodState E (pair (S. (Sigma (l : Real) * Vec)) S (pair (l. Vec) r w)))) r (exists_intro (w. IsGoodState E (pair (S. (Sigma (l : Real) * Vec)) S (pair (l. Vec) r w))) w
-    (both (SymmetricOperator E S) (Both (IsCompactOperator E S) (IsTopPair E S r w)) t (both (IsCompactOperator E S) (IsTopPair E S r w) k p)))) h) (top_pair_exists em E S t sup k)) ;
+    (both (SymmetricOperator E S) (Both (IsCompactOperator E S) (IsTopPair E S r w)) t (both (IsCompactOperator E S) (IsTopPair E S r w) k p)))) h) (top_pair_exists E S t sup k)) ;
 Schema state_after_good (a : StepState E) (g : IsGoodState E a) : (Exists (b : StepState E) * FollowsState E a b) :=
   proof
     let S := (fst a)
     let l := (fst (snd a))
     let v := (snd (snd a))
-    obtain r where h by good_state_exists em E sup (deflated E S l v) (deflated_symmetric E S (fst g) l v (fst (snd (snd g)))) (deflated_compact E S (fst g) l v (fst (snd (snd g))) (snd (snd (snd (snd g)))) (fst (snd g)))
+    obtain r where h by good_state_exists E sup (deflated E S l v) (deflated_symmetric E S (fst g) l v (fst (snd (snd g)))) (deflated_compact E S (fst g) l v (fst (snd (snd g))) (snd (snd (snd (snd g)))) (fst (snd g)))
     obtain w where p by h
     show (Exists (b : StepState E) * FollowsState E a b) by exists_intro (b. FollowsState E a b) (pair (S. (Sigma (l : Real) * Vec)) (deflated E S l v) (pair (l. Vec) r w))
       (fn (g' : IsGoodState E a) => both (IsGoodState E (pair (S. (Sigma (l : Real) * Vec)) (deflated E S l v) (pair (l. Vec) r w))) (Forall (x : Vec) -> (deflated E S l v) x = (deflated E S l v) x) p (fn (x : Vec) => refl ((deflated E S l v) x)))
   qed ;
 Schema state_after (a : StepState E) : (Exists (b : StepState E) * FollowsState E a b) :=
-  (or_elim (IsGoodState E a) (Not (IsGoodState E a)) (Exists (b : StepState E) * FollowsState E a b) (g. state_after_good em E sup a g)
-    (n. exists_intro (b. FollowsState E a b) a (fn (g : IsGoodState E a) => false_elim (Both (IsGoodState E a) (Forall (x : Vec) -> (fst a) x = (deflated E (fst a) (fst (snd a)) (snd (snd a))) x)) (n g))) (em (IsGoodState E a))) ;
+  (or_elim (IsGoodState E a) (Not (IsGoodState E a)) (Exists (b : StepState E) * FollowsState E a b) (g. state_after_good E sup a g)
+    (n. exists_intro (b. FollowsState E a b) a (fn (g : IsGoodState E a) => false_elim (Both (IsGoodState E a) (Forall (x : Vec) -> (fst a) x = (deflated E (fst a) (fst (snd a)) (snd (snd a))) x)) (n g))) (excluded_middle (IsGoodState E a))) ;
 
 Section (u : (Pi (n : Nat) -> StepState E)) (g0 : IsGoodState E (u zero)) (f : (Forall (n : Nat) -> FollowsState E (u n) (u (succ n)))) ;
 Schema all_states_good (n : Nat) : IsGoodState E (u n) := (nat_rec (n. IsGoodState E (u n)) g0 (n. g. fst ((f n) g)) n) ;
 let S := (fn (n : Nat) => fst (u n)) ;
 let l := (fn (n : Nat) => fst (snd (u n))) ;
 let v := (fn (n : Nat) => snd (snd (u n))) ;
-Schema states_symmetric (n : Nat) : SymmetricOperator E (S n) := (fst (all_states_good em E sup u g0 f n)) ;
-Schema states_top (n : Nat) : IsTopPair E (S n) (l n) (v n) := (snd (snd (all_states_good em E sup u g0 f n))) ;
-Schema states_next (n : Nat) (x : Vec) : (S (succ n)) x = (deflated E (S n) (l n) (v n)) x := ((snd ((f n) (all_states_good em E sup u g0 f n))) x) ;
+Schema states_symmetric (n : Nat) : SymmetricOperator E (S n) := (fst (all_states_good E sup u g0 f n)) ;
+Schema states_top (n : Nat) : IsTopPair E (S n) (l n) (v n) := (snd (snd (all_states_good E sup u g0 f n))) ;
+Schema states_next (n : Nat) (x : Vec) : (S (succ n)) x = (deflated E (S n) (l n) (v n)) x := ((snd ((f n) (all_states_good E sup u g0 f n))) x) ;
 Schema states_give_system : IsSpectralSystem E (S zero) l v :=
   proof
-    let t := (fn (n : Nat) => states_symmetric em E sup u g0 f n)
-    let p := (fn (n : Nat) => states_top em E sup u g0 f n)
-    let next := (fn (n : Nat) (x : Vec) => states_next em E sup u g0 f n x)
+    let t := (fn (n : Nat) => states_symmetric E sup u g0 f n)
+    let p := (fn (n : Nat) => states_top E sup u g0 f n)
+    let next := (fn (n : Nat) (x : Vec) => states_next E sup u g0 f n x)
     let c := (fst (snd g0))
     have a : Both (Forall (n : Nat) -> l (succ n) *_R l (succ n) <=_R l n *_R l n) (Forall (x : Vec) -> sqnorm ((S zero) x) <=_R l zero *_R l zero *_R sqnorm x) by both (Forall (n : Nat) -> l (succ n) *_R l (succ n) <=_R l n *_R l n) (Forall (x : Vec) -> sqnorm ((S zero) x) <=_R l zero *_R l zero *_R sqnorm x)
       (fn (n : Nat) => next_square_below E S l v t p next n) (fst (snd (snd (snd g0))))
     have b : Both (IsNullSquares E l) (Both (Forall (n : Nat) -> l (succ n) *_R l (succ n) <=_R l n *_R l n) (Forall (x : Vec) -> sqnorm ((S zero) x) <=_R l zero *_R l zero *_R sqnorm x)) by both (IsNullSquares E l) (Both (Forall (n : Nat) -> l (succ n) *_R l (succ n) <=_R l n *_R l n) (Forall (x : Vec) -> sqnorm ((S zero) x) <=_R l zero *_R l zero *_R sqnorm x))
-      (fn (e : Real) (e0 : pos E e) => chosen_small E S l v t p next em sup c e e0) a
+      (fn (e : Real) (e0 : pos E e) => chosen_small E S l v t p next sup c e e0) a
     show IsSpectralSystem E (S zero) l v by both (IsEigenSystem E (S zero) l v) (Both (IsSpectralSum E (S zero) l v) (Both (IsNullSquares E l) (Both (Forall (n : Nat) -> l (succ n) *_R l (succ n) <=_R l n *_R l n) (Forall (x : Vec) -> sqnorm ((S zero) x) <=_R l zero *_R l zero *_R sqnorm x)))) (chosen_system E S l v t p next)
-      (both (IsSpectralSum E (S zero) l v) (Both (IsNullSquares E l) (Both (Forall (n : Nat) -> l (succ n) *_R l (succ n) <=_R l n *_R l n) (Forall (x : Vec) -> sqnorm ((S zero) x) <=_R l zero *_R l zero *_R sqnorm x))) (chosen_sum E S l v t p next em sup c) b)
+      (both (IsSpectralSum E (S zero) l v) (Both (IsNullSquares E l) (Both (Forall (n : Nat) -> l (succ n) *_R l (succ n) <=_R l n *_R l n) (Forall (x : Vec) -> sqnorm ((S zero) x) <=_R l zero *_R l zero *_R sqnorm x))) (chosen_sum E S l v t p next sup c) b)
   qed ;
 End ;
 
 # Theorem 1.5: a compact symmetric operator is the sum of its eigenvalues times the projections on its eigenvectors, and the sum converges in the operator norm.
-Schema compact_spectral_theorem (dc : DependentChoice (StepState E)) (T : Operator E) (t : SymmetricOperator E T) (k : IsCompactOperator E T) : (Exists (l : (Pi (n : Nat) -> Real)) (v : Sequence E) * IsSpectralSystem E T l v) :=
+Schema compact_spectral_theorem (T : Operator E) (t : SymmetricOperator E T) (k : IsCompactOperator E T) : (Exists (l : (Pi (n : Nat) -> Real)) (v : Sequence E) * IsSpectralSystem E T l v) :=
   proof
-    obtain r where h by good_state_exists em E sup T t k
+    obtain r where h by good_state_exists E sup T t k
     obtain w where g by h
     let a := (pair (S. (Sigma (l : Real) * Vec)) T (pair (l. Vec) r w))
-    obtain u where e and f by dc (fn (a b : StepState E) => FollowsState E a b) (fn (a : StepState E) => state_after em E sup a) a
+    obtain u where e and f by dc (fn (a b : StepState E) => FollowsState E a b) (fn (a : StepState E) => state_after E sup a) a
     have g0 : IsGoodState E (u zero) by transport (StepState E) (b. IsGoodState E b) a (u zero) (eq_sym (StepState E) (u zero) a e) g
     let P := (fn (R : Operator E) => (Exists (l : (Pi (n : Nat) -> Real)) (v : Sequence E) * IsSpectralSystem E R l v))
-    have q : P (fst (u zero)) by exists_intro (l. (Exists (v : Sequence E) * IsSpectralSystem E (fst (u zero)) l v)) (fn (n : Nat) => fst (snd (u n))) (exists_intro (v. IsSpectralSystem E (fst (u zero)) (fn (n : Nat) => fst (snd (u n))) v) (fn (n : Nat) => snd (snd (u n))) (states_give_system em E sup u g0 f))
+    have q : P (fst (u zero)) by exists_intro (l. (Exists (v : Sequence E) * IsSpectralSystem E (fst (u zero)) l v)) (fn (n : Nat) => fst (snd (u n))) (exists_intro (v. IsSpectralSystem E (fst (u zero)) (fn (n : Nat) => fst (snd (u n))) v) (fn (n : Nat) => snd (snd (u n))) (states_give_system E sup u g0 f))
     show (Exists (l : (Pi (n : Nat) -> Real)) (v : Sequence E) * IsSpectralSystem E T l v) by transport (Operator E) (R. P R) (fst (u zero)) T (eq_map (StepState E) (Operator E) (b. fst b) (u zero) a e) q
-  qed ;
+  qed where dc := (dependent_choice (StepState E)) ;
 End ;
 End ;

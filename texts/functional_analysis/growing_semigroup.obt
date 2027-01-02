@@ -447,7 +447,7 @@ Schema raised_from_growing (M : Scalar) (m : 0 <= M) (d : (Pi (t : Scalar) -> Sc
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) ;
+Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
 # So there is at most one semigroup e^(-tA) with this bound, if the domain of (A + M)^2 is dense.
@@ -456,7 +456,7 @@ Schema growing_unique (complete : SupremumLaw K) (M : Scalar) (m : 0 <= M) (d : 
     (S T : TimeFamily K E) (g : IsGrowingSemigroup K E (x. y. G x y) d S) (h : IsGrowingSemigroup K E (x. y. G x y) d T)
     (t : Scalar) (t0 : 0 <= t) (x : Vec E) : (S t) x =_E (T t) x :=
   (scaled_apart K E (d t) (fst (((fst (snd i)) t) t0)) ((S t) x) ((T t) x)
-    (generated_unique em K E complete (x. y. (raisedGraph K E (x. y. G x y) M) x y) (timesNumbers K E d S) (timesNumbers K E d T) dense
+    (generated_unique K E complete (x. y. (raisedGraph K E (x. y. G x y) M) x y) (timesNumbers K E d S) (timesNumbers K E d T) dense
       (raised_from_growing K E M m d i (x. y. G x y) S g)
       (raised_from_growing K E M m d i (x. y. G x y) T h)
       t t0 x)) ;

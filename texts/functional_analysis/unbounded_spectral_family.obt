@@ -16,6 +16,7 @@
 use "resolvent_pair.obt";
 use "../common/number_steps.obt" ;
 use "vector_steps.obt" ;
+use "../common/excluded_middle.obt" ;
 
 Section (K : OrderedField) ;
 open scalar_signs K ;
@@ -341,26 +342,26 @@ Schema dense_one_at_zero (G : Relation E) (t : SelfAdjointGraph E G) (d : DenseD
 
 End ;
 
-Section (em : ExcludedMiddle) (E : InnerProductSpace) ;
+Section (E : InnerProductSpace) ;
 open inner_signs E ;
 let Op := (Operator E) ;
 let Family := (Pi (r : Real) -> Operator E) ;
 
-Schema first_resolvent_exists (uc : UniqueChoice Vec Vec) (h : HilbertSpace E) (G : Relation E) (t : SelfAdjointGraph E G) (s : Complex) (n : imaginarySquare E s ≠_R 0_R)
+Schema first_resolvent_exists (h : HilbertSpace E) (G : Relation E) (t : SelfAdjointGraph E G) (s : Complex) (n : imaginarySquare E s ≠_R 0_R)
     : (Exists (S : Op) * IsBoundedResolvent E G s S) :=
   (exists_elim
     (S. i. (exists_intro (S. IsBoundedResolvent E G s S) S (bounded_resolvent_from E G s (finv Reals (quarterReal E (imaginarySquare E s))) S i)))
-    (selfadjoint_shift_inverse em E uc h G t s n)) ;
+    (selfadjoint_shift_inverse E h G t s n)) ;
 
-Schema second_resolvent_exists (uc : UniqueChoice Vec Vec) (h : HilbertSpace E) (G : Relation E) (t : SelfAdjointGraph E G) (s : Complex) (n : imaginarySquare E s ≠_R 0_R)
+Schema second_resolvent_exists (h : HilbertSpace E) (G : Relation E) (t : SelfAdjointGraph E G) (s : Complex) (n : imaginarySquare E s ≠_R 0_R)
     : (Exists (S : Op) * IsBoundedResolvent E G (conj s) S) :=
   (or_elim (imaginarySquare E (conj s) =_R 0_R) (imaginarySquare E (conj s) ≠_R 0_R) (Exists (S : Op) * IsBoundedResolvent E G (conj s) S)
     (e. (exists_intro (S. IsBoundedResolvent E G (conj s) S) (fn (x : Vec) => x)
       (resolvent_if_zero E G (fst (selfadjoint_graph_linear E G t)) (conj s) (fn (x : Vec) => all_vectors_zero E s n e x))))
-    (m. (first_resolvent_exists em E uc h G t (conj s) m))
-    (em (imaginarySquare E (conj s) =_R 0_R))) ;
+    (m. (first_resolvent_exists E h G t (conj s) m))
+    (excluded_middle (imaginarySquare E (conj s) =_R 0_R))) ;
 
-Schema graph_family_from_resolvents (uc : UniqueChoice (Sigma (r : Real) * Vec) Vec) (h : HilbertSpace E) (G : Relation E) (t : SelfAdjointGraph E G)
+Schema graph_family_from_resolvents (h : HilbertSpace E) (G : Relation E) (t : SelfAdjointGraph E G)
     (d : DenseDomain E G) (s : Complex) (S S' : Op) (p : IsResolventPair E G s S S') (b : IsWeightedPair E (resolventValue E s S S') (resolventProduct E S S'))
     : (Exists (P : Family) * IsTheSpectralFamilyOf E G P) :=
   (exists_elim
@@ -369,20 +370,20 @@ Schema graph_family_from_resolvents (uc : UniqueChoice (Sigma (r : Real) * Vec) 
         (pair_family_of_graph E G (fst t) (fn (z : Vec) (g : G 0 z) => dense_one_at_zero E G t d z g) s S S' p P f b)
         (fn (Q : Family) (q : IsSpectralFamilyOf E G Q) (r : Real) (x : Vec) =>
           graph_family_unique E G (fst t) (fn (z : Vec) (g : G 0 z) => dense_one_at_zero E G t d z g) s S S' p P Q f (pair_family_of_graph E G (fst t) (fn (z : Vec) (g : G 0 z) => dense_one_at_zero E G t d z g) s S S' p P f b) q r x))))
-    (weighted_family_exists em E uc h (resolventValue E s S S') (resolventProduct E S S') b)) ;
+    (weighted_family_exists E h (resolventValue E s S S') (resolventProduct E S S') b)) ;
 
 # Each self-adjoint operator with a dense domain on a Hilbert space has exactly one spectral family, if some scalar s has Im s not 0.
-Schema graph_family_exists (uc : UniqueChoice (Sigma (r : Real) * Vec) Vec) (h : HilbertSpace E) (G : Relation E) (t : SelfAdjointGraph E G)
+Schema graph_family_exists (h : HilbertSpace E) (G : Relation E) (t : SelfAdjointGraph E G)
     (d : DenseDomain E G) (s : Complex) (n : imaginarySquare E s ≠_R 0_R) : (Exists (P : Family) * IsTheSpectralFamilyOf E G P) :=
   (exists_elim
     (S. i. (exists_elim
         (S'. j. (exists_elim
             (c. k. (exists_elim
-                (c'. k'. (graph_family_from_resolvents em E uc h G t d s S S' (both (InvertsShift E G s S) (InvertsShift E G (conj s) S') (fst i) (fst j))
+                (c'. k'. (graph_family_from_resolvents E h G t d s S S' (both (InvertsShift E G s S) (InvertsShift E G (conj s) S') (fst i) (fst j))
                   (resolvent_weighted_pair E G (fst t) (fn (z : Vec) (g : G 0 z) => dense_one_at_zero E G t d z g) s S S' (both (InvertsShift E G s S) (InvertsShift E G (conj s) S') (fst i) (fst j)) c c' k k')))
                 (snd j)))
             (snd i)))
-        (second_resolvent_exists em E (unique_choice_for_vectors em E uc) h G t s n)))
-    (first_resolvent_exists em E (unique_choice_for_vectors em E uc) h G t s n)) ;
+        (second_resolvent_exists E h G t s n)))
+    (first_resolvent_exists E h G t s n)) ;
 
 End ;

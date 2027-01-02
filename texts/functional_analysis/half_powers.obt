@@ -11,17 +11,18 @@ use "hilbert_space.obt";
 use "../common/complete_ordered_field.obt";
 use "../analysis/normed_limits.obt";
 use "../common/number_steps.obt" ;
+use "../common/excluded_middle.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
 Schema never_both (a b : Scalar) (h : a <= b) (k : b < a) : False := ((snd (fle_lt_trans K a b a h k)) (refl a)) ;
-Schema naturals_reach (em : ExcludedMiddle) (complete : SupremumLaw K) (d b : Scalar) (d0 : 0 < d) : Eventually (n. b <= fnat K n * d) :=
+Schema naturals_reach (complete : SupremumLaw K) (d b : Scalar) (d0 : 0 < d) : Eventually (n. b <= fnat K n * d) :=
   (exists_elim (N. l. exists_intro (N. (Forall (k : Nat) -> b <= fnat K (nadd N k) * d)) N (fn (k : Nat) =>
     proof
       let m := (fnat K (nadd N k))
       have a : inv d * b <= m by fle_trans K (inv d * b) (fnat K N) m (fst l) (fnat_le_sum K N k)
       show b <= m * d by fle_eq K (d * (inv d * b)) b (d * m) (m * d) (eq_trans Scalar (d * (inv d * b)) (inv d * d * b) b (calc d * (inv d * b) = inv d * d * b by algebra) (eq_trans Scalar (inv d * d * b) (1 * b) b (eq_map Scalar Scalar (z. z * b) (inv d * d) 1 (finv_left K d (fpos_ne_zero K d d0))) (calc 1 * b = b by algebra))) (rmul_comm (ring K) d m) (fmul_le K (inv d * b) m d (fst d0) a)
-    qed)) (archimedean em (mkCompleteOrderedField K complete) (inv d * b))) ;
+    qed)) (archimedean excluded_middle (mkCompleteOrderedField K complete) (inv d * b))) ;
 # See the head of the file.
 # Example: halfPower 3 = 1/8.
 abbrevTerm halfPower (n : Nat) : Scalar := nat_rec (n. Scalar) 1 (n. s. half * s) n ;
@@ -32,10 +33,10 @@ Schema count_times_half_power (n : Nat) : fnat K n * halfPower K n <= 1 + 1 :=
     (n. h. fle_eq K (half * (fnat K n * halfPower K n) + half * halfPower K n) (fnat K (succ n) * halfPower K (succ n)) (half * (1 + 1) + half * (1 + 1)) (1 + 1) (calc half * (fnat K n * halfPower K n) + half * halfPower K n = (fnat K n + 1) * (half * halfPower K n) by algebra) (fhalf_sum K (1 + 1))
       (fle_add_both K (half * (fnat K n * halfPower K n)) (half * (1 + 1)) (half * halfPower K n) (half * (1 + 1)) (fmul_le K (fnat K n * halfPower K n) (1 + 1) half (fst (fhalf_pos K)) h)
         (fmul_le K (halfPower K n) (1 + 1) half (fst (fhalf_pos K)) (fle_trans K (halfPower K n) 1 (1 + 1) (half_power_small K n) (fle_add_nonneg K 1 1 (fst (fzero_lt_one K))))))) n) ;
-Schema half_powers_vanish (em : ExcludedMiddle) (complete : SupremumLaw K) (d : Scalar) (d0 : 0 < d) : Eventually (n. halfPower K n < d) :=
+Schema half_powers_vanish (complete : SupremumLaw K) (d : Scalar) (d0 : 0 < d) : Eventually (n. halfPower K n < d) :=
   (eventually_map (n. 1 + 1 + 1 <= fnat K n * d) (n. halfPower K n < d) (n. h. or_elim (d <= halfPower K n) (halfPower K n < d) (halfPower K n < d)
       (o. false_elim (halfPower K n < d) (never_both K (1 + 1 + 1) (1 + 1) (fle_trans K (1 + 1 + 1) (fnat K n * d) (1 + 1) h (fle_trans K (fnat K n * d) (fnat K n * halfPower K n) (1 + 1) (fmul_le K d (halfPower K n) (fnat K n) (fnat_nonneg K n) o) (count_times_half_power K n))) (fabove K (1 + 1) 1 (fzero_lt_one K)))) (o. o) (fle_or_lt K d (halfPower K n)))
-    (naturals_reach K em complete d (1 + 1 + 1) d0)) ;
-Schema half_powers_reach (em : ExcludedMiddle) (complete : SupremumLaw K) (d : Scalar) (d0 : 0 < d) : (Exists (n : Nat) * halfPower K n < d) :=
-  (exists_elim (N. h. exists_intro (n. halfPower K n < d) (nadd N zero) (h zero)) (half_powers_vanish K em complete d d0)) ;
+    (naturals_reach K complete d (1 + 1 + 1) d0)) ;
+Schema half_powers_reach (complete : SupremumLaw K) (d : Scalar) (d0 : 0 < d) : (Exists (n : Nat) * halfPower K n < d) :=
+  (exists_elim (N. h. exists_intro (n. halfPower K n < d) (nadd N zero) (h zero)) (half_powers_vanish K complete d d0)) ;
 End ;

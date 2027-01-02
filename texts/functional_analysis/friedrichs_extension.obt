@@ -82,8 +82,8 @@ abbrevTerm lowEnergy (G : Relation E) (f : Vec) (d : Real) : SubsetFamily E := (
 
 Section (G : Relation E) (l : IsGraphSubspace E G) (y : SymmetricGraph E G) (b : FormAboveSquare E G) (f : Vec) ;
 Schema energy_bounded (u w : Vec) (g : G u w) : gneg R (sqnorm f +_R sqnorm f) <=_R energyOf E f u w := (energy_bound Reals (Cross E u w) (Cross E u f) (sqnorm u) (sqnorm f) (b u w g) (cross_below_squares E u f)) ;
-Schema least_energy_exists (em : ExcludedMiddle) (sup : SupremumLaw Reals) : (Exists (d : Real) * IsInfimum Reals (r. IsEnergyValue E G f r) d) :=
-  (infimum_exists em Reals sup (r. IsEnergyValue E G f r) (exists_intro (r. IsEnergyValue E G f r) (energyOf E f 0 0) (exists_intro (u. (Exists (w : Vec) * Both (G u w) (energyOf E f 0 0 =_R energyOf E f u w))) 0 (exists_intro (w. Both (G 0 w) (energyOf E f 0 0 =_R energyOf E f 0 w)) 0 (both (G 0 0) (energyOf E f 0 0 =_R energyOf E f 0 0) (fst l) (refl (energyOf E f 0 0))))))
+Schema least_energy_exists (sup : SupremumLaw Reals) : (Exists (d : Real) * IsInfimum Reals (r. IsEnergyValue E G f r) d) :=
+  (infimum_exists Reals sup (r. IsEnergyValue E G f r) (exists_intro (r. IsEnergyValue E G f r) (energyOf E f 0 0) (exists_intro (u. (Exists (w : Vec) * Both (G u w) (energyOf E f 0 0 =_R energyOf E f u w))) 0 (exists_intro (w. Both (G 0 w) (energyOf E f 0 0 =_R energyOf E f 0 w)) 0 (both (G 0 0) (energyOf E f 0 0 =_R energyOf E f 0 0) (fst l) (refl (energyOf E f 0 0))))))
     (exists_intro (c. LowerBound Reals (r. IsEnergyValue E G f r) c) (gneg R (sqnorm f +_R sqnorm f)) (fn (r : Real) (h : IsEnergyValue E G f r) => exists_elim (u. i. exists_elim (w. a. transport Real (z. gneg R (sqnorm f +_R sqnorm f) <=_R z) (energyOf E f u w) r (eq_sym Real r (energyOf E f u w) (snd a)) (energy_bounded E G l y b f u w (fst a))) i) h))) ;
 Schema cross_of_sum (u w u' w' : Vec) (g : G u w) (g' : G u' w') : Cross E (u + u') (w + w') =_R Cross E u w +_R Cross E u w' +_R (Cross E u w' +_R Cross E u' w') :=
   (eq_trans Real (Cross E (u + u') (w + w')) (Cross E u (w + w') +_R Cross E u' (w + w')) (Cross E u w +_R Cross E u w' +_R (Cross E u w' +_R Cross E u' w')) (cross_left_add E u u' (w + w')) (group_add_eq R (Cross E u (w + w')) (Cross E u w +_R Cross E u w') (Cross E u' (w + w')) (Cross E u w' +_R Cross E u' w') (cross_add_right E u w w')
@@ -177,9 +177,9 @@ Schema infimum_gives_solution (n : NestedComplete E) : (ValuesOf E (friedrichsGr
 End ;
 End ;
 
-Section (G : Relation E) (l : IsGraphSubspace E G) (y : SymmetricGraph E G) (b : FormAboveSquare E G) (em : ExcludedMiddle) (h : HilbertSpace E) ;
-Schema friedrichs_onto (f : Vec) : (ValuesOf E (friedrichsGraph E G)) f := (exists_elim (d. i. infimum_gives_solution E G l y b f d i (snd h)) (least_energy_exists E G l y b f em (fst h))) ;
-Schema friedrichs_selfadjoint : SelfAdjointGraph E (friedrichsGraph E G) := (selfadjoint_from_onto E (friedrichsGraph E G) (friedrichs_symmetric E G l y b) (fn (f : Vec) => friedrichs_onto E G l y b em h f)) ;
+Section (G : Relation E) (l : IsGraphSubspace E G) (y : SymmetricGraph E G) (b : FormAboveSquare E G) (h : HilbertSpace E) ;
+Schema friedrichs_onto (f : Vec) : (ValuesOf E (friedrichsGraph E G)) f := (exists_elim (d. i. infimum_gives_solution E G l y b f d i (snd h)) (least_energy_exists E G l y b f (fst h))) ;
+Schema friedrichs_selfadjoint : SelfAdjointGraph E (friedrichsGraph E G) := (selfadjoint_from_onto E (friedrichsGraph E G) (friedrichs_symmetric E G l y b) (fn (f : Vec) => friedrichs_onto E G l y b h f)) ;
 End ;
 
 # ---- the bound m ----
@@ -222,16 +222,16 @@ Schema one_from_above_square (H : Relation E) (b : FormAboveSquare E H) : FormAt
   (fn (x z : Vec) (g : H x z) => transport Real (r. r <=_R Cross E x z) (sqnorm x +_R sqnorm x) (1_R *_R (sqnorm x +_R sqnorm x)) (eq_sym Real (1_R *_R (sqnorm x +_R sqnorm x)) (sqnorm x +_R sqnorm x) (rone_left (ring Reals) (sqnorm x +_R sqnorm x))) (b x z g)) ;
 Section (G : Relation E) (l : IsGraphSubspace E G) (y : SymmetricGraph E G) (m : Real) (b : FormAtLeast E G m) ;
 Schema raised_above_square : FormAboveSquare E (raisedToOne E G m) := (above_square_from_one E (raisedToOne E G m) (raised_at_least E G m (1_R -_R m) 1_R (sum_to_one Reals m) b)) ;
-Schema lowered_selfadjoint (em : ExcludedMiddle) (h : HilbertSpace E) : SelfAdjointGraph E (loweredFriedrichs E G m) :=
-  (raised_selfadjoint E (friedrichsGraph E (raisedToOne E G m)) (friedrichs_selfadjoint E (raisedToOne E G m) (raised_subspace E G l (1_R -_R m)) (raised_symmetric E G y (1_R -_R m)) (raised_above_square E G l y m b) em h) (m -_R 1_R)) ;
+Schema lowered_selfadjoint (h : HilbertSpace E) : SelfAdjointGraph E (loweredFriedrichs E G m) :=
+  (raised_selfadjoint E (friedrichsGraph E (raisedToOne E G m)) (friedrichs_selfadjoint E (raisedToOne E G m) (raised_subspace E G l (1_R -_R m)) (raised_symmetric E G y (1_R -_R m)) (raised_above_square E G l y m b) h) (m -_R 1_R)) ;
 Schema lowered_extends (x z : Vec) (g : G x z) : (loweredFriedrichs E G m) x z :=
   (relation_same_value E (friedrichsGraph E (raisedToOne E G m)) x (z + complex (1_R -_R m) \Scaling x) (z - complex (m -_R 1_R) \Scaling x) (raised_and_lowered E m x z)
     (friedrichs_extends E (raisedToOne E G m) (raised_subspace E G l (1_R -_R m)) (raised_symmetric E G y (1_R -_R m)) (raised_above_square E G l y m b) x (z + complex (1_R -_R m) \Scaling x) (raised_pair E G (1_R -_R m) x z g))) ;
 Schema lowered_at_least : FormAtLeast E (loweredFriedrichs E G m) m :=
   (raised_at_least E (friedrichsGraph E (raisedToOne E G m)) 1_R (m -_R 1_R) m (back_to_bound Reals m) (one_from_above_square E (friedrichsGraph E (raisedToOne E G m)) (friedrichs_above E (raisedToOne E G m) (raised_subspace E G l (1_R -_R m)) (raised_symmetric E G y (1_R -_R m)) (raised_above_square E G l y m b)))) ;
 # Theorem 2.29 (Friedrichs)
-Schema friedrichs_extension (em : ExcludedMiddle) (h : HilbertSpace E) : (Exists (S : Relation E) * IsExtensionAbove E G m S) :=
-  (exists_intro (S. IsExtensionAbove E G m S) (loweredFriedrichs E G m) (both (SelfAdjointGraph E (loweredFriedrichs E G m)) (Both (Forall (x z : Vec) (g : G x z) -> (loweredFriedrichs E G m) x z) (FormAtLeast E (loweredFriedrichs E G m) m)) (lowered_selfadjoint E G l y m b em h)
+Schema friedrichs_extension (h : HilbertSpace E) : (Exists (S : Relation E) * IsExtensionAbove E G m S) :=
+  (exists_intro (S. IsExtensionAbove E G m S) (loweredFriedrichs E G m) (both (SelfAdjointGraph E (loweredFriedrichs E G m)) (Both (Forall (x z : Vec) (g : G x z) -> (loweredFriedrichs E G m) x z) (FormAtLeast E (loweredFriedrichs E G m) m)) (lowered_selfadjoint E G l y m b h)
     (both (Forall (x z : Vec) (g : G x z) -> (loweredFriedrichs E G m) x z) (FormAtLeast E (loweredFriedrichs E G m) m) (fn (x z : Vec) (g : G x z) => lowered_extends E G l y m b x z g) (lowered_at_least E G l y m b)))) ;
 End ;
 End ;

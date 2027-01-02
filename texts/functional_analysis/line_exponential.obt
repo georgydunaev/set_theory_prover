@@ -10,6 +10,7 @@
 # - line_decay_inverse, line_decay_far: E(t) E(-t) = 1, and E(t) <= e for all large t.
 use "compact_slopes.obt" ;
 use "../integration/decay_far.obt" ;
+use "../common/excluded_middle.obt" ;
 
 Section (K : OrderedField) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) ;
 open normed_signs K ;
@@ -116,15 +117,15 @@ End ;
 # See the head of the file.
 Schema line_decay_primitive (a b : Scalar) : IsCurvePrimitive K Line (fn (t : Scalar) => -E t) (fn (t : Scalar) => E t) a b :=
   (line_decay_primitive_from fabs_nonneg (minus_size_below a)) ;
-Schema line_growth_primitive (em : ExcludedMiddle) (a b : Scalar) : IsCurvePrimitive K Line (fn (t : Scalar) => E (-t)) (fn (t : Scalar) => E (-t)) a b :=
+Schema line_growth_primitive (a b : Scalar) : IsCurvePrimitive K Line (fn (t : Scalar) => E (-t)) (fn (t : Scalar) => E (-t)) a b :=
   (primitive_same_both
     (fn (t : Scalar) => eq_trans (calc -(-E (0 - t)) = E (0 - t) by algebra) (eq_map (r. E r) (calc 0 - t = -t by algebra)))
     (fn (t : Scalar) => eq_trans (calc -(-E (0 - t)) = E (0 - t) by algebra) (eq_map (r. E r) (calc 0 - t = -t by algebra)))
-    (primitive_minus em
+    (primitive_minus
       (primitive_mirrored (fle_refl (0 - b)) (fle_refl (0 - a)) (line_decay_primitive i (0 - b) (0 - a))))) ;
-Schema line_decay_far (em : ExcludedMiddle) (complete : SupremumLaw K) (e : Scalar) (e0 : 0 < e) :
+Schema line_decay_far (complete : SupremumLaw K) (e : Scalar) (e0 : 0 < e) :
   (Exists (z : Scalar) * Both (0 <= z) (Forall (s : Scalar) (l : z <= s) -> E s <= e)) :=
   (exists_elim (z. p. exists_intro z (both (fst p) (fn (s : Scalar) (l : z <= s) =>
     (calc E s = d s by line_decay_right (fle_trans (fst p) l) = 1 * d s by algebra
-    = |1| * d s by sym fabs_of_nonneg (fst (fzero_lt_one K)) <= e by (snd p) s l)))) (decay_far i em complete 1 e0)) ;
+    = |1| * d s by sym fabs_of_nonneg (fst (fzero_lt_one K)) <= e by (snd p) s l)))) (decay_far i excluded_middle complete 1 e0)) ;
 End ;

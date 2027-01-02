@@ -51,7 +51,7 @@ Schema value_near_value (S : Operator E) (l : IsLinearOperator E S) (c : Real) (
 Schema closed_dense_all (U : Set) (c : ClosedSet E U) (V : Set) (i : Included (vectors E) V U) (d : IsDense E V) (x : Vec) : U x :=
   ((closure_least c i) x (d x)) ;
 # See the head of the file.
-Schema bounded_extension (c0 : NestedComplete E) (uc : UniqueChoice Vec Vec) (G : Relation E) (l : IsGraphSubspace E G) (m : Real) (k : ValuesLarge E G m)
+Schema bounded_extension (c0 : NestedComplete E) (G : Relation E) (l : IsGraphSubspace E G) (m : Real) (k : ValuesLarge E G m)
   (d : IsDense E (ValuesOf E G)) :
   (Exists (c : Real) (S : Operator E) * Both (Both (IsLinearOperator E S) (OperatorBoundedBy E S c)) (Forall (z x : Vec) (g : G z x) -> S x = z)) :=
   proof
@@ -61,7 +61,7 @@ Schema bounded_extension (c0 : NestedComplete E) (uc : UniqueChoice Vec Vec) (G 
     let k' := (closure_values_large k)
     have all : (Forall (x : Vec) -> (ValuesOf E A) x) by (fn (x : Vec) => closed_dense_all (large_values_closed c0 l' closure_is_closed k')
       (fn (x : Vec) (g : (ValuesOf E G) x) => exists_elim (z. a. exists_intro z (graph_in_closure a)) g) d)
-    obtain (S : Operator E) where i by graph_inverse_exists uc l' k' all
+    obtain (S : Operator E) where i by graph_inverse_exists l' k' all
     show (Exists (c : Real) (S : Operator E) * Both (Both (IsLinearOperator E S) (OperatorBoundedBy E S c)) (Forall (z x : Vec) (g : G z x) -> S x = z)) by
       exists_intro (finv Reals m') (exists_intro S (both (snd i) (fn (z x : Vec) (g : G z x) => (snd (fst i)) z x (graph_in_closure g))))
   qed ;

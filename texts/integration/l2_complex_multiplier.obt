@@ -30,7 +30,7 @@ Schema adjoint_pair_perp (one : (Forall (z : Vec) (g : G 0 z) -> z = 0)) : OnlyZ
   (fn (w : Vec) (o : (PerpOf E (DomainOf E H)) w) => (one w ((snd t) 0 w (fn (x z : Vec) (g : H x z) =>
     (eq_trans ip_zero_left (eq_sym (o x (exists_intro z g)))))))) ;
 Schema adjoint_pair_dense (em : ExcludedMiddle) (h : HilbertSpace E) (l : IsGraphSubspace E H) (one : (Forall (z : Vec) (g : G 0 z) -> z = 0)) : DenseDomain E H :=
-  (fn (v : Vec) => ((fst (closed_double_perp em h closure_closed (closure_subspace (graph_domain_subspace l)))) v
+  (fn (v : Vec) => ((fst (closed_double_perp h closure_closed (closure_subspace (graph_domain_subspace l)))) v
     (double_perp_full (fn (w : Vec) (o : (PerpOf E (Closure E (DomainOf E H))) w) => ((adjoint_pair_perp t one) w (fn (x : Vec) (a : (DomainOf E H) x) => (o x ((closure_contains (DomainOf E H)) x a)))))))) ;
 End ;
 End ;

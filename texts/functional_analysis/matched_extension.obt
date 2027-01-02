@@ -120,15 +120,15 @@ Schema matched_reached : IsReachedFrom E F Ms :=
     ((fst i) (fn (v : Vec) => First v) (first_vectors_linear e) (exists_intro (gzero (vectorsOver F)) partners_nothing)
       (fn (v : Vec) (h : (Exists (u : VecF) * G v u)) => exists_elim (u. k. exists_intro u (match_in_span k)) h))) (d x r r0)) ;
 # See the head of the file.
-Schema matched_map_exists (em : ExcludedMiddle) (hF : HilbertSpace Other) (ui : UniqueChoice Vec VecF) :
+Schema matched_map_exists (hF : HilbertSpace Other) :
   (Exists (Rm : MapInto E F) * Both (Forall (x : Vec) -> ExtendsTo E F Ms x (Rm x)) (Both (LinearInto E F Rm)
     (Both (Forall (x z : Vec) -> inner x z =_C innerF (Rm x) (Rm z)) (Forall (v : Vec) (u : VecF) (a : G v u) -> Id VecF (Rm v) u)))) :=
   proof
     have w : IsIsometricRelation E F Ms by matched_isometric e
-    obtain (Rm : MapInto E F) where hr by extension_function w hF ui (matched_reached e d)
+    obtain (Rm : MapInto E F) where hr by extension_function w hF (matched_reached e d)
     show (Exists (Rm : MapInto E F) * Both (Forall (x : Vec) -> ExtendsTo E F Ms x (Rm x)) (Both (LinearInto E F Rm)
       (Both (Forall (x z : Vec) -> inner x z =_C innerF (Rm x) (Rm z)) (Forall (v : Vec) (u : VecF) (a : G v u) -> Id VecF (Rm v) u)))) by exists_intro Rm
-      (both hr (both (extension_linear w hr) (both (fn (x z : Vec) => extension_products w hr em)
+      (both hr (both (extension_linear w hr) (both (fn (x z : Vec) => extension_products w hr)
         (fn (v : Vec) (u : VecF) (a : G v u) => extension_on_pairs w hr (match_in_span a)))))
   qed ;
 End ;

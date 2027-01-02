@@ -28,6 +28,7 @@
 # inverse as a function.
 use "selfadjoint_spectrum.obt";
 use "vector_steps.obt" ;
+use "../common/unique_choice_axiom.obt" ;
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
@@ -460,7 +461,7 @@ Schema shifted_only_zero_perp (G : Relation E) (t : SelfAdjointGraph E G) (s : C
 
 End ;
 
-Section (em : ExcludedMiddle) (E : InnerProductSpace) ;
+Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
 # Each v is s x - T x for some x in the domain, if m |x|^2 <= |s x - T x|^2 with m > 0 and only 0 is orthogonal to all values.
@@ -468,7 +469,7 @@ Schema shift_onto_from (h : HilbertSpace E) (G : Relation E) (t : SelfAdjointGra
     (b : ValuesLarge E (ShiftedGraph E G s) m) (o : OnlyZeroPerp E (ValuesOf E (ShiftedGraph E G s))) (v : Vec)
     : (ValuesOf E (ShiftedGraph E G s)) v :=
   ((fst
-      (closed_double_perp em E h (ValuesOf E (ShiftedGraph E G s))
+      (closed_double_perp E h (ValuesOf E (ShiftedGraph E G s))
         (shifted_values_closed_from E (snd h) G (selfadjoint_graph_linear E G t) (selfadjoint_graph_closed E G t) s m b)
         (shifted_values_subspace E G (selfadjoint_graph_linear E G t) s)))
     v
@@ -480,7 +481,7 @@ Schema shift_onto_from (h : HilbertSpace E) (G : Relation E) (t : SelfAdjointGra
 # So it is for Im s not 0.
 Schema selfadjoint_shift_onto (h : HilbertSpace E) (G : Relation E) (t : SelfAdjointGraph E G) (s : Complex)
     (n : imaginarySquare E s ≠_R 0_R) (v : Vec) : (ValuesOf E (ShiftedGraph E G s)) v :=
-  (shift_onto_from em E h G t s (quarterReal E (imaginarySquare E s)) (shifted_values_large E G (fst t) s n)
+  (shift_onto_from E h G t s (quarterReal E (imaginarySquare E s)) (shifted_values_large E G (fst t) s n)
     (shifted_only_zero_perp E G t s n) v) ;
 
 End ;
@@ -562,11 +563,11 @@ Schema shift_inverse_from_values (G : Relation E) (l : IsGraphSubspace E G) (y :
 
 End ;
 
-Section (em : ExcludedMiddle) (E : InnerProductSpace) ;
+Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
 # So each s with Im s not 0 is in the resolvent set of a self-adjoint operator, and |(s - T)^(-1)| <= 1/|Im s|.
-Schema selfadjoint_shift_inverse (uc : UniqueChoice Vec Vec) (h : HilbertSpace E) (G : Relation E)
+Schema selfadjoint_shift_inverse (h : HilbertSpace E) (G : Relation E)
     (t : SelfAdjointGraph E G) (s : Complex) (n : imaginarySquare E s ≠_R 0_R)
     : (Exists (S : Operator E) * IsShiftInverse E G s (finv Reals (quarterReal E (imaginarySquare E s))) S) :=
   (exists_elim
@@ -593,7 +594,7 @@ Schema selfadjoint_shift_inverse (uc : UniqueChoice Vec Vec) (h : HilbertSpace E
                     w
                     b
                     a)))))
-          (selfadjoint_shift_onto em E h G t s n w))))) ;
+          (selfadjoint_shift_onto E h G t s n w))))) where uc := (unique_choice Vec Vec) ;
 
 End ;
 

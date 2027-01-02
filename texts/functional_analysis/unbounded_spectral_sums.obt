@@ -403,14 +403,14 @@ Schema graph_resolution (G : Relation E) (t : SelfAdjointGraph E G) (o : DenseDo
 
 End ;
 
-Section (em : ExcludedMiddle) (E : InnerProductSpace) ;
+Section (E : InnerProductSpace) ;
 open inner_signs E ;
 let Family := (Pi (r : Real) -> Operator E) ;
 
 # The spectral theorem: each self-adjoint operator with a dense domain on a Hilbert space is the integral of its one spectral family, if some scalar s has Im s
 # not 0.
-Schema unbounded_spectral_theorem (uc : UniqueChoice (Sigma (r : Real) * Vec) Vec) (h : HilbertSpace E) (G : Relation E) (t : SelfAdjointGraph E G)
+Schema unbounded_spectral_theorem (h : HilbertSpace E) (G : Relation E) (t : SelfAdjointGraph E G)
     (d : DenseDomain E G) (s : Complex) (n : imaginarySquare E s ≠_R 0_R) : (Exists (P : Family) * IsGraphResolution E G P) :=
-  (exists_elim (P. p. (exists_intro (P. IsGraphResolution E G P) P (graph_resolution E G t d P p))) (graph_family_exists em E uc h G t d s n)) ;
+  (exists_elim (P. p. (exists_intro (P. IsGraphResolution E G P) P (graph_resolution E G t d P p))) (graph_family_exists E h G t d s n)) ;
 
 End ;

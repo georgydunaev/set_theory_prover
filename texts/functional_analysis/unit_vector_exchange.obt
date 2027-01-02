@@ -12,6 +12,7 @@
 use "hilbert_basis.obt" ;
 use "parseval.obt" ;
 use "vector_steps.obt" ;
+use "../common/excluded_middle.obt" ;
 
 Section (R : CommutativeRing) ;
 open ring_signs R ;
@@ -127,7 +128,7 @@ Schema exchange_factor_turned (d : p ≠ q) : conj b *_C conj z =_C 1_C :=
   (calc conj b *_C conj z =_C conj b *_C inner p w by sym ip_hermitian at conj z =_C inner (b \Scaling p) w by sym ip_scale_left
     =_C conj (inner w (b \Scaling p)) by ip_hermitian =_C conj (b *_C z) by ip_scale_right =_C conj 1_C by exchange_factor np nq d =_C 1_C by cbar_real) ;
 # See the head of the file.
-Schema unit_exchange_exists (em : ExcludedMiddle) (M : Set) (s : SubspaceOf E M) (mp : M p) (mq : M q) :
+Schema unit_exchange_exists (M : Set) (s : SubspaceOf E M) (mp : M p) (mq : M q) :
   (Exists (V : Op) * (Exists (V' : Op) * Both (IsIsometryPair E M V V')
     (Both (V p = q) (Forall (x : Vec) (h : inner p x =_C 0_C) (k : inner q x =_C 0_C) -> V x = x)))) :=
   (or_elim (e. exists_intro (fn (x : Vec) => x) (exists_intro (fn (x : Vec) => x)
@@ -135,6 +136,6 @@ Schema unit_exchange_exists (em : ExcludedMiddle) (M : Set) (s : SubspaceOf E M)
     (d. exists_intro (exchangeOf E w b) (exists_intro (exchangeOf E w (conj b))
       (both (exchange_pair s ((fst (snd s)) p q mp mq) (exchange_factor np nq d) (exchange_factor_turned np nq d) (exchange_square np nq))
         (both (exchange_takes (exchange_factor np nq d)) (fn (x : Vec) (h : inner p x =_C 0_C) (k : inner q x =_C 0_C) => exchange_fixes_both h k)))))
-    (em (p = q))) ;
+    (excluded_middle (p = q))) ;
 End ;
 End ;

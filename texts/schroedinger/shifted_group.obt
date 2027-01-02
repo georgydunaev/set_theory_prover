@@ -107,7 +107,7 @@ Schema shifted_group : IsGroupOf E one A sA i u n nq X :=
   (both (IsUnitaryFlow E n nq X) (Both (Forall (x y : Vec) (a : A x (i \Scaling y)) -> HasSlope0 Reals N X x y) (Forall (x y : Vec) (a : HasSlope0 Reals N X x y) -> A x (i \Scaling y))) (product_is_flow E n nq one i u hs M M0 dm im W gW hW H sH dH UH gUH)
     (both (Forall (x y : Vec) (a : A x (i \Scaling y)) -> HasSlope0 Reals N X x y) (Forall (x y : Vec) (a : HasSlope0 Reals N X x y) -> A x (i \Scaling y)) (fn (x y : Vec) (a : A x (i \Scaling y)) => product_slope_forth E n nq one i u hs M M0 dm im W gW hW H sH dH UH gUH x y a) (fn (x y : Vec) (a : HasSlope0 Reals N X x y) => product_slope_back E n nq one i u hs M M0 dm im W gW hW H sH dH UH gUH x y a))) ;
 Section (U : (Pi (t : Real) -> Operator E)) (gU : IsGroupOf E one A sA i u n nq U) ;
-Schema shifted_group_same (t : Real) (x : Vec) : (U t) x = (W t) ((UH t) x) := (stone_group_unique E one A sA i u n nq excluded_middle hs uc (raised_dense E H M dH) U X gU (shifted_group E n nq one i u hs M M0 dm im W gW hW H sH dH UH gUH) t x) ;
+Schema shifted_group_same (t : Real) (x : Vec) : (U t) x = (W t) ((UH t) x) := (stone_group_unique E one A sA i u n nq hs (raised_dense E H M dH) U X gU (shifted_group E n nq one i u hs M M0 dm im W gW hW H sH dH UH gUH) t x) ;
 End ;
 
 # ---- the extension ----

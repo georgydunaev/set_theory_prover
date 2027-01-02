@@ -10,6 +10,7 @@
 # - derived_functional_linear: x -> -L (d x) is linear for a linear L.
 use "smooth_function_space.obt" ;
 use "../common/number_steps.obt" ;
+use "../common/unique_choice_axiom.obt" ;
 
 Section (K : OrderedField) (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (x : el V) -> el V)) (ev : (Pi (x : el V) -> Derivatives K)) ;
 open normed_signs K ;
@@ -31,7 +32,7 @@ Schema same_values_same (x y : el V) (h : (Forall (k : Nat) (t : Scalar) -> ((ev
     (calc ((ev (x -_V y)) k) t = ((ev x) k) t - ((ev y) k) t by evaluated_difference K V m vl ev w p lin sz x y k t = ((ev y) k) t -
     ((ev y) k) t by (h k) t at ((ev x) k) t = 0 by algebra)))) ;
 Schema differentiation_from_choice (ex : (Forall (x : el V) -> (Exists (y : el V) * (Forall (k : Nat) (t : Scalar) -> ((ev y) k) t = ((ev x) (succ k)) t))))
-  (uc : UniqueChoice (el V) (el V)) :
+  :
   (Exists (d : (Pi (x : el V) -> el V)) * IsDifferentiation K V m ev d) :=
   ((uc (fn (x y : el V) => (Forall (k : Nat) (t : Scalar) -> ((ev y) k) t = ((ev x) (succ k)) t))) (fn (x : el V) => exists_elim (y. h. exists_intro
       (y. Both (Forall (k : Nat) (t : Scalar) -> ((ev y) k) t = ((ev x) (succ k)) t)
@@ -41,7 +42,7 @@ Schema differentiation_from_choice (ex : (Forall (x : el V) -> (Exists (y : el V
         (fn (z : el V) (h' : (Forall (k : Nat) (t : Scalar) -> ((ev z) k) t = ((ev x) (succ k)) t)) => same_values_same K V m vl ev w p lin sz only z y
           (fn (k : Nat) (t : Scalar) => eq_trans Scalar (((ev z) k) t) (((ev x) (succ k)) t) (((ev y) k) t) ((h' k) t)
           (eq_sym Scalar (((ev y) k) t) (((ev x) (succ k)) t) ((h k) t))))))
-    (ex x))) ;
+    (ex x))) where uc := (unique_choice (el V) (el V)) ;
 Section (d : (Pi (x : el V) -> el V)) (dd : IsDifferentiation K V m ev d) ;
 Schema derivative_of_sum (x y : el V) : d (x +_V y) =_V d x +_V d y :=
   (same_values_same K V m vl ev w p lin sz only (d (x +_V y)) (d x +_V d y)

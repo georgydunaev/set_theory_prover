@@ -12,6 +12,8 @@
 use "compact_sum.obt";
 use "../common/zorn.obt";
 use "vector_steps.obt" ;
+use "../common/excluded_middle.obt" ;
+use "../common/zorn_axiom.obt" ;
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
@@ -83,7 +85,8 @@ Schema more_between : IsBetween E A M More :=
 End ;
 End ;
 
-Section (em : ExcludedMiddle) (E : InnerProductSpace) (zorn : ZornLaw (Subset (vectors E))) ;
+Section (E : InnerProductSpace) ;
+let zorn := (zorn_lemma (Subset (vectors E))) ;
 open inner_signs E ;
 let Set := (Subset (vectors E)) ;
 Section (sup : SupremumLaw Reals) (A M : Set) (s : SubspaceOf E M) (g : IsOrthonormalSet E A) (i : LiesIn E A M) ;
@@ -98,8 +101,8 @@ Schema unit_not_orthogonal (u : Vec) (n : sqnorm u =_R 1_R) (o : inner u u =_C 0
 Schema maximal_is_basis (B : Set) (m : IsMaximal Set Good Below B) : IsBasisIn E M B :=
   proof
     have rest : (Forall (x : Vec) (a : M x) (o : (Forall (b : Vec) (c : B b) -> inner b x =_C 0_C)) -> x = 0) by
-      (fn (x : Vec) (a : M x) (o : (Forall (b : Vec) (c : B b) -> inner b x =_C 0_C)) => by_contradiction em (x = 0) (d.
-        exists_elim (r. h. unit_not_orthogonal em E zorn sup A M s g i (complex r \Scaling x) (snd h)
+      (fn (x : Vec) (a : M x) (o : (Forall (b : Vec) (c : B b) -> inner b x =_C 0_C)) => by_contradiction excluded_middle (x = 0) (d.
+        exists_elim (r. h. unit_not_orthogonal E sup A M s g i (complex r \Scaling x) (snd h)
           (multiple_orthogonal E (complex r) (complex r \Scaling x) x (o (complex r \Scaling x) ((snd m) (fn (y : Vec) => Or (B y) (y = complex r \Scaling x))
             (more_between E A M B (fst m) (complex r \Scaling x) (((snd (snd s)) (complex r)) x a) (snd h) (fn (y : Vec) (c : B y) => multiple_orthogonal E (complex r) y x (o y c)))
             (fn (y : Vec) (c : B y) => or_left (B y) (y = complex r \Scaling x) c) (complex r \Scaling x) (or_right (B (complex r \Scaling x)) (complex r \Scaling x = complex r \Scaling x) (refl (complex r \Scaling x)))))))
@@ -109,9 +112,9 @@ Schema maximal_is_basis (B : Set) (m : IsMaximal Set Good Below B) : IsBasisIn E
   qed ;
 # See the head of the file.
 Schema basis_extends : (Exists (B : Set) * Both (IsBasisIn E M B) (LiesIn E A B)) :=
-  (exists_elim (B. m. exists_intro (B. Both (IsBasisIn E M B) (LiesIn E A B)) B (both (IsBasisIn E M B) (LiesIn E A B) (maximal_is_basis em E zorn sup A M s g i B m) (fst (snd (fst m)))))
+  (exists_elim (B. m. exists_intro (B. Both (IsBasisIn E M B) (LiesIn E A B)) B (both (IsBasisIn E M B) (LiesIn E A B) (maximal_is_basis E sup A M s g i B m) (fst (snd (fst m)))))
     (zorn Good Below (both (Forall (a : Set) -> (Below a) a) (Forall (a b c : Set) (h : (Below a) b) (k : (Below b) c) -> (Below a) c) (fn (B : Set) (x : Vec) (a : B x) => a) (fn (a b c : Set) (h : (Below a) b) (k : (Below b) c) (x : Vec) (p : a x) => k x (h x p)))
-      (between_chains em E zorn sup A M s g i))) ;
+      (between_chains E sup A M s g i))) ;
 End ;
 
 Section (h : HilbertSpace E) (B : Set) (b : IsBasisIn E (fn (x : Vec) => Id Vec x x) B) ;
@@ -120,7 +123,7 @@ Schema nothing_beside_basis (w : Vec) (o : (PerpOf E Combinations) w) : w = 0 :=
   ((snd (snd b)) w (refl w) (fn (y : Vec) (c : B y) => ip_zero_turned E w y (o y (fn (N : Set) (s : SubspaceOf E N) (i : Included (vectors E) B N) => i y c)))) ;
 # See the head of the file.
 Schema basis_spans : IsDense E Combinations :=
-  (fn (v : Vec) => (snd (closure_double_perp em E h Combinations (span_subspace (vectors E) C (scale_of E) B))) v
-    (fn (w : Vec) (a : (PerpOf E Combinations) w) => eq_trans Complex (inner v w) (inner v 0) 0_C (eq_map Vec Complex (z. inner v z) w 0 (nothing_beside_basis em E zorn h B b w a)) (group_hom_zero (vectors E) C (r. inner v r) (r. u. ip_add_right E v r u)))) ;
+  (fn (v : Vec) => (snd (closure_double_perp E h Combinations (span_subspace (vectors E) C (scale_of E) B))) v
+    (fn (w : Vec) (a : (PerpOf E Combinations) w) => eq_trans Complex (inner v w) (inner v 0) 0_C (eq_map Vec Complex (z. inner v z) w 0 (nothing_beside_basis E h B b w a)) (group_hom_zero (vectors E) C (r. inner v r) (r. u. ip_add_right E v r u)))) ;
 End ;
 End ;

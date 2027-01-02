@@ -20,6 +20,7 @@
 # Premises: only the existence, of the steps and of the family, needs excluded middle, completeness and unique choice; the steps need no choice.
 use "spectral_family.obt";
 use "../common/number_steps.obt" ;
+use "../common/excluded_middle.obt" ;
 
 Section (K : OrderedField) ;
 open scalar_signs K ;
@@ -105,7 +106,7 @@ Schema even_steps_end (c e : Scalar) (e0 : 0 < e) (n : Nat) (h : (c + 1 + (c + 1
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) ;
+Section (K : OrderedField) ;
 open scalar_signs K ;
 
 # For each c and each e > 0 there are steps of at most e from a number below -c to one above c. So the sums of the spectral theorem exist for each e > 0.
@@ -118,7 +119,7 @@ Schema steps_exist (complete : SupremumLaw K) (c e : Scalar) (e0 : 0 < e)
           (both (DivisionBelow K (evenSteps K (- (c + 1)) e) e) ((evenSteps K (- (c + 1)) e) zero < - c)
              (even_steps_below K (- (c + 1)) e (fst e0)) (even_steps_start K c e))
           (exists_intro (N. c < (evenSteps K (- (c + 1)) e) N) n (even_steps_end K c e e0 n i)))))
-    (archimedean em (mkCompleteOrderedField K complete) ((c + 1 + (c + 1)) * inv e))) ;
+    (archimedean excluded_middle (mkCompleteOrderedField K complete) ((c + 1 + (c + 1)) * inv e))) ;
 
 End ;
 
@@ -455,13 +456,13 @@ abbrevFm IsSpectralResolution (T : Op) (P : Family) :=
 
 End ;
 
-Section (em : ExcludedMiddle) (E : InnerProductSpace) ;
+Section (E : InnerProductSpace) ;
 open inner_signs E ;
 let Op := (Operator E) ;
 let Family := (Pi (r : Real) -> Operator E) ;
 
 # The spectral theorem for a bounded symmetric operator T on a Hilbert space.
-Schema spectral_theorem (uc : UniqueChoice (Sigma (r : Real) * Vec) Vec) (h : HilbertSpace E) (T : Op) (b : IsBoundedSymmetric E T)
+Schema spectral_theorem (h : HilbertSpace E) (T : Op) (b : IsBoundedSymmetric E T)
     : (Exists (P : Family) * IsSpectralResolution E T P) :=
   (exists_elim
     (P. p. (exists_intro (P. IsSpectralResolution E T P) P
@@ -470,6 +471,6 @@ Schema spectral_theorem (uc : UniqueChoice (Sigma (r : Real) * Vec) Vec) (h : Hi
  by (fst p)
  and (fn (Q : Family) (q : IsSpectralFamily E T Q) (r : Real) (x : Vec) => spectral_family_unique E T P Q (fst p) (snd p) q r x)
  and (fn (c : Real) (k : FormWithin E T c) => bounded_spectral_integral E T (fst b) P (fst p) c k) qed)))
-    (spectral_family_exists em E uc h T b)) ;
+    (spectral_family_exists E h T b)) ;
 
 End ;

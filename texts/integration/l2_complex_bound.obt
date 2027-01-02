@@ -127,7 +127,7 @@ Schema bound_nearly (seen : (SeenBySquares em Z complete X L I w rpart ipart joi
 Schema complex_bound_needed (seen : (SeenBySquares em Z complete X L I w rpart ipart join p)) : (IsNull K X L I (fn (x : X) => C < (sqabs (W x)))) :=
   (null_subset (null_union em K complete X L I w cc (fn (n : Nat) (x : X) => ((C + (freciprocal K n)) < (sqabs (W x)))) (fn (n : Nat) => (bound_nearly co q mW bound seen (finv_pos (fnat_succ_pos K n))))) (fn (x : X) (h : C < (sqabs (W x))) =>
       (exists_elim (n. k. (exists_intro (nadd n zero) (level_between h (k zero))))
-        (freciprocals_vanish em K complete (half * (rsub (ring K) (sqabs (W x)) C)) (fmul_pos fhalf_pos (fsub_pos h)))))) ;
+        (freciprocals_vanish K complete (half * (rsub (ring K) (sqabs (W x)) C)) (fmul_pos fhalf_pos (fsub_pos h)))))) ;
 End ;
 # |A f|^2 <= C |f|^2 on the domain, if and only if |W|^2 <= C outside of a null set
 Schema complex_bound_exact (W : Fun) (mW : (Parts W)) (seen : (SeenBySquares em Z complete X L I w rpart ipart join p)) (C : Scalar) :

@@ -129,7 +129,7 @@ Schema growth_thrice_nonneg : 0_R <=_R (g 1_R +_R g 1_R) +_R g 1_R :=
   ((fn (a : 0_R <=_R g 1_R) => fadd_nonneg Reals (g 1_R +_R g 1_R) (g 1_R) (fadd_nonneg Reals (g 1_R) (g 1_R) a a) a) (growth_factor_nonneg hs M0 im gW hW (fst (fzero_lt_one Reals)))) ;
 Schema factor_near_zero : IsNearAtZero E n nq factor :=
   (fn (x : Vec) (e : Real) (e0 : pos E e) => exists_elim (r. a. exists_elim (w. b. exists_elim (d1. j. factor_near_from E n nq one i u hs M M0 dm im W gW hW x e r w d1 (fst a) (fst b) (snd (snd b)) (snd (snd a)) (fst j) (snd j))
-        (group_near_start excluded_middle (fst hs) (snd (fst gW)) x (fst a)))
+        (group_near_start (fst hs) (snd (fst gW)) x (fst a)))
       (step_factor_small (fmul_nonneg Reals M (n x) M0 (snd (nq x))) (fst a)))
     (step_factor_small Reals ((g 1_R +_R g 1_R) +_R g 1_R) e (growth_thrice_nonneg hs M0 im gW hW) e0)) ;
 Schema phase_start (y : Vec) : (W 0_R) y = y := ((fst (snd (snd (fst gW)))) y) ;

@@ -21,6 +21,7 @@ use "hilbert_basis.obt" ;
 use "resolvent_set.obt" ;
 use "../common/number_steps.obt" ;
 use "vector_steps.obt" ;
+use "../common/excluded_middle.obt" ;
 
 Section (K : OrderedField) ;
 open field_signs K ;
@@ -63,7 +64,7 @@ Schema value_times_vector (w v : Vec) (a : (AdjointGraph E (rankOneGraph E D f u
 Schema bound_by_share (p q r y t : Real) (y0 : pos E y) (h : p *_R y =_R q *_R t) (k : q <=_R r) (t0 : 0_R <=_R t) : p <=_R finv Reals y *_R t *_R r :=
   (fle_eq (share_undone_in y0) ring_swap_inner
     (fmul_le (fst (finv_pos y0)) (fle_trans (fle_of_eq Reals (p *_R y) (q *_R t) h) (fmul_le_right Reals q r t t0 k)))) ;
-Schema bounded_by_adjoint (em : ExcludedMiddle) (w v : Vec) (a : (AdjointGraph E (rankOneGraph E D f u)) w v) (n : inner w u ≠_C 0_C) : IsSquareBounded E D f u
+Schema bounded_by_adjoint (w v : Vec) (a : (AdjointGraph E (rankOneGraph E D f u)) w v) (n : inner w u ≠_C 0_C) : IsSquareBounded E D f u
   :=
   proof
     let b := (scalarInverse (field_of E) (inner w u))
@@ -78,10 +79,10 @@ Schema bounded_by_adjoint (em : ExcludedMiddle) (w v : Vec) (a : (AdjointGraph E
         (cauchy_schwarz v x) square_nonneg))
   qed ;
 # See the head of the file.
-Schema rank_one_adjoint (em : ExcludedMiddle) (d : IsDense E D) (n : Not (IsSquareBounded E D f u)) (w v : Vec)
+Schema rank_one_adjoint (d : IsDense E D) (n : Not (IsSquareBounded E D f u)) (w v : Vec)
   (a : (AdjointGraph E (rankOneGraph E D f u)) w v) : Both (inner w u =_C 0_C) (v = 0) :=
   proof
-    have o : inner w u =_C 0_C by by_contradiction em (z. n (bounded_by_adjoint em a z))
+    have o : inner w u =_C 0_C by by_contradiction excluded_middle (z. n (bounded_by_adjoint a z))
     show Both (inner w u =_C 0_C) (v = 0) by both o (dense_perp_zero d (fn (x : Vec) (m : D x) => eq_trans (eq_sym (adjoint_value_of_rank_one a m))
       (eq_trans (eq_map (r. f x *_C r) o) (ring_mul_zero (cf_ring (field_of E)) (f x)))))
   qed ;

@@ -15,6 +15,8 @@ use "smooth_function_space.obt" ;
 use "../integration/integrable_growth.obt" ;
 use "../integration/curve_is_line_integral.obt" ;
 use "../common/number_steps.obt" ;
+use "../common/countable_choice_axiom.obt" ;
+use "../common/excluded_middle.obt" ;
 
 # ---- 1/(1 + |t|)^2 ----
 Section (K : OrderedField) ;
@@ -109,14 +111,14 @@ Schema hat_far (a d t : Scalar) (l : d <= |t - a|) : (hatAt K a d) t = 0 :=
 End ;
 
 # ---- the integral over one long interval ----
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (I : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K))))
+Section (K : OrderedField) (complete : SupremumLaw K) (I : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K))))
   (v : GivesLineValues K I) ;
 open normed_signs K ;
 let Line := (fieldNormed K) ;
 let RealMap := (Pi (t : Scalar) -> Scalar) ;
 Schema long_integral (f : RealMap) (p : IsBump K Line f) (R a b : Scalar) (R0 : 0 <= R) (z : VanishesFrom K Line f R) (l : a <= -R) (l' : R <= b)
   : IsCurveIntegral K Line f a b (I f) :=
-  (bump_primitive em complete v p (wide_order em complete R0 l l') (outside_is_far z l l')) ;
+  (bump_primitive excluded_middle complete v p (wide_order complete R0 l l') (outside_is_far z l l')) ;
 Schema long_order (R p q s : Scalar) (R0 : 0 <= R) (l : |p| <= s) (k : R <= s) (o : p <= q) : Both (-s <= -R) (Both (-s <= p) (R <= s + |q|)) :=
   (both (fle_neg k) (both (low_of_abs l) (fle_trans k (fle_add_nonneg fabs_nonneg)))) ;
 Schema growth_three (f F : RealMap) (c N a p q b : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) (j : IsCurvePrimitive K Line f F a b)
@@ -124,83 +126,83 @@ Schema growth_three (f F : RealMap) (c N a p q b : Scalar) (ap : a <= p) (pq : p
   (calc (q - p) * c = (b - q) * 0 + (q - p) * c + (p - a) * 0 by algebra <= F b - F q + (F q - F p) + (F p - F a)
     by fle_add_both
       (fle_add_both
-        (growth_at_least em complete qb (primitive_within (fle_trans ap pq) fle_refl j) (fn (t : Scalar) (l : q <= t) (l' : t <= b) => h t))
-        (growth_at_least em complete pq (primitive_within ap qb j) (fn (t : Scalar) (l : p <= t) (l' : t <= q) => both (g t l l') (snd (h t)))))
-      (growth_at_least em complete ap (primitive_within fle_refl (fle_trans pq qb) j) (fn (t : Scalar) (l : a <= t) (l' : t <= p) => h t))
+        (growth_at_least complete qb (primitive_within (fle_trans ap pq) fle_refl j) (fn (t : Scalar) (l : q <= t) (l' : t <= b) => h t))
+        (growth_at_least complete pq (primitive_within ap qb j) (fn (t : Scalar) (l : p <= t) (l' : t <= q) => both (g t l l') (snd (h t)))))
+      (growth_at_least complete ap (primitive_within fle_refl (fle_trans pq qb) j) (fn (t : Scalar) (l : a <= t) (l' : t <= p) => h t))
     = F b - F a by algebra) ;
 Schema bump_total_from (f : RealMap) (b : IsBump K Line f) (R c N p q : Scalar) (R0 : 0 <= R) (z : VanishesFrom K Line f R) (pq : p <= q)
   (h : (Forall (t : Scalar) -> Both (0 <= f t) (f t <= N))) (g : (Forall (t : Scalar) (l : p <= t) (l' : t <= q) -> c <= f t)) : (q - p) * c <= I f :=
   proof
-    have o : Both (-(max R (|p|)) <= -R) (Both (-(max R (|p|)) <= p) (R <= max R (|p|) + |q|)) by long_order em complete v R0 fle_max_right fle_max_left pq
+    have o : Both (-(max R (|p|)) <= -R) (Both (-(max R (|p|)) <= p) (R <= max R (|p|) + |q|)) by long_order complete v R0 fle_max_right fle_max_left pq
     have s0 : 0 <= max R (|p|) by fle_trans R0 fle_max_left
     have e : q <= max R (|p|) + |q| by (calc q <= |q| by fle_abs <= |q| + max R (|p|) by fle_add_nonneg s0 = max R (|p|) + |q| by algebra)
-    obtain F where j by long_integral em complete v b R0 z (fst o) (snd (snd o))
-    show (q - p) * c <= I f by (calc (q - p) * c <= F (max R (|p|) + |q|) - F (-(max R (|p|))) by growth_three em complete v (fst (snd o)) pq e
+    obtain F where j by long_integral complete v b R0 z (fst o) (snd (snd o))
+    show (q - p) * c <= I f by (calc (q - p) * c <= F (max R (|p|) + |q|) - F (-(max R (|p|))) by growth_three complete v (fst (snd o)) pq e
       (fst j) h g = I f by sym (snd j))
   qed ;
 # See the head of the file.
 Schema bump_total_above (f : RealMap) (b : IsBump K Line f) (c N p q : Scalar) (pq : p <= q)
   (h : (Forall (t : Scalar) -> Both (0 <= f t) (f t <= N))) (g : (Forall (t : Scalar) (l : p <= t) (l' : t <= q) -> c <= f t)) : (q - p) * c <= I f :=
-  (exists_elim (L. a. exists_elim (R. k. bump_total_from em complete v b (snd (fst k)) (snd (snd k)) pq h g) a) b) ;
+  (exists_elim (L. a. exists_elim (R. k. bump_total_from complete v b (snd (fst k)) (snd (snd k)) pq h g) a) b) ;
 
 # ---- an interval is not a null set ----
 let Bumps := (fn (f : NumFun K Scalar) => (IsBump K Line f)) ;
-let w := (line_integral_laws em K complete I v) ;
+let w := (line_integral_laws excluded_middle K complete I v) ;
 Schema hat_total_pos (a d : Scalar) (d0 : 0 < d) : 0 < I (hatAt K a d) :=
   proof
     have h0 : 0 < half * d by fhalf_of_pos d0
-    have b : (a + half * d - a) * (half * d) <= I (hatAt K a d) by bump_total_above em complete v (hat_bump (fst d0)) (fle_add_nonneg (fst h0))
+    have b : (a + half * d - a) * (half * d) <= I (hatAt K a d) by bump_total_above complete v (hat_bump (fst d0)) (fle_add_nonneg (fst h0))
       (fn (t : Scalar) => hat_range a t (fst d0)) (fn (t : Scalar) (l : a <= t) (l' : t <= a + half * d) => hat_near_middle (fst d0) l l')
     show 0 < I (hatAt K a d) by flt_le_trans (fmul_pos h0 h0) (fle_eq (calc (a + half * d - a) * (half * d) = half * d * (half * d) by algebra) refl b)
   qed ;
 Schema hat_total_zero (T : (Pi (t : Scalar) -> prop)) (null : IsNull K Scalar Bumps I T) (a d : Scalar) (d0 : 0 < d)
   (all : (Forall (t : Scalar) (l : |t - a| < d) -> T t)) : I (hatAt K a d) = 0 :=
   proof
-    have o : IntegralIs K Scalar Bumps I (hatAt K a d) 0 by integral_is_same_outside em complete w null (integral_of_zero_function em complete w)
+    have o : IntegralIs K Scalar Bumps I (hatAt K a d) 0 by integral_is_same_outside excluded_middle complete w null (integral_of_zero_function excluded_middle complete w)
       (fn (t : Scalar) (n : Not (T t)) => eq_sym (hat_far (fle_of_not_lt (fn (l : |t - a| < d) => n (all t l)))))
-    have i : IntegralIs K Scalar Bumps I (hatAt K a d) (I (hatAt K a d)) by integral_is_simple em complete w (hat_bump (fst d0))
-    show I (hatAt K a d) = 0 by fle_antisym (integral_is_monotone em complete w i o (fn (t : Scalar) => fle_refl))
-      (integral_is_monotone em complete w o i (fn (t : Scalar) => fle_refl))
+    have i : IntegralIs K Scalar Bumps I (hatAt K a d) (I (hatAt K a d)) by integral_is_simple excluded_middle complete w (hat_bump (fst d0))
+    show I (hatAt K a d) = 0 by fle_antisym (integral_is_monotone excluded_middle complete w i o (fn (t : Scalar) => fle_refl))
+      (integral_is_monotone excluded_middle complete w o i (fn (t : Scalar) => fle_refl))
   qed ;
 # See the head of the file.
 Schema null_misses (T : (Pi (t : Scalar) -> prop)) (null : IsNull K Scalar Bumps I T) (a d : Scalar) (d0 : 0 < d) : Not
   (Forall (t : Scalar) (l : |t - a| < d) -> T t) :=
-  (fn (all : (Forall (t : Scalar) (l : |t - a| < d) -> T t)) => (snd (hat_total_pos em complete v a d0)) (eq_sym (hat_total_zero em complete v null d0 all))) ;
+  (fn (all : (Forall (t : Scalar) (l : |t - a| < d) -> T t)) => (snd (hat_total_pos complete v a d0)) (eq_sym (hat_total_zero complete v null d0 all))) ;
 Schema nonzero_nearby (x y : Scalar) (l : |y - x| < |x|) : y ≠ 0 :=
   (fn (e : y = 0) => (snd l) (calc |y - x| = |0 - x| by e at y = |x| by size_of_opposite at |0 - x|)) ;
 Schema continuous_nonzero_near (f : RealMap) (c : IsContinuousMap K Line Line f) (a : Scalar) (n : f a ≠ 0) :
   (Exists (d : Scalar) * Both (0 < d) (Forall (t : Scalar) (l : |t - a| < d) -> f t ≠ 0)) :=
   (exists_elim (d. j. exists_intro d (both (fst j)
-    (fn (t : Scalar) (l : |t - a| < d) => nonzero_nearby em K complete I v (f a) (f t) ((snd j) t l)))) (c a (|f a|) (fabs_pos n))) ;
+    (fn (t : Scalar) (l : |t - a| < d) => nonzero_nearby K complete I v (f a) (f t) ((snd j) t l)))) (c a (|f a|) (fabs_pos n))) ;
 # See the head of the file.
 Schema null_for_continuous (f : RealMap) (c : IsContinuousMap K Line Line f) (null : IsNull K Scalar Bumps I (fn (t : Scalar) => f t ≠ 0)) (a : Scalar)
   : f a = 0 :=
-  (by_contradiction em (n. (exists_elim (d. j. (null_misses em complete v null a (fst j)) (snd j)) (continuous_nonzero_near em complete v c n)))) ;
+  (by_contradiction excluded_middle (n. (exists_elim (d. j. (null_misses complete v null a (fst j)) (snd j)) (continuous_nonzero_near complete v c n)))) ;
 
 # ---- 1/(1 + |t|)^2 is integrable ----
-Section (cc : CountableChoice (Path K (fieldNormed K))) (us : UniqueChoice (rel (ring K)) (el (vecs (fieldNormed K))))
-  (ci : CountableChoice (Pi (n : Nat) -> NumFun K (rel (ring K)))) ;
+Section ;
+let ci := (countable_choice (Pi (n : Nat) -> NumFun K (rel (ring K)))) ;
 Schema bump_everywhere (f : RealMap) (p : IsBump K Line f) (a b : Scalar) : CurveContinuous K Line f a b :=
   (exists_elim (L. h. exists_elim (R. k. continuous_from_distance (fst (fst k)) (fst (snd k))) h) p) ;
 Schema bump_line_integral (f : RealMap) (p : IsBump K Line f) : IsLineIntegral K f (I f) :=
   (fn (e : Scalar) (e0 : 0 < e) => exists_elim (L. h. exists_elim (R. k. exists_intro R
     (both (snd (fst k))
       (fn (a b w : Scalar) (l : a <= -R) (l' : R <= b) (i : IsCurveIntegral K Line f a b w) => equal_within (fst e0)
-        (curve_integral_unique em complete (wide_order em complete (snd (fst k)) l l') i (long_integral em complete v p (snd (fst k)) (snd (snd k)) l l')
+        (curve_integral_unique complete (wide_order complete (snd (fst k)) l l') i (long_integral complete v p (snd (fst k)) (snd (snd k)) l l')
           (fn (r : Scalar) (l : a <= r) (l' : r <= b) => refl))))) h) p) ;
 # See the head of the file.
 Schema falling_bump_below (f : RealMap) (p : IsBump K Line f) (M : Scalar) (h : FallsTwice K f M) : |I f| <= M + M :=
-  (line_integral_bound em complete h (fn (a b : Scalar) => bump_everywhere em complete v cc us ci p) cc us (bump_line_integral em complete v cc us ci p)) ;
+  (line_integral_bound complete h (fn (a b : Scalar) => bump_everywhere complete v p) (bump_line_integral complete v p)) ;
 let tail := (fn (t : Scalar) => lineTail K t) ;
 Schema two_nonneg_here : 0 <= 1 + 1 := (fadd_nonneg (fst (fzero_lt_one K)) (fst (fzero_lt_one K))) ;
 Schema tail_cut_bump (n : Nat) : IsBump K Line (cutAt K Line tail n) :=
-  (cut_is_bump em K complete Line I w ci tail (1 + 1) (two_nonneg_here em complete v cc us ci) 1 tail_slope (fn (t : Scalar) => tail_bounded) n) ;
+  (cut_is_bump excluded_middle K complete Line I w ci tail (1 + 1) (two_nonneg_here complete v) 1 tail_slope (fn (t : Scalar) => tail_bounded) n) ;
 Schema tail_cut_total (n : Nat) : I (cutAt K Line tail n) <= 1 + 1 :=
   (fle_trans fle_abs
-    (falling_bump_below em complete v cc us ci (tail_cut_bump em complete v cc us ci n) (cut_tail_falls (psum K (fn (i : Nat) => 1) n)))) ;
+    (falling_bump_below complete v (tail_cut_bump complete v n) (cut_tail_falls (psum K (fn (i : Nat) => 1) n)))) ;
 # See the head of the file.
 Schema tail_integrable : (Exists (J : Scalar) * IntegralIs K Scalar Bumps I tail J) :=
-  (integrable_by_cuts em K complete Line I w ci tail (1 + 1) (two_nonneg_here em complete v cc us ci) 1 tail_slope (fn (t : Scalar) => tail_bounded)
-    (fn (t : Scalar) => tail_nonneg) (1 + 1) (fn (n : Nat) => tail_cut_total em complete v cc us ci)) ;
+  (integrable_by_cuts excluded_middle K complete Line I w ci tail (1 + 1) (two_nonneg_here complete v) 1 tail_slope (fn (t : Scalar) => tail_bounded)
+    (fn (t : Scalar) => tail_nonneg) (1 + 1) (fn (n : Nat) => tail_cut_total complete v)) ;
 End ;
 End ;

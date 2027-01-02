@@ -150,9 +150,9 @@ Schema near_parts_absorbing : IsAbsorbing K V m U :=
 Schema near_parts_base_set : IsLimitBaseSet K V m I P A U :=
   (both (both (near_parts_convex vl ch hQ r0) (both (near_parts_balanced vl ch hQ r0) (near_parts_absorbing vl ch hQ r0)))
     (fn (n : Nat) (c : el V) (a : (A n) c) (u : U c) => near_parts_ball vl ch hQ r0 a u)) ;
-Schema seminorm_near_parts (em : ExcludedMiddle) (complete : SupremumLaw K) (uc : UniqueChoice (el V) Scalar) :
+Schema seminorm_near_parts (complete : SupremumLaw K) :
   (Exists (g : SizeOn K V m) * Both (IsLimitSize K V m I P A g) (Forall (x : el V) (l : g x < 1) -> U x)) :=
   (exists_elim (g. mk. exists_intro g (both (gauge_is_limit_size vl ch (near_parts_base_set vl ch hQ r0) mk)
     (fn (x : el V) (l : g x < 1) => ball_in_base_set vl ch (near_parts_base_set vl ch hQ r0) mk (transport (z. z < 1) (eq_sym (without_zero vl ch g x)) l))))
-    (minkowski_exists (near_parts_absorbing vl ch hQ r0) em complete uc)) ;
+    (minkowski_exists (near_parts_absorbing vl ch hQ r0) complete)) ;
 End ;

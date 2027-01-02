@@ -179,13 +179,13 @@ Schema part_closed (X : Op) (b : IsBoundedSymmetric E X) (W : Op) (i : IsOperato
 
 End ;
 
-Section (em : ExcludedMiddle) (E : InnerProductSpace) ;
+Section (E : InnerProductSpace) ;
 open inner_signs E ;
 let Op := (Operator E) ;
 
-Schema operator_modulus_exists (uc : UniqueChoice Vec Vec) (h : HilbertSpace E) (X : Op) (b : IsBoundedSymmetric E X) : (Exists (W : Op) * IsOperatorModulus E X W) :=
+Schema operator_modulus_exists (h : HilbertSpace E) (X : Op) (b : IsBoundedSymmetric E X) : (Exists (W : Op) * IsOperatorModulus E X W) :=
   (exists_elim
-    (c. k. (positive_root_exists em E uc h (fn (x : Vec) => X (X x)) (square_positive E X (fst b)) (c *_R c) (fmul_nonneg Reals c c (fst k) (fst k))
+    (c. k. (positive_root_exists E h (fn (x : Vec) => X (X x)) (square_positive E X (fst b)) (c *_R c) (fmul_nonneg Reals c c (fst k) (fst k))
         (fn (x : Vec) => square_bounded E X (fst b) c (fst k) (snd k) x)))
     (snd b)) ;
 

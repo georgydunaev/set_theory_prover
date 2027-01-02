@@ -319,8 +319,8 @@ let cc := (countable_choice (Path (RealField E) (normedFrom E n nq))) ;
 let uc := (unique_choice (Sigma (t : rel (ring (RealField E))) * Vector E) (Vector E)) ;
 let bb := (hilbert_is_banach E n nq hs) ;
 Schema early_smoothing (T : Real) (T0 : pos E T) (T1 : T <=_R 1_R) (q : Real) (q0 : pos E q) (eq1 : q =_R finv Reals (1_R +_R energyFactor Reals C) *_R T) (v : Vec) : (Exists (y : Vec) * Both (H ((S T) v) y) (q *_R n y <=_R n v)) :=
-  (everywhere_in_graph (fst hs) bb (generated_combinations excluded_middle (fst hs) bb cc uc gS)
-    (generated_closed excluded_middle (fst hs) bb cc uc gS) (generated_domain_dense excluded_middle (fst hs) bb cc uc gS) (lS T) (cS T (fst T0)) q0 (fn (x y : Vec) (g : H x y) => generated_keeps_graph gS (fst T0) x y g)
+  (everywhere_in_graph (fst hs) bb (generated_combinations (fst hs) bb gS)
+    (generated_closed (fst hs) bb gS) (generated_domain_dense (fst hs) bb gS) (lS T) (cS T (fst T0)) q0 (fn (x y : Vec) (g : H x y) => generated_keeps_graph gS (fst T0) x y g)
     (fn (x y : Vec) (g : H x y) => transport (r. r *_R n ((S T) y) <=_R n x) (eq_sym eq1) (speed_bounded lA lH sA pA C0 pair gS (fst hs) g T0 T1)) v) ;
 Schema early_bound (T : Real) (T0 : pos E T) (T1 : T <=_R 1_R) : (Exists (c : Real) * Both (0_R <=_R c) (Forall (v : Vec) -> (Exists (y : Vec) * Both (H ((S T) v) y) (n y <=_R c *_R n v)))) :=
   ((fn (q0 : pos E (finv Reals (1_R +_R energyFactor Reals C) *_R T)) => exists_intro (finv Reals (finv Reals (1_R +_R energyFactor Reals C) *_R T)) (both (fst (finv_pos q0))

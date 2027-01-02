@@ -20,7 +20,7 @@ Schema duhamel_curve_small (h : Scalar) (l : h <= t) (x : Vec E) (s : Scalar) (s
         (transport (z. inv (d z) <= inv (d t)) (calc t - (t - s) = s by algebra) (growth_of_rest K M d i t (t - s) (fsub_nonneg (fle_trans sh l)) (fle_trans s0 (fle_of_eq (calc s = t - (t - s) by algebra)))))))))))) ;
 Schema duhamel_bound (duh : (Forall (h : Scalar) (h0 : 0 <= h) (h1 : h <= t) (x : Vec E) -> IsCurveIntegral K E (duhamelCurve K E P W S h x) 0 h ((P h) x -_E (S h) x))) (h : Scalar) (h0 : 0 <= h) (l : h <= t) (x : Vec E) : |(P h) x -_E (S h) x|_E <= h * (inv (d t) * M * |x|_E) :=
   (fle_trans (fle_of_eq (eq_map (z. |z|_E) (eq_trans (calc (P h) x -_E (S h) x =_E ((P h) x -_E (S h) x) -_E 0_E by algebra) (eq_map (z. ((P h) x -_E (S h) x) -_E z) (eq_sym (scaled_zero E h))))))
-    (fle_trans (integral_difference_bound excluded_middle K E complete (duhamelCurve K E P W S h x) (fn (s : Scalar) => 0_E) (M * (inv (d t) * |x|_E)) 0 h h0 ((P h) x -_E (S h) x) (h \Scaling_E 0_E) (duh h h0 l x) (constant_integral complete)
+    (fle_trans (integral_difference_bound K E complete (duhamelCurve K E P W S h x) (fn (s : Scalar) => 0_E) (M * (inv (d t) * |x|_E)) 0 h h0 ((P h) x -_E (S h) x) (h \Scaling_E 0_E) (duh h h0 l x) (constant_integral complete)
         (fn (s : Scalar) (s0 : 0 <= s) (sh : s <= h) => (duhamel_curve_small complete cP M0 bW i bS l s0 sh)))
       (fle_of_eq (calc (h - 0) * (M * (inv (d t) * |x|_E)) = h * (inv (d t) * M * |x|_E) by algebra)))) ;
 End ;

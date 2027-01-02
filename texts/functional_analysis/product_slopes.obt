@@ -108,7 +108,7 @@ Schema product_first_slope (a a' w : RealMap) (s : HasGoodSlope K a a') (g : Goo
           (snd s)) g) ;
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (F : (Pi (t : rel (ring K)) -> rel (ring K))) (h : IsHump K F) (a : Averages K F F)
+Section (K : OrderedField) (complete : SupremumLaw K) (F : (Pi (t : rel (ring K)) -> rel (ring K))) (h : IsHump K F) (a : Averages K F F)
   (s b : rel (ring K)) (s0 : flt K (rzero (ring K)) s) ;
 open normed_signs K ;
 let Two := (1 + 1) ;
@@ -125,14 +125,14 @@ Schema good_gap (k : Scalar) (p q : (Pi (x : Scalar) -> Scalar)) (g : (Exists (N
     (good_scaled_gap K k (N + M) p q
     (line_good_larger K N (N + M) p (fle_add_nonneg K N M (fst j)) i) (line_good_larger K M (N + M) q (fle_add_before K N M (fst i)) j))) g') g) ;
 # See the head of the file.
-Schema copy_good_slope : HasGoodSlope K (copyOf K F s b) (slopeOfCopy em K complete F h a s b s0) :=
-  (both (Both (Exists (N : Scalar) * IsLineGood K N (copyOf K F s b)) (Exists (N : Scalar) * IsLineGood K N (slopeOfCopy em K complete F h a s b s0)))
-    (Exists (D : Scalar) * HasQuadraticSlope K (copyOf K F s b) (slopeOfCopy em K complete F h a s b s0) D)
-    (both (Exists (N : Scalar) * IsLineGood K N (copyOf K F s b)) (Exists (N : Scalar) * IsLineGood K N (slopeOfCopy em K complete F h a s b s0))
-      (copy_is_good em K complete F h a s b s0 s b s0)
-      (good_gap em K complete F h a s b s0 (Two * s) (copyOf K F (s + s) (b + b + (-1))) (copyOf K F (s + s) (b + b + 1))
-        (copy_is_good em K complete F h a s b s0 (s + s) (b + b + (-1)) (fdouble_positive K s s0))
-        (copy_is_good em K complete F h a s b s0 (s + s) (b + b + 1) (fdouble_positive K s s0))))
-    (exists_intro (D. HasQuadraticSlope K (copyOf K F s b) (slopeOfCopy em K complete F h a s b s0) D)
-      (((1 + 1 + (1 + 1)) * (Two * Two) + (1 + 1 + (1 + 1)) * (Two * Two)) * (s * s)) (copy_slope em K complete F h a s b))) ;
+Schema copy_good_slope : HasGoodSlope K (copyOf K F s b) (slopeOfCopy K complete F h a s b s0) :=
+  (both (Both (Exists (N : Scalar) * IsLineGood K N (copyOf K F s b)) (Exists (N : Scalar) * IsLineGood K N (slopeOfCopy K complete F h a s b s0)))
+    (Exists (D : Scalar) * HasQuadraticSlope K (copyOf K F s b) (slopeOfCopy K complete F h a s b s0) D)
+    (both (Exists (N : Scalar) * IsLineGood K N (copyOf K F s b)) (Exists (N : Scalar) * IsLineGood K N (slopeOfCopy K complete F h a s b s0))
+      (copy_is_good K complete F h a s b s0 s b s0)
+      (good_gap K complete F h a s b s0 (Two * s) (copyOf K F (s + s) (b + b + (-1))) (copyOf K F (s + s) (b + b + 1))
+        (copy_is_good K complete F h a s b s0 (s + s) (b + b + (-1)) (fdouble_positive K s s0))
+        (copy_is_good K complete F h a s b s0 (s + s) (b + b + 1) (fdouble_positive K s s0))))
+    (exists_intro (D. HasQuadraticSlope K (copyOf K F s b) (slopeOfCopy K complete F h a s b s0) D)
+      (((1 + 1 + (1 + 1)) * (Two * Two) + (1 + 1 + (1 + 1)) * (Two * Two)) * (s * s)) (copy_slope K complete F h a s b))) ;
 End ;

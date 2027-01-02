@@ -147,7 +147,7 @@ Schema least_sequence_exists : (Exists (F : (Pi (n : Nat) -> NumFun K X)) * (For
 Schema near_least_larger (e d : Scalar) (h : e <= d) (u : NumFun K X) (n : IsNearLeast K X L I G e u) : IsNearLeast K X L I G d u := (both (fst n) (fn (v : NumFun K X) (k : L v) => fle_trans ((snd n) v k) (fle_add_both fle_refl h))) ;
 Section (F : (Pi (n : Nat) -> NumFun K X)) (h : (Forall (n : Nat) -> IsNearLeast K X L I G (freciprocal K n) (F n))) ;
 Schema later_near_least (e : Scalar) (e0 : 0 < e) : (Exists (M : Nat) * (Forall (k : Nat) -> IsNearLeast K X L I G e (F (nadd M k)))) :=
-  (exists_elim (M. j. exists_intro M (fn (k : Nat) => near_least_larger em complete w pr N0 l b cc cn un uc cf (j k) (h (nadd M k)))) (freciprocals_vanish em K complete e e0)) ;
+  (exists_elim (M. j. exists_intro M (fn (k : Nat) => near_least_larger em complete w pr N0 l b cc cn un uc cf (j k) (h (nadd M k)))) (freciprocals_vanish K complete e e0)) ;
 Schema least_sequence_cauchy : SquareCauchy K X L I F :=
   (fn (e : Scalar) (e0 : 0 < e) => exists_elim (M. j. exists_intro M (fn (i k : Nat) =>
     exists_intro (I (fn (x : X) => (F (nadd M i) x - F (nadd M k) x) * (F (nadd M i) x - F (nadd M k) x)))

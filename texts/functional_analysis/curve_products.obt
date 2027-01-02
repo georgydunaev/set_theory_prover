@@ -75,7 +75,7 @@ Schema primitive_product : IsCurvePrimitive K Line (fn (t : Scalar) => u t * G t
 End ;
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) ;
+Section (K : OrderedField) (complete : SupremumLaw K) ;
 open normed_signs K ;
 let Line := (fieldNormed K) ;
 Schema integral_by_parts (u F v G : Path K Line) (a b : Scalar) (ab : a <= b) (h : IsCurvePrimitive K Line u F a b) (k : IsCurvePrimitive K Line v G a b)
@@ -84,7 +84,7 @@ Schema integral_by_parts (u F v G : Path K Line) (a b : Scalar) (ab : a <= b) (h
       (j : IsCurveIntegral K Line (fn (t : Scalar) => F t * v t) a b y) : x = -y :=
   (exists_elim (P. p. exists_elim (Q. q. ends_give_minus K x y (P b) (P a) (Q b) (Q a) (snd p) (snd q)
       (eq_trans Scalar (P b + Q b - (P a + Q a)) (F b * G b - F a * G a) 0
-        (primitives_agree em K Line complete (fn (t : Scalar) => u t * G t + F t * v t) (fn (t : Scalar) => u t * G t + F t * v t)
+        (primitives_agree K Line complete (fn (t : Scalar) => u t * G t + F t * v t) (fn (t : Scalar) => u t * G t + F t * v t)
         (fn (t : Scalar) => P t + Q t) (fn (t : Scalar) => F t * G t) a b ab
           (primitive_sum K Line (fn (t : Scalar) => u t * G t) (fn (t : Scalar) => F t * v t) P Q a b (fst p) (fst q))
             (primitive_product K u F v G a b h k c c') (fn (r : Scalar) (ar : a <= r) (rb : r <= b) => refl (u r * G r + F r * v r)))

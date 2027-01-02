@@ -42,7 +42,7 @@ Schema far_number_large (l : Scalar) (o : c < l) : (Exists (k : Scalar) * Both (
   (exists_intro (k. Both (0 < k) (Forall (x : V) -> k * n x <= n ((shiftOf E T (creal E l)) x))) (l - c) (both (0 < l - c) (Forall (x : V) -> (l - c) * n x <= n ((shiftOf E T (creal E l)) x)) (fsub_pos (RealField E) c l o) (fn (x : V) => (size_above_bound (RealField E) N l c c0 (fst o) x (T x) (b x))))) ;
 Schema norm_bounds_spectrum (l : Scalar) (s : InSpectrumOf E T (creal E l)) : l <= c :=
   (or_elim (l <= c) (c < l) (l <= c) (o. o)
-    (o. (false_elim (l <= c) (s ((snd (selfadjoint_resolvent_by_bound excluded_middle E uc h T (symmetric_operator_linear excluded_middle E T sT) (c * c) (bound_in_squares E h n nq T sT c c0 b) sT (creal E l)))
+    (o. (false_elim (l <= c) (s ((snd (selfadjoint_resolvent_by_bound E h T (symmetric_operator_linear E T sT) (c * c) (bound_in_squares E h n nq T sT c c0 b) sT (creal E l)))
             (lower_square_bound E n nq (shiftOf E T (creal E l)) (far_number_large E h n nq T sT c c0 b l o))))))
     (fle_or_lt (RealField E) l c)) ;
 End ;
@@ -61,14 +61,14 @@ Schema damped_generated : IsGeneratedBy (RealField E) N (x. y. Back x y) (timesN
 Schema damped_has_graph : IsGeneratedBy (RealField E) N (x. y. G x y) (timesNumbers (RealField E) N d T) :=
   (generated_same_graph (RealField E) N (x. y. Back x y) (x. y. G x y) (fn (x w : V) (o : Back x w) => (back_to_graph E h n nq G sG pG dG S g E0 e0 d i x w o)) (fn (x w : V) (o : G x w) => (graph_to_back E h n nq G sG pG dG S g E0 e0 d i x w o)) (timesNumbers (RealField E) N d T) (damped_generated E h n nq G sG pG dG S g E0 e0 d i T gT)) ;
 Schema semigroup_factor (t : Scalar) (t0 : 0 <= t) (x : V) : (Id V ((S t) x) (d t \Scaling_N (T t) x)) :=
-  (selfadjoint_semigroup_unique excluded_middle E h ucp n nq G sG dG pG S (timesNumbers (RealField E) N d T) (fst g) (damped_has_graph E h n nq G sG pG dG S g E0 e0 d i T gT) t t0 x) ;
+  (selfadjoint_semigroup_unique E h n nq G sG dG pG S (timesNumbers (RealField E) N d T) (fst g) (damped_has_graph E h n nq G sG pG dG S g E0 e0 d i T gT) t t0 x) ;
 Schema factor_decays (t : Scalar) (t0 : 0 <= t) (x : V) : n ((S t) x) <= d t * n x :=
   (transport V (z. n z <= d t * n x) (d t \Scaling_N (T t) x) ((S t) x) (eq_sym V ((S t) x) (d t \Scaling_N (T t) x) (semigroup_factor E h n nq G sG pG dG S g E0 e0 d i T gT t t0 x))
     (multiple_below (RealField E) N (d t) (fst (fst ((fst (snd i)) t t0))) ((T t) x) (n x) (fle_eq (RealField E) (n ((T t) x)) (n ((T t) x)) (1 * n x) (n x) (refl (n ((T t) x))) (calc 1 * n x = n x by algebra) ((fst (snd (snd (fst gT)))) t t0 x)))) ;
 End ;
 Section (t : (rel (ring (RealField E)))) (t0 : (fle (RealField E) (rzero (ring (RealField E))) t)) ;
 Schema semigroup_decays (f : BoundedBelowGraph E G (gneg (Rx E) E0)) (x : V) : n ((S t) x) <= d t * n x :=
-  (exists_elim (T. gT. (factor_decays E h n nq G sG pG dG S g E0 e0 d i T gT t t0 x)) (selfadjoint_semigroup excluded_middle E h ucp n nq B (raised_selfadjoint E G sG (gneg (Rx E) E0)) (raised_dense E G (gneg (Rx E) E0) dG) (raised_positive E G (gneg (Rx E) E0) f))) ;
+  (exists_elim (T. gT. (factor_decays E h n nq G sG pG dG S g E0 e0 d i T gT t t0 x)) (selfadjoint_semigroup E h n nq B (raised_selfadjoint E G sG (gneg (Rx E) E0)) (raised_dense E G (gneg (Rx E) E0) dG) (raised_positive E G (gneg (Rx E) E0) f))) ;
 Schema semigroup_spectrum_below (f : BoundedBelowGraph E G (gneg (Rx E) E0)) (l : Scalar) (s : InSpectrumOf E (S t) (creal E l)) : l <= d t :=
   (norm_bounds_spectrum E h n nq (S t) ((snd g) t t0) (d t) (fst (fst ((fst (snd i)) t t0))) (fn (x : V) => (semigroup_decays E h n nq G sG pG dG S g E0 e0 d i t t0 f x)) l s) ;
 Schema spectrum_top_in_time (v : V) (nz : (Not (Id V v (gzero (vectors E))))) (z : InGraphSpectrum E G (creal E E0)) (low : (Forall (l : Scalar) (o : InGraphSpectrum E G (creal E l)) -> E0 <= l)) : Both (Forall (l : Scalar) (s : InSpectrumOf E (S t) (creal E l)) -> l <= d t) (InSpectrumOf E (S t) (creal E (d t))) :=

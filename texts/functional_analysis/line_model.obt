@@ -90,7 +90,7 @@ Schema reached_subspace : SubspaceOf E IsReached :=
     (pair (d. (Forall (z : Complex) (x : Vec) (q : IsReached x) -> IsReached (z \Scaling x))) (fn (x y : Vec) (q : IsReached x) (q' : IsReached y) => reached_difference E M Phi c rpart ipart join p i u i0 i1 psi x y q q')
       (fn (z : Complex) (x : Vec) (q : IsReached x) => reached_multiple E M Phi c rpart ipart join p i u i0 i1 psi z x q))) ;
 # See the head of the file.
-Schema images_dense (em : ExcludedMiddle) (h : HilbertSpace E) (ra : GeneratesAll E M Phi c rpart ipart join p i u i0 i1 psi) : IsDense E IsReached :=
-  (fn (x : Vec) => (snd (closure_double_perp em E h IsReached (reached_subspace E M Phi c rpart ipart join p i u i0 i1 psi))) x (fn (w : Vec) (k : (PerpOf E IsReached) w) =>
+Schema images_dense (h : HilbertSpace E) (ra : GeneratesAll E M Phi c rpart ipart join p i u i0 i1 psi) : IsDense E IsReached :=
+  (fn (x : Vec) => (snd (closure_double_perp E h IsReached (reached_subspace E M Phi c rpart ipart join p i u i0 i1 psi))) x (fn (w : Vec) (k : (PerpOf E IsReached) w) =>
     eq_trans Complex (inner x w) (inner x 0) 0_C (eq_map Vec Complex (z. inner x z) w 0 (ra w (fn (n : Nat) (S : Op) (a : IsFun S) => (k (S (psi n))) (function_vectors_reached E M Phi c rpart ipart join p i u i0 i1 psi n S a)))) (ip_zero_right E x))) ;
 End ;

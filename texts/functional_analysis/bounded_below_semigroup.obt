@@ -124,26 +124,26 @@ Schema symmetric_growing_from_raised (n : Map (vectors E) R) (nq : NormOf E n) (
 
 End ;
 
-Section (em : ExcludedMiddle) (E : InnerProductSpace) ;
+Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
 # A self-adjoint operator A with a dense domain and <x, A x> >= -M |x|^2 on a Hilbert space generates a semigroup e^(-tA) of symmetric operators with
 # |e^(-tA)| <= e^(Mt), and only one; d(t) is e^(-Mt), and decay_exists has the existence of d.
-Schema bounded_below_semigroup (h : HilbertSpace E) (uc : UniqueChoice (Sigma (t : Real) * Vec) Vec) (n : Map (vectors E) R) (nq : NormOf E n)
+Schema bounded_below_semigroup (h : HilbertSpace E) (n : Map (vectors E) R) (nq : NormOf E n)
     (G : Relation E) (s : SelfAdjointGraph E G) (e : DenseDomain E G) (M : Real) (m : 0_R <=_R M) (b : BoundedBelowGraph E G M)
     (d : (Pi (t : Real) -> Real)) (i : IsDecay Reals M d) : (Exists (T : (Pi (t : Real) -> Operator E)) * IsSymmetricGrowing E n nq G d T) :=
   (exists_elim
     (S. g. (exists_intro (T. IsSymmetricGrowing E n nq G d T) (timesNumbers Reals (normedFrom E n nq) (fn (t : Real) => finv Reals (d t)) S)
         (symmetric_growing_from_raised E n nq G M m d i S g)))
-    (selfadjoint_semigroup em E h uc n nq (RaisedBy E G M) (raised_selfadjoint E G s M) (raised_dense E G M e) (raised_positive E G M b))) ;
+    (selfadjoint_semigroup E h n nq (RaisedBy E G M) (raised_selfadjoint E G s M) (raised_dense E G M e) (raised_positive E G M b))) ;
 
-Schema bounded_below_unique (h : HilbertSpace E) (uc : UniqueChoice (Sigma (t : Real) * Vec) Vec) (n : Map (vectors E) R) (nq : NormOf E n)
+Schema bounded_below_unique (h : HilbertSpace E) (n : Map (vectors E) R) (nq : NormOf E n)
     (G : Relation E) (s : SelfAdjointGraph E G) (e : DenseDomain E G) (M : Real) (m : 0_R <=_R M) (b : BoundedBelowGraph E G M)
     (d : (Pi (t : Real) -> Real)) (i : IsDecay Reals M d) (S T : (Pi (t : Real) -> Operator E))
     (g : IsGrowingSemigroup Reals (normedFrom E n nq) (x. y. G x y) d S) (k : IsGrowingSemigroup Reals (normedFrom E n nq) (x. y. G x y) d T)
     (t : Real) (t0 : 0_R <=_R t) (x : Vec) : (S t) x = (T t) x :=
-  (growing_unique em Reals (normedFrom E n nq) (fst h) M m d i (x. y. G x y)
-    (selfadjoint_square_dense em E h uc n nq (RaisedBy E G M) (raised_selfadjoint E G s M) (raised_dense E G M e) (raised_positive E G M b))
+  (growing_unique Reals (normedFrom E n nq) (fst h) M m d i (x. y. G x y)
+    (selfadjoint_square_dense E h n nq (RaisedBy E G M) (raised_selfadjoint E G s M) (raised_dense E G M e) (raised_positive E G M b))
     S T g k t t0 x) ;
 
 End ;

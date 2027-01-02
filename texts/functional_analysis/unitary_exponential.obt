@@ -22,6 +22,7 @@ use "bounded_sum.obt";
 use "../analysis/cosine_laws.obt";
 use "../common/number_steps.obt" ;
 use "vector_steps.obt" ;
+use "../common/unique_choice_axiom.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -213,20 +214,20 @@ Schema norm_from_factor (n : Map (vectors E) R) (nq : NormOf E n) (v x : Vec) (k
       (eq_trans Real (k *_R k *_R sqnorm x) (k *_R k *_R (n x *_R n x)) ((k *_R n x) *_R (k *_R n x)) (eq_map Real Real (z. k *_R k *_R z) (sqnorm x) (n x *_R n x) (eq_sym Real (n x *_R n x) (sqnorm x) (fst (nq x)))) (eq_sym Real ((k *_R n x) *_R (k *_R n x)) (k *_R k *_R (n x *_R n x)) (factor_square_split Reals k (n x)))) h)) ;
 End ;
 
-Section (em : ExcludedMiddle) (E : InnerProductSpace) (sup : SupremumLaw (cf_reals (field_of E))) (P : (Pi (r : (el (Rx E))) -> Operator E)) (p : IsProjectionFamily E P) (c : (el (Rx E))) (w : LivesWithin E P c) ;
+Section (E : InnerProductSpace) (sup : SupremumLaw (cf_reals (field_of E))) (P : (Pi (r : (el (Rx E))) -> Operator E)) (p : IsProjectionFamily E P) (c : (el (Rx E))) (w : LivesWithin E P c) ;
 open inner_signs E ;
 let Op := (Operator E) ;
 let RealFun := (Pi (r : Real) -> Real) ;
 
 # complex functions with the same values on the spectrum give the same operator
-Schema complex_same_values (i : Complex) (g h g' h' : RealFun) (T S : Op) (t : IsComplexFunctionOf em E sup P p c w g h i T) (s : IsComplexFunctionOf em E sup P p c w g' h' i S) (eg : (Forall (a : Real) -> g a =_R g' a)) (eh : (Forall (a : Real) -> h a =_R h' a)) (x : Vec) : T x = S x :=
+Schema complex_same_values (i : Complex) (g h g' h' : RealFun) (T S : Op) (t : IsComplexFunctionOf E sup P p c w g h i T) (s : IsComplexFunctionOf E sup P p c w g' h' i S) (eg : (Forall (a : Real) -> g a =_R g' a)) (eh : (Forall (a : Real) -> h a =_R h' a)) (x : Vec) : T x = S x :=
   proof
     obtain (G : Op) where t1 by t
     obtain (H : Op) where t2 by t1
     obtain (G' : Op) where s1 by s
     obtain (H' : Op) where s2 by s1
-    have a : G x = G' x by function_on_spectrum_unique em E sup P p c w g g' G G' (fst (fst t2)) (fst (fst s2)) (fn (a : Real) (z : IsSpectralPoint em E sup P p c w a) => eg a) x
-    have b : H x = H' x by function_on_spectrum_unique em E sup P p c w h h' H H' (snd (fst t2)) (snd (fst s2)) (fn (a : Real) (z : IsSpectralPoint em E sup P p c w a) => eh a) x
+    have a : G x = G' x by function_on_spectrum_unique E sup P p c w g g' G G' (fst (fst t2)) (fst (fst s2)) (fn (a : Real) (z : IsSpectralPoint E sup P p c w a) => eg a) x
+    have b : H x = H' x by function_on_spectrum_unique E sup P p c w h h' H H' (snd (fst t2)) (snd (fst s2)) (fn (a : Real) (z : IsSpectralPoint E sup P p c w a) => eh a) x
     show T x = S x by eq_trans Vec (T x) (G x + i \Scaling (H x)) (S x) ((snd t2) x)
       (eq_trans Vec (G x + i \Scaling (H x)) (G' x + i \Scaling (H' x)) (S x) (eq_map2 Vec Vec Vec (v. z. v + i \Scaling z) (G x) (G' x) (H x) (H' x) a b) (eq_sym Vec (S x) (G' x + i \Scaling (H' x)) ((snd s2) x)))
   qed ;
@@ -234,42 +235,42 @@ Schema complex_same_values (i : Complex) (g h g' h' : RealFun) (T S : Op) (t : I
 Section (i : (el (additive (cf_ring (field_of E))))) (u : IsImaginaryNumber E i) (Co Si : (Pi (r : (el (Rx E))) -> (el (Rx E)))) (cs : IsCosineSine (cf_reals (field_of E)) Co Si) ;
 let l := (gneg R (c +_R 1_R)) ;
 let b := (c +_R 1_R) ;
-Schema cosine_time_continuous (t : Real) : IsContinuousWithin em E sup c (fn (r : Real) => Co (t *_R r)) := (scaled_time_continuous Reals Co (cosine_moves_little Reals Co Si cs) t l b) ;
-Schema sine_time_continuous (t : Real) : IsContinuousWithin em E sup c (fn (r : Real) => Si (t *_R r)) := (scaled_time_continuous Reals Si (sine_moves_little Reals Co Si cs) t l b) ;
+Schema cosine_time_continuous (t : Real) : IsContinuousWithin E sup c (fn (r : Real) => Co (t *_R r)) := (scaled_time_continuous Reals Co (cosine_moves_little Reals Co Si cs) t l b) ;
+Schema sine_time_continuous (t : Real) : IsContinuousWithin E sup c (fn (r : Real) => Si (t *_R r)) := (scaled_time_continuous Reals Si (sine_moves_little Reals Co Si cs) t l b) ;
 # See the head of the file.
 # Example: A x = 3 x on C, t = 2 and T x = e^(6 i) x.
 # Counterexample: the same with T x = e^6 x.
-abbrevFm IsExponentialOf (t : Real) (T : Op) := IsComplexFunctionOf em E sup P p c w (fn (r : Real) => Co (t *_R r)) (fn (r : Real) => Si (t *_R r)) i T ;
-Schema exponential_unique (t : Real) (T S : Op) (h : IsExponentialOf em E sup P p c w i u Co Si cs t T) (k : IsExponentialOf em E sup P p c w i u Co Si cs t S) (x : Vec) : T x = S x :=
-  (complex_same_values em E sup P p c w i (fn (r : Real) => Co (t *_R r)) (fn (r : Real) => Si (t *_R r)) (fn (r : Real) => Co (t *_R r)) (fn (r : Real) => Si (t *_R r)) T S h k (fn (a : Real) => refl (Co (t *_R a))) (fn (a : Real) => refl (Si (t *_R a))) x) ;
-Schema exponential_sum (s t : Real) (S T U : Op) (hs : IsExponentialOf em E sup P p c w i u Co Si cs s S) (ht : IsExponentialOf em E sup P p c w i u Co Si cs t T) (hu : IsExponentialOf em E sup P p c w i u Co Si cs (s +_R t) U) (x : Vec) : U x = S (T x) :=
+abbrevFm IsExponentialOf (t : Real) (T : Op) := IsComplexFunctionOf E sup P p c w (fn (r : Real) => Co (t *_R r)) (fn (r : Real) => Si (t *_R r)) i T ;
+Schema exponential_unique (t : Real) (T S : Op) (h : IsExponentialOf E sup P p c w i u Co Si cs t T) (k : IsExponentialOf E sup P p c w i u Co Si cs t S) (x : Vec) : T x = S x :=
+  (complex_same_values E sup P p c w i (fn (r : Real) => Co (t *_R r)) (fn (r : Real) => Si (t *_R r)) (fn (r : Real) => Co (t *_R r)) (fn (r : Real) => Si (t *_R r)) T S h k (fn (a : Real) => refl (Co (t *_R a))) (fn (a : Real) => refl (Si (t *_R a))) x) ;
+Schema exponential_sum (s t : Real) (S T U : Op) (hs : IsExponentialOf E sup P p c w i u Co Si cs s S) (ht : IsExponentialOf E sup P p c w i u Co Si cs t T) (hu : IsExponentialOf E sup P p c w i u Co Si cs (s +_R t) U) (x : Vec) : U x = S (T x) :=
   proof
     let a := (fn (r : Real) => Co (s *_R r) *_R Co (t *_R r) +_R (-_R 1_R) *_R (Si (s *_R r) *_R Si (t *_R r)))
     let d := (fn (r : Real) => Co (s *_R r) *_R Si (t *_R r) +_R Si (s *_R r) *_R Co (t *_R r))
-    have k : IsComplexFunctionOf em E sup P p c w a d i (fn (x : Vec) => S (T x)) by complex_function_product em E sup P p c w i u (fn (r : Real) => Co (s *_R r)) (fn (r : Real) => Si (s *_R r)) (cosine_time_continuous em E sup P p c w i u Co Si cs s) (sine_time_continuous em E sup P p c w i u Co Si cs s)
-      (fn (r : Real) => Co (t *_R r)) (fn (r : Real) => Si (t *_R r)) S T hs ht (cosine_time_continuous em E sup P p c w i u Co Si cs t) (sine_time_continuous em E sup P p c w i u Co Si cs t)
-    show U x = S (T x) by complex_same_values em E sup P p c w i (fn (r : Real) => Co ((s +_R t) *_R r)) (fn (r : Real) => Si ((s +_R t) *_R r)) a d U (fn (x : Vec) => S (T x)) hu k
+    have k : IsComplexFunctionOf E sup P p c w a d i (fn (x : Vec) => S (T x)) by complex_function_product E sup P p c w i u (fn (r : Real) => Co (s *_R r)) (fn (r : Real) => Si (s *_R r)) (cosine_time_continuous E sup P p c w i u Co Si cs s) (sine_time_continuous E sup P p c w i u Co Si cs s)
+      (fn (r : Real) => Co (t *_R r)) (fn (r : Real) => Si (t *_R r)) S T hs ht (cosine_time_continuous E sup P p c w i u Co Si cs t) (sine_time_continuous E sup P p c w i u Co Si cs t)
+    show U x = S (T x) by complex_same_values E sup P p c w i (fn (r : Real) => Co ((s +_R t) *_R r)) (fn (r : Real) => Si ((s +_R t) *_R r)) a d U (fn (x : Vec) => S (T x)) hu k
       (fn (r : Real) => eq_trans Real (Co ((s +_R t) *_R r)) (Co (s *_R r +_R t *_R r)) (a r) (eq_map Real Real (z. Co z) ((s +_R t) *_R r) (s *_R r +_R t *_R r) (ring_distrib_right Reals s t r))
         (eq_trans Real (Co (s *_R r +_R t *_R r)) (Co (s *_R r) *_R Co (t *_R r) -_R Si (s *_R r) *_R Si (t *_R r)) (a r) (cosine_sum Reals Co Si cs (s *_R r) (t *_R r)) (ring_sub_as_multiple Reals (Co (s *_R r) *_R Co (t *_R r)) (Si (s *_R r) *_R Si (t *_R r)))))
       (fn (r : Real) => eq_trans Real (Si ((s +_R t) *_R r)) (Si (s *_R r +_R t *_R r)) (d r) (eq_map Real Real (z. Si z) ((s +_R t) *_R r) (s *_R r +_R t *_R r) (ring_distrib_right Reals s t r))
         (eq_trans Real (Si (s *_R r +_R t *_R r)) (Si (s *_R r) *_R Co (t *_R r) +_R Co (s *_R r) *_R Si (t *_R r)) (d r) (sine_sum Reals Co Si cs (s *_R r) (t *_R r)) (other_sum Reals (Si (s *_R r) *_R Co (t *_R r)) (Co (s *_R r) *_R Si (t *_R r))))) x
   qed ;
-Schema unitary_exponential_start (T : Op) (h : IsExponentialOf em E sup P p c w i u Co Si cs 0_R T) (x : Vec) : T x = x :=
+Schema unitary_exponential_start (T : Op) (h : IsExponentialOf E sup P p c w i u Co Si cs 0_R T) (x : Vec) : T x = x :=
   proof
     let Z := (fn (x : Vec) => complex 0_R \Scaling x)
     let S := (sumWithImaginary E i (fn (x : Vec) => x) Z)
-    have k : IsComplexFunctionOf em E sup P p c w (fn (r : Real) => 1_R) (fn (r : Real) => 0_R) i S by complex_function_intro em E sup P p c w (fn (r : Real) => 1_R) (fn (r : Real) => 0_R) i (fn (x : Vec) => x) Z S (function_of_one E P c p) (function_of_constant E P c p 0_R) (fn (x : Vec) => refl (S x))
-    have e : T x = S x by complex_same_values em E sup P p c w i (fn (r : Real) => Co (0_R *_R r)) (fn (r : Real) => Si (0_R *_R r)) (fn (r : Real) => 1_R) (fn (r : Real) => 0_R) T S h k
+    have k : IsComplexFunctionOf E sup P p c w (fn (r : Real) => 1_R) (fn (r : Real) => 0_R) i S by complex_function_intro E sup P p c w (fn (r : Real) => 1_R) (fn (r : Real) => 0_R) i (fn (x : Vec) => x) Z S (function_of_one E P c p) (function_of_constant E P c p 0_R) (fn (x : Vec) => refl (S x))
+    have e : T x = S x by complex_same_values E sup P p c w i (fn (r : Real) => Co (0_R *_R r)) (fn (r : Real) => Si (0_R *_R r)) (fn (r : Real) => 1_R) (fn (r : Real) => 0_R) T S h k
       (fn (r : Real) => eq_trans Real (Co (0_R *_R r)) (Co 0_R) 1_R (eq_map Real Real (z. Co z) (0_R *_R r) 0_R (ring_zero_mul Reals r)) (cosine_of_zero Reals Co Si cs))
       (fn (r : Real) => eq_trans Real (Si (0_R *_R r)) (Si 0_R) 0_R (eq_map Real Real (z. Si z) (0_R *_R r) 0_R (ring_zero_mul Reals r)) (sine_of_zero Reals Co Si cs)) x
     show T x = x by eq_trans Vec (T x) (x + i \Scaling (complex 0_R \Scaling x)) x e
       (eq_trans Vec (x + i \Scaling (complex 0_R \Scaling x)) (x + 0) x (eq_map Vec Vec (v. x + v) (i \Scaling (complex 0_R \Scaling x)) 0 (eq_trans Vec (i \Scaling (complex 0_R \Scaling x)) (i \Scaling 0) 0 (eq_map Vec Vec (v. i \Scaling v) (complex 0_R \Scaling x) 0 (real_zero_scales E x)) (scale_zero_vector E i))) (group_zero_right (vectors E) x))
   qed ;
-Schema exponential_keeps_length (t : Real) (T : Op) (h : IsExponentialOf em E sup P p c w i u Co Si cs t T) (x : Vec) : sqnorm (T x) =_R sqnorm x :=
-  (complex_function_keeps_length em E sup P p c w i u (fn (r : Real) => Co (t *_R r)) (fn (r : Real) => Si (t *_R r)) (cosine_time_continuous em E sup P p c w i u Co Si cs t) (sine_time_continuous em E sup P p c w i u Co Si cs t) T h
-    (fn (a : Real) (s : IsSpectralPoint em E sup P p c w a) => swapped_circle Reals Co Si cs (t *_R a)) x) ;
-Schema exponential_linear (t : Real) (T : Op) (h : IsExponentialOf em E sup P p c w i u Co Si cs t T) : IsLinearOperator E T :=
-  (complex_function_linear em E sup P p c w (fn (r : Real) => Co (t *_R r)) (fn (r : Real) => Si (t *_R r)) (cosine_time_continuous em E sup P p c w i u Co Si cs t) (sine_time_continuous em E sup P p c w i u Co Si cs t) 0_R 0_R i u T h) ;
+Schema exponential_keeps_length (t : Real) (T : Op) (h : IsExponentialOf E sup P p c w i u Co Si cs t T) (x : Vec) : sqnorm (T x) =_R sqnorm x :=
+  (complex_function_keeps_length E sup P p c w i u (fn (r : Real) => Co (t *_R r)) (fn (r : Real) => Si (t *_R r)) (cosine_time_continuous E sup P p c w i u Co Si cs t) (sine_time_continuous E sup P p c w i u Co Si cs t) T h
+    (fn (a : Real) (s : IsSpectralPoint E sup P p c w a) => swapped_circle Reals Co Si cs (t *_R a)) x) ;
+Schema exponential_linear (t : Real) (T : Op) (h : IsExponentialOf E sup P p c w i u Co Si cs t T) : IsLinearOperator E T :=
+  (complex_function_linear E sup P p c w (fn (r : Real) => Co (t *_R r)) (fn (r : Real) => Si (t *_R r)) (cosine_time_continuous E sup P p c w i u Co Si cs t) (sine_time_continuous E sup P p c w i u Co Si cs t) 0_R 0_R i u T h) ;
 
 # ---- the derivative at 0 ----
 
@@ -277,37 +278,37 @@ Section (A : Operator E) (fa : IsFunctionOf E P (fn (r : (el (Rx E))) => r) c A)
 # x -> T x - x - h i A x
 # Example: A x = 3 x on C and T x = e^(3 i h) x: x -> (e^(3 i h) - 1 - 3 i h) x.
 abbrevTerm exponentialError (h : Real) (T : Op) : Op := (fn (x : Vec) => T x + (sumWithImaginary E i (fn (x : Vec) => complex (-_R 1_R) \Scaling x) (fn (x : Vec) => complex (-_R h) \Scaling (A x))) x) ;
-Schema error_is_function (h : Real) (T : Op) (t : IsExponentialOf em E sup P p c w i u Co Si cs h T)
-    : IsComplexFunctionOf em E sup P p c w (fn (r : Real) => Co (h *_R r) +_R (-_R 1_R)) (fn (r : Real) => Si (h *_R r) +_R (-_R h) *_R r) i (exponentialError em E sup P p c w i u Co Si cs A fa h T) :=
+Schema error_is_function (h : Real) (T : Op) (t : IsExponentialOf E sup P p c w i u Co Si cs h T)
+    : IsComplexFunctionOf E sup P p c w (fn (r : Real) => Co (h *_R r) +_R (-_R 1_R)) (fn (r : Real) => Si (h *_R r) +_R (-_R h) *_R r) i (exponentialError E sup P p c w i u Co Si cs A fa h T) :=
   proof
     let G := (fn (x : Vec) => complex (-_R 1_R) \Scaling x)
     let H := (fn (x : Vec) => complex (-_R h) \Scaling (A x))
-    have s : IsComplexFunctionOf em E sup P p c w (fn (r : Real) => -_R 1_R) (fn (r : Real) => (-_R h) *_R r) i (sumWithImaginary E i G H) by complex_function_intro em E sup P p c w (fn (r : Real) => -_R 1_R) (fn (r : Real) => (-_R h) *_R r) i G H (sumWithImaginary E i G H)
+    have s : IsComplexFunctionOf E sup P p c w (fn (r : Real) => -_R 1_R) (fn (r : Real) => (-_R h) *_R r) i (sumWithImaginary E i G H) by complex_function_intro E sup P p c w (fn (r : Real) => -_R 1_R) (fn (r : Real) => (-_R h) *_R r) i G H (sumWithImaginary E i G H)
       (function_of_constant E P c p (-_R 1_R)) (function_of_multiple E P c (-_R h) (fn (r : Real) => r) A fa p) (fn (x : Vec) => refl ((sumWithImaginary E i G H) x))
-    show IsComplexFunctionOf em E sup P p c w (fn (r : Real) => Co (h *_R r) +_R (-_R 1_R)) (fn (r : Real) => Si (h *_R r) +_R (-_R h) *_R r) i (exponentialError em E sup P p c w i u Co Si cs A fa h T) by
-      complex_function_sum em E sup P p c w i u (fn (r : Real) => Co (h *_R r)) (fn (r : Real) => Si (h *_R r)) (cosine_time_continuous em E sup P p c w i u Co Si cs h) (sine_time_continuous em E sup P p c w i u Co Si cs h) (fn (r : Real) => -_R 1_R) (fn (r : Real) => (-_R h) *_R r) T (sumWithImaginary E i G H) t s
+    show IsComplexFunctionOf E sup P p c w (fn (r : Real) => Co (h *_R r) +_R (-_R 1_R)) (fn (r : Real) => Si (h *_R r) +_R (-_R h) *_R r) i (exponentialError E sup P p c w i u Co Si cs A fa h T) by
+      complex_function_sum E sup P p c w i u (fn (r : Real) => Co (h *_R r)) (fn (r : Real) => Si (h *_R r)) (cosine_time_continuous E sup P p c w i u Co Si cs h) (sine_time_continuous E sup P p c w i u Co Si cs h) (fn (r : Real) => -_R 1_R) (fn (r : Real) => (-_R h) *_R r) T (sumWithImaginary E i G H) t s
   qed ;
-Schema error_bound (h q : Real) (h0 : 0_R <=_R h) (q0 : 0_R <=_R q) (T : Op) (t : IsExponentialOf em E sup P p c w i u Co Si cs h T)
-    (k : (Forall (a : Real) (s : IsSpectralPoint em E sup P p c w a) -> Both (fabs Reals (Si (h *_R a) -_R h *_R a) <=_R h *_R q) (fabs Reals (Co (h *_R a) -_R 1_R) <=_R h *_R q))) (x : Vec)
-    : sqnorm ((exponentialError em E sup P p c w i u Co Si cs A fa h T) x) <=_R (h *_R q +_R h *_R q) *_R (h *_R q +_R h *_R q) *_R sqnorm x :=
+Schema error_bound (h q : Real) (h0 : 0_R <=_R h) (q0 : 0_R <=_R q) (T : Op) (t : IsExponentialOf E sup P p c w i u Co Si cs h T)
+    (k : (Forall (a : Real) (s : IsSpectralPoint E sup P p c w a) -> Both (fabs Reals (Si (h *_R a) -_R h *_R a) <=_R h *_R q) (fabs Reals (Co (h *_R a) -_R 1_R) <=_R h *_R q))) (x : Vec)
+    : sqnorm ((exponentialError E sup P p c w i u Co Si cs A fa h T) x) <=_R (h *_R q +_R h *_R q) *_R (h *_R q +_R h *_R q) *_R sqnorm x :=
   proof
     let m := (h *_R q)
     let g := (fn (r : Real) => Co (h *_R r) +_R (-_R 1_R))
     let g' := (fn (r : Real) => Si (h *_R r) +_R (-_R h) *_R r)
-    have kg : IsContinuousWithin em E sup c g by curves_add_continuous em Reals (fieldNormed Reals) (fn (r : Real) => Co (h *_R r)) (fn (r : Real) => -_R 1_R) l b (cosine_time_continuous em E sup P p c w i u Co Si cs h) (constant_curve_continuous em Reals (fieldNormed Reals) (-_R 1_R) l b)
-    have kh : IsContinuousWithin em E sup c g' by curves_add_continuous em Reals (fieldNormed Reals) (fn (r : Real) => Si (h *_R r)) (fn (r : Real) => (-_R h) *_R r) l b (sine_time_continuous em E sup P p c w i u Co Si cs h) (scaled_time_continuous Reals (fn (r : Real) => r) (identity_moves_little Reals) (-_R h) l b)
-    show sqnorm ((exponentialError em E sup P p c w i u Co Si cs A fa h T) x) <=_R (m +_R m) *_R (m +_R m) *_R sqnorm x by
-      complex_function_bound em E sup P p c w i u g g' kg kh (exponentialError em E sup P p c w i u Co Si cs A fa h T) (error_is_function em E sup P p c w i u Co Si cs A fa h T t) ((m +_R m) *_R (m +_R m)) (fsquare_nonneg Reals (m +_R m))
-        (fn (a : Real) (s : IsSpectralPoint em E sup P p c w a) => two_squares_below Reals (g a) (g' a) m (fmul_nonneg Reals h q h0 q0) (snd (k a s))
+    have kg : IsContinuousWithin E sup c g by curves_add_continuous Reals (fieldNormed Reals) (fn (r : Real) => Co (h *_R r)) (fn (r : Real) => -_R 1_R) l b (cosine_time_continuous E sup P p c w i u Co Si cs h) (constant_curve_continuous Reals (fieldNormed Reals) (-_R 1_R) l b)
+    have kh : IsContinuousWithin E sup c g' by curves_add_continuous Reals (fieldNormed Reals) (fn (r : Real) => Si (h *_R r)) (fn (r : Real) => (-_R h) *_R r) l b (sine_time_continuous E sup P p c w i u Co Si cs h) (scaled_time_continuous Reals (fn (r : Real) => r) (identity_moves_little Reals) (-_R h) l b)
+    show sqnorm ((exponentialError E sup P p c w i u Co Si cs A fa h T) x) <=_R (m +_R m) *_R (m +_R m) *_R sqnorm x by
+      complex_function_bound E sup P p c w i u g g' kg kh (exponentialError E sup P p c w i u Co Si cs A fa h T) (error_is_function E sup P p c w i u Co Si cs A fa h T t) ((m +_R m) *_R (m +_R m)) (fsquare_nonneg Reals (m +_R m))
+        (fn (a : Real) (s : IsSpectralPoint E sup P p c w a) => two_squares_below Reals (g a) (g' a) m (fmul_nonneg Reals h q h0 q0) (snd (k a s))
           (transport Real (z. fabs Reals z <=_R m) (Si (h *_R a) -_R h *_R a) (g' a) (eq_sym Real (g' a) (Si (h *_R a) -_R h *_R a) (opposite_factor Reals (Si (h *_R a)) h a)) (fst (k a s)))) x
   qed ;
-Schema error_value_at (h : Real) (T : Op) (x y : Vec) (e : A x = i \Scaling y) : (exponentialError em E sup P p c w i u Co Si cs A fa h T) x = vsub E (T x) (vsub E x (complex h \Scaling y)) :=
+Schema error_value_at (h : Real) (T : Op) (x y : Vec) (e : A x = i \Scaling y) : (exponentialError E sup P p c w i u Co Si cs A fa h T) x = vsub E (T x) (vsub E x (complex h \Scaling y)) :=
   (eq_trans Vec (T x + (complex (-_R 1_R) \Scaling x + i \Scaling (complex (-_R h) \Scaling (A x)))) (T x + (- x + complex h \Scaling y)) (vsub E (T x) (vsub E x (complex h \Scaling y)))
     (eq_map2 Vec Vec Vec (v. z. T x + (v + z)) (complex (-_R 1_R) \Scaling x) (- x) (i \Scaling (complex (-_R h) \Scaling (A x))) (complex h \Scaling y) (scale_minus_one E x)
       (eq_trans Vec (i \Scaling (complex (-_R h) \Scaling (A x))) (i \Scaling (complex (-_R h) \Scaling (i \Scaling y))) (complex h \Scaling y) (eq_map Vec Vec (v. i \Scaling (complex (-_R h) \Scaling v)) (A x) (i \Scaling y) e) (turned_twice_back E i u h y)))
     (regrouped_error E (T x) x (complex h \Scaling y))) ;
 
-Section (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (V : (Pi (t : (el (Rx E))) -> Operator E)) (v : (Forall (t : (el (Rx E))) -> IsExponentialOf em E sup P p c w i u Co Si cs t (V t))) ;
+Section (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (V : (Pi (t : (el (Rx E))) -> Operator E)) (v : (Forall (t : (el (Rx E))) -> IsExponentialOf E sup P p c w i u Co Si cs t (V t))) ;
 let N := (normedFrom E n nq) ;
 Schema exponential_slope (x y : Vec) (e : A x = i \Scaling y) : HasSlope0 Reals N V x y :=
   (fn (q : Real) (q0 : pos E q) =>
@@ -320,43 +321,43 @@ Schema exponential_slope (x y : Vec) (e : A x = i \Scaling y) : HasSlope0 Reals 
           (both (pos E d) (Forall (h : Real) (h0 : 0_R <=_R h) (k : h <=_R d) -> IsNear Reals N (h *_R q) ((V h) x) (vsub E x (complex h \Scaling y))) (fst hd)
             (fn (h : Real) (h0 : 0_R <=_R h) (k : h <=_R d) =>
               proof
-                let D := ((exponentialError em E sup P p c w i u Co Si cs A fa h (V h)) x)
+                let D := ((exponentialError E sup P p c w i u Co Si cs A fa h (V h)) x)
                 let m := (h *_R s +_R h *_R s)
                 have m0 : 0_R <=_R m by fadd_nonneg Reals (h *_R s) (h *_R s) (fmul_nonneg Reals h s h0 (fst (fst hs))) (fmul_nonneg Reals h s h0 (fst (fst hs)))
-                have a : sqnorm D <=_R m *_R m *_R sqnorm x by error_bound em E sup P p c w i u Co Si cs A fa h s h0 (fst (fst hs)) (V h) (v h)
-                  (fn (a : Real) (z : IsSpectralPoint em E sup P p c w a) => (snd hd) h h0 k a (within_absolute Reals c a (spectral_point_within em E sup P p c w a z))) x
+                have a : sqnorm D <=_R m *_R m *_R sqnorm x by error_bound E sup P p c w i u Co Si cs A fa h s h0 (fst (fst hs)) (V h) (v h)
+                  (fn (a : Real) (z : IsSpectralPoint E sup P p c w a) => (snd hd) h h0 k a (within_absolute Reals c a (spectral_point_within E sup P p c w a z))) x
                 have f : n D <=_R m *_R M by norm_from_factor E n nq D x m m0 a
                 have g : m *_R M <=_R h *_R q by transport Real (z. z <=_R h *_R q) (h *_R (s *_R (M +_R M))) (m *_R M) (eq_sym Real (m *_R M) (h *_R (s *_R (M +_R M))) (length_moved Reals h s M)) (fmul_le Reals (s *_R (M +_R M)) q h h0 (snd (snd hs)))
-                show n (vsub E ((V h) x) (vsub E x (complex h \Scaling y))) <=_R h *_R q by transport Vec (z. n z <=_R h *_R q) D (vsub E ((V h) x) (vsub E x (complex h \Scaling y))) (error_value_at em E sup P p c w i u Co Si cs A fa h (V h) x y e) (fle_trans Reals (n D) (m *_R M) (h *_R q) f g)
+                show n (vsub E ((V h) x) (vsub E x (complex h \Scaling y))) <=_R h *_R q by transport Vec (z. n z <=_R h *_R q) D (vsub E ((V h) x) (vsub E x (complex h \Scaling y))) (error_value_at E sup P p c w i u Co Si cs A fa h (V h) x y e) (fle_trans Reals (n D) (m *_R M) (h *_R q) f g)
               qed))
     qed) ;
-Schema exponential_slope_at (x : Vec) : HasSlope0 Reals N V x (conj i \Scaling (A x)) := (exponential_slope em E sup P p c w i u Co Si cs A fa n nq V v x (conj i \Scaling (A x)) (eq_sym Vec (i \Scaling (conj i \Scaling (A x))) (A x) (imaginary_back E i u (A x)))) ;
+Schema exponential_slope_at (x : Vec) : HasSlope0 Reals N V x (conj i \Scaling (A x)) := (exponential_slope E sup P p c w i u Co Si cs A fa n nq V v x (conj i \Scaling (A x)) (eq_sym Vec (i \Scaling (conj i \Scaling (A x))) (A x) (imaginary_back E i u (A x)))) ;
 Schema slope_gives_value (x y : Vec) (s : HasSlope0 Reals N V x y) : A x = i \Scaling y :=
   (eq_trans Vec (A x) (i \Scaling (conj i \Scaling (A x))) (i \Scaling y) (eq_sym Vec (i \Scaling (conj i \Scaling (A x))) (A x) (imaginary_back E i u (A x)))
-    (eq_map Vec Vec (v. i \Scaling v) (conj i \Scaling (A x)) y (one_slope Reals N V x (conj i \Scaling (A x)) y (exponential_slope_at em E sup P p c w i u Co Si cs A fa n nq V v x) s))) ;
+    (eq_map Vec Vec (v. i \Scaling v) (conj i \Scaling (A x)) y (one_slope Reals N V x (conj i \Scaling (A x)) y (exponential_slope_at E sup P p c w i u Co Si cs A fa n nq V v x) s))) ;
 Schema exponential_continuous : StronglyContinuous Reals N V :=
-  (continuous_from_slopes Reals N V (fn (x : Vec) => exists_intro (y. HasSlope0 Reals N V x y) (conj i \Scaling (A x)) (exponential_slope_at em E sup P p c w i u Co Si cs A fa n nq V v x))) ;
+  (continuous_from_slopes Reals N V (fn (x : Vec) => exists_intro (y. HasSlope0 Reals N V x y) (conj i \Scaling (A x)) (exponential_slope_at E sup P p c w i u Co Si cs A fa n nq V v x))) ;
 Schema exponential_contracts (t : Real) : BoundedBy Reals N N (V t) 1_R :=
-  (fn (x : Vec) => norm_from_squares E n nq ((V t) x) x (fle_of_eq Reals (sqnorm ((V t) x)) (sqnorm x) (exponential_keeps_length em E sup P p c w i u Co Si cs t (V t) (v t) x))) ;
-Schema exponential_real_linear : FamilyLinear Reals N V := (fn (t : Real) => operator_linear E n nq (V t) (exponential_linear em E sup P p c w i u Co Si cs t (V t) (v t))) ;
+  (fn (x : Vec) => norm_from_squares E n nq ((V t) x) x (fle_of_eq Reals (sqnorm ((V t) x)) (sqnorm x) (exponential_keeps_length E sup P p c w i u Co Si cs t (V t) (v t) x))) ;
+Schema exponential_real_linear : FamilyLinear Reals N V := (fn (t : Real) => operator_linear E n nq (V t) (exponential_linear E sup P p c w i u Co Si cs t (V t) (v t))) ;
 Schema exponential_group : IsContractionGroup Reals N V :=
   proof
-    have a : Both (Forall (t : Real) -> BoundedBy Reals N N (V t) 1_R) (StronglyContinuous Reals N V) by both (Forall (t : Real) -> BoundedBy Reals N N (V t) 1_R) (StronglyContinuous Reals N V) (fn (t : Real) => exponential_contracts em E sup P p c w i u Co Si cs A fa n nq V v t) (exponential_continuous em E sup P p c w i u Co Si cs A fa n nq V v)
-    have g : (Forall (s t : Real) (x : Vec) -> (V (s +_R t)) x = (V s) ((V t) x)) by (fn (s t : Real) (x : Vec) => exponential_sum em E sup P p c w i u Co Si cs s t (V s) (V t) (V (s +_R t)) (v s) (v t) (v (s +_R t)) x)
-    have o : (Forall (x : Vec) -> (V 0_R) x = x) by (fn (x : Vec) => unitary_exponential_start em E sup P p c w i u Co Si cs (V 0_R) (v 0_R) x)
+    have a : Both (Forall (t : Real) -> BoundedBy Reals N N (V t) 1_R) (StronglyContinuous Reals N V) by both (Forall (t : Real) -> BoundedBy Reals N N (V t) 1_R) (StronglyContinuous Reals N V) (fn (t : Real) => exponential_contracts E sup P p c w i u Co Si cs A fa n nq V v t) (exponential_continuous E sup P p c w i u Co Si cs A fa n nq V v)
+    have g : (Forall (s t : Real) (x : Vec) -> (V (s +_R t)) x = (V s) ((V t) x)) by (fn (s t : Real) (x : Vec) => exponential_sum E sup P p c w i u Co Si cs s t (V s) (V t) (V (s +_R t)) (v s) (v t) (v (s +_R t)) x)
+    have o : (Forall (x : Vec) -> (V 0_R) x = x) by (fn (x : Vec) => unitary_exponential_start E sup P p c w i u Co Si cs (V 0_R) (v 0_R) x)
     let B := (Both (Forall (t : Real) -> BoundedBy Reals N N (V t) 1_R) (StronglyContinuous Reals N V))
     let C := (Forall (s t : Real) (x : Vec) -> (V (s +_R t)) x = (V s) ((V t) x))
     let D := (Forall (x : Vec) -> (V 0_R) x = x)
-    show IsContractionGroup Reals N V by both (FamilyLinear Reals N V) (Both D (Both C B)) (exponential_real_linear em E sup P p c w i u Co Si cs A fa n nq V v) (both D (Both C B) o (both C B g a))
+    show IsContractionGroup Reals N V by both (FamilyLinear Reals N V) (Both D (Both C B)) (exponential_real_linear E sup P p c w i u Co Si cs A fa n nq V v) (both D (Both C B) o (both C B g a))
   qed ;
 Section (one : complex 1_R =_C rone (cf_ring (field_of E))) ;
 # the family e^(i t A) is the unitary group of A
 Schema exponential_is_group : IsGroupOf E one (GraphOf E A) (operator_selfadjoint E A (fst (fst fa))) i u n nq V :=
   proof
     let S := (Both (Forall (x y : Vec) (a : A x = i \Scaling y) -> HasSlope0 Reals N V x y) (Forall (x y : Vec) (a : HasSlope0 Reals N V x y) -> A x = i \Scaling y))
-    have f : IsUnitaryFlow E n nq V by both (Forall (t : Real) -> IsLinearOperator E (V t)) (IsContractionGroup Reals N V) (fn (t : Real) => exponential_linear em E sup P p c w i u Co Si cs t (V t) (v t)) (exponential_group em E sup P p c w i u Co Si cs A fa n nq V v)
+    have f : IsUnitaryFlow E n nq V by both (Forall (t : Real) -> IsLinearOperator E (V t)) (IsContractionGroup Reals N V) (fn (t : Real) => exponential_linear E sup P p c w i u Co Si cs t (V t) (v t)) (exponential_group E sup P p c w i u Co Si cs A fa n nq V v)
     have s : S by both (Forall (x y : Vec) (a : A x = i \Scaling y) -> HasSlope0 Reals N V x y) (Forall (x y : Vec) (a : HasSlope0 Reals N V x y) -> A x = i \Scaling y)
-      (fn (x y : Vec) (a : A x = i \Scaling y) => exponential_slope em E sup P p c w i u Co Si cs A fa n nq V v x y a) (fn (x y : Vec) (a : HasSlope0 Reals N V x y) => slope_gives_value em E sup P p c w i u Co Si cs A fa n nq V v x y a)
+      (fn (x y : Vec) (a : A x = i \Scaling y) => exponential_slope E sup P p c w i u Co Si cs A fa n nq V v x y a) (fn (x y : Vec) (a : HasSlope0 Reals N V x y) => slope_gives_value E sup P p c w i u Co Si cs A fa n nq V v x y a)
     show IsGroupOf E one (GraphOf E A) (operator_selfadjoint E A (fst (fst fa))) i u n nq V by both (IsUnitaryFlow E n nq V) S f s
   qed ;
 End ;
@@ -365,25 +366,25 @@ End ;
 
 # ---- the family exists ----
 
-Schema unitary_exponential_exists (uc : UniqueChoice (Sigma (t : Real) * Vec) Vec) (nest : NestedComplete E) : (Exists (V : (Pi (t : Real) -> Operator E)) * (Forall (t : Real) -> IsExponentialOf em E sup P p c w i u Co Si cs t (V t))) :=
+Schema unitary_exponential_exists (nest : NestedComplete E) : (Exists (V : (Pi (t : Real) -> Operator E)) * (Forall (t : Real) -> IsExponentialOf E sup P p c w i u Co Si cs t (V t))) :=
   proof
-    let F := (fn (q : (Sigma (t : Real) * Vec)) (y : Vec) => (Exists (T : Op) * Both (IsExponentialOf em E sup P p c w i u Co Si cs (fst q) T) (T (snd q) = y)))
-    have some : (Forall (t : Real) -> (Exists (T : Op) * IsExponentialOf em E sup P p c w i u Co Si cs t T)) by
-      (fn (t : Real) => complex_function_exists em E sup P p c w i u (fn (r : Real) => Co (t *_R r)) (fn (r : Real) => Si (t *_R r)) (cosine_time_continuous em E sup P p c w i u Co Si cs t) (sine_time_continuous em E sup P p c w i u Co Si cs t) (unique_choice_for_vectors em E uc) nest)
+    let F := (fn (q : (Sigma (t : Real) * Vec)) (y : Vec) => (Exists (T : Op) * Both (IsExponentialOf E sup P p c w i u Co Si cs (fst q) T) (T (snd q) = y)))
+    have some : (Forall (t : Real) -> (Exists (T : Op) * IsExponentialOf E sup P p c w i u Co Si cs t T)) by
+      (fn (t : Real) => complex_function_exists E sup P p c w i u (fn (r : Real) => Co (t *_R r)) (fn (r : Real) => Si (t *_R r)) (cosine_time_continuous E sup P p c w i u Co Si cs t) (sine_time_continuous E sup P p c w i u Co Si cs t) nest)
     have pick : (Forall (q : (Sigma (t : Real) * Vec)) -> (Exists (y : Vec) * Both (F q y) (Forall (z : Vec) (k : F q z) -> z = y))) by (fn (q : (Sigma (t : Real) * Vec)) =>
       proof
         obtain (T : Op) where hT by some (fst q)
-        have a : F q (T (snd q)) by exists_intro (S. Both (IsExponentialOf em E sup P p c w i u Co Si cs (fst q) S) (S (snd q) = T (snd q))) T (both (IsExponentialOf em E sup P p c w i u Co Si cs (fst q) T) (T (snd q) = T (snd q)) hT (refl (T (snd q))))
+        have a : F q (T (snd q)) by exists_intro (S. Both (IsExponentialOf E sup P p c w i u Co Si cs (fst q) S) (S (snd q) = T (snd q))) T (both (IsExponentialOf E sup P p c w i u Co Si cs (fst q) T) (T (snd q) = T (snd q)) hT (refl (T (snd q))))
         have o : (Forall (z : Vec) (k : F q z) -> z = T (snd q)) by (fn (z : Vec) (k : F q z) =>
           proof
             obtain (S : Op) where hS by k
-            show z = T (snd q) by eq_trans Vec z (S (snd q)) (T (snd q)) (eq_sym Vec (S (snd q)) z (snd hS)) (exponential_unique em E sup P p c w i u Co Si cs (fst q) S T (fst hS) hT (snd q))
+            show z = T (snd q) by eq_trans Vec z (S (snd q)) (T (snd q)) (eq_sym Vec (S (snd q)) z (snd hS)) (exponential_unique E sup P p c w i u Co Si cs (fst q) S T (fst hS) hT (snd q))
           qed)
         show (Exists (y : Vec) * Both (F q y) (Forall (z : Vec) (k : F q z) -> z = y)) by exists_intro (y. Both (F q y) (Forall (z : Vec) (k : F q z) -> z = y)) (T (snd q)) (both (F q (T (snd q))) (Forall (z : Vec) (k : F q z) -> z = T (snd q)) a o)
       qed)
     obtain (f : (Pi (q : (Sigma (t : Real) * Vec)) -> Vec)) where hf by uc F pick
     let V := (fn (t : Real) (x : Vec) => f (pair (r. Vec) t x))
-    have all : (Forall (t : Real) -> IsExponentialOf em E sup P p c w i u Co Si cs t (V t)) by (fn (t : Real) =>
+    have all : (Forall (t : Real) -> IsExponentialOf E sup P p c w i u Co Si cs t (V t)) by (fn (t : Real) =>
       proof
         obtain (T : Op) where hT by some t
         obtain (G : Op) where t1 by hT
@@ -391,20 +392,20 @@ Schema unitary_exponential_exists (uc : UniqueChoice (Sigma (t : Real) * Vec) Ve
         have e : (Forall (x : Vec) -> (V t) x = T x) by (fn (x : Vec) =>
           proof
             obtain (S : Op) where hS by hf (pair (r. Vec) t x)
-            show (V t) x = T x by eq_trans Vec ((V t) x) (S x) (T x) (eq_sym Vec (S x) ((V t) x) (snd hS)) (exponential_unique em E sup P p c w i u Co Si cs t S T (fst hS) hT x)
+            show (V t) x = T x by eq_trans Vec ((V t) x) (S x) (T x) (eq_sym Vec (S x) ((V t) x) (snd hS)) (exponential_unique E sup P p c w i u Co Si cs t S T (fst hS) hT x)
           qed)
-        show IsExponentialOf em E sup P p c w i u Co Si cs t (V t) by complex_function_intro em E sup P p c w (fn (r : Real) => Co (t *_R r)) (fn (r : Real) => Si (t *_R r)) i G H (V t) (fst (fst t2)) (snd (fst t2))
+        show IsExponentialOf E sup P p c w i u Co Si cs t (V t) by complex_function_intro E sup P p c w (fn (r : Real) => Co (t *_R r)) (fn (r : Real) => Si (t *_R r)) i G H (V t) (fst (fst t2)) (snd (fst t2))
           (fn (x : Vec) => eq_trans Vec ((V t) x) (T x) ((sumWithImaginary E i G H) x) (e x) ((snd t2) x))
       qed)
-    show (Exists (V : (Pi (t : Real) -> Operator E)) * (Forall (t : Real) -> IsExponentialOf em E sup P p c w i u Co Si cs t (V t))) by exists_intro (V. (Forall (t : Real) -> IsExponentialOf em E sup P p c w i u Co Si cs t (V t))) V all
-  qed ;
+    show (Exists (V : (Pi (t : Real) -> Operator E)) * (Forall (t : Real) -> IsExponentialOf E sup P p c w i u Co Si cs t (V t))) by exists_intro (V. (Forall (t : Real) -> IsExponentialOf E sup P p c w i u Co Si cs t (V t))) V all
+  qed where uc := (unique_choice (Sigma (t : Real) * Vec) Vec) ;
 # Proposition 2.75: the unitary group of A consists of the operators e^(i t A)
-Schema stone_group_is_exponential (hs : HilbertSpace E) (uc : UniqueChoice (Sigma (t : Real) * Vec) Vec) (A : Op) (fa : IsFunctionOf E P (fn (r : Real) => r) c A) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (one : complex 1_R =_C rone (cf_ring (field_of E)))
-    (U : (Pi (t : Real) -> Operator E)) (g : IsGroupOf E one (GraphOf E A) (operator_selfadjoint E A (fst (fst fa))) i u n nq U) (t : Real) (T : Op) (h : IsExponentialOf em E sup P p c w i u Co Si cs t T) (x : Vec) : (U t) x = T x :=
+Schema stone_group_is_exponential (hs : HilbertSpace E) (A : Op) (fa : IsFunctionOf E P (fn (r : Real) => r) c A) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (one : complex 1_R =_C rone (cf_ring (field_of E)))
+    (U : (Pi (t : Real) -> Operator E)) (g : IsGroupOf E one (GraphOf E A) (operator_selfadjoint E A (fst (fst fa))) i u n nq U) (t : Real) (T : Op) (h : IsExponentialOf E sup P p c w i u Co Si cs t T) (x : Vec) : (U t) x = T x :=
   proof
-    obtain (V : (Pi (t : Real) -> Operator E)) where v by unitary_exponential_exists em E sup P p c w i u Co Si cs uc (snd hs)
-    have a : (U t) x = (V t) x by stone_group_unique E one (GraphOf E A) (operator_selfadjoint E A (fst (fst fa))) i u n nq em hs uc (operator_dense E A) U V g (exponential_is_group em E sup P p c w i u Co Si cs A fa n nq V v one) t x
-    show (U t) x = T x by eq_trans Vec ((U t) x) ((V t) x) (T x) a (exponential_unique em E sup P p c w i u Co Si cs t (V t) T (v t) h x)
+    obtain (V : (Pi (t : Real) -> Operator E)) where v by unitary_exponential_exists E sup P p c w i u Co Si cs (snd hs)
+    have a : (U t) x = (V t) x by stone_group_unique E one (GraphOf E A) (operator_selfadjoint E A (fst (fst fa))) i u n nq hs (operator_dense E A) U V g (exponential_is_group E sup P p c w i u Co Si cs A fa n nq V v one) t x
+    show (U t) x = T x by eq_trans Vec ((U t) x) ((V t) x) (T x) a (exponential_unique E sup P p c w i u Co Si cs t (V t) T (v t) h x)
   qed ;
 End ;
 End ;

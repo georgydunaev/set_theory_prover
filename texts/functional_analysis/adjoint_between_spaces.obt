@@ -13,6 +13,7 @@
 use "space_over.obt";
 use "bounded_form.obt";
 use "../common/ordered_field_estimates.obt";
+use "../common/unique_choice_axiom.obt" ;
 
 Section (F : AbelianGroup) ;
 open groups_signs ;
@@ -123,7 +124,7 @@ Schema adjoint_between_unique (F : SpaceOver (field_of E)) (S : MapInto E F) (x 
 
 End ;
 
-Section (em : ExcludedMiddle) (E : InnerProductSpace) ;
+Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
 # for every x there is exactly one vector S* x
@@ -133,7 +134,7 @@ Schema adjoint_between_vector (F : SpaceOver (field_of E)) (S : MapInto E F) (h 
   (exists_elim
     (z. o. ((fn (a : AdjointVector E F S x z) => exists_intro (z. OnlyOne E (y. AdjointVector E F S x y) z) z (both (AdjointVector E F S x z) (Forall (w : Vec) (k : AdjointVector E F S x w) -> w = z) a (fn (w : Vec) (k : AdjointVector E F S x w) => adjoint_between_unique E F S x w z k a)))
         (fn (y : Vec) => eq_sym Complex (ipOver E F x (S y)) (inner z y) ((fst o) y))))
-    (riesz_theorem em E h (adjointFunctional E F S x) (adjoint_functional_linear E F S l x)
+    (riesz_theorem E h (adjointFunctional E F S x) (adjoint_functional_linear E F S l x)
       (c *_R nsqOver E F x)
       (adjoint_functional_bound E F S c b x))) ;
 
@@ -203,11 +204,11 @@ abbrevFm IsAdjointOperator (F : SpaceOver (field_of E)) (S : MapInto E F) (c : R
 
 End ;
 
-Section (em : ExcludedMiddle) (E : InnerProductSpace) ;
+Section (E : InnerProductSpace) ;
 open inner_signs E ;
 
 Schema adjoint_between_exists (F : SpaceOver (field_of E)) (S : MapInto E F)
-    (uc : UniqueChoice (VectorOver E F) Vec) (h : HilbertSpace E) (c : Real) (b : BoundedLinearInto E F S c)
+    (h : HilbertSpace E) (c : Real) (b : BoundedLinearInto E F S c)
     : (Exists (T : MapFrom E F) * IsAdjointOperator E F S c T) :=
   (exists_elim
     (T. t. (exists_intro (T. IsAdjointOperator E F S c T) T
@@ -222,7 +223,7 @@ Schema adjoint_between_exists (F : SpaceOver (field_of E)) (S : MapInto E F)
               (adjoint_map_multiples E F S T t))
             (adjoint_map_bound E F S T t c (snd b))))))
     ((uc (fn (x : VectorOver E F) (z : Vec) => AdjointVector E F S x z))
-      (fn (x : VectorOver E F) => adjoint_between_vector em E F S h (fst b) c (snd b) x))) ;
+      (fn (x : VectorOver E F) => adjoint_between_vector E F S h (fst b) c (snd b) x))) where uc := (unique_choice (VectorOver E F) Vec) ;
 
 End ;
 

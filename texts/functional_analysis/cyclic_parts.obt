@@ -18,6 +18,7 @@
 use "orthonormal_sequences.obt";
 use "splitting_sequence.obt";
 use "vector_steps.obt" ;
+use "../common/unique_choice_axiom.obt" ;
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
@@ -96,8 +97,8 @@ Schema orbit_subspace (psi : Vec) : SubspaceOf E (orbitOf E Alg psi) :=
     (pair (d. (Forall (c : Complex) (x : Vec) (p : (orbitOf E Alg psi) x) -> (orbitOf E Alg psi) (c \Scaling x))) (fn (x y : Vec) (p : (orbitOf E Alg psi) x) (q : (orbitOf E Alg psi) y) => orbit_difference E Alg o psi x y p q)
       (fn (c : Complex) (x : Vec) (p : (orbitOf E Alg psi) x) => orbit_multiple E Alg o psi c x p))) ;
 # See the head of the file.
-Schema cyclic_is_closure (em : ExcludedMiddle) (h : HilbertSpace E) (psi : Vec) : SameSet (vectors E) (Closure E (orbitOf E Alg psi)) (cyclicPart E Alg psi) :=
-  (closure_double_perp em E h (orbitOf E Alg psi) (orbit_subspace E Alg o psi)) ;
+Schema cyclic_is_closure (h : HilbertSpace E) (psi : Vec) : SameSet (vectors E) (Closure E (orbitOf E Alg psi)) (cyclicPart E Alg psi) :=
+  (closure_double_perp E h (orbitOf E Alg psi) (orbit_subspace E Alg o psi)) ;
 # what S does to one side of a product, its adjoint S' does to the other side
 Schema orthogonal_moved (U : Subset (vectors E)) (S : Op) (a : Alg S) (k : (Forall (T : Op) (b : Alg T) (u : Vec) (m : U u) -> U (T u))) (w : Vec) (h : (PerpOf E U) w) : (PerpOf E U) (S w) :=
   (exists_elim (S'. b. (fn (u : Vec) (m : U u) => eq_trans Complex (inner (S w) u) (inner w (S' u)) 0_C (((snd b) w) u) ((h (S' u)) (k S' (fst b) u m)))) ((snd (snd o)) S a)) ;
@@ -152,12 +153,12 @@ Schema cyclic_generates : GeneratesParts E Q (fn (T : Op) => CommutesWithAll E A
 End ;
 End ;
 
-Section (em : ExcludedMiddle) (E : InnerProductSpace) (hs : HilbertSpace E) (Alg : (Pi (T : Operator E) -> prop)) ;
+Section (E : InnerProductSpace) (hs : HilbertSpace E) (Alg : (Pi (T : Operator E) -> prop)) ;
 open inner_signs E ;
 let Op := (Operator E) ;
 let Two := (Sigma (psi : Vec) * Vec) ;
 # See the head of the file.
-Schema cyclic_projections_exist (uc : UniqueChoice Two Vec) : (Exists (Q : (Pi (psi : Vec) -> Op)) * IsCyclicProjection E Alg Q) :=
+Schema cyclic_projections_exist : (Exists (Q : (Pi (psi : Vec) -> Op)) * IsCyclicProjection E Alg Q) :=
   (exists_elim (f. h. exists_intro (Q. IsCyclicProjection E Alg Q) (fn (psi x : Vec) => f (pair (z. Vec) psi x)) (fn (psi x : Vec) => h (pair (z. Vec) psi x)))
-    (uc (fn (t : Two) (u : Vec) => PartIn E (cyclicPart E Alg (fst t)) (snd t) u) (fn (t : Two) => orthogonal_decomposition em E hs (cyclicPart E Alg (fst t)) (cyclic_closed E Alg (fst t)) (cyclic_subspace E Alg (fst t)) (snd t)))) ;
+    (uc (fn (t : Two) (u : Vec) => PartIn E (cyclicPart E Alg (fst t)) (snd t) u) (fn (t : Two) => orthogonal_decomposition E hs (cyclicPart E Alg (fst t)) (cyclic_closed E Alg (fst t)) (cyclic_subspace E Alg (fst t)) (snd t)))) where uc := (unique_choice Two Vec) ;
 End ;

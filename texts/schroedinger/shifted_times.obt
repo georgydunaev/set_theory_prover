@@ -228,7 +228,7 @@ Schema multiple_kept (x y : Vec) (a : (RaisedBy E Nothing M) x (i \Scaling y)) :
         (eq_map2 Vec Vec Vec (p. q. vsub E p q) (V (i \Scaling y)) (i \Scaling (V y)) (V (complex M \Scaling x)) (complex M \Scaling (V x)) ((snd lV) i y) ((snd lV) (complex M) x))))) ;
 Schema group_commutes_at (t : Real) (x : Vec) : V ((W t) x) = (W t) (V x) :=
   (group_kept_commutes Reals (fst hs) N (hilbert_is_banach E n nq hs) (x. y. (RaisedBy E Nothing M) x (i \Scaling y)) V (operator_linear E n nq V lV) bV (fn (x y : Vec) (a : (RaisedBy E Nothing M) x (i \Scaling y)) => multiple_kept E n nq one i u hs M M0 dm im W gW hW V lV bV x y a) W (snd (fst gW))
-    (group_is_generated E one (RaisedBy E Nothing M) sB i u n nq excluded_middle hs uc (raised_dense E Nothing M (operator_dense E (fn (x : Vec) => 0))) W gW) t x) ;
+    (group_is_generated E one (RaisedBy E Nothing M) sB i u n nq hs (raised_dense E Nothing M (operator_dense E (fn (x : Vec) => 0))) W gW) t x) ;
 Schema factor_commutes_at (s t : Real) (x : Vec) : V (factor s t x) = factor s t (V x) :=
   (eq_trans Vec (V (factor s t x)) (complex (g s) \Scaling (V ((W t) x))) (factor s t (V x)) ((snd lV) (complex (g s)) ((W t) x)) (eq_map Vec Vec (v. complex (g s) \Scaling v) (V ((W t) x)) ((W t) (V x)) (group_commutes_at E n nq one i u hs M M0 dm im W gW hW V lV bV t x))) ;
 End ;

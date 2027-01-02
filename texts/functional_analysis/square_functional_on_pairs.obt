@@ -12,6 +12,9 @@ use "square_space_dense.obt" ;
 use "functional_on_pairs.obt" ;
 use "../integration/cut_densities.obt" ;
 use "../common/number_steps.obt" ;
+use "../common/countable_choice_axiom.obt" ;
+use "../common/excluded_middle.obt" ;
+use "../common/unique_choice_axiom.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -25,14 +28,14 @@ Schema unit_cut_square_below (c u : Scalar) (c0 : 0 <= c) (c1 : c <= 1) : (c * u
   (calc (c * u) * (c * u) = (c * c) * (u * u) by algebra <= (1 * 1) * (u * u) by fmul_le_right fsquare_nonneg (fsquare_le c0 c1) = u * u by algebra) ;
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (X : (LargeType 0)) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> (rel (ring K)))) (w : IsSimpleIntegral K X L I) (pr : SimpleProducts K X L) ;
+Section (K : OrderedField) (complete : SupremumLaw K) (X : (LargeType 0)) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> (rel (ring K)))) (w : IsSimpleIntegral K X L I) (pr : SimpleProducts K X L) ;
 open normed_signs K ;
 Schema cut_squares_total (c u : NumFun K X) (lc : L c) (lu : L u) (c0 : (Forall (x : X) -> 0 <= c x)) (c1 : (Forall (x : X) -> c x <= 1)) : I (fn (x : X) => (c x * u x) * (c x * u x)) <= I (fn (x : X) => u x * u x) :=
-  (integral_is_monotone em complete w (integral_is_simple em complete w (pr (fn (x : X) => c x * u x) (pr c lc u lu) (fn (x : X) => c x * u x) (pr c lc u lu))) (integral_is_simple em complete w (pr u lu u lu)) (fn (x : X) => unit_cut_square_below (c0 x) (c1 x))) ;
+  (integral_is_monotone excluded_middle complete w (integral_is_simple excluded_middle complete w (pr (fn (x : X) => c x * u x) (pr c lc u lu) (fn (x : X) => c x * u x) (pr c lc u lu))) (integral_is_simple excluded_middle complete w (pr u lu u lu)) (fn (x : X) => unit_cut_square_below (c0 x) (c1 x))) ;
 Schema sizes_square_nonneg (P : NumFun K X) (lp : L P) : 0 <= I (fn (x : X) => |P x| * |P x|) := (simple_nonneg w (pr (fn (x : X) => |P x|) (simple_abs w lp) (fn (x : X) => |P x|) (simple_abs w lp)) (fn (x : X) => fsquare_nonneg)) ;
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E F : NormedSpace K) (I : (Pi (f : NumFun K (el (vecs E))) -> (rel (ring K)))) (S : BumpIntegral K E I) (J : (Pi (f : NumFun K (el (vecs F))) -> (rel (ring K)))) (T : BumpIntegral K F J)
+Section (K : OrderedField) (complete : SupremumLaw K) (E F : NormedSpace K) (I : (Pi (f : NumFun K (el (vecs E))) -> (rel (ring K)))) (S : BumpIntegral K E I) (J : (Pi (f : NumFun K (el (vecs F))) -> (rel (ring K)))) (T : BumpIntegral K F J)
   (M : NormedSpace K) (R : (Pi (f : NumFun K (el (vecs F))) (x : el (vecs M)) -> prop)) (m : IsSquareSpace K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => IsBump K F f) J M R)
   (V : (Pi (f : NumFun K (el (vecs F))) -> el (vecs M))) (hV : (Forall (f : NumFun K (el (vecs F))) (i : IsSquareIntegrable K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => IsBump K F f) J f) -> R f (V f))) ;
 open normed_signs K ;
@@ -45,69 +48,69 @@ let row u x := (slice K (Vec E) (Vec F) u x) ;
 # See the head of the file.
 # Example: u = 0: the vector 0 for each x.
 abbrevTerm squareColumn (u : NumFun K Pt) (x : Vec E) : Vec M := (V (slice K (Vec E) (Vec F) u x)) ;
-let col u x := (squareColumn em K complete E F I S J T M R m V hV u x) ;
-Schema square_column_function (u : NumFun K Pt) (bu : Flat u) (x : Vec E) : R (row u x) (col u x) := (hV (row u x) (bump_square_integrable em complete T (bump_slice bu))) ;
+let col u x := (squareColumn K complete E F I S J T M R m V hV u x) ;
+Schema square_column_function (u : NumFun K Pt) (bu : Flat u) (x : Vec E) : R (row u x) (col u x) := (hV (row u x) (bump_square_integrable complete T (bump_slice bu))) ;
 Schema square_of_column (u : NumFun K Pt) (bu : Flat u) (x : Vec E) : |col u x|_M * |col u x|_M = (partialIntegral K (Vec E) (Vec F) J (fn (p : Pt) => u p * u p)) x :=
-  (integral_determined em complete T (snd ((snd (snd m)) (row u x) (col u x) (square_column_function bu)))
-    (integral_is_simple em complete T (bump_slice K E F (fn (p : Pt) => u p * u p) ((bump_products (normedProduct K E F)) u bu u bu) x))) ;
+  (integral_determined excluded_middle complete T (snd ((snd (snd m)) (row u x) (col u x) (square_column_function bu)))
+    (integral_is_simple excluded_middle complete T (bump_slice K E F (fn (p : Pt) => u p * u p) ((bump_products (normedProduct K E F)) u bu u bu) x))) ;
 Schema row_gap_below (u : NumFun K Pt) (N Q : Scalar) (N0 : 0 <= N) (Q0 : 0 <= Q) (s : BumpSlope K (normedProduct K E F) u N) (v : VanishesFrom K (normedProduct K E F) u Q) (x z : Vec E) (y : Vec F) : |(row u x) y - (row u z) y| <= N * |x -_E z|_E * plateau K F Q y :=
   (below_with_plateau (plateau_within F Q) (fmul_nonneg N0 (norm_nonneg (x -_E z))) (slice_change s)
     (fn (i : Q <= |y|_F) => (calc |(row u x) y - (row u z) y| = |0 - (row u z) y| by ((slice_vanishes v x) y) i = |0 - 0| by ((slice_vanishes v z) y) i = |0| by algebra = 0 by fabs_zero))) ;
 Schema square_column_slope (u : NumFun K Pt) (bu : Flat u) (N Q : Scalar) (N0 : 0 <= N) (Q0 : 0 <= Q) (s : BumpSlope K (normedProduct K E F) u N) (v : VanishesFrom K (normedProduct K E F) u Q) (r : Scalar) (r0 : 0 <= r) (e : r * r = J (fn (y : Vec F) => plateau K F Q y * plateau K F Q y)) (x z : Vec E) :
     |col u x -_M col u z|_M <= N * |x -_E z|_E * r :=
   (size_below_product_root (norm_nonneg (col u x -_M col u z)) (fmul_nonneg (fmul_nonneg N0 norm_nonneg) r0) e
-    (integral_is_monotone em complete T
-      (snd (square_space_difference em complete T m (square_column_function em complete S T m hV bu x) (square_column_function em complete S T m hV bu z)))
-      (integral_is_multiple em complete T (N * |x -_E z|_E * (N * |x -_E z|_E)) (integral_is_simple em complete T ((bump_products F) (fn (y : Vec F) => plateau K F Q y) (plateau_is_bump Q0) (fn (y : Vec F) => plateau K F Q y) (plateau_is_bump Q0))))
-      (fn (y : Vec F) => square_with_plateau (row_gap_below em complete S T m hV N0 Q0 s v) (fmul_nonneg (fmul_nonneg N0 norm_nonneg) plateau_nonneg)))) ;
+    (integral_is_monotone excluded_middle complete T
+      (snd (square_space_difference complete T m (square_column_function complete S T m hV bu x) (square_column_function complete S T m hV bu z)))
+      (integral_is_multiple excluded_middle complete T (N * |x -_E z|_E * (N * |x -_E z|_E)) (integral_is_simple excluded_middle complete T ((bump_products F) (fn (y : Vec F) => plateau K F Q y) (plateau_is_bump Q0) (fn (y : Vec F) => plateau K F Q y) (plateau_is_bump Q0))))
+      (fn (y : Vec F) => square_with_plateau (row_gap_below complete S T m hV N0 Q0 s v) (fmul_nonneg (fmul_nonneg N0 norm_nonneg) plateau_nonneg)))) ;
 # a factor of the rows is a factor of the columns
 Schema square_column_factor (u : NumFun K Pt) (bu : Flat u) (x : Vec E) (t : Scalar) (e : (Forall (y : Vec F) -> t * (row u x) y = (row u x) y)) : |t| * |col u x|_M = |col u x|_M :=
-  (eq_trans (eq_sym (norm_scaled t (col u x))) (eq_map (z. |z|_M) (square_vectors_same em complete T m
-    ((snd (fst (snd m))) t (row u x) (col u x) (square_column_function bu)) (square_column_function em complete S T m hV bu x) e))) ;
+  (eq_trans (eq_sym (norm_scaled t (col u x))) (eq_map (z. |z|_M) (square_vectors_same complete T m
+    ((snd (fst (snd m))) t (row u x) (col u x) (square_column_function bu)) (square_column_function complete S T m hV bu x) e))) ;
 Schema square_column_vanishes (u : NumFun K Pt) (bu : Flat u) (Q : Scalar) (v : VanishesFrom K (normedProduct K E F) u Q) : VanishesFrom K E (fn (x : Vec E) => |col u x|_M) Q :=
   (fn (x : Vec E) (h : Q <= |x|_E) => eq_trans (eq_sym (square_column_factor bu (fn (y : Vec F) => eq_trans (eq_map (z. 0 * z) (slice_zero v h y)) (eq_trans (calc 0 * 0 = 0 by algebra) (eq_sym (slice_zero v h))))))
     (eq_trans (eq_map (z. z * |col u x|_M) (fabs_zero K)) (calc 0 * |col u x|_M = 0 by algebra))) ;
 Schema square_columns_slow (u : NumFun K Pt) (bu : Flat u) : Both (Exists (N : Scalar) * Both (0 <= N) (Forall (x z : Vec E) -> |col u x -_M col u z|_M <= N * |x -_E z|_E)) (IsBump K E (fn (x : Vec E) => |col u x|_M)) :=
   (exists_elim (N. o. exists_elim (Q. p. exists_elim (r. q. (fn (n0 : 0 <= N * r) (l : (Forall (x z : Vec E) -> |col u x -_M col u z|_M <= N * r * |x -_E z|_E)) => both (exists_intro (N. Both (0 <= N) (Forall (x z : Vec E) -> |col u x -_M col u z|_M <= N * |x -_E z|_E)) (N * r) (both n0 l))
-        (make_bump n0 (snd (fst p)) (fn (x z : Vec E) => fle_trans norm_moves_less (l x z)) (square_column_vanishes em complete S T m hV bu (snd (snd p)))))
+        (make_bump n0 (snd (fst p)) (fn (x z : Vec E) => fle_trans norm_moves_less (l x z)) (square_column_vanishes complete S T m hV bu (snd (snd p)))))
       (fmul_nonneg (fst (fst p)) (fst q)) (fn (x z : Vec E) => fle_trans (square_column_slope bu (fst (fst p)) (snd (fst p)) (fst (snd p)) (snd (snd p)) (fst q) (snd q)) (fle_of_eq (calc N * |x -_E z|_E * r = N * r * |x -_E z|_E by algebra))))
     (root_exists_from complete (simple_nonneg T ((bump_products F) (fn (y : Vec F) => plateau K F Q y) (plateau_is_bump (snd (fst p))) (fn (y : Vec F) => plateau K F Q y) (plateau_is_bump (snd (fst p)))) (fn (y : Vec F) => fsquare_nonneg)))) o) bu) ;
 Schema square_column_sum (u v : NumFun K Pt) (bu : Flat u) (bv : Flat v) (x : Vec E) : col (fn (p : Pt) => u p + v p) x =_M col u x +_M col v x :=
-  (square_vectors_same em complete T m
-        (square_column_function em complete S T m hV (fst (simple_sum K Pt (fn (f : NumFun K Pt) => Flat f) (fn (f : NumFun K Pt) => Double f) (bump_product S T) u bu v bv)) x)
+  (square_vectors_same complete T m
+        (square_column_function complete S T m hV (fst (simple_sum K Pt (fn (f : NumFun K Pt) => Flat f) (fn (f : NumFun K Pt) => Double f) (bump_product S T) u bu v bv)) x)
         ((fst (fst (snd m))) (row u x) (row v x) (col u x) (col v x) (square_column_function bu) (square_column_function bv)) (fn (y : Vec F) => refl)) ;
 Schema square_column_multiple (t : Scalar) (u : NumFun K Pt) (bu : Flat u) (x : Vec E) : col (fn (p : Pt) => t * u p) x =_M t \Scaling_M (col u x) :=
-  (square_vectors_same em complete T m
-        (square_column_function em complete S T m hV (fst (simple_multiple K Pt (fn (f : NumFun K Pt) => Flat f) (fn (f : NumFun K Pt) => Double f) (bump_product S T) t u bu)) x)
+  (square_vectors_same complete T m
+        (square_column_function complete S T m hV (fst (simple_multiple K Pt (fn (f : NumFun K Pt) => Flat f) (fn (f : NumFun K Pt) => Double f) (bump_product S T) t u bu)) x)
         ((snd (fst (snd m))) t (row u x) (col u x) (square_column_function bu)) (fn (y : Vec F) => refl)) ;
 Schema square_columns_map : IsColumnMap K E F M (fn (u : NumFun K Pt) (x : Vec E) => col u x) :=
   (both (fn (u : NumFun K Pt) (bu : Flat u) => square_columns_slow bu)
     (both (fn (u v : NumFun K Pt) (bu : Flat u) (bv : Flat v) (x : Vec E) => square_column_sum bu bv)
       (fn (t : Scalar) (u : NumFun K Pt) (bu : Flat u) (x : Vec E) => square_column_multiple bu))) ;
 # the integral of |u_x| over the points x with P(x) = 1
-Schema square_column_sizes (cc : CountableChoice (Pi (n : Nat) -> NumFun K (Vec E))) (u : NumFun K Pt) (bu : Flat u) (P : NumFun K (Vec E)) (bp : IsBump K E P) (e : (Forall (x : Vec E) (y : Vec F) -> P x * (row u x) y = (row u x) y)) :
+Schema square_column_sizes (u : NumFun K Pt) (bu : Flat u) (P : NumFun K (Vec E)) (bp : IsBump K E P) (e : (Forall (x : Vec E) (y : Vec F) -> P x * (row u x) y = (row u x) y)) :
     I (fn (x : Vec E) => |col u x|_M) * I (fn (x : Vec E) => |col u x|_M) <= I (fn (x : Vec E) => |P x| * |P x|) * Double (fn (p : Pt) => u p * u p) :=
-  (integral_cauchy_schwarz em K complete (Vec E) BumpE I S cc (fn (x : Vec E) => |P x|) (fn (x : Vec E) => |col u x|_M) (I (fn (x : Vec E) => |P x| * |P x|)) (integral_is_simple em complete S ((bump_products E) (fn (x : Vec E) => |P x|) (simple_abs S bp) (fn (x : Vec E) => |P x|) (simple_abs S bp)))
-    (I (fn (x : Vec E) => |col u x|_M)) (integral_is_same em complete S (integral_is_simple em K complete (Vec E) BumpE I S (fn (x : Vec E) => |col u x|_M) (snd (square_columns_slow em complete S T m hV bu))) (fn (x : Vec E) => eq_sym (square_column_factor bu (e x))))
-    (Double (fn (p : Pt) => u p * u p)) (integral_is_same em complete S (integral_is_simple em K complete (Vec E) BumpE I S (partialIntegral K (Vec E) (Vec F) J (fn (p : Pt) => u p * u p)) (partial_bump T ((bump_products (normedProduct K E F)) u bu u bu))) (fn (x : Vec E) => eq_sym (square_of_column bu)))) ;
+  (integral_cauchy_schwarz excluded_middle K complete (Vec E) BumpE I S cc (fn (x : Vec E) => |P x|) (fn (x : Vec E) => |col u x|_M) (I (fn (x : Vec E) => |P x| * |P x|)) (integral_is_simple excluded_middle complete S ((bump_products E) (fn (x : Vec E) => |P x|) (simple_abs S bp) (fn (x : Vec E) => |P x|) (simple_abs S bp)))
+    (I (fn (x : Vec E) => |col u x|_M)) (integral_is_same excluded_middle complete S (integral_is_simple excluded_middle K complete (Vec E) BumpE I S (fn (x : Vec E) => |col u x|_M) (snd (square_columns_slow complete S T m hV bu))) (fn (x : Vec E) => eq_sym (square_column_factor bu (e x))))
+    (Double (fn (p : Pt) => u p * u p)) (integral_is_same excluded_middle complete S (integral_is_simple excluded_middle K complete (Vec E) BumpE I S (partialIntegral K (Vec E) (Vec F) J (fn (p : Pt) => u p * u p)) (partial_bump T ((bump_products (normedProduct K E F)) u bu u bu))) (fn (x : Vec E) => eq_sym (square_of_column bu)))) where cc := (countable_choice (Pi (n : Nat) -> NumFun K (Vec E))) ;
 # the functional u -> G(c u) for a bump c with P(x) c(x, y) = c(x, y)
-Schema cut_functional_at (cc : CountableChoice (Pi (n : Nat) -> NumFun K (Vec E))) (u : NumFun K Pt) (bu : Flat u) (P : NumFun K (Vec E)) (bp : IsBump K E P) (e : (Forall (x : Vec E) (y : Vec F) -> P x * (row u x) y = (row u x) y))
+Schema cut_functional_at (u : NumFun K Pt) (bu : Flat u) (P : NumFun K (Vec E)) (bp : IsBump K E P) (e : (Forall (x : Vec E) (y : Vec F) -> P x * (row u x) y = (row u x) y))
     (t C q : Scalar) (g : |t| <= C * I (fn (x : Vec E) => |col u x|_M)) (l : Double (fn (p : Pt) => u p * u p) <= q) : t * t <= C * C * I (fn (x : Vec E) => |P x| * |P x|) * q :=
-  (square_from_parts g (square_column_sizes cc bu bp e) (sizes_square_nonneg em complete S bump_products bp) l) ;
-Section (cc : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs E)))) (c : NumFun K (XYPairs (el (vecs E)) (el (vecs F)))) (bc : IsBump K (normedProduct K E F) c) (c0 : (Forall (p : XYPairs (el (vecs E)) (el (vecs F))) -> 0 <= c p)) (c1 : (Forall (p : XYPairs (el (vecs E)) (el (vecs F))) -> c p <= 1))
+  (square_from_parts g (square_column_sizes bu bp e) (sizes_square_nonneg complete S bump_products bp) l) ;
+Section (c : NumFun K (XYPairs (el (vecs E)) (el (vecs F)))) (bc : IsBump K (normedProduct K E F) c) (c0 : (Forall (p : XYPairs (el (vecs E)) (el (vecs F))) -> 0 <= c p)) (c1 : (Forall (p : XYPairs (el (vecs E)) (el (vecs F))) -> c p <= 1))
   (P : NumFun K (el (vecs E))) (bp : IsBump K E P) (e : (Forall (x : el (vecs E)) (y : el (vecs F)) -> P x * (slice K (el (vecs E)) (el (vecs F)) c x) y = (slice K (el (vecs E)) (el (vecs F)) c x) y)) ;
 Schema cut_of_bump (u : NumFun K Pt) (bu : Flat u) : Flat (fn (p : Pt) => c p * u p) := ((bump_products (normedProduct K E F)) c bc u bu) ;
 Schema cut_total_below (u : NumFun K Pt) (bu : Flat u) : Double (fn (p : Pt) => (c p * u p) * (c p * u p)) <= Double (fn (p : Pt) => u p * u p) :=
-  (cut_squares_total em K complete Pt (fn (f : NumFun K Pt) => Flat f) (fn (f : NumFun K Pt) => Double f) (bump_product S T) (bump_products (normedProduct K E F)) c u bc bu c0 c1) ;
+  (cut_squares_total K complete Pt (fn (f : NumFun K Pt) => Flat f) (fn (f : NumFun K Pt) => Double f) (bump_product S T) (bump_products (normedProduct K E F)) c u bc bu c0 c1) ;
 Schema cut_factor (u : NumFun K Pt) (x : Vec E) (y : Vec F) : P x * (row (fn (p : Pt) => c p * u p) x) y = (row (fn (p : Pt) => c p * u p) x) y := (ring_factor_kept (e x y)) ;
 Schema cut_functional_square (u : NumFun K Pt) (bu : Flat u) (t C : Scalar) (g : |t| <= C * I (fn (x : Vec E) => |col (fn (p : Pt) => c p * u p) x|_M)) : t * t <= C * C * I (fn (x : Vec E) => |P x| * |P x|) * Double (fn (p : Pt) => u p * u p) :=
-  (cut_functional_at cc (cut_of_bump em complete S T m hV cc bc c0 c1 bp e bu) bp (fn (x : Vec E) (y : Vec F) => cut_factor em complete S T m hV cc bc c0 c1 bp e) g (cut_total_below em complete S T m hV cc bc c0 c1 bp e bu)) ;
+  (cut_functional_at (cut_of_bump complete S T m hV bc c0 c1 bp e bu) bp (fn (x : Vec E) (y : Vec F) => cut_factor complete S T m hV bc c0 c1 bp e) g (cut_total_below complete S T m hV bc c0 c1 bp e bu)) ;
 Schema cut_functional_bounded (G : (Pi (u : NumFun K Pt) -> Scalar)) (C : Scalar) (g : (Forall (u : NumFun K Pt) (bu : Flat u) -> |G u| <= C * I (fn (x : Vec E) => |col u x|_M))) :
     IsMeanSquareBounded K Pt (fn (f : NumFun K Pt) => Flat f) (fn (f : NumFun K Pt) => Double f) (fn (u : NumFun K Pt) => G (fn (p : Pt) => c p * u p)) (C * C * I (fn (x : Vec E) => |P x| * |P x|)) :=
-  (fn (u : NumFun K Pt) (bu : Flat u) => cut_functional_square cc bc c0 c1 bp e bu (g (fn (p : Pt) => c p * u p) (cut_of_bump em complete S T m hV cc bc c0 c1 bp e bu))) ;
+  (fn (u : NumFun K Pt) (bu : Flat u) => cut_functional_square bc c0 c1 bp e bu (g (fn (p : Pt) => c p * u p) (cut_of_bump complete S T m hV bc c0 c1 bp e bu))) ;
 End ;
 # the same for the plateau with the radius Q
-Section (cc : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs E)))) (Q : (rel (ring K))) (Q0 : fle K (rzero (ring K)) Q) ;
+Section (Q : (rel (ring K))) (Q0 : fle K (rzero (ring K)) Q) ;
 let flat := (fn (p : Pt) => plateau K (normedProduct K E F) Q p) ;
 let wide := (fn (x : Vec E) => plateau K E (Q + 1) x) ;
 Schema wide_keeps (x : Vec E) (y : Vec F) : wide x * (row flat x) y = (row flat x) y :=
@@ -117,31 +120,31 @@ Schema wide_keeps (x : Vec E) (y : Vec F) : wide x * (row flat x) y = (row flat 
 Schema wide_is_bump : IsBump K E wide := (plateau_is_bump (fadd_nonneg Q0 (fst (fzero_lt_one K)))) ;
 Schema plateau_functional_bounded (G : (Pi (u : NumFun K Pt) -> Scalar)) (C : Scalar) (g : (Forall (u : NumFun K Pt) (bu : Flat u) -> |G u| <= C * I (fn (x : Vec E) => |col u x|_M))) :
     IsMeanSquareBounded K Pt (fn (f : NumFun K Pt) => Flat f) (fn (f : NumFun K Pt) => Double f) (fn (u : NumFun K Pt) => G (fn (p : Pt) => flat p * u p)) (C * C * I (fn (x : Vec E) => |wide x| * |wide x|)) :=
-  (cut_functional_bounded cc (plateau_is_bump (normedProduct K E F) Q0) (fn (p : Pt) => plateau_nonneg) (fn (p : Pt) => plateau_le_one) (wide_is_bump em complete S T m hV cc Q0) (fn (x : Vec E) (y : Vec F) => wide_keeps em complete S T m hV cc Q0) g) ;
-Schema plateau_bound_nonneg (C : Scalar) : 0 <= C * C * I (fn (x : Vec E) => |wide x| * |wide x|) := (fmul_nonneg fsquare_nonneg (sizes_square_nonneg em complete S bump_products (wide_is_bump em complete S T m hV cc Q0))) ;
+  (cut_functional_bounded (plateau_is_bump (normedProduct K E F) Q0) (fn (p : Pt) => plateau_nonneg) (fn (p : Pt) => plateau_le_one) (wide_is_bump complete S T m hV Q0) (fn (x : Vec E) (y : Vec F) => wide_keeps complete S T m hV Q0) g) ;
+Schema plateau_bound_nonneg (C : Scalar) : 0 <= C * C * I (fn (x : Vec E) => |wide x| * |wide x|) := (fmul_nonneg fsquare_nonneg (sizes_square_nonneg complete S bump_products (wide_is_bump complete S T m hV Q0))) ;
 End ;
 # the density of a functional with this bound
-Section (cc : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs E)))) (G : (Pi (u : NumFun K (XYPairs (el (vecs E)) (el (vecs F)))) -> (rel (ring K)))) (C : (rel (ring K))) ;
+Section (G : (Pi (u : NumFun K (XYPairs (el (vecs E)) (el (vecs F)))) -> (rel (ring K)))) (C : (rel (ring K))) ;
 let count n := (psum K (fn (i : Nat) => 1) n) ;
 let flats := (fn (n : Nat) (p : Pt) => plateau K (normedProduct K E F) (count n) p) ;
 let BumpP := (fn (f : NumFun K Pt) => IsBump K (normedProduct K E F) f) ;
 let Total := (fn (f : NumFun K Pt) => iterated K (Vec E) (Vec F) I J f) ;
 Schema cut_radius_nonneg (n : Nat) : 0 <= count n := (psum_nonneg (fn (i : Nat) => fst (fzero_lt_one K))) ;
-Schema pair_cuts : IsCutSequence K Pt BumpP Total flats := (plateaus_cut em K complete (normedProduct K E F) Total) ;
+Schema pair_cuts : IsCutSequence K Pt BumpP Total flats := (plateaus_cut K complete (normedProduct K E F) Total) ;
 Schema plateaus_functional_bounded (g : (Forall (u : NumFun K Pt) (bu : Flat u) -> |G u| <= C * I (fn (x : Vec E) => |col u x|_M))) :
     IsCutBounded K Pt BumpP Total flats G (fn (n : Nat) => C * C * I (fn (x : Vec E) => |plateau K E (count n + 1) x| * |plateau K E (count n + 1) x|)) :=
-  (fn (n : Nat) => both (plateau_bound_nonneg em complete S T m hV cc (cut_radius_nonneg em complete S T m hV cc G C n) C) (plateau_functional_bounded cc (cut_radius_nonneg em complete S T m hV cc G C n) g)) ;
-Schema pair_density_exists (cp : CountableChoice (Pi (n : Nat) -> NumFun K Pt)) (cn : CountableChoice Nat) (un : UniqueChoice Nat Scalar) (up : UniqueChoice Pt Scalar) (cut : IsCutSequence K Pt BumpP Total flats) (g : (Forall (u : NumFun K Pt) (bu : Flat u) -> |G u| <= C * I (fn (x : Vec E) => |col u x|_M)))
+  (fn (n : Nat) => both (plateau_bound_nonneg complete S T m hV (cut_radius_nonneg complete S T m hV G C n) C) (plateau_functional_bounded (cut_radius_nonneg complete S T m hV G C n) g)) ;
+Schema pair_density_exists (cut : IsCutSequence K Pt BumpP Total flats) (g : (Forall (u : NumFun K Pt) (bu : Flat u) -> |G u| <= C * I (fn (x : Vec E) => |col u x|_M)))
     (same : (Forall (u v : NumFun K Pt) (bu : BumpP u) (e : (Forall (p : Pt) -> u p = v p)) -> G u = G v)) (l : IsLinearOnSimple K Pt BumpP Total G) : (Exists (k : NumFun K Pt) * IsLocalSquareDensity K Pt BumpP Total flats G k) :=
-  (cut_density_exists em complete (bump_product S T) cp cn un up (bump_products (normedProduct K E F)) cut (fn (n : Nat) (p : Pt) => plateau_le_one) same l
-    (plateaus_functional_bounded cc g)) ;
+  (cut_density_exists excluded_middle complete (bump_product S T) cp cn un up (bump_products (normedProduct K E F)) cut (fn (n : Nat) (p : Pt) => plateau_le_one) same l
+    (plateaus_functional_bounded g)) where cp := (countable_choice (Pi (n : Nat) -> NumFun K Pt)) and cn := (countable_choice Nat) and un := (unique_choice Nat Scalar) and up := (unique_choice Pt Scalar) ;
 End ;
 let Flats := (fn (f : NumFun K Pt) => IsBump K (normedProduct K E F) f) ;
 let Whole := (fn (f : NumFun K Pt) => iterated K (Vec E) (Vec F) I J f) ;
 # G depends only on the values, is linear, and |G u| is at most C times the integral of |u_x| over x.
 # Example: G = 0 and C = 0. Counterexample: G u = 1.
 abbrevFm IsColumnBounded (G : (Pi (u : NumFun K Pt) -> Scalar)) (C : Scalar) := (Both (Both (Forall (u v : NumFun K Pt) (bu : Flats u) (e : (Forall (p : Pt) -> u p = v p)) -> G u = G v) (IsLinearOnSimple K Pt Flats Whole G)) (Forall (u : NumFun K Pt) (bu : Flat u) -> |G u| <= C * I (fn (x : Vec E) => |col u x|_M))) ;
-Schema square_density_on_pairs (cc : CountableChoice (Pi (n : Nat) -> NumFun K (Vec E))) (cp : CountableChoice (Pi (n : Nat) -> NumFun K Pt)) (cn : CountableChoice Nat) (un : UniqueChoice Nat Scalar) (up : UniqueChoice Pt Scalar) (G : (Pi (u : NumFun K Pt) -> Scalar)) (C : Scalar) (g : IsColumnBounded em K complete E F I S J T M R m V hV G C) :
+Schema square_density_on_pairs (G : (Pi (u : NumFun K Pt) -> Scalar)) (C : Scalar) (g : IsColumnBounded K complete E F I S J T M R m V hV G C) :
     (Exists (k : NumFun K Pt) * IsLocalSquareDensity K Pt Flats Whole (fn (n : Nat) (p : Pt) => plateau K (normedProduct K E F) (psum K (fn (i : Nat) => 1) n) p) G k) :=
-  (pair_density_exists cc cp cn un up (pair_cuts em complete S T m hV cc G C) (snd g) (fst (fst g)) (snd (fst g))) ;
+  (pair_density_exists (pair_cuts complete S T m hV G C) (snd g) (fst (fst g)) (snd (fst g))) ;
 End ;

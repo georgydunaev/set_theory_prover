@@ -164,7 +164,7 @@ Schema functional_bounded (f : Vec) (phi : Map (vectors E) C) (h : (Forall (k : 
   (both (0_R <=_R sqnorm f) (Forall (k : Vec) -> sqabs (phi k) <=_R sqnorm f *_R sqnorm k) (square_nonneg E f) (fn (k : Vec) => (mean_value_bounded E hE X L I w rpart ipart join p pr q q0 tot n nq W bW mr mi f k (phi k) (h k)))) ;
 Schema mean_from_functional (f : Vec) (phi : Map (vectors E) C) (h : (Forall (k : Vec) -> Value f k (phi k))) : (Exists (z : Vec) * IsMean f z) :=
   (exists_elim (z. r. (exists_intro (z. IsMean f z) z (mean_represents E hE X L I w rpart ipart join p pr q q0 tot n nq W bW mr mi f phi h z (fst r))))
-    (riesz_theorem excluded_middle E hE phi (value_functional E hE X L I w rpart ipart join p pr q q0 tot n nq W bW mr mi f phi h) (sqnorm f) (functional_bounded E hE X L I w rpart ipart join p pr q q0 tot n nq W bW mr mi f phi h))) ;
+    (riesz_theorem E hE phi (value_functional E hE X L I w rpart ipart join p pr q q0 tot n nq W bW mr mi f phi h) (sqnorm f) (functional_bounded E hE X L I w rpart ipart join p pr q q0 tot n nq W bW mr mi f phi h))) ;
 Schema mean_exists (f : Vec) : (Exists (z : Vec) * IsMean f z) :=
   (exists_elim (phi. h. (mean_from_functional E hE X L I w rpart ipart join p pr q q0 tot n nq W bW mr mi f phi h)) ((uv (fn (k : Vec) (a : Complex) => Value f k a)) (fn (k : Vec) => (value_only E hE X L I w rpart ipart join p pr q q0 tot n nq W bW mr mi f k)))) where uv := (unique_choice Vec Complex) ;
 Schema mean_only (f : Vec) : (Exists (z : Vec) * Both (IsMean f z) (Forall (y : Vec) (k : IsMean f y) -> y = z)) :=

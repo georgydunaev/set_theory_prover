@@ -109,21 +109,21 @@ Schema group_scales (r : Real) (k : Complex) (x : Vec) : (U r) (k \Scaling x) = 
 Schema group_keeps_forward (r : Real) (r0 : 0_R <=_R r) (x y : Vec) (g : G x y) : G ((U r) x) ((U r) y) :=
   (transport Vec (v. G ((U r) x) v) (i \Scaling ((U r) (conj i \Scaling y))) ((U r) y)
     (eq_trans Vec (i \Scaling ((U r) (conj i \Scaling y))) (i \Scaling (conj i \Scaling ((U r) y))) ((U r) y) (eq_map Vec Vec (v. i \Scaling v) ((U r) (conj i \Scaling y)) (conj i \Scaling ((U r) y)) (group_scales E n nq one i u hs G sG dG M M0 dm im T gT U gU r (conj i) y)) (imaginary_back E i u ((U r) y)))
-    (generated_keeps_graph Reals N (x. y. G x (i \Scaling y)) U (group_is_generated E one G sG i u n nq excluded_middle hs uc dG U gU) r r0 x (conj i \Scaling y) (transport Vec (v. G x v) y (i \Scaling (conj i \Scaling y)) (eq_sym Vec (i \Scaling (conj i \Scaling y)) y (imaginary_back E i u y)) g))) ;
+    (generated_keeps_graph Reals N (x. y. G x (i \Scaling y)) U (group_is_generated E one G sG i u n nq hs dG U gU) r r0 x (conj i \Scaling y) (transport Vec (v. G x v) y (i \Scaling (conj i \Scaling y)) (eq_sym Vec (i \Scaling (conj i \Scaling y)) y (imaginary_back E i u y)) g))) ;
 let V := (reversedFamily Reals N U) ;
 Schema group_keeps_reversed (r : Real) (r0 : 0_R <=_R r) (x y : Vec) (g : G x y) : G ((U (-_R r)) x) ((U (-_R r)) y) :=
   (transport Vec (v. G ((U (-_R r)) x) v) (conj i \Scaling ((U (-_R r)) (i \Scaling y))) ((U (-_R r)) y)
     (eq_trans Vec (conj i \Scaling ((U (-_R r)) (i \Scaling y))) (conj i \Scaling (i \Scaling ((U (-_R r)) y))) ((U (-_R r)) y) (eq_map Vec Vec (v. conj i \Scaling v) ((U (-_R r)) (i \Scaling y)) (i \Scaling ((U (-_R r)) y)) (group_scales E n nq one i u hs G sG dG M M0 dm im T gT U gU (-_R r) i y)) (other_back E n nq one i u hs G sG dG M M0 dm im T gT U gU ((U (-_R r)) y)))
-    (generated_keeps_graph Reals N (x. y. G x (conj i \Scaling y)) V (reversed_is_generated E n nq one i u excluded_middle hs uc G sG U gU) r r0 x (i \Scaling y) (transport Vec (v. G x v) y (conj i \Scaling (i \Scaling y)) (eq_sym Vec (conj i \Scaling (i \Scaling y)) y (other_back E n nq one i u hs G sG dG M M0 dm im T gT U gU y)) g))) ;
+    (generated_keeps_graph Reals N (x. y. G x (conj i \Scaling y)) V (reversed_is_generated E n nq one i u hs G sG U gU) r r0 x (i \Scaling y) (transport Vec (v. G x v) y (conj i \Scaling (i \Scaling y)) (eq_sym Vec (conj i \Scaling (i \Scaling y)) y (other_back E n nq one i u hs G sG dG M M0 dm im T gT U gU y)) g))) ;
 Schema reversed_twice (r : Real) (x : Vec) : (U (-_R (-_R r))) x = (U r) x := (family_at Reals N U (-_R (-_R r)) r (opposite_twice Reals N r) x) ;
 Schema group_keeps_values (r : Real) (x y : Vec) (g : G x y) : G ((U r) x) ((U r) y) :=
   (or_elim (0_R <=_R r) (0_R <=_R -_R r) (G ((U r) x) ((U r) y)) (r0. group_keeps_forward E n nq one i u hs G sG dG M M0 dm im T gT U gU r r0 x y g)
     (r0. (transport Vec (v. G v ((U r) y)) ((U (-_R (-_R r))) x) ((U r) x) (reversed_twice E n nq one i u hs G sG dG M M0 dm im T gT U gU r x) (transport Vec (v. G ((U (-_R (-_R r))) x) v) ((U (-_R (-_R r))) y) ((U r) y) (reversed_twice E n nq one i u hs G sG dG M M0 dm im T gT U gU r y) (group_keeps_reversed E n nq one i u hs G sG dG M M0 dm im T gT U gU (-_R r) r0 x y g)))) (either_sign Reals N r)) ;
 Schema reversed_group_slope (x y : Vec) (g : G x y) : HasSlope0 Reals N V x (i \Scaling y) :=
-  (value_gives_reversed E n nq one i u excluded_middle hs uc G sG U gU x (i \Scaling y) (transport Vec (v. G x v) y (conj i \Scaling (i \Scaling y)) (eq_sym Vec (conj i \Scaling (i \Scaling y)) y (other_back E n nq one i u hs G sG dG M M0 dm im T gT U gU y)) g)) ;
+  (value_gives_reversed E n nq one i u hs G sG U gU x (i \Scaling y) (transport Vec (v. G x v) y (conj i \Scaling (i \Scaling y)) (eq_sym Vec (conj i \Scaling (i \Scaling y)) y (other_back E n nq one i u hs G sG dG M M0 dm im T gT U gU y)) g)) ;
 
 Schema kept_past_group (B : Operator E) (l : IsLinear Reals N N B) (b : BoundedBy Reals N N B 1_R) (k : (Forall (x y : Vec) (g : G x (i \Scaling y)) -> G (B x) (i \Scaling (B y)))) (r : Real) (x : Vec) : B ((U r) x) = (U r) (B x) :=
-  (group_kept_commutes Reals (fst hs) N (hilbert_is_banach E n nq hs) (x. y. G x (i \Scaling y)) B l b k U (snd (fst gU)) (group_is_generated E one G sG i u n nq excluded_middle hs uc dG U gU) r x) ;
+  (group_kept_commutes Reals (fst hs) N (hilbert_is_banach E n nq hs) (x. y. G x (i \Scaling y)) B l b k U (snd (fst gU)) (group_is_generated E one G sG i u n nq hs dG U gU) r x) ;
 
 # e^(-Mt) T(t) is a contraction that keeps the operator, so it commutes with U(r); then T(t) does
 let damped := (timesNumbers Reals N dm T) ;

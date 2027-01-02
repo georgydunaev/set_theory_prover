@@ -20,6 +20,7 @@
 use "seminorm_functionals.obt";
 use "hille_yosida_converse.obt";
 use "../common/number_steps.obt" ;
+use "../common/unique_choice_axiom.obt" ;
 
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
@@ -164,16 +165,17 @@ End ;
 
 # ---- tangent functionals from the theorem of Hahn and Banach ----
 
-Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (complete : SupremumLaw K) (zorn : ZornLaw (GraphOn K (vecs E))) (uc : UniqueChoice (el (vecs E)) (rel (ring K))) ;
+Section (K : OrderedField) (E : (NormedSpace K)) (complete : SupremumLaw K) ;
+let uc := (unique_choice (el (vecs E)) (rel (ring K))) ;
 open normed_signs K ;
 Schema infimum_is_least (S(t : Scalar) : prop) (a b : Scalar) (i : IsInfimum K S a) (j : IsInfimum K S b) : a <= b :=
   (fle_with_room K a b (fn (d : Scalar) (d0 : 0 < d) => (exists_elim (t. k. (fle_trans K a t (b + d) (((fst i) t) (fst k)) (snd k))) (((snd j) d) d0)))) ;
 Schema directional_value (x v : Vec E) : (Exists (r : Scalar) * Both (IsInfimum K (s. IsNormSlope K E x v s) r) (Forall (s : Scalar) (j : IsInfimum K (s. IsNormSlope K E x v s) s) -> s = r)) :=
   (exists_elim (r. i. (exists_intro (r. Both (IsInfimum K (s. IsNormSlope K E x v s) r) (Forall (s : Scalar) (j : IsInfimum K (s. IsNormSlope K E x v s) s) -> s = r)) r
       (both (IsInfimum K (s. IsNormSlope K E x v s) r) (Forall (s : Scalar) (j : IsInfimum K (s. IsNormSlope K E x v s) s) -> s = r) i
-        (fn (s : Scalar) (j : IsInfimum K (s. IsNormSlope K E x v s) s) => fle_antisym K s r (infimum_is_least em K E complete zorn uc (s. IsNormSlope K E x v s) s r j i) (infimum_is_least em K E complete zorn uc (s. IsNormSlope K E x v s) r s i j)))))
-    (infimum_exists em K complete (s. IsNormSlope K E x v s) (exists_intro (s. IsNormSlope K E x v s) (|v|_E) (norm_slope_norm K E x v)) (exists_intro (b. LowerBound K (s. IsNormSlope K E x v s) b) (-|v|_E) (fn (s : Scalar) (i : IsNormSlope K E x v s) => norm_slope_lower K E x v s i)))) ;
-Schema directional_exists (x : Vec E) : (Exists (q : SizeOn K (vecs E) (scaledBy K E)) * IsDirectional K E x q) := ((uc (fn (v : Vec E) (r : Scalar) => IsInfimum K (s. IsNormSlope K E x v s) r)) (fn (v : Vec E) => directional_value em K E complete zorn uc x v)) ;
+        (fn (s : Scalar) (j : IsInfimum K (s. IsNormSlope K E x v s) s) => fle_antisym K s r (infimum_is_least K E complete (s. IsNormSlope K E x v s) s r j i) (infimum_is_least K E complete (s. IsNormSlope K E x v s) r s i j)))))
+    (infimum_exists K complete (s. IsNormSlope K E x v s) (exists_intro (s. IsNormSlope K E x v s) (|v|_E) (norm_slope_norm K E x v)) (exists_intro (b. LowerBound K (s. IsNormSlope K E x v s) b) (-|v|_E) (fn (s : Scalar) (i : IsNormSlope K E x v s) => norm_slope_lower K E x v s i)))) ;
+Schema directional_exists (x : Vec E) : (Exists (q : SizeOn K (vecs E) (scaledBy K E)) * IsDirectional K E x q) := ((uc (fn (v : Vec E) (r : Scalar) => IsInfimum K (s. IsNormSlope K E x v s) r)) (fn (v : Vec E) => directional_value K E complete x v)) ;
 
 Schema functional_minus_value (L : SizeOn K (vecs E) (scaledBy K E)) (l : IsLinearFunctional K (vecs E) (c. x. ((scaledBy K E) c) x)  L) (v : Vec E) : L (-_E v) = -L v :=
   (eq_trans Scalar (L (-_E v)) (L ((-1) \Scaling_E v)) (-L v) (eq_map (Vec E) Scalar (z. L z) (-_E v) ((-1) \Scaling_E v) (eq_sym (Vec E) ((-1) \Scaling_E v) (-_E v) (scaled_minus_one K E v))) (eq_trans Scalar (L ((-1) \Scaling_E v)) ((-1) * L v) (-L v) (((snd l) (-1)) v) (calc (-1) * L v = -L v by algebra))) ;
@@ -182,8 +184,8 @@ Schema below_directional (x : Vec E) (q : SizeOn K (vecs E) (scaledBy K E)) (dq 
   proof
     have up : (Forall (v : Vec E) -> L v <= |v|_E) by (fn (v : Vec E) => fle_trans K (L v) (q v) (|v|_E) (b v) (directional_below K E x q dq v (|v|_E) (norm_slope_norm K E x v)))
     have both_sides : (Forall (v : Vec E) -> |L v| <= |v|_E) by
-      (fn (v : Vec E) => fabs_le K (L v) (|v|_E) (up v) (fle_eq K (L (-_E v)) (-L v) (| -_E v|_E) (|v|_E) (functional_minus_value em K E complete zorn uc L l v) (norm_neg K E v) (up (-_E v))))
-    have back : -L x <= -|x|_E by transport Scalar (z. z <= -|x|_E) (L (-_E x)) (-L x) (functional_minus_value em K E complete zorn uc L l x) (fle_trans K (L (-_E x)) (q (-_E x)) (-|x|_E) (b (-_E x)) (directional_below K E x q dq (-_E x) (-|x|_E) (norm_slope_back K E x)))
+      (fn (v : Vec E) => fabs_le K (L v) (|v|_E) (up v) (fle_eq K (L (-_E v)) (-L v) (| -_E v|_E) (|v|_E) (functional_minus_value K E complete L l v) (norm_neg K E v) (up (-_E v))))
+    have back : -L x <= -|x|_E by transport Scalar (z. z <= -|x|_E) (L (-_E x)) (-L x) (functional_minus_value K E complete L l x) (fle_trans K (L (-_E x)) (q (-_E x)) (-|x|_E) (b (-_E x)) (directional_below K E x q dq (-_E x) (-|x|_E) (norm_slope_back K E x)))
     have low : |x|_E <= L x by fle_eq K (-(-|x|_E)) (|x|_E) (-(-L x)) (L x) (calc -(-|x|_E) = |x|_E by algebra) (calc -(-L x) = L x by algebra) (fle_neg K (-L x) (-|x|_E) back)
     have value : L x = |x|_E by fle_antisym K (L x) (|x|_E) (up x) low
     show Both (Forall (v : Vec E) -> |L v| <= |v|_E) (L x = |x|_E) by both_sides and value
@@ -200,28 +202,28 @@ Schema multiple_tangent (x : Vec E) (L : SizeOn K (vecs E) (scaledBy K E)) (l : 
       (eq_map Scalar Scalar (z. |x|_E * z) (L x) (|x|_E) e))) ;
 Schema tangent_above (x y : Vec E) (g : (Forall (h : Scalar) (h0 : 0 < h) -> |x|_E <= |x +_E h \Scaling_E y|_E)) : (Exists (l : SizeOn K (vecs E) (scaledBy K E)) * Both (IsTangent K E x l) (0 <= l y)) :=
   proof
-    obtain q where dq : IsDirectional K E x q by directional_exists em K E complete zorn uc x
+    obtain q where dq : IsDirectional K E x q by directional_exists K E complete x
     have q0 : 0 <= q y by directional_above K E x q dq y 0 (fn (s : Scalar) (i : IsNormSlope K E x y s) => norm_slope_nonneg K E x y g s i)
     obtain L where l : IsLinearFunctional K (vecs E) (c. x. ((scaledBy K E) c) x)  L and r : Both (Forall (v : Vec E) -> L v <= q v) (L y = q y)
-      by functional_with_value K (vecs E) (scaledBy K E) (fst (norm_laws E)) y (q y) em complete zorn uc q (directional_sublinear K E x q dq) (fn (c : Scalar) => directional_line K E x q dq y c)
-    have k : Both (Forall (v : Vec E) -> |L v| <= |v|_E) (L x = |x|_E) by below_directional em K E complete zorn uc x q dq L l (fst r)
-    have t : IsTangent K E x (fn (v : Vec E) => |x|_E * L v) by multiple_tangent em K E complete zorn uc x L l (fst k) (snd k)
+      by functional_with_value K (vecs E) (scaledBy K E) (fst (norm_laws E)) y (q y) complete q (directional_sublinear K E x q dq) (fn (c : Scalar) => directional_line K E x q dq y c)
+    have k : Both (Forall (v : Vec E) -> |L v| <= |v|_E) (L x = |x|_E) by below_directional K E complete x q dq L l (fst r)
+    have t : IsTangent K E x (fn (v : Vec E) => |x|_E * L v) by multiple_tangent K E complete x L l (fst k) (snd k)
     have y0 : 0 <= |x|_E * L y by fmul_nonneg K (|x|_E) (L y) (norm_nonneg K E x) (transport Scalar (z. 0 <= z) (q y) (L y) (eq_sym Scalar (L y) (q y) (snd r)) q0)
     show (Exists (l : SizeOn K (vecs E) (scaledBy K E)) * Both (IsTangent K E x l) (0 <= l y)) with (fn (v : Vec E) => |x|_E * L v) by t and y0
   qed ;
 # Remark 2.65 of the notes: each x has a normalized tangent functional
 Schema tangent_exists (x : Vec E) : (Exists (l : SizeOn K (vecs E) (scaledBy K E)) * IsTangent K E x l) :=
   (exists_elim (l. i. (exists_intro (l. IsTangent K E x l) l (fst i)))
-    (tangent_above em K E complete zorn uc x 0_E (fn (h : Scalar) (h0 : 0 < h) => fle_of_eq K (|x|_E) (|x +_E h \Scaling_E 0_E|_E) (norm_eq K E x (x +_E h \Scaling_E 0_E) (calc x =_E x +_E 0_E by algebra =_E x +_E h \Scaling_E 0_E by sym scaled_zero K E h))))) ;
+    (tangent_above K E complete x 0_E (fn (h : Scalar) (h0 : 0 < h) => fle_of_eq K (|x|_E) (|x +_E h \Scaling_E 0_E|_E) (norm_eq K E x (x +_E h \Scaling_E 0_E) (calc x =_E x +_E 0_E by algebra =_E x +_E h \Scaling_E 0_E by sym scaled_zero K E h))))) ;
 Schema tangents_grow (G(x : Vec E)(y : Vec E) : prop) (t : HasTangents K E (x. y. G x y)) (h : Scalar) (h0 : 0 < h) (x y : Vec E) (g : G x y) : |x|_E <= |x +_E h \Scaling_E y|_E :=
   (or_elim (|x|_E = 0) (0 < |x|_E) (|x|_E <= |x +_E h \Scaling_E y|_E)
     (e. transport Scalar (z. z <= |x +_E h \Scaling_E y|_E) 0 (|x|_E) (eq_sym Scalar (|x|_E) 0 e) (norm_nonneg K E (x +_E h \Scaling_E y)))
     (p. (exists_elim (l. i. fmul_le_cancel K (|x|_E) (|x|_E) (|x +_E h \Scaling_E y|_E) p (tangent_step K E x y l (fst i) (snd i) h h0)) (((t x) y) g)))
     (fzero_or_pos K (|x|_E) (norm_nonneg K E x))) ;
 # Proposition 2.67 of the notes
-Schema grows_exactly_with_tangents (G(x : Vec E)(y : Vec E) : prop) (k : KeepsCombinations K E (x. y. G x y)) : Both (Forall (t : HasTangents K E (x. y. G x y)) -> GrowsByAllSteps em K E (x. y. G x y) k) (Forall (a : GrowsByAllSteps em K E (x. y. G x y) k) -> HasTangents K E (x. y. G x y)) :=
-  (both (Forall (t : HasTangents K E (x. y. G x y)) -> GrowsByAllSteps em K E (x. y. G x y) k) (Forall (a : GrowsByAllSteps em K E (x. y. G x y) k) -> HasTangents K E (x. y. G x y))
-    (fn (t : HasTangents K E (x. y. G x y)) (h : Scalar) (h0 : 0 < h) (x y : Vec E) (g : G x y) => tangents_grow em K E complete zorn uc (x. y. G x y) t h h0 x y g)
-    (fn (a : GrowsByAllSteps em K E (x. y. G x y) k) (x y : Vec E) (g : G x y) => tangent_above em K E complete zorn uc x y (fn (h : Scalar) (h0 : 0 < h) => a h h0 x y g))) ;
+Schema grows_exactly_with_tangents (G(x : Vec E)(y : Vec E) : prop) (k : KeepsCombinations K E (x. y. G x y)) : Both (Forall (t : HasTangents K E (x. y. G x y)) -> GrowsByAllSteps K E (x. y. G x y) k) (Forall (a : GrowsByAllSteps K E (x. y. G x y) k) -> HasTangents K E (x. y. G x y)) :=
+  (both (Forall (t : HasTangents K E (x. y. G x y)) -> GrowsByAllSteps K E (x. y. G x y) k) (Forall (a : GrowsByAllSteps K E (x. y. G x y) k) -> HasTangents K E (x. y. G x y))
+    (fn (t : HasTangents K E (x. y. G x y)) (h : Scalar) (h0 : 0 < h) (x y : Vec E) (g : G x y) => tangents_grow K E complete (x. y. G x y) t h h0 x y g)
+    (fn (a : GrowsByAllSteps K E (x. y. G x y) k) (x y : Vec E) (g : G x y) => tangent_above K E complete x y (fn (h : Scalar) (h0 : 0 < h) => a h h0 x y g))) ;
 
 End ;

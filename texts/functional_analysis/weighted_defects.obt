@@ -14,6 +14,7 @@ use "function_vectors.obt" ;
 use "../integration/simple.obt" ;
 use "../common/number_steps.obt" ;
 use "vector_steps.obt" ;
+use "../common/excluded_middle.obt" ;
 
 Section (E : InnerProductSpace) (X : (LargeType 0)) (L : (Pi (f : (Pi (t : X) -> (el (Rx E)))) -> prop))
   (I : (Pi (f : (Pi (t : X) -> (el (Rx E)))) -> (el (Rx E)))) ;
@@ -250,12 +251,12 @@ Schema values_not_dense (c : Real) (c0 : 0_R <=_R c) (n : IsBoundedTotal E X L I
     show False by flt_not_le (fhalf_less fzero_lt_one) l
   qed ;
 # See the head of the file.
-Schema defect_from_bounded_total (em : ExcludedMiddle) (hs : HilbertSpace E)
+Schema defect_from_bounded_total (hs : HilbertSpace E)
   (sp : (Forall (z : Complex) -> (Exists (a b : Real) * z =_C complex a +_C complex b *_C i)))
   (c : Real) (c0 : 0_R <=_R c) (n : IsBoundedTotal E X L I J c) (k : RealFun) (hk : L k) (u : J k =_R 1_R) :
     (Exists (w : Vec) * Both ((AdjointGraph E G) w (conj s \Scaling w)) (w ≠ 0)) :=
-  (by_contradiction em (o. values_not_dense j c0 n hk u
-    (dense_from_defect em E hs G (slope_graph_subspace sp) s (fn (w : Vec) (a : (AdjointGraph E G) w (conj s \Scaling w)) =>
-      by_contradiction em (m. o (exists_intro w (both a m))))))) ;
+  (by_contradiction excluded_middle (o. values_not_dense j c0 n hk u
+    (dense_from_defect E hs G (slope_graph_subspace sp) s (fn (w : Vec) (a : (AdjointGraph E G) w (conj s \Scaling w)) =>
+      by_contradiction excluded_middle (m. o (exists_intro w (both a m))))))) ;
 End ;
 End ;

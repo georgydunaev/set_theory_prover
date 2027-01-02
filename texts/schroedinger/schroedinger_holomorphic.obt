@@ -33,7 +33,7 @@ let uc := (unique_choice (Sigma (t : Real) * Vec) Vec) ;
 Schema complex_times_exist (A : Relation E) (sA : SelfAdjointGraph E A) (dA : DenseDomain E A) (T : (Pi (t : Real) -> Operator E)) (sT : IsSymmetricSemigroup E n nq A T) : HasComplexTimes E n nq one i u A sA T :=
   (exists_elim (U. g. (exists_intro (U. Both (IsGroupOf E one A sA i u n nq U) (IsHolomorphicOnRight E n nq i (fn (s t : Real) => complexTime E T U s t))) U
       (both (IsGroupOf E one A sA i u n nq U) (IsHolomorphicOnRight E n nq i (fn (s t : Real) => complexTime E T U s t)) g (complex_semigroup_holomorphic E n nq one A sA i u T U sT g hs dA))))
-    (stone_group_exists E one A sA i u n nq excluded_middle hs uc dA)) ;
+    (stone_group_exists E one A sA i u n nq hs dA)) ;
 Section (H : Relation E) (sH : SelfAdjointGraph E H) (dH : DenseDomain E H) (M : Real) (M0 : 0_R <=_R M) (dm : (Pi (t : Real) -> Real)) (im : IsDecay Reals M dm) (S : (Pi (t : Real) -> Operator E)) (g : IsSymmetricGrowing E n nq H dm S) ;
 Schema raised_symmetric_semigroup : IsSymmetricSemigroup E n nq (RaisedBy E H M) (timesNumbers Reals N dm S) :=
   (symmetric_semigroup_parts E n nq (RaisedBy E H M) (timesNumbers Reals N dm S) (raised_from_growing Reals N M M0 dm im (x. y. H x y) S (fst g)) (fn (t : Real) (t0 : 0_R <=_R t) => (symmetric_real_multiple E (dm t) (S t) ((snd g) t t0)))) ;
