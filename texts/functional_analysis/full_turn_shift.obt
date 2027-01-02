@@ -54,16 +54,16 @@ Schema full_turn_space_intro (H : AbelianGroup) (n : (Scaling (additive (cf_ring
       (mkSpaceOver Z H n B Q q) :=
   (both (HilbertSpace (mkInnerProductSpace Z H n B Q q)) (Exists (Cl : (Pi (f : (ComplexFun Z Real))
     (v : (el H)) -> prop)) * IsL2Space Z Real L2F J rpart ipart H n B Q Cl) hF (exists_intro (Cl. IsL2Space Z Real L2F J rpart ipart H n B Q Cl) Cl s)) ;
-Schema full_turn_hilbert (P : prop) (hP : (EqualityPremises P)) : HasL2Hilbert Z Real L2F J rpart ipart :=
-  (hilbert_for_exists P hP Z (ComplexFun Z Real) InL Same (fst l) (funSum Z Real) (funZero Z Real) (funNeg Z Real) (funScale Z Real)
+Schema full_turn_hilbert : HasL2Hilbert Z Real L2F J rpart ipart :=
+  (hilbert_for_exists Z (ComplexFun Z Real) InL Same (fst l) (funSum Z Real) (funZero Z Real) (funNeg Z Real) (funScale Z Real)
     (InnerIntegral Z Real L2F J rpart ipart) (fst (snd l)) (snd (snd l)) complete
     (l2_complete_up_to excluded_middle Z complete Real L2F J w rpart ipart join p cc un ur pr (cq Nat))) ;
 # See the head of the file.
-Schema full_turn_space_exists (P : prop) (hP : (EqualityPremises P)) : (Exists (F : SpaceOver Z) * IsTurnSpace F) :=
+Schema full_turn_space_exists : (Exists (F : SpaceOver Z) * IsTurnSpace F) :=
   (exists_elim (H. h1. exists_elim (n. h2. exists_elim (B. h3. exists_elim
     (Q. h4. exists_elim (Cl. h5. exists_elim (q. hF. exists_intro (F. IsTurnSpace F) (mkSpaceOver Z H n B Q q)
     (full_turn_space_intro E hE Co Si cs rpart ipart join p T T0 period J j H n B Q Cl (fst h5) q hF)) (snd h5)) h4) h3) h2) h1)
-    (full_turn_hilbert E hE Co Si cs rpart ipart join p T T0 period J j P hP)) ;
+    (full_turn_hilbert E hE Co Si cs rpart ipart join p T T0 period J j)) ;
 Section (i : (el (additive (cf_ring (field_of E))))) (i0 : Id (el (Rx E)) (rpart i) (rzero (ring (cf_reals (field_of E)))))
   (i1 : Id (el (Rx E)) (ipart i) (rone (ring (cf_reals (field_of E)))))
   (F : SpaceOver Z) (tF : IsTurnSpace F) (u : IsImaginaryNumber (asSpace Z F) i)
@@ -102,7 +102,7 @@ Schema shift_on_full_turn (sp : (Forall (c : Complex) -> (Exists (a b : Real) * 
 End ;
 Schema imaginary_in_space (i : Complex) (u : IsImaginaryNumber E i) (F : SpaceOver Z) : IsImaginaryNumber (asSpace Z F) i := u ;
 # the premises m', falls' and l' hold; J exists by mean_function_exists (circle_mean.obt)
-Schema shift_on_full_turn_space (P : prop) (hP : (EqualityPremises P)) (i : Complex) (i0 : rpart i =_R 0_R) (i1 : ipart i =_R 1_R) (u : IsImaginaryNumber E i)
+Schema shift_on_full_turn_space (i : Complex) (i0 : rpart i =_R 0_R) (i1 : ipart i =_R 1_R) (u : IsImaginaryNumber E i)
   (sp : (Forall (c : Complex) -> (Exists (a b : Real) * c =_C complex a +_C complex b *_C i))) (ar : (Forall (x : Real) -> BelowNatural Reals x))
   (L S : Operator E) (e : Vec) (s : IsTwoWayShift E L S e)
     : (Exists (F : SpaceOver Z) * (Exists (tF : IsTurnSpace F) * ShiftIsWave E hE Co Si cs rpart ipart join p T T0 period J j i i0 i1 F tF
@@ -113,5 +113,5 @@ Schema shift_on_full_turn_space (P : prop) (hP : (EqualityPremises P)) (i : Comp
     (imaginary_in_space E hE Co Si cs rpart ipart join p T T0 period J j i u F) m falls l L S e) tF
     (shift_on_full_turn E hE Co Si cs rpart ipart join p T T0 period J j i i0 i1 F tF
     (imaginary_in_space E hE Co Si cs rpart ipart join p T T0 period J j i u F) m falls l sp ar L S e s)))
-    (full_turn_space_exists E hE Co Si cs rpart ipart join p T T0 period J j P hP)) ;
+    (full_turn_space_exists E hE Co Si cs rpart ipart join p T T0 period J j)) ;
 End ;

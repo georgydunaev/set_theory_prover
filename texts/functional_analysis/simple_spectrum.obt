@@ -234,7 +234,7 @@ abbrevFm HasPointMassForm := (Exists (K : (Pi (n : Nat) (f : RealFun) -> Real)) 
 End ;
 End ;
 
-Section (E : InnerProductSpace) (hE : HilbertSpace E) (uq : UniqueChoices) (cq : CountableChoices) (T : prop) (hT : (EqualityPremises T))
+Section (E : InnerProductSpace) (hE : HilbertSpace E) (uq : UniqueChoices) (cq : CountableChoices)
   (rpart ipart : (Pi (z : (rel (cf_ring (field_of E)))) -> (rel (ring (cf_reals (field_of E))))))
     (join : (Pi (s t : (rel (ring (cf_reals (field_of E))))) -> (rel (cf_ring (field_of E))))) (p : (HasRealParts (field_of E) rpart ipart join))
   (i : (el (additive (cf_ring (field_of E))))) (u : IsImaginaryNumber E i) (i0 : Id (el (Rx E)) (rpart i) (rzero (ring (cf_reals (field_of E)))))
@@ -264,13 +264,13 @@ Schema first_masses (I : (Pi (f : RealN) -> Real)) (ii : IsStackedIntegral Reals
     (both (Forall (n : Nat) -> IsSimpleIntegral Reals Real L (K n)) (IsStackedIntegral Reals Real L K I) (fn (n : Nat) => (fst (fst c)) (first n)) ii)
     (both (Forall (g : RealFun) (k : L g) -> TendsTo Reals (pointMasses Reals l g) ((K zero) g))
       (Forall (n : Nat) (g : RealFun) (k : L g) -> (K (succ n)) g =_R 0_R) t
-      (fn (n : Nat) (f : RealFun) (k : L f) => no_mass_at_nothing E hE uq cq T hT rpart ipart join p i u i0 i1 A sa l e h M Phi c cA psi g t f k))) ;
+      (fn (n : Nat) (f : RealFun) (k : L f) => no_mass_at_nothing E hE uq cq rpart ipart join p i u i0 i1 A sa l e h M Phi c cA psi g t f k))) ;
 Schema point_masses_from_vector : HasPointMassForm E rpart ipart A l :=
   (exists_elim (I. ii. exists_intro (K. (Exists (I : (Pi (f : RealN) -> Real)) * Both (ArePointMasses E rpart ipart A l K I)
     (HasCarryingSpace E rpart ipart A K I))) K (exists_intro (I. Both (ArePointMasses E rpart ipart A l K I) (HasCarryingSpace E rpart ipart A K I)) I
       (both (ArePointMasses E rpart ipart A l K I) (HasCarryingSpace E rpart ipart A K I)
-        (first_masses E hE uq cq T hT rpart ipart join p i u i0 i1 A sa l e h M Phi c cA psi g t I ii)
-        (carrying_space_exists E hE uq cq T hT rpart ipart join p i u i0 i1 A sa M Phi c cA first
+        (first_masses E hE uq cq rpart ipart join p i u i0 i1 A sa l e h M Phi c cA psi g t I ii)
+        (carrying_space_exists E hE uq cq rpart ipart join p i u i0 i1 A sa M Phi c cA first
           (first_only_orthogonal E M Phi c rpart ipart join p i u i0 i1 psi) (first_only_generates E M Phi c rpart ipart join p i u i0 i1 psi g) I ii))))
     (stacked_integral_exists Reals Real L K (fn (n : Nat) => (fst (fst c)) (first n)))) ;
 End ;
@@ -282,8 +282,8 @@ Schema simple_vector_for (o : DenseDomain E A) : (Exists (psi : Vec) * Both (IsC
 End ;
 # See the head of the file.
 Schema simple_spectrum_measure (o : DenseDomain E A) : HasPointMassForm E rpart ipart A l :=
-  (exists_elim (M. h1. exists_elim (Phi. k. exists_elim (psi. q. point_masses_from_vector E hE uq cq T hT rpart ipart join p i u i0 i1 A sa l e h M Phi
-    (snd k) (fst k) psi (fst q) (snd q)) (simple_vector_for E hE uq cq T hT rpart ipart join p i u i0 i1 A sa l e h M Phi (snd k) (fst k) o)) h1)
+  (exists_elim (M. h1. exists_elim (Phi. k. exists_elim (psi. q. point_masses_from_vector E hE uq cq rpart ipart join p i u i0 i1 A sa l e h M Phi
+    (snd k) (fst k) psi (fst q) (snd q)) (simple_vector_for E hE uq cq rpart ipart join p i u i0 i1 A sa l e h M Phi (snd k) (fst k) o)) h1)
     (operator_calculus_exists E hE i u A sa o)) ;
 End ;
 

@@ -80,11 +80,11 @@ let Func := (Pi (x : Vec F) -> Scalar) ;
 abbrevFm IsVanishingSpace (E : NormedSpace K) (v : (Pi (x : Vec E) (t : Vec F) -> Scalar)) :=
   (Both (IsFunctionSpaceOf K (Vec F) (fn (f : Func) => IsVanishingFunction K F Z f) E v) (Both (IsSupremumSpace K E (Vec F) v) (IsBanach K E))) ;
 # See the head of the file.
-Schema vanishing_space_exists (T : prop) (h : EqualityPremises T) (complete : SupremumLaw K) (cl : AlwaysClusters K F)
+Schema vanishing_space_exists (complete : SupremumLaw K) (cl : AlwaysClusters K F)
   : (Exists (E : NormedSpace K) * (Exists (v : (Pi (x : Vec E) (t : Vec F) -> Scalar)) * IsVanishingSpace K F Z E v)) :=
   proof
     let L := (fn (f : Func) => IsVanishingFunction K F Z f)
-    obtain (E : NormedSpace K) where hE by function_space_exists h complete (vanishing_functions_are_set Z cl)
+    obtain (E : NormedSpace K) where hE by function_space_exists complete (vanishing_functions_are_set Z cl)
     obtain (v : (Pi (x : Vec E) (t : Vec F) -> Scalar)) where s by hE
     show (Exists (E : NormedSpace K) * (Exists (v : (Pi (x : Vec E) (t : Vec F) -> Scalar)) * IsVanishingSpace K F Z E v)) by
       exists_intro E (exists_intro v

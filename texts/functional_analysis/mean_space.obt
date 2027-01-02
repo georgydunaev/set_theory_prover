@@ -66,13 +66,12 @@ Section (K : OrderedField) (complete : SupremumLaw K) (X : (LargeType 0)) (L : (
   (unit : IsMeasurable K X L I (fn (x : X) => rone (ring K))) (pr : SimpleProducts K X L) ;
 open normed_signs K ;
 let Tests := MeanTests K X L I ;
-Schema mean_space_exists (T : prop) (h : EqualityPremises T) : (Exists (E : NormedSpace K) * (Exists (R : (Pi (f : NumFun K X) (x : Vec E) -> prop)) * IsMeanSpace K X L I E R)) :=
+Schema mean_space_exists : (Exists (E : NormedSpace K) * (Exists (R : (Pi (f : NumFun K X) (x : Vec E) -> prop)) * IsMeanSpace K X L I E R)) :=
   (paired_space_exists K complete X L I w Tests (fn (t : Tests) => fst t) (fn (f : NumFun K X) => IsIntegrable K X L I f) (integrable_linear complete w unit pr)
     (fn (f : NumFun K X) (i : IsIntegrable K X L I f) (F : (Pi (t : Tests) -> Scalar)) (k : IsPairedWith K X L I Tests (fn (t : Tests) => fst t) f F) => pairing_bounded complete w unit pr i k)
     (fn (f : NumFun K X) (i : IsIntegrable K X L I f) (t : Tests) => mean_test_product complete w unit pr i t)
     (fn (f : NumFun K X) (r : Scalar) => IntegralIs K X L I (fn (x : X) => |f x|) r)
-    (fn (f : NumFun K X) (i : IsIntegrable K X L I f) (F : (Pi (t : Tests) -> Scalar)) (k : IsPairedWith K X L I Tests (fn (t : Tests) => fst t) f F) (r : Scalar) (l : IsLeastSize K Tests F r) => pairing_size complete w unit pr i k l)
-    T h) ;
+    (fn (f : NumFun K X) (i : IsIntegrable K X L I f) (F : (Pi (t : Tests) -> Scalar)) (k : IsPairedWith K X L I Tests (fn (t : Tests) => fst t) f F) (r : Scalar) (l : IsLeastSize K Tests F r) => pairing_size complete w unit pr i k l)) ;
 End ;
 
 Section (K : OrderedField) (complete : SupremumLaw K) (X : (LargeType 0)) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> (rel (ring K)))) (w : IsSimpleIntegral K X L I) ;

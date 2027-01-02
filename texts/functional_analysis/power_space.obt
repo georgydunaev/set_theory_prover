@@ -134,12 +134,11 @@ Schema power_size_is_root (F : (Pi (t : Tests) -> Scalar)) (h : Paired f F) (r :
 Schema power_pairing_size (F : (Pi (t : Tests) -> Scalar)) (h : Paired f F) (r : Scalar) (l : IsLeastSize K Tests F r) : Is (fn (x : Y) => pw (|f x|) P) (pw r P) :=
   (transport (z. Is (fn (x : Y) => pw (|f x|) P) z) (eq_trans (eq_sym (root_then_power complete pq (power_total_nonneg complete pq w pr co mf jf) a0 P0 pa)) (eq_map (z. pw z P) (power_size_is_root complete pq w pr co mf jf h l))) jf) ;
 End ;
-Schema power_space_exists (T : prop) (h : EqualityPremises T) : (Exists (E : NormedSpace K) * (Exists (R : (Pi (f : NumFun K Y) (u : Vec E) -> prop)) * IsPowerSpace K pw Y L I P E R)) :=
+Schema power_space_exists : (Exists (E : NormedSpace K) * (Exists (R : (Pi (f : NumFun K Y) (u : Vec E) -> prop)) * IsPowerSpace K pw Y L I P E R)) :=
   (paired_space_exists K complete Y L I w Tests (fn (t : Tests) => fst t) (fn (f : NumFun K Y) => In f) (has_power_linear complete pq w pr co)
     (fn (f : NumFun K Y) (i : In f) (F : (Pi (t : Tests) -> Scalar)) (k : Paired f F) => exists_elim (A. j. exists_intro (pw A a) (fn (t : Tests) => power_test_below complete pq w pr co (fst i) j k)) (snd i))
     (fn (f : NumFun K Y) (i : In f) (t : Tests) => exists_elim (A. j. exists_elim (q. o. power_product_integrable complete pq w pr co (fst (snd t)) (fst i) (fst o) j) (snd (snd t))) (snd i))
     (fn (f : NumFun K Y) (r : Scalar) => Is (fn (x : Y) => pw (|f x|) P) (pw r P))
-    (fn (f : NumFun K Y) (i : In f) (F : (Pi (t : Tests) -> Scalar)) (k : Paired f F) (r : Scalar) (l : IsLeastSize K Tests F r) => exists_elim (A. j. power_pairing_size complete pq w pr co (fst i) j k l) (snd i))
-    T h) ;
+    (fn (f : NumFun K Y) (i : In f) (F : (Pi (t : Tests) -> Scalar)) (k : Paired f F) (r : Scalar) (l : IsLeastSize K Tests F r) => exists_elim (A. j. power_pairing_size complete pq w pr co (fst i) j k l) (snd i))) ;
 End ;
 End ;
