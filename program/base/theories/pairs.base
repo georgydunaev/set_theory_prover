@@ -14,9 +14,6 @@ proof
   show subst(m. x in a <--> x in m, h, tableau());
 qed;
 
-theorem element_is_set : forall x y. x in y --> isSet(x)
-by tableau();
-
 theorem universe_for_set : forall x : set. exists u. isSet(u) /\ x in u /\ isClassUniverse(u) /\ 0 in u
 proof
   fix x;
@@ -39,7 +36,7 @@ proof
   show witness(u, (x_in, hereditary, powerful, pairful, zero_in));
 qed;
 
-# Separation.
+# Separation: a subclass of a set is a set.
 theorem subclass_of_set_is_set : forall x : set. forall y. y c= x --> isSet(y)
 proof
   fix x;

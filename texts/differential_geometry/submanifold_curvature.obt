@@ -13,8 +13,6 @@
 # Compared with the notes: see submanifold.obt. In 4.2.16 the second patch f2 is any patch with f2 = phi f, and its symbols are those of its own induced metric.
 # Premises: excluded middle and the supremum law; for 4.2.5 on K^n also unique choice, for the inverse of the induced metric.
 use "submanifold.obt";
-use "chart_sectional.obt";
-use "metric_inverse.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -634,22 +632,6 @@ Schema second_form_moved (complete : SupremumLaw K) (H E : NormedSpace K) (hH : 
         by sym (((fst (patch_linear K E E W V phi L LL q (f x) (((fst (snd p)) x) i)))
            (ambientSecond K H E G f D DD x u v))
           (-_E (D x) (((S x) u) v))) ;
-Schema patch_is_change (complete : SupremumLaw K) (E : NormedSpace K) (hE : FiniteLike K E) (W V : Sets (Vec E))
-    (phi : Fun K E E) (L : MapField K E E E) (LL : ConnectionMap K E) (q : IsPatch K E E W V phi L LL)
-    (r : ReachesAll K E W L) : IsSmoothChange K E W V phi L LL :=
-  proof show (Both (Both (Both (IsNormOpen K E W) (IsNormOpen K E V)) (Forall (x : Vec E) (i : W x) -> V (phi x))) (Both
-      (Both (IsDerivativeField K E E W phi L) (SecondDerivative K E W L LL))
-      (Both (SecondSymmetric K E W LL) (ReachesAll K E W L))))
- by (both
-      (Both (IsNormOpen K E W) (IsNormOpen K E V))
-      (Forall (x : Vec E) (i : W x) -> V (phi x))
-      (fst q)
-      (fst (snd q)))
- and (both (IsDerivativeField K E E W phi L) (SecondDerivative K E W L LL) (fst (fst (snd (snd (snd q)))))
-        (fst (snd (snd (snd (snd q))))))
- and (fn (x : Vec E) (i : W x) (u v : Vec E) =>
-          mixed_derivatives em K complete E E hE hE W (fst (fst q)) phi L LL (snd (snd q)) x i u v)
- and r qed ;
 Schema isometry_second_form (complete : SupremumLaw K) (H E : NormedSpace K) (hH : FiniteLike K H)
     (hE : FiniteLike K E) (Q : Sets (Vec H)) (W : Sets (Vec E)) (f : Fun K H E) (D : MapField K H H E)
     (DD : (Pi (x u : Vec H) -> Fun K H E)) (p : IsPatch K H E Q W f D DD) (V : Sets (Vec E)) (phi : Fun K E E)

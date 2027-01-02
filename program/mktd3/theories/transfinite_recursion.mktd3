@@ -3,6 +3,7 @@ use "universes.mktd3";
 
 section "Transfinite recursion";
 
+subsection "The class of pairs that the rule gives";
 # X is closed under the rule of RecOn: from a function f on b whose pairs are in X to the pair (b, G f).
 abbrevFm recursion_closed (G : (Pi (_ : Class) -> Class)) (X : Class) :=
   (Pi (b f : Class) (_ : (In b ON)) (_ : (Subclass f X)) (_ : (ClassMap f b V)) (_ : (isSet f)) (_ : (isSet (G f))) -> (In (DOPair b (G f)) X));
@@ -78,6 +79,7 @@ term theorem thm_recursion_graph_pair :
                           ((fst (snd (snd (snd d)))), (snd e)))))))
                  (thm_dunaev_pair_injectivity b y c (G f) (snd (snd (snd (snd (snd d)))))))))))); 
 
+subsection "Restrictions and functions as classes of pairs";
 # RecOn G has at most one value at c.
 abbrevFm one_value (F c : Class) := (Pi (y z : Class) (_ : (In (DOPair c y) F)) (_ : (In (DOPair c z) F)) -> (Id Class y z));
 
@@ -205,6 +207,7 @@ term theorem thm_map_on_set_is_set :
                                  (transport Class (fn (t : Class) => (In t f)) u (DOPair y w) ew (fst hu)))))
                            (eq_sym u (DOPair y w) ew))))))))))));
 
+subsection "The recursion has one value at each ordinal";
 # M is a class that holds the values of the step G at the set functions from the members of a into M.
 # [WHY] M need not be a set: the restriction of RecOn G to an ordinal is a set by thm_map_on_set_is_set.
 # With M = V the only condition on G is that its values at set functions are sets.
@@ -294,6 +297,7 @@ term theorem thm_recursion_at_ordinal :
   := (fn (G : (Pi (_ : Class) -> Class)) (M : Class) (sb : (step_bound G ON M)) (a : Class) (ha : (In a ON)) =>
        (thm_recursion_below G ON M thm_ordinals_transitive sb a ha ha));
 
+subsection "The theorem of transfinite recursion";
 term theorem thm_recursion_is_function_on_ordinals :
   (Pi (G : (Pi (_ : Class) -> Class)) (M : Class) (_ : (step_bound G ON M)) -> (ClassMap (RecOn G) ON V))
   := (fn (G : (Pi (_ : Class) -> Class)) (M : Class) (sb : (step_bound G ON M)) =>

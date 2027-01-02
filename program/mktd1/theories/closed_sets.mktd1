@@ -3,6 +3,7 @@ use "mktd1/theories/ordinal_iteration.mktd1";
 use "mktd1/theories/omega_ordinal.mktd1";
 use "mktd1/theories/class_function_graphs.mktd1";
 use "mktd1/theories/universal_class_not_cardinal.mktd1";
+use "mktd1/theories/unordered_pair_members.mktd1";
 # Let N(y) be a subclass of X and a set for every y in X. Then every x in X is a member of a set Y c= X with N(y) c= Y for y in Y.
 # Y is the iteration of z |-> Union(N[z n+ X]) from {x}, up to omega.
 section "Sets closed under an operation";
@@ -58,7 +59,7 @@ proof
     parts; part;
       take z; assume m;
       cases fwd (g [omega, z] oo) m;
-      case l by rewrite [eqSym (andE2 (fwd (elem def_singleton [x] [z]) l))] k;
+      case l by rewrite [eqSym (lem_member_of_singleton [x, z] l)] k;
       case l;
         obtain c where q : c in omega /\ z in S((It)(c)) by l;
         obtain y where r : y in (It)(c) n+ X /\ z in N(y) by v [c, z] (andE1 q) (andE2 q);
@@ -77,6 +78,6 @@ proof
       show by bwd (g [omega, z] oo) (orI2 (exI [n] (andI (andE1 q) p)));
     qed;
   qed;
-  have c : x in (It)(omega) by bwd (g [omega, x] oo) (orI1 (bwd (elem def_singleton [x] [x]) (andI (in_set k) (refl [x]))));
+  have c : x in (It)(omega) by bwd (g [omega, x] oo) (orI1 (lem_own_singleton [x] (in_set k)));
   show by exI [(It)(omega)] (andI (i [omega] oo) (andI c (andI j b)));
 qed;

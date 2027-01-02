@@ -389,8 +389,8 @@ End ;
 
 # ==== theorems of Pure ====
 
-# The theorems have the names that they have in Isabelle, with _ for a dot, except two: Nat_rule_induct is
-# Nat.induct of Isabelle, and Suc_Abs_Nat is a name of this file.
+# The theorems have the names that they have in Isabelle, with _ for a dot. Exceptions: Nat_rule_induct is
+# Nat.induct of Isabelle; Suc_Abs_Nat, Rep_Nat_Zero and Rep_Nat_Suc are names of this file.
 Schema asm_rl (A : prop) : (Pure_imp A A) := (AbsP (h : A) => h) ;
 
 # A quantifier over a variable that does not occur can be left out, because a has an element.
@@ -432,6 +432,12 @@ Schema spec (a : (Typ hol)) (P : (fun a bool)) (x : a) : (Pure_imp (Trueprop (Al
            (refl bool (P x))))) ;
 
 Schema FalseE (P : bool) : (Pure_imp (Trueprop False) (Trueprop P)) := (spec bool (fn (Q : bool) => Q) P) ;
+
+Schema notI (P : bool) : (Pure_imp (Pure_imp (Trueprop P) (Trueprop False)) (Trueprop (Not P)))
+  := (impI P False) ;
+
+Schema notE (P : bool) (R : bool) : (Pure_imp (Trueprop (Not P)) (Pure_imp (Trueprop P) (Trueprop R)))
+  := (AbsP (n : (Trueprop (Not P))) => (AbsP (p : (Trueprop P)) => (AppP (FalseE R) (AppP (AppP (mp P False) n) p)))) ;
 
 Schema disjE (P : bool) (Q : bool) (R : bool)
   : (Pure_imp (Trueprop (disj P Q))
@@ -521,6 +527,12 @@ Schema excluded_middle (P : bool) : (Trueprop (disj (Not P) P))
        (AbsP (h : (Trueprop (eq P True))) => (AppP (disjI2 (Not P) P) (AppP (eqTrueE P) h))))
        (AbsP (h : (Trueprop (eq P False))) => (AppP (disjI1 (Not P) P) (AppP (impI P False) (AppP (iffD1 P False) h))))) ;
 
+# proof by contradiction
+Schema ccontr (P : bool) : (Pure_imp (Pure_imp (Trueprop (Not P)) (Trueprop False)) (Trueprop P))
+  := (AbsP (h : (Pure_imp (Trueprop (Not P)) (Trueprop False))) =>
+       (AppP (AppP (AppP (disjE (Not P) P P) (excluded_middle P))
+         (AbsP (n : (Trueprop (Not P))) => (AppP (FalseE P) (AppP h n)))) (AbsP (p : (Trueprop P)) => p))) ;
+
 Schema exI (a : (Typ hol)) (P : (fun a bool)) (x : a) : (Pure_imp (Trueprop (P x)) (Trueprop (Ex a P)))
   := (AbsP (p : (Trueprop (P x))) =>
        (AppP (allI bool (fn (Q : bool) => (implies (All a (fn (y : a) => (implies (P y) Q))) Q)))
@@ -528,13 +540,28 @@ Schema exI (a : (Typ hol)) (P : (fun a bool)) (x : a) : (Pure_imp (Trueprop (P x
            (AbsP (h : (Trueprop (All a (fn (y : a) => (implies (P y) Q))))) =>
              (AppP (AppP (mp (P x) Q) (AppP (spec a (fn (y : a) => (implies (P y) Q)) x) h)) p)))))) ;
 
+# what follows from (P x) for an arbitrary x follows from the existence of one
+Schema exE (a : (Typ hol)) (P : (fun a bool)) (Q : bool)
+  : (Pure_imp (Trueprop (Ex a P)) (Pure_imp (Pure_all (fn (x : a) => (Pure_imp (Trueprop (P x)) (Trueprop Q)))) (Trueprop Q)))
+  := (AbsP (e : (Trueprop (Ex a P))) => (AbsP (h : (Pure_all (fn (x : a) => (Pure_imp (Trueprop (P x)) (Trueprop Q))))) =>
+       (AppP (AppP (mp (All a (fn (x : a) => (implies (P x) Q))) Q)
+         (AppP (spec bool (fn (Q : bool) => (implies (All a (fn (x : a) => (implies (P x) Q))) Q)) Q) e))
+         (AppP (allI a (fn (x : a) => (implies (P x) Q))) (Abst (x : a) => (AppP (impI (P x) Q) (Appt h x))))))) ;
+
 # the axiom of choice: what exists is named by Eps
 Schema someI_ex (a : (Typ hol)) (P : (fun a bool)) : (Pure_imp (Trueprop (Ex a P)) (Trueprop (P (Eps P))))
-  := (AbsP (e : (Trueprop (Ex a P))) =>
-       (AppP (AppP (mp (All a (fn (x : a) => (implies (P x) (P (Eps P))))) (P (Eps P)))
-         (AppP (spec bool (fn (Q : bool) => (implies (All a (fn (x : a) => (implies (P x) Q))) Q)) (P (Eps P))) e))
-         (AppP (allI a (fn (x : a) => (implies (P x) (P (Eps P)))))
-           (Abst (x : a) => (AppP (impI (P x) (P (Eps P))) (someI a P x)))))) ;
+  := (AbsP (e : (Trueprop (Ex a P))) => (AppP (AppP (exE a P (P (Eps P))) e) (Abst (x : a) => (someI a P x)))) ;
+
+# (The P) is the only x with (P x)
+Schema the_equality (a : (Typ hol)) (P : (fun a bool)) (t : a)
+  : (Pure_imp (Trueprop (P t)) (Pure_imp (Pure_all (fn (x : a) => (Pure_imp (Trueprop (P x)) (Trueprop (eq x t))))) (Trueprop (eq (The P) t))))
+  := (AbsP (p : (Trueprop (P t))) => (AbsP (h : (Pure_all (fn (x : a) => (Pure_imp (Trueprop (P x)) (Trueprop (eq x t)))))) =>
+       (AppP (AppP (trans a (The P) (The (fn (x : a) => (eq x t))) t)
+         (AppP (arg_cong (fun a bool) a (fn (R : (fun a bool)) => (The R)) P (fn (x : a) => (eq x t)))
+           (AppP (ext a bool P (fn (x : a) => (eq x t))) (Abst (x : a) =>
+             (AppP (AppP (iffI (P x) (eq x t)) (Appt h x))
+               (AbsP (k : (Trueprop (eq x t))) => (AppP (AppP (subst a P t x) (AppP (sym a x t) k)) p)))))))
+         (the_eq_trivial a t)))) ;
 
 # ==== theorems of HOL: natural numbers ====
 
@@ -663,14 +690,36 @@ Schema nat_induct (P : (fun nat bool)) (n : nat)
                            (AppP (Suc_Abs_Nat j) (AppP (conjunct1 (Nat j) (P (Abs_Nat j))) h)))
                            (AppP (Appt s (Abs_Nat j)) (AppP (conjunct2 (Nat j) (P (Abs_Nat j))) h))))))))))))) ;
 
+# What Rep_Nat gives for the two constructors, by which the axioms on ind become theorems on nat.
+Thm Rep_Nat_Zero : (Trueprop (eq (Rep_Nat Zero_nat) Zero_Rep))
+  := (AppP (Nat_Abs_Nat_inverse Zero_Rep) Zero_RepI) ;
+
+Schema Rep_Nat_Suc (n : nat) : (Trueprop (eq (Rep_Nat (Suc n)) (Suc_Rep (Rep_Nat n))))
+  := (AppP (Nat_Abs_Nat_inverse (Suc_Rep (Rep_Nat n))) (AppP (Suc_RepI (Rep_Nat n)) (Nat_Rep_Nat n))) ;
+
+Schema Rep_Nat_inject (m : nat) (n : nat) : (Pure_imp (Trueprop (eq (Rep_Nat m) (Rep_Nat n))) (Trueprop (eq m n)))
+  := (AbsP (h : (Trueprop (eq (Rep_Nat m) (Rep_Nat n)))) =>
+       (AppP (AppP (trans nat m (Abs_Nat (Rep_Nat m)) n) (AppP (sym nat (Abs_Nat (Rep_Nat m)) m) (Rep_Nat_inverse m)))
+         (AppP (AppP (trans nat (Abs_Nat (Rep_Nat m)) (Abs_Nat (Rep_Nat n)) n)
+           (AppP (arg_cong ind nat (fn (i : ind) => (Abs_Nat i)) (Rep_Nat m) (Rep_Nat n)) h))
+           (Rep_Nat_inverse n)))) ;
+
+Schema Suc_inject (m : nat) (n : nat) : (Pure_imp (Trueprop (eq (Suc m) (Suc n))) (Trueprop (eq m n)))
+  := (AbsP (h : (Trueprop (eq (Suc m) (Suc n)))) =>
+       (AppP (Rep_Nat_inject m n) (AppP (Suc_Rep_inject (Rep_Nat m) (Rep_Nat n))
+         (AppP (AppP (trans ind (Suc_Rep (Rep_Nat m)) (Rep_Nat (Suc m)) (Suc_Rep (Rep_Nat n)))
+           (AppP (sym ind (Rep_Nat (Suc m)) (Suc_Rep (Rep_Nat m))) (Rep_Nat_Suc m)))
+           (AppP (AppP (trans ind (Rep_Nat (Suc m)) (Rep_Nat (Suc n)) (Suc_Rep (Rep_Nat n)))
+             (AppP (arg_cong nat ind (fn (k : nat) => (Rep_Nat k)) (Suc m) (Suc n)) h))
+             (Rep_Nat_Suc n)))))) ;
+
 # Zero_nat is no successor: Rep_Nat takes an equality of numbers to one of individuals.
 Schema Suc_not_Zero (n : nat) : (Trueprop (Not (eq (Suc n) Zero_nat)))
-  := (AppP (impI (eq (Suc n) Zero_nat) False)
+  := (AppP (notI (eq (Suc n) Zero_nat))
        (AbsP (h : (Trueprop (eq (Suc n) Zero_nat))) =>
-         (AppP (AppP (mp (eq (Suc_Rep (Rep_Nat n)) Zero_Rep) False) (Suc_Rep_not_Zero_Rep (Rep_Nat n)))
+         (AppP (AppP (notE (eq (Suc_Rep (Rep_Nat n)) Zero_Rep) False) (Suc_Rep_not_Zero_Rep (Rep_Nat n)))
            (AppP (AppP (trans ind (Suc_Rep (Rep_Nat n)) (Rep_Nat (Suc n)) Zero_Rep)
-             (AppP (sym ind (Rep_Nat (Suc n)) (Suc_Rep (Rep_Nat n)))
-               (AppP (Nat_Abs_Nat_inverse (Suc_Rep (Rep_Nat n))) (AppP (Suc_RepI (Rep_Nat n)) (Nat_Rep_Nat n)))))
+             (AppP (sym ind (Rep_Nat (Suc n)) (Suc_Rep (Rep_Nat n))) (Rep_Nat_Suc n)))
              (AppP (AppP (trans ind (Rep_Nat (Suc n)) (Rep_Nat Zero_nat) Zero_Rep)
                (AppP (arg_cong nat ind (fn (m : nat) => (Rep_Nat m)) (Suc n) Zero_nat) h))
-               (AppP (Nat_Abs_Nat_inverse Zero_Rep) Zero_RepI)))))) ;
+               Rep_Nat_Zero))))) ;

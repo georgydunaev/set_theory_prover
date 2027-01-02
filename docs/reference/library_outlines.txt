@@ -1048,6 +1048,9 @@ differential_geometry/ricci | The Ricci and scalar curvature in a chart
 differential_geometry/orthonormal_basis | Orthonormal bases
 differential_geometry/flat_metric | Flat metrics
 differential_geometry/riemannian_chart | Names for the premises in a chart
+# Metrics, connections and curvature on a whole manifold
+differential_geometry/manifold_metric | A metric on a manifold, and the steps from chart to chart
+differential_geometry/connection_exists | The connection exists, in all charts at once
 # Jacobi fields
 differential_geometry/linear_pair | Linear systems for a pair of paths
 differential_geometry/jacobi_fields | Jacobi fields along a geodesic
@@ -1707,7 +1710,7 @@ A run is a tree that shows each step of a program. theory_listed_by(p) is Peano 
 mktds/mktds_set_theory | ZF with numbers as a coded theory
 set_theory is Peano arithmetic with the axioms of ZF, a sign for membership and a quantifier for sets. The numbers are a set, and each is the set of the smaller ones.
 mktds/mktds_judgements | Rules for judgements about codes and proofs
-89 rules give the true judgements, such as "u is a proof of a", each from judgements with smaller numbers.
+85 rules give the true judgements, such as "u is a proof of a", each from judgements with smaller numbers.
 mktds/mktds_judgement_rules | Each true judgement comes from smaller ones
 mktds/mktds_tree_proofs | Proofs that are trees
 If Peano arithmetic proves a tree, it has a proof that is a tree, so the proof has a number.
@@ -1753,6 +1756,7 @@ mktds/mktds_bounded_quantifiers | Bounded quantifiers decided one number after a
 mktds/mktds_table_contexts | The inputs of the program that looks into a table
 mktds/mktds_recursive_selector | The selector is primitive recursive
 least_proof_selector gives for each numeral n the least proof of "n is no proof of falsity", as a numeral. One program on trees computes it: it decides for each number whether it is such a proof, and searches below a bound.
+# Primitive recursive functions of numbers
 mktds/mktds_number_programs | The usual primitive recursive functions of numbers
 A program is made from 0, the successor, projections, composition and primitive recursion. (j, (l, y)) in number_computations means that the function j has the value y for the list l of arguments. The numbers are the numerals of Peano arithmetic.
 mktds/mktds_number_tree_programs | They are computed by programs on trees
@@ -1761,6 +1765,7 @@ mktds/mktds_number_simulation | Programs on trees are such functions on the numb
 mktds/mktds_number_functions | Both notions of primitive recursion agree
 A function from numerals to numerals has a program on trees exactly if it is primitive recursive in the usual sense. So the selector for the consistency of Peano arithmetic is.
 mktds/mktds_natural_numerals | The numerals are a copy of the natural numbers
+# The selector of Section 3: truth definitions
 mktds/mktds_iteration | An operation repeated n times
 mktds/mktds_extension_assignments | A number that gives values to variables
 mktds/mktds_extension_term_values | The value of a term
@@ -1786,10 +1791,12 @@ mktds/mktds_inner_run_values | Peano arithmetic follows primitive recursive prog
 It proves for each program on trees that it has exactly one result for each tree. A run lists the steps.
 mktds/mktds_uniform_selector | The selector of Section 3, verified for all numbers at once
 One primitive recursive program s: Peano arithmetic proves for all x that s(x) is a proof of "x is no proof of falsity". The program follows the numeral of x and builds a formula of truth and the proof that it meets the conditions up to x.
+# Example 3 and Proposition 2 in Peano arithmetic
 mktds/mktds_inner_examples | Example 3 in Peano arithmetic
 Peano arithmetic proves for all trees x at once: an explicit term s(x) is a proof of "x implies not not x".
 mktds/mktds_inner_schemes | Proposition 2(i) in Peano arithmetic
 If Peano arithmetic proves "for all n, a", the scheme a(0), a(1), ... has a selector that it verifies.
+# Proposition 1: truth formulas for Σₙ and Πₙ
 mktds/mktds_two_sequences | Two sequences, each defined from the other
 mktds/mktds_formula_levels | The levels of formulas
 The formulas Σₙ and Πₙ of Peano arithmetic. For n = 0 all quantifiers are bounded. A formula Σₙ₊₁ is a block of quantifiers "for some" before a formula Πₙ, and Πₙ₊₁ a block "for all" before a formula Σₙ.
@@ -1809,6 +1816,7 @@ mktds/mktds_pi_truth_level | The level of the truth formula for Πₙ
 mktds/mktds_variable_lists | Lists of variables
 mktds/mktds_sigma_truth_in_arithmetic | Peano arithmetic proves that these truth formulas are right
 For each formula c of the level Σₙ, also with free variables, Peano arithmetic proves: sigma_truth(n) is true of c and the list of its variables exactly if c. This is Proposition 1 of the article.
+# Proposition 1 by one primitive recursive function
 mktds/mktds_truth_program_statements | One program for Proposition 1: lists, recursions and programs
 mktds/mktds_truth_recursion_statements | Records and tables of truth proofs
 mktds/mktds_quantifier_rules | Programs for generalisation
@@ -1835,6 +1843,7 @@ mktds/mktds_truth_recursion_nine_steps | The nine steps of the recursion
 mktds/mktds_truth_recursion_claim | Each formula has a right record
 mktds/mktds_truth_program | Proposition 1 by one function
 A primitive recursive function computes, from n and a formula c of the level Σₙ, a list t of its variables and a proof in Peano arithmetic that sigma_truth(n) is true of c and t exactly if c.
+# Example 1: complete induction
 mktds/mktds_explicit_proofs | Proofs that are written out as terms
 mktds/mktds_complete_induction | Example 1: complete induction
 If p(x) follows from p(y) for all y < x, then p(x) for all x. The proof uses ordinary induction for "p(y) for all y < x".
@@ -1846,6 +1855,7 @@ Peano arithmetic proves for all formulas p at once: an explicit term is a proof 
 mktds/mktds_code_numbers | Numbers of codes in Peano arithmetic
 mktds/mktds_induction_for_codes | Example 1 with the formula alone
 Peano arithmetic proves: for each number p of a code there are a second variable y and the formula e, p with y for x, and an explicit term is a proof of complete induction for them.
+# Example 2: products of polynomials
 mktds/mktds_chain_recursion | Recursion along a chain
 mktds/mktds_polynomials | Polynomials
 A polynomial is a term of Peano arithmetic: a sum of numerals times powers of one variable.
@@ -1861,8 +1871,7 @@ mktds/mktds_inner_polynomial_sums | Sums and multiples of polynomials in a compl
 mktds/mktds_inner_product_selector | Example 2 in Peano arithmetic
 Peano arithmetic proves for all numbers y and z of polynomials: y · z = u has a proof for the number u of some polynomial. The selector takes the least pair of such a number and its proof.
 mktds/mktds_recognised_polynomials | The terms that the formula for polynomials describes
-mktds/mktds_set_provability | ZF proves its own consistency scheme
-For each number n, set_theory proves that "n is no proof of falsity in set_theory" is provable in set_theory.
+# Section 4.1: theories with more axioms
 mktds/mktds_added_axiom | A theory with one more axiom
 theory_with_axiom(d, a) is the coded theory d with the axiom a. It proves c exactly if d proves a ⟶ c.
 mktds/mktds_operator_with_axiom | Provability from one more axiom
@@ -1871,8 +1880,6 @@ mktds/mktds_provability_with_axiom | Löb and Gödel with one more axiom
 If b is a notion of provability for d, "provable from a" is one for d with the axiom a. So the theorems of Löb and Gödel hold for d with a.
 mktds/mktds_arithmetic_extensions | PA with one more axiom
 PA with the axiom a proves its own consistency scheme, and not its own consistency as one formula, if it is consistent.
-mktds/mktds_set_consistency | ZF does not prove its consistency as one formula
-If set_theory is consistent, it does not prove "falsity is not provable in set_theory", as Peano arithmetic does not for itself.
 mktds/mktds_listed_provability | Each such theory proves its own consistency scheme
 For each number n, theory_listed_by(p) proves that "n is no proof of falsity in this theory" is provable in it.
 mktds/mktds_listed_consistency | No such theory proves its consistency as one formula
@@ -1880,12 +1887,16 @@ If theory_listed_by(p) is consistent, it does not prove "falsity is not provable
 mktds/mktds_listed_proof_notion | The formula "t is the least proof" for such a theory
 mktds/mktds_listed_selector | The selector of each such theory is primitive recursive
 least_listed_proof_selector(p) gives for each numeral n the least proof of "n is no proof of falsity in theory_listed_by(p)" in this theory, as a numeral. One program on trees computes it, as for Peano arithmetic.
+mktds/mktds_theory_listings | Every theory whose axioms a program lists
+Section 4.1 of the paper for each class d of axioms that a program lists besides those of PA: d proves its own consistency scheme, and not its consistency as one formula, if it is consistent.
+# Proposition 3: a scheme that has only its instances
 mktds/mktds_proof_number_pairs | The proof predicate at all pairs of numerals
 PA decides 'f is a proof of g' for all numerals f and g, also for those that are not the numbers of trees.
 mktds/mktds_true_provability | True provability is provability
 If the formula 'a is provable' is true in the standard model, PA proves a. A true equation or proof predicate at numerals is provable, since PA decides it.
 mktds/mktds_inconsistency_scheme | A scheme that has only its instances in PA
 Proposition 3 (i) of the paper, without hypotheses: for each number n, PA proves "n is no proof that falsity is provable". It does not prove that each of these formulas is provable.
+# Example 4: the union of PA, PA + Con(PA), ...
 mktds/mktds_iterated_consistency | Iterated consistency statements
 A(0) is a theorem of logic, and A(n + 1) says A(n) and that PA with the axiom A(n) is consistent. All of them are true in the standard model.
 mktds/mktds_consistency_tower | The union of PA, PA + Con(PA), ...
@@ -1894,12 +1905,12 @@ mktds/mktds_true_number_formula | Peano arithmetic is right about true numbers
 If PA proves of a numeral that it is the number of a true judgement, it is one, and if PA proves that it is none, it is none. So a program can ask PA.
 mktds/mktds_tree_encodings | Codes of trees
 A program cannot tell ∅ from {∅}, since both are leaves. In the codes of trees the two have different shapes, so programs can go along each tree.
-mktds/mktds_theory_listings | Every theory whose axioms a program lists
-Section 4.1 of the paper for each class d of axioms that a program lists besides those of PA: d proves its own consistency scheme, and not its consistency as one formula, if it is consistent.
 mktds/mktds_tower_program | The union of these theories proves its own consistency scheme
 One program lists the axioms of the union, so section 4.1 of the paper holds for it. The union proves for each number n that "n is no proof of falsity in the union" is provable in the union, and it does not prove its consistency as one formula.
+# ZF and its extensions
 mktds/mktds_set_theory_program | ZF and its extensions
 One program lists the axioms of set_theory. For each program p another one lists these and the results of p, so section 4.1 of the paper holds for each such extension of ZF.
+# MKTDS seen from inside
 mktds/mktds_quoted_language | The code of a formula of MKTDS
 quoted_s(a, b) is the code of the expression s(t, u), where a and b are the codes of t and u.
 mktds/mktds_element_induction | Induction on the elements of sets

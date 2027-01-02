@@ -195,7 +195,7 @@ term theorem thm_universal_class_injects_into_proper_class :
          (thm_card_less_eq_transitive X V ON (thm_class_card_less_eq_universal_class X) thm_universal_class_card_less_eq_ordinals)
          (CardLessEq V X)
          (fn (f : Class) (hf : (injects f X ON)) =>
-           ((fn (im : (And (Subclass (value_image f X) ON) (And (CardLessEq X (value_image f X)) (CardLessEq (value_image f X) X)))) =>
+           ((fn (im : (And (Subclass (value_image f X) ON) (SameSize X (value_image f X)))) =>
               (thm_card_less_eq_transitive V ON X thm_universal_class_card_less_eq_ordinals
                 (thm_card_less_eq_transitive ON (value_image f X) X
                   (thm_ordinals_inject_into_proper_class_of_ordinals (value_image f X) (fst im)
