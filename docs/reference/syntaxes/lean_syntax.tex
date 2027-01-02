@@ -75,7 +75,7 @@ $\Gamma\vdash t:A$ ($t$ is a term of type $A$) and $\Gamma\vdash t\equiv u:A$ ($
 
 A declaration gives the name of an inductive type, its type, and its constructors with their types. Lean adds one constant to them, the
 \emph{recursor}; its kernel has no pattern matching. The theory file does not have the general form of a declaration. It
-has instances: $\ab{False}$, $\ab{And}$, $\ab{Eq}$, $\ab{Exists}$, $\ab{Nonempty}$, $\ab{Unit}$, $\ab{Prod}$, $\ab{Acc}$ and $\ab{Nat}$.
+has instances: $\ab{False}$, $\ab{And}$, $\ab{Or}$, $\ab{Eq}$, $\ab{Exists}$, $\ab{Nonempty}$, $\ab{Unit}$, $\ab{Prod}$, $\ab{Subtype}$, $\ab{Acc}$ and $\ab{Nat}$.
 \three{}{A type with one constructor and no index also has \emph{projections}, $p.1$, $p.2$, \dots, which are terms of their own.}
 
 \section{The theory file}
