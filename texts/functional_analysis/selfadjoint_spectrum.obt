@@ -24,8 +24,8 @@
 #
 # [WHY] The resolvent set is not InResolventSet of resolvent_set.obt, which is for normed spaces. The meaning is the same, with squared bounds and for
 # the space E itself.
-# - The laws of a ComplexField do not say that |z|^2 = 0 gives z = 0, nor that the real number 1 is the 1 of the scalars. selfadjoint_spectrum
-#   needs neither; selfadjoint_spectrum_real has the second one as the premise one, and the first one follows from it if E is not {0}.
+# - The laws of a ComplexField do not say that |z|^2 = 0 gives z = 0. selfadjoint_spectrum does not need it; for
+#   selfadjoint_spectrum_real it follows from real(1) = 1 (real_one, complex_field.obt) if E is not {0}.
 # Used, only where an inverse is constructed: excluded middle, h (E is a HilbertSpace; it contains the supremum law), unique choice,
 # as an inverse is a function; and that T is linear with a bound c. That a self-adjoint operator is bounded is not proved.
 use "lax_milgram.obt";
@@ -534,9 +534,9 @@ Schema trivial_space_inverse (h : HilbertSpace E) (A : Operator E) (l : IsLinear
               =_R sqnorm (A x)  by sym z (A x)))))
       (fn (w : Vec) (o : (Forall (y : Vec) -> inner w (A y) =_C 0_C)) => square_definite E w (z w)))) ;
 
-# So conj(s) = s for s in the spectrum of a self-adjoint operator, if the real number 1 is the 1 of the scalars.
+# So conj(s) = s for s in the spectrum of a self-adjoint operator.
 Schema selfadjoint_spectrum_real (h : HilbertSpace E)
-    (one : complex 1_R =_C rone (cf_ring (field_of E))) (T : Operator E) (l : IsLinearOperator E T) (c : Real)
+    (T : Operator E) (l : IsLinearOperator E T) (c : Real)
     (b : OperatorBoundedBy E T c) (t : SelfAdjoint E T) (s : Complex) (i : InSpectrumOf E T s) : conj s =_C s :=
   (or_elim (Exists (y : Vec) * sqnorm y ≠_R 0_R)
     (Not (Exists (y : Vec) * sqnorm y ≠_R 0_R))
@@ -560,7 +560,7 @@ Schema selfadjoint_spectrum_real (h : HilbertSpace E)
               (or_elim (sqnorm y =_R 0_R) (sqnorm y ≠_R 0_R) (sqnorm y =_R 0_R) (e. e)
                 (n. false_elim (sqnorm y =_R 0_R) (q (exists_intro (y. sqnorm y ≠_R 0_R) y n)))
                 (feq_or_ne Reals (sqnorm y) 0_R)))))))
-    (excluded_middle (Exists (y : Vec) * sqnorm y ≠_R 0_R))) ;
+    (excluded_middle (Exists (y : Vec) * sqnorm y ≠_R 0_R))) where one := (real_one (field_of E)) ;
 
 End ;
 

@@ -164,14 +164,13 @@ Schema wave_turn_laws : HasTurnLaws Space U W H3 Co Si Cq Sq :=
   (turn_laws_intro Space U W H3 Co Si Cq Sq (wave_cosine_part_second Z complete rpart ipart join p I w mv Ar area l G m B Q R s q T t n nq V1 V2 V3 v1 v2 v3 H1 H2 H3 j1 j2 j3 U W jU jW Co Si cs Cq Sq jC jS) (wave_sine_part_second Z complete rpart ipart join p I w mv Ar area l G m B Q R s q T t n nq V1 V2 V3 v1 v2 v3 H1 H2 H3 j1 j2 j3 U W jU jW Co Si cs Cq Sq jC jS) (wave_cosine_part_corner Z complete rpart ipart join p I w mv Ar area l G m B Q R s q T t n nq V1 V2 V3 v1 v2 v3 H1 H2 H3 j1 j2 j3 U W jU jW Co Si cs Cq Sq jC jS) (wave_sine_part_corner Z complete rpart ipart join p I w mv Ar area l G m B Q R s q T t n nq V1 V2 V3 v1 v2 v3 H1 H2 H3 j1 j2 j3 U W jU jW Co Si cs Cq Sq jC jS) (wave_cosine_part_turned Z complete rpart ipart join p I w mv Ar area l G m B Q R s q T t n nq V1 V2 V3 v1 v2 v3 H1 H2 H3 j1 j2 j3 U W jU jW Co Si cs Cq Sq jC jS) (wave_sine_part_turned Z complete rpart ipart join p I w mv Ar area l G m B Q R s q T t n nq V1 V2 V3 v1 v2 v3 H1 H2 H3 j1 j2 j3 U W jU jW Co Si cs Cq Sq jC jS)) ;
 # See the head of the file.
 Schema wave_example_with_operators (F : (Pi (x : Scalar) -> Scalar)) (h : IsHump K F) (a : Averages K F F) (i : Complex) (u : IsImaginaryNumber Space i)
-  (one : Id Complex (complex 1) (rone (cf_ring Z)))
     (hs : HilbertSpace Space) 
-      : HasWaveExample Space n nq i u one Co Si :=
+      : HasWaveExample Space n nq i u Co Si :=
   (wave_example_from_laws Space n nq Phi Ar PM F h complete a i (plane_class_total Z complete rpart ipart join p I w mv Ar area l G m B Q R s q T t n nq F h a i (imaginary_is_unit_part Z rpart ipart join p i (fst u) (snd u))) U (translation_flow Z complete rpart ipart join p I w mv Ar area l G m B Q R s q T t n nq first U jU) (class_moves_first_all Z complete rpart ipart join p I w mv Ar area l G m B Q R s q T t n nq V1 V2 V3 v1 v2 v3 H1 H2 H3 j1 j2 j3 U W jU jW)
     W (translation_flow Z complete rpart ipart join p I w mv Ar area l G m B Q R s q T t n nq second W jW)
       (class_moves_second_all Z complete rpart ipart join p I w mv Ar area l G m B Q R s q T t n nq V1 V2 V3 v1 v2 v3 H1 H2 H3 j1 j2 j3 U W jU jW) H3 H1 H2 (corner_reflects Z complete rpart ipart join p I w mv Ar area l G m B Q R s q T t n nq V1 V2 V3 v1 v2 v3 H1 H2 H3 j1 j2 j3) (second_quadrant_sign Z complete rpart ipart join p I w mv Ar area l G m B Q R s q T t n nq V1 V2 V3 v1 v2 v3 H1 H2 H3 j1 j2 j3 U W jU jW) (first_quadrant_sign Z complete rpart ipart join p I w mv Ar area l G m B Q R s q T t n nq V1 V2 V3 v1 v2 v3 H1 H2 H3 j1 j2 j3 U W jU jW) u Co Si (wave_laws_in_space Z complete rpart ipart join p I w mv Ar area l G m B Q R s q T t n nq V1 V2 V3 v1 v2 v3 H1 H2 H3 j1 j2 j3 U W jU jW Co Si cs Cq Sq jC jS) Cq Sq
     (wave_circle_laws Z complete rpart ipart join p I w mv Ar area l G m B Q R s q T t n nq V1 V2 V3 v1 v2 v3 H1 H2 H3 j1 j2 j3 U W jU jW Co Si cs Cq Sq jC jS) (wave_class_laws Z complete rpart ipart join p I w mv Ar area l G m B Q R s q T t n nq V1 V2 V3 v1 v2 v3 H1 H2 H3 j1 j2 j3 U W jU jW Co Si cs Cq Sq jC jS) (wave_turn_laws Z complete rpart ipart join p I w mv Ar area l G m B Q R s q T t n nq V1 V2 V3 v1 v2 v3 H1 H2 H3 j1 j2 j3 U W jU jW Co Si cs Cq Sq jC jS)
-    (fn (f : PlaneMap) (a : IsTame K f) (z : (Forall (x y : Scalar) (h : 0 <= x) -> f x y = 0)) => left_opposite_map Z complete rpart ipart join p I w mv Ar area l G m B Q R s q T t n nq V1 V2 V3 v1 v2 v3 H1 H2 H3 j1 j2 j3 f a z) (fn (f : PlaneMap) (a : IsTame K f) (e : Id (el G) (Phi f) (gzero G)) (x y : Scalar) => plane_class_zero Z complete rpart ipart join p I w mv Ar area l G m B Q R s q T t f a e x y) one hs) ;
+    (fn (f : PlaneMap) (a : IsTame K f) (z : (Forall (x y : Scalar) (h : 0 <= x) -> f x y = 0)) => left_opposite_map Z complete rpart ipart join p I w mv Ar area l G m B Q R s q T t n nq V1 V2 V3 v1 v2 v3 H1 H2 H3 j1 j2 j3 f a z) (fn (f : PlaneMap) (a : IsTame K f) (e : Id (el G) (Phi f) (gzero G)) (x y : Scalar) => plane_class_zero Z complete rpart ipart join p I w mv Ar area l G m B Q R s q T t f a e x y) hs) ;
 End ;
 End ;
 End ;
@@ -210,12 +209,12 @@ let Corner := (fn (x : Points) => InCorner K x) ;
 open l2_signs Z Points Bump I rpart ipart ;
 let Acting A V H := (Both (IsSignOf K Plane A V) (MapsVectors Fun InL2 G R (mulReal Z Points V) H)) ;
 # See the head of the file.
-Schema wave_example_in_plane_space (hs : HilbertSpace Space) (i : Complex) (u : IsImaginaryNumber Space i) (one : Id Complex (complex 1) (rone (cf_ring Z)))
-    (Co Si : (Pi (x : Scalar) -> Scalar)) (co : IsCosineSine K Co Si) : HasWaveExample Space n nq i u one Co Si :=
+Schema wave_example_in_plane_space (hs : HilbertSpace Space) (i : Complex) (u : IsImaginaryNumber Space i)
+    (Co Si : (Pi (x : Scalar) -> Scalar)) (co : IsCosineSine K Co Si) : HasWaveExample Space n nq i u Co Si :=
   (exists_elim (F. h. exists_elim (T. t. exists_elim (V1. e1. exists_elim
     (H1. k1. exists_elim (V2. e2. exists_elim (H2. k2. exists_elim (V3. e3. exists_elim (H3. k3. exists_elim (U. jU. exists_elim (W. jW.
       exists_elim (Cq. jC. exists_elim (Sq. jS. wave_example_with_operators Z complete rpart ipart join p I w mv Ar area l G m B Q R s q T t n nq V1 V2 V3 (fst k1) (fst k2) (fst k3) H1 H2 H3
-        (snd k1) (snd k2) (snd k3) U W jU jW Co Si co Cq Sq jC jS F (fst h) (snd h) i u one hs)
+        (snd k1) (snd k2) (snd k3) U W jU jW Co Si co Cq Sq jC jS F (fst h) (snd h) i u hs)
         (sine_operators_exist Z complete rpart ipart join p I w mv Ar area l G m B Q R s q T t n nq Co Si co))
           (cosine_operators_exist Z complete rpart ipart join p I w mv Ar area l G m B Q R s q T t n nq Co Si co))
     (translation_family_exists Z complete rpart ipart join p Plane I w mv G m B Q R s q l (xyPair Scalar Scalar 0 1)))
@@ -255,8 +254,7 @@ let PlaneMap := (Pi (x y : Scalar) -> Scalar) ;
 let Four := (1 + 1 + (1 + 1)) ;
 # See the head of the file.
 Schema wave_example_in_l2 (hs : HilbertSpace Space) (i : Complex) (u : IsImaginaryNumber Space i) (Co Si : (Pi (x : Scalar) -> Scalar)) (co : IsCosineSine K Co Si)
-    : HasWaveExample Space n nq i u (real_one_is_one Z complete rpart ipart join p) Co Si :=
+    : HasWaveExample Space n nq i u Co Si :=
   (wave_example_in_plane_space Z complete rpart ipart join p (planeIntegral (cf_reals Z) complete J v) (plane_integral_laws K complete J v)
-    (plane_moves_freely K complete J v) (Four * Four) (plane_has_area K complete J v) l G m B Q R s q n nq hs i u
-    (real_one_is_one Z complete rpart ipart join p) Co Si co) ;
+    (plane_moves_freely K complete J v) (Four * Four) (plane_has_area K complete J v) l G m B Q R s q n nq hs i u Co Si co) ;
 End ;

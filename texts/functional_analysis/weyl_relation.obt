@@ -239,11 +239,10 @@ open inner_signs E ;
 let N := (normedFrom E n nq) ;
 Schema opposite_of_twice (x y : Vec) (e : x = i \Scaling y) : - (i \Scaling x) = y :=
   (calc - (i \Scaling x) = - (i \Scaling (i \Scaling y)) by e = - (- y) by imaginary_squared_scales E i u y = y by algebra) ;
-Section (one : complex 1_R =_C rone (cf_ring (field_of E))) 
-  (Co Si : (Pi (r : Real) -> Real)) (cs : IsCosineSine Reals Co Si) (U V : (Pi (t : Real) -> Operator E)) (gU : IsUnitaryFlow E n nq U)
+Section (Co Si : (Pi (r : Real) -> Real)) (cs : IsCosineSine Reals Co Si) (U V : (Pi (t : Real) -> Operator E)) (gU : IsUnitaryFlow E n nq U)
     (gV : IsUnitaryFlow E n nq V) (w : HasWeylRelation Reals N (fn (x : Vec) => i \Scaling x) Co Si U V) ;
-let P := (generatorGraph E n nq U gU i u one) ;
-let Q := (generatorGraph E n nq V gV i u one) ;
+let P := (generatorGraph E n nq U gU i u) ;
+let Q := (generatorGraph E n nq V gV i u) ;
 Schema turning_linear : IsLinear Reals N N (fn (x : Vec) => i \Scaling x) :=
   (both (Forall (x y : Vec) -> i \Scaling (x + y) = i \Scaling x + i \Scaling y)
     (Forall (r : Real) (x : Vec) -> i \Scaling (complex r \Scaling x) = complex r \Scaling (i \Scaling x))
@@ -254,12 +253,12 @@ Schema turning_linear : IsLinear Reals N N (fn (x : Vec) => i \Scaling x) :=
         (eq_sym Vec (complex r \Scaling (i \Scaling x)) ((complex r *_C i) \Scaling x) (scale_product E (complex r) i x))))) ;
 Schema turning_shrinks : BoundedBy Reals N N (fn (x : Vec) => i \Scaling x) 1_R :=
   (fn (x : Vec) => fle_of_eq Reals (n (i \Scaling x)) (1_R *_R n x) (eq_trans Real (n (i \Scaling x)) (n x) (1_R *_R n x)
-  (imaginary_keeps_norm E n nq U gU i u one x) (eq_sym Real (1_R *_R n x) (n x) (rone_left (ring Reals) (n x))))) ;
+  (imaginary_keeps_norm E n nq U gU i u x) (eq_sym Real (1_R *_R n x) (n x) (rone_left (ring Reals) (n x))))) ;
 # the slope of U at z, for x, P x and Q x as in the theorem
 Schema canonical_slope (x y z r : Vec) (a : HasSlope0 Reals N U x y) (b : HasSlope0 Reals N V x z) (c : HasSlope0 Reals N V y r) : HasSlope0 Reals N U z
   (r + i \Scaling x) :=
   (weyl_slopes Reals (fst h) N (hilbert_is_banach E n nq h) (fn (x : Vec) => i \Scaling x)
-    (turning_linear E h n nq i u one Co Si cs U V gU gV w) (turning_shrinks E h n nq i u one Co Si cs U V gU gV w) Co Si cs U V
+    (turning_linear E h n nq i u Co Si cs U V gU gV w) (turning_shrinks E h n nq i u Co Si cs U V gU gV w) Co Si cs U V
     (snd gU) (snd gV) w x y z r a b c) ;
 Schema minus_slope (x y : Vec) (s : HasSlope0 Reals N V x y) : HasSlope0 Reals N V (- x) (- y) :=
   (transport Vec (z. HasSlope0 Reals N V (- x) z) (scaled N (-_R 1_R) y) (- y) (scaled_minus_one Reals N y)
@@ -267,26 +266,26 @@ Schema minus_slope (x y : Vec) (s : HasSlope0 Reals N V x y) : HasSlope0 Reals N
     (slope0_scaled Reals N V (fst (snd gV)) (-_R 1_R) x y s))) ;
 Schema back_slope (p y r : Vec) (e : p = i \Scaling y) (s : HasSlope0 Reals N V p r) : HasSlope0 Reals N V y (- (i \Scaling r)) :=
   (transport Vec (z. HasSlope0 Reals N V z (- (i \Scaling r))) (- (i \Scaling p)) y (opposite_of_twice E h n nq i u p y e)
-    (minus_slope E h n nq i u one Co Si cs U V gU gV w (i \Scaling p) (i \Scaling r) (imaginary_slope E n nq V gV i u one p r s))) ;
+    (minus_slope E h n nq i u Co Si cs U V gU gV w (i \Scaling p) (i \Scaling r) (imaginary_slope E n nq V gV i u p r s))) ;
 Schema commutator_value (x r : Vec) : i \Scaling (i \Scaling (- (i \Scaling r) + i \Scaling x)) = i \Scaling r - i \Scaling x :=
   (calc i \Scaling (i \Scaling (- (i \Scaling r) + i \Scaling x)) = - (- (i \Scaling r) + i \Scaling x) by imaginary_squared_scales E i u
   (- (i \Scaling r) + i \Scaling x) = i \Scaling r - i \Scaling x by algebra) ;
 Schema commutation_from_slopes (x y z t : Vec) (a : HasSlope0 Reals N U x y) (b : HasSlope0 Reals N V x z) (c : HasSlope0 Reals N V y (- (i \Scaling t))) : P
   (i \Scaling z) (i \Scaling t - i \Scaling x) :=
   (transport Vec (v. P (i \Scaling z) v) (i \Scaling (i \Scaling (- (i \Scaling t) + i \Scaling x))) (i \Scaling t - i \Scaling x)
-    (commutator_value E h n nq i u one Co Si cs U V gU gV w x t)
-    (generator_pair E n nq U gU i u one (i \Scaling z) (i \Scaling (- (i \Scaling t) + i \Scaling x))
-      (imaginary_slope E n nq U gU i u one z (- (i \Scaling t) + i \Scaling x)
-      (canonical_slope E h n nq i u one Co Si cs U V gU gV w x y z (- (i \Scaling t)) a b c)))) ;
+    (commutator_value E h n nq i u Co Si cs U V gU gV w x t)
+    (generator_pair E n nq U gU i u (i \Scaling z) (i \Scaling (- (i \Scaling t) + i \Scaling x))
+      (imaginary_slope E n nq U gU i u z (- (i \Scaling t) + i \Scaling x)
+      (canonical_slope E h n nq i u Co Si cs U V gU gV w x y z (- (i \Scaling t)) a b c)))) ;
 Schema commutation_of_values (x p q r y z t : Vec) (a : HasSlope0 Reals N U x y) (ep : p = i \Scaling y) (b : HasSlope0 Reals N V x z) (eq : q = i \Scaling z)
   (c : HasSlope0 Reals N V p t) (er : r = i \Scaling t) : P q (r - i \Scaling x) :=
   (transport Vec (v. P v (r - i \Scaling x)) (i \Scaling z) q (eq_sym Vec q (i \Scaling z) eq)
     (transport Vec (v. P (i \Scaling z) (v - i \Scaling x)) (i \Scaling t) r (eq_sym Vec r (i \Scaling t) er)
-    (commutation_from_slopes E h n nq i u one Co Si cs U V gU gV w x y z t a b
-      (back_slope E h n nq i u one Co Si cs U V gU gV w p y t ep c)))) ;
+    (commutation_from_slopes E h n nq i u Co Si cs U V gU gV w x y z t a b
+      (back_slope E h n nq i u Co Si cs U V gU gV w p y t ep c)))) ;
 # If P x = p, Q x = q and Q p = r, then P q = r - i x, that is P Q x = Q P x - i x.
 Schema canonical_commutation (x p q r : Vec) (a : P x p) (b : Q x q) (c : Q p r) : P q (r - i \Scaling x) :=
-  (exists_elim (y. s. exists_elim (z. k. exists_elim (t. m. commutation_of_values E h n nq i u one Co Si cs U V gU gV w x p q r y z t (fst s)
+  (exists_elim (y. s. exists_elim (z. k. exists_elim (t. m. commutation_of_values E h n nq i u Co Si cs U V gU gV w x p q r y z t (fst s)
     (snd s) (fst k) (snd k) (fst m) (snd m)) c) b) a) ;
 End ;
 End ;

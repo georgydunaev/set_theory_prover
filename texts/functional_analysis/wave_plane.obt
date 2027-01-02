@@ -176,15 +176,15 @@ let Vz := (reflectedGroup E n nq Z G) ;
 let hVz := (reflected_flow E n nq Z hZ G r) ;
 let Dom := (sumOfSpaces E (x. P x) (x. Q (G x))) ;
 # See the head of the file.
-Schema wave_example_domain (one : complex 1_R =_C rone (cf_ring (field_of E))) (hs : HilbertSpace E)
+Schema wave_example_domain (hs : HilbertSpace E)
   :
-  Both (Both (IsEssentiallySelfAdjoint E (restrictedGraph E (generatorGraph E n nq U gU i u one) (x. Dom x)))
-    (IsEssentiallySelfAdjoint E (restrictedGraph E (generatorGraph E n nq Vz hVz i u one) (x. Dom x))))
-    (IsCanonicalOn E i (generatorGraph E n nq U gU i u one) (generatorGraph E n nq Vz hVz i u one) (x. Dom x)) :=
+  Both (Both (IsEssentiallySelfAdjoint E (restrictedGraph E (generatorGraph E n nq U gU i u) (x. Dom x)))
+    (IsEssentiallySelfAdjoint E (restrictedGraph E (generatorGraph E n nq Vz hVz i u) (x. Dom x))))
+    (IsCanonicalOn E i (generatorGraph E n nq U gU i u) (generatorGraph E n nq Vz hVz i u) (x. Dom x)) :=
   (canonical_domain E n nq i u Z hZ G r U gU (x. P x) (x. Q x) (first_part_twist E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs M gM mM c cG) (second_part_twist E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs M gM mM c cG) (fn (x : Vec) (p : P x) => first_part_exchanges E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs M gM mM c cG x p)
     (fn (x : Vec) (p : Q x) => second_part_exchanges E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs M gM mM c cG x p)
       (first_part_kept E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs M gM mM c cG)
-      (second_part_kept E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs M gM mM c cG) one hs) ;
+      (second_part_kept E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs M gM mM c cG) hs) ;
 let J := (fn (v : Vec) => i \Scaling v) ;
 Schema waves_outside (s : Real) (x : Vec) : (Vz s) x = (M s) (((reflectedGroup E n nq W G) s) x) :=
   (eq_sym Vec ((M s) (G ((W s) (G x)))) (G ((M s) ((W s) (G x)))) (cG s ((W s) (G x)))) ;

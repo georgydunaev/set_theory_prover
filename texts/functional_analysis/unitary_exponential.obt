@@ -350,15 +350,15 @@ Schema exponential_group : IsContractionGroup Reals N V :=
     let D := (Forall (x : Vec) -> (V 0_R) x = x)
     show IsContractionGroup Reals N V by both (FamilyLinear Reals N V) (Both D (Both C B)) (exponential_real_linear E sup P p c w i u Co Si cs A fa n nq V v) (both D (Both C B) o (both C B g a))
   qed ;
-Section (one : complex 1_R =_C rone (cf_ring (field_of E))) ;
+Section ;
 # the family e^(i t A) is the unitary group of A
-Schema exponential_is_group : IsGroupOf E one (GraphOf E A) (operator_selfadjoint E A (fst (fst fa))) i u n nq V :=
+Schema exponential_is_group : IsGroupOf E (GraphOf E A) (operator_selfadjoint E A (fst (fst fa))) i u n nq V :=
   proof
     let S := (Both (Forall (x y : Vec) (a : A x = i \Scaling y) -> HasSlope0 Reals N V x y) (Forall (x y : Vec) (a : HasSlope0 Reals N V x y) -> A x = i \Scaling y))
     have f : IsUnitaryFlow E n nq V by both (Forall (t : Real) -> IsLinearOperator E (V t)) (IsContractionGroup Reals N V) (fn (t : Real) => exponential_linear E sup P p c w i u Co Si cs t (V t) (v t)) (exponential_group E sup P p c w i u Co Si cs A fa n nq V v)
     have s : S by both (Forall (x y : Vec) (a : A x = i \Scaling y) -> HasSlope0 Reals N V x y) (Forall (x y : Vec) (a : HasSlope0 Reals N V x y) -> A x = i \Scaling y)
       (fn (x y : Vec) (a : A x = i \Scaling y) => exponential_slope E sup P p c w i u Co Si cs A fa n nq V v x y a) (fn (x y : Vec) (a : HasSlope0 Reals N V x y) => slope_gives_value E sup P p c w i u Co Si cs A fa n nq V v x y a)
-    show IsGroupOf E one (GraphOf E A) (operator_selfadjoint E A (fst (fst fa))) i u n nq V by both (IsUnitaryFlow E n nq V) S f s
+    show IsGroupOf E (GraphOf E A) (operator_selfadjoint E A (fst (fst fa))) i u n nq V by both (IsUnitaryFlow E n nq V) S f s
   qed ;
 End ;
 End ;
@@ -400,11 +400,11 @@ Schema unitary_exponential_exists (nest : NestedComplete E) : (Exists (V : (Pi (
     show (Exists (V : (Pi (t : Real) -> Operator E)) * (Forall (t : Real) -> IsExponentialOf E sup P p c w i u Co Si cs t (V t))) by exists_intro (V. (Forall (t : Real) -> IsExponentialOf E sup P p c w i u Co Si cs t (V t))) V all
   qed where uc := (unique_choice (Sigma (t : Real) * Vec) Vec) ;
 # Proposition 2.75: the unitary group of A consists of the operators e^(i t A)
-Schema stone_group_is_exponential (hs : HilbertSpace E) (A : Op) (fa : IsFunctionOf E P (fn (r : Real) => r) c A) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (one : complex 1_R =_C rone (cf_ring (field_of E)))
-    (U : (Pi (t : Real) -> Operator E)) (g : IsGroupOf E one (GraphOf E A) (operator_selfadjoint E A (fst (fst fa))) i u n nq U) (t : Real) (T : Op) (h : IsExponentialOf E sup P p c w i u Co Si cs t T) (x : Vec) : (U t) x = T x :=
+Schema stone_group_is_exponential (hs : HilbertSpace E) (A : Op) (fa : IsFunctionOf E P (fn (r : Real) => r) c A) (n : Map (vectors E) (Rx E)) (nq : NormOf E n)
+    (U : (Pi (t : Real) -> Operator E)) (g : IsGroupOf E (GraphOf E A) (operator_selfadjoint E A (fst (fst fa))) i u n nq U) (t : Real) (T : Op) (h : IsExponentialOf E sup P p c w i u Co Si cs t T) (x : Vec) : (U t) x = T x :=
   proof
     obtain (V : (Pi (t : Real) -> Operator E)) where v by unitary_exponential_exists E sup P p c w i u Co Si cs (snd hs)
-    have a : (U t) x = (V t) x by stone_group_unique E one (GraphOf E A) (operator_selfadjoint E A (fst (fst fa))) i u n nq hs (operator_dense E A) U V g (exponential_is_group E sup P p c w i u Co Si cs A fa n nq V v one) t x
+    have a : (U t) x = (V t) x by stone_group_unique E (GraphOf E A) (operator_selfadjoint E A (fst (fst fa))) i u n nq hs (operator_dense E A) U V g (exponential_is_group E sup P p c w i u Co Si cs A fa n nq V v) t x
     show (U t) x = T x by eq_trans Vec ((U t) x) ((V t) x) (T x) a (exponential_unique E sup P p c w i u Co Si cs t (V t) T (v t) h x)
   qed ;
 End ;

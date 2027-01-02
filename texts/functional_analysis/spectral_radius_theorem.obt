@@ -30,7 +30,7 @@ open complex_signs Z ;
 Schema square_of_real (a : Scalar) : sqabs (complex a) = a * a :=
   ((((fst (snd (snd (complex_laws Z)))) (sqabs (complex a))) (a * a))
     (calc complex (sqabs (complex a))
-      =_Z conj (complex a) *_Z complex a  by fst ((snd (snd (snd (snd (snd (complex_laws Z)))))) (complex a))
+      =_Z conj (complex a) *_Z complex a  by fst ((snd (snd (snd (snd (snd (snd (complex_laws Z))))))) (complex a))
       =_Z complex a *_Z complex a
           by (eq_map (el (additive (cf_ring Z))) (el (additive (cf_ring Z))) (z. z *_Z complex a)
             (conj (complex a))
@@ -118,7 +118,7 @@ Schema conj_of_imaginary (m : ScalingOn Z E) (l : ComplexScaling Z E m) (x : Vec
     (ii : IsImaginaryUnit Z i) (y : Scalar) : conj (i *_Z complex y) *_Z (i *_Z complex y) =_Z complex (y * y) :=
   calc conj (i *_Z complex y) *_Z (i *_Z complex y)
     =_Z complex (sqabs (i *_Z complex y))
-        by sym fst ((snd (snd (snd (snd (snd (complex_laws Z)))))) (i *_Z complex y))
+        by sym fst ((snd (snd (snd (snd (snd (snd (complex_laws Z))))))) (i *_Z complex y))
     =_Z complex (y * y)
         by (eq_map (el Group) (el (additive (cf_ring Z))) (z. complex z) (sqabs (i *_Z complex y)) (y * y)
           (eq_trans (el Group) (sqabs (i *_Z complex y)) (sqabs i * sqabs (complex y)) (y * y)
@@ -177,7 +177,7 @@ Schema square_of_point (m : ScalingOn Z E) (l : ComplexScaling Z E m) (x : Vec E
     (n. ((((fst (snd (snd (complex_laws Z)))) (sqabs (complexOf Z i a b))) (a * a + b * b))
         (calc complex (sqabs (complexOf Z i a b))
           =_Z conj (complexOf Z i a b) *_Z complexOf Z i a b
-              by fst ((snd (snd (snd (snd (snd (complex_laws Z)))))) (complexOf Z i a b))
+              by fst ((snd (snd (snd (snd (snd (snd (complex_laws Z))))))) (complexOf Z i a b))
           =_Z (complex a +_Z conj (i *_Z complex b)) *_Z complexOf Z i a b
               by (eq_map (el (additive (cf_ring Z))) (el (additive (cf_ring Z))) (z. z *_Z complexOf Z i a b)
                 (conj (complexOf Z i a b))

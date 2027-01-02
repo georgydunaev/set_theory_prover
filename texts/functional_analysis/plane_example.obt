@@ -160,17 +160,17 @@ Schema first_exchanges (x : Vec) (p : Q x) : ExchangesNear E n nq U G x :=
 let V := (reflectedGroup E n nq W G) ;
 let hV := (reflected_flow E n nq W gW G r) ;
 # See the head of the file.
-Schema example_domain (u : IsImaginaryNumber E i) (one : complex 1_R =_C rone (cf_ring (field_of E))) (hs : HilbertSpace E)
+Schema example_domain (u : IsImaginaryNumber E i) (hs : HilbertSpace E)
   :
-  Both (Both (IsEssentiallySelfAdjoint E (restrictedGraph E (generatorGraph E n nq U gU i u one) (x. (sumOfSpaces E (x. P x) (x. Q (G x))) x)))
-    (IsEssentiallySelfAdjoint E (restrictedGraph E (generatorGraph E n nq V hV i u one) (x. (sumOfSpaces E (x. P x) (x. Q (G x))) x))))
-    (CommuteOn E (generatorGraph E n nq U gU i u one) (generatorGraph E n nq V hV i u one) (x. (sumOfSpaces E (x. P x) (x. Q (G x))) x)) :=
+  Both (Both (IsEssentiallySelfAdjoint E (restrictedGraph E (generatorGraph E n nq U gU i u) (x. (sumOfSpaces E (x. P x) (x. Q (G x))) x)))
+    (IsEssentiallySelfAdjoint E (restrictedGraph E (generatorGraph E n nq V hV i u) (x. (sumOfSpaces E (x. P x) (x. Q (G x))) x))))
+    (CommuteOn E (generatorGraph E n nq U gU i u) (generatorGraph E n nq V hV i u) (x. (sumOfSpaces E (x. P x) (x. Q (G x))) x)) :=
   (nelson_domain E n nq W gW G r U gU (x. P x) (x. Q x) (second_common E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q)
     (first_common E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q)
     (fn (x : Vec) (p : P x) => second_exchanges E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q x p)
       (fn (x : Vec) (p : Q x) => first_exchanges E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' x p)
     (second_kept E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q)
-      (first_kept E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q) i u one hs) ;
+      (first_kept E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q) i u hs) ;
 Section (qm : (Forall (f : (Pi (x y : el (Rx E)) -> el (Rx E))) (t : IsTame (cf_reals (field_of E)) f)
   (z : (Forall (x y : el (Rx E)) (l : 0_R <=_R x) -> f x y =_R 0_R)) -> H (Phi f) = - Phi f)) ;
 let Two := (1_R +_R 1_R) ;

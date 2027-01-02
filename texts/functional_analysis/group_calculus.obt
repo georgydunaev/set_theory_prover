@@ -52,9 +52,9 @@ Schema sine_wave_continuous (t : Real) : IsBoundedContinuous E (fn (r : Real) =>
   (bounded_continuous_intro E (fn (r : Real) => Si (t *_R r)) (fn (c : Real) => continuous_is_even E sl c (fn (r : Real) => Si (t *_R r))
     (scaled_time_continuous (sine_moves_little cs) t (gneg R (c +_R 1_R)) (c +_R 1_R)))
     1_R (fst (fzero_lt_one Reals)) (fn (r : Real) => sine_at_most_one Reals Co Si cs (t *_R r))) ;
-Section (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (one : complex 1_R =_C rone (cf_ring (field_of E))) ;
+Section (n : Map (vectors E) (Rx E)) (nq : NormOf E n) ;
 let N := (normedFrom E n nq) ;
-Section (A : Relation E) (sa : SelfAdjointGraph E A) (o : DenseDomain E A) (V : (Pi (t : (el (Rx E))) -> Operator E)) (g : IsGroupOf E one A sa i u n nq V)
+Section (A : Relation E) (sa : SelfAdjointGraph E A) (o : DenseDomain E A) (V : (Pi (t : (el (Rx E))) -> Operator E)) (g : IsGroupOf E A sa i u n nq V)
   (Phi : Assign) (c : IsCalculusOf E A Phi) ;
 Schema calculus_gives_group (t : Real) (x : Vec) : (V t) x = (Phi (fn (r : Real) => Co (t *_R r))) x + i \Scaling ((Phi (fn (r : Real) => Si (t *_R r))) x) :=
   proof
@@ -73,19 +73,19 @@ Schema calculus_gives_group (t : Real) (x : Vec) : (V t) x = (Phi (fn (r : Real)
   qed ;
 End ;
 Section (V : (Pi (t : (el (Rx E))) -> Operator E)) (gV : IsUnitaryFlow E n nq V) ;
-let Q := (generatorGraph E n nq V gV i u one) ;
+let Q := (generatorGraph E n nq V gV i u) ;
 Schema generator_domain_dense : DenseDomain E Q :=
   (fn (w : Vec) (e : Real) (e0 : pos E e) => exists_elim (d. h. exists_elim (y. k. exists_intro y
       (both (fst k) (square_distance_near E n nq y w d e (snd h) (snd k))))
-    (stone_domain_dense E hs n nq V gV i u one w d (fst h))) (positive_root sl e0)) ;
+    (stone_domain_dense E hs n nq V gV i u w d (fst h))) (positive_root sl e0)) ;
 Schema imaginary_number_cancels (a b : Vec) (e : i \Scaling a = i \Scaling b) : a = b :=
   (eq_trans (eq_sym (imaginary_forth_back u))
     (eq_trans (eq_map (z. conj i \Scaling z) e) (imaginary_forth_back u b))) ;
-Schema group_of_own_generator : IsGroupOf E one Q (stone_generator_selfadjoint E hs n nq V gV i u one) i u n nq V :=
+Schema group_of_own_generator : IsGroupOf E Q (stone_generator_selfadjoint E hs n nq V gV i u) i u n nq V :=
   (both gV
     (both
       (fn (x y : Vec) (a : Q x (i \Scaling y)) => exists_elim (z. h. transport (w. HasSlope0 Reals N V x w)
-        (imaginary_number_cancels hs u cs one gV (eq_sym (snd h))) (fst h)) a)
+        (imaginary_number_cancels hs u cs gV (eq_sym (snd h))) (fst h)) a)
       (fn (x y : Vec) (a : HasSlope0 Reals N V x y) => generator_pair a))) ;
 # See the head of the file.
 Schema group_calculus_exists : (Exists (Phi : Assign) * IsGroupCalculus E i Co Si Phi V) :=
@@ -96,7 +96,7 @@ Schema group_calculus_exists : (Exists (Phi : Assign) * IsGroupCalculus E i Co S
     show (Exists (Phi : Assign) * IsGroupCalculus E i Co Si Phi V) by exists_intro Phi
       (both (both (fst (fst c)) (snd (snd (fst c))))
         (fn (t : Real) (x : Vec) => calculus_gives_group hs cs o
-          (group_of_own_generator hs u cs one gV) (fst c)))
+          (group_of_own_generator hs u cs gV) (fst c)))
   qed ;
 End ;
 End ;

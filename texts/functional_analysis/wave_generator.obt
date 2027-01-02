@@ -117,10 +117,10 @@ Section (Co Si : (Pi (x : el (Rx E)) -> el (Rx E)))
 Schema wave_group_weyl : HasWeylRelation Reals N (fn (v : Vec) => i \Scaling v) Co Si U M :=
   (fn (t s : Real) (x : Vec) => waves_turned E i u Cq Sq (U t) ((fst gU) t) s (Co (t *_R s)) (Si (t *_R s)) x (tC s t x) (tS s t x)) ;
 # See the head of the file.
-Schema wave_group_canonical_pair (hs : HilbertSpace E) (one : complex 1_R =_C rone (cf_ring (field_of E)))
+Schema wave_group_canonical_pair (hs : HilbertSpace E)
   (cs : IsCosineSine Reals Co Si)
-  : (Exists (D : (Pi (x : Vec) -> prop)) * IsCanonicalDomain E n nq i (generatorGraph E n nq U gU i u one)
-    (generatorGraph E n nq M (wave_group_flow E n nq i u Cq Sq o U gU dense) i u one) D) :=
+  : (Exists (D : (Pi (x : Vec) -> prop)) * IsCanonicalDomain E n nq i (generatorGraph E n nq U gU i u)
+    (generatorGraph E n nq M (wave_group_flow E n nq i u Cq Sq o U gU dense) i u) D) :=
   (canonical_domain_exists hs cs (wave_group_weyl o gU dense tC tS)) ;
 End ;
 End ;

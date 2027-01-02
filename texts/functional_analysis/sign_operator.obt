@@ -109,9 +109,6 @@ Schema real_one_times (z : Complex) : Id Complex (complex 1 *_Z z) z :=
   (parts_equal Z rpart ipart join p (complex 1 *_Z z) z
     (calc rpart (complex 1 *_Z z) = 1 * rpart z by real_times_real_part Z rpart ipart join p 1 z = rpart z by algebra)
     (calc ipart (complex 1 *_Z z) = 1 * ipart z by real_times_imag_part Z rpart ipart join p 1 z = ipart z by algebra)) ;
-Schema real_one_is_one : Id Complex (complex 1) 1_Z :=
-  (eq_trans Complex (complex 1) (complex 1 *_Z 1_Z) 1_Z (calc complex 1 =_Z complex 1 *_Z 1_Z by algebra)
-    (real_one_times Z complete rpart ipart join p 1_Z)) ;
 Schema sign_multiplied_back (a : Scalar) (z : Complex) (h : a * a = 1) : Id Complex (complex a *_Z (complex a *_Z z)) z :=
   (eq_trans Complex (complex a *_Z (complex a *_Z z)) (complex 1 *_Z z) z
     (eq_trans Complex (complex a *_Z (complex a *_Z z)) (complex a *_Z complex a *_Z z) (complex 1 *_Z z)

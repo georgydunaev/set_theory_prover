@@ -451,32 +451,32 @@ abbrevFm IsGraphExponential (t : Real) (T : Op) := IsWholeExponentialOf E (fst h
 Schema graph_exponential_exists : (Exists (V : (Pi (t : Real) -> Operator E)) * (Forall (t : Real) -> IsGraphExponential E hs A sa o P f i u Co Si cs t (V t))) :=
   (whole_exponential_family E (fst hs) P p v (snd hs) i u Co Si cs) ;
 
-Section (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (one : complex 1_R =_C rone (cf_ring (field_of E))) ;
+Section (n : Map (vectors E) (Rx E)) (nq : NormOf E n) ;
 let N := (normedFrom E n nq) ;
 Section (V : (Pi (t : (el (Rx E))) -> Operator E)) (k : (Forall (t : (el (Rx E))) -> IsGraphExponential E hs A sa o P f i u Co Si cs t (V t))) ;
 Schema graph_exponential_flow : IsUnitaryFlow E n nq V := (whole_exponential_flow E (fst hs) P p v (snd hs) i u Co Si cs n nq V k (identity_graph_selfadjoint E hs A sa o P f i u Co Si cs)) ;
 Schema graph_exponential_slope (x z : Vec) (a : A x z) : HasSlope0 Reals N V x (conj i \Scaling z) :=
   (whole_exponential_slope E (fst hs) P p v (snd hs) i u Co Si cs n nq V k (identity_graph_selfadjoint E hs A sa o P f i u Co Si cs) x z (value_in_identity_graph E (fst hs) P A sa o (fst (fst f)) x z a)) ;
 # the unitary group e^(i t A) has the generator A
-Schema whole_exponential_is_group_of : IsGroupOf E one A sa i u n nq V :=
+Schema whole_exponential_is_group_of : IsGroupOf E A sa i u n nq V :=
   proof
-    let B := (generatorGraph E n nq V (graph_exponential_flow E hs A sa o P f i u Co Si cs n nq one V k) i u one)
+    let B := (generatorGraph E n nq V (graph_exponential_flow E hs A sa o P f i u Co Si cs n nq V k) i u)
     have s1 : (Forall (x y : Vec) (a : A x (i \Scaling y)) -> HasSlope0 Reals N V x y) by (fn (x y : Vec) (a : A x (i \Scaling y)) =>
-      transport Vec (z. HasSlope0 Reals N V x z) (conj i \Scaling (i \Scaling y)) y (imaginary_forth_back E i u y) (graph_exponential_slope E hs A sa o P f i u Co Si cs n nq one V k x (i \Scaling y) a))
+      transport Vec (z. HasSlope0 Reals N V x z) (conj i \Scaling (i \Scaling y)) y (imaginary_forth_back E i u y) (graph_exponential_slope E hs A sa o P f i u Co Si cs n nq V k x (i \Scaling y) a))
     have up : (Forall (x z : Vec) (a : A x z) -> B x z) by (fn (x z : Vec) (a : A x z) =>
-      relation_same_value E B x (i \Scaling (conj i \Scaling z)) z (imaginary_back E i u z) (generator_pair E n nq V (graph_exponential_flow E hs A sa o P f i u Co Si cs n nq one V k) i u one x (conj i \Scaling z) (graph_exponential_slope E hs A sa o P f i u Co Si cs n nq one V k x z a)))
+      relation_same_value E B x (i \Scaling (conj i \Scaling z)) z (imaginary_back E i u z) (generator_pair E n nq V (graph_exponential_flow E hs A sa o P f i u Co Si cs n nq V k) i u x (conj i \Scaling z) (graph_exponential_slope E hs A sa o P f i u Co Si cs n nq V k x z a)))
     have s2 : (Forall (x y : Vec) (a : HasSlope0 Reals N V x y) -> A x (i \Scaling y)) by (fn (x y : Vec) (a : HasSlope0 Reals N V x y) =>
-      selfadjoint_is_maximal E A B sa up (generator_symmetric E n nq V (graph_exponential_flow E hs A sa o P f i u Co Si cs n nq one V k) i u one) x (i \Scaling y) (generator_pair E n nq V (graph_exponential_flow E hs A sa o P f i u Co Si cs n nq one V k) i u one x y a))
+      selfadjoint_is_maximal E A B sa up (generator_symmetric E n nq V (graph_exponential_flow E hs A sa o P f i u Co Si cs n nq V k) i u) x (i \Scaling y) (generator_pair E n nq V (graph_exponential_flow E hs A sa o P f i u Co Si cs n nq V k) i u x y a))
     let S1 := (Forall (x y : Vec) (a : A x (i \Scaling y)) -> HasSlope0 Reals N V x y)
     let S2 := (Forall (x y : Vec) (a : HasSlope0 Reals N V x y) -> A x (i \Scaling y))
-    show IsGroupOf E one A sa i u n nq V by both (IsUnitaryFlow E n nq V) (Both S1 S2) (graph_exponential_flow E hs A sa o P f i u Co Si cs n nq one V k) (both S1 S2 s1 s2)
+    show IsGroupOf E A sa i u n nq V by both (IsUnitaryFlow E n nq V) (Both S1 S2) (graph_exponential_flow E hs A sa o P f i u Co Si cs n nq V k) (both S1 S2 s1 s2)
   qed ;
 End ;
 # Proposition 2.75: each unitary group U with the generator A consists of the operators e^(i t A).
-Schema stone_group_is_whole_exponential (U : (Pi (t : Real) -> Operator E)) (g : IsGroupOf E one A sa i u n nq U) (t : Real) (T : Op) (h : IsGraphExponential E hs A sa o P f i u Co Si cs t T) (x : Vec) : (U t) x = T x :=
+Schema stone_group_is_whole_exponential (U : (Pi (t : Real) -> Operator E)) (g : IsGroupOf E A sa i u n nq U) (t : Real) (T : Op) (h : IsGraphExponential E hs A sa o P f i u Co Si cs t T) (x : Vec) : (U t) x = T x :=
   proof
     obtain (V : (Pi (t : Real) -> Operator E)) where k by graph_exponential_exists E hs A sa o P f i u Co Si cs
-    show (U t) x = T x by eq_trans Vec ((U t) x) ((V t) x) (T x) (stone_group_unique E one A sa i u n nq hs o U V g (whole_exponential_is_group_of E hs A sa o P f i u Co Si cs n nq one V k) t x)
+    show (U t) x = T x by eq_trans Vec ((U t) x) ((V t) x) (T x) (stone_group_unique E A sa i u n nq hs o U V g (whole_exponential_is_group_of E hs A sa o P f i u Co Si cs n nq V k) t x)
       (whole_exponential_unique E (fst hs) P p v (snd hs) i u Co Si cs t (V t) T (k t) h x)
   qed ;
 End ;

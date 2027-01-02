@@ -99,7 +99,7 @@ Schema conjugate_quotient_in (g : Fun) (a : (InL2 g)) (b : (InL2 ((Mul Mod) g)))
   (l2_dominated em Z complete X L I w rpart ipart join p cc un uc pr ((Mul Mod) g) b (finv K (e * e)) (fn (x : X) => (sqabs (D x)) < e * e) null (MulC CD g) (product_parts_measurable cc un uc pr (conj_parts_measurable cc un uc pr mD) (l2_parts_measurable cc un uc pr a))
     (fn (x : X) (n : (Not ((sqabs (D x)) < e * e))) => (conjugate_quotient_size cc un uc pr l s co q mD e0 null n))) ;
 Schema modulus_factored (g : Fun) (x : X) : (((Mul Mod) g) x) =_Z ((MulC D (MulC CD g)) x) :=
-  (eq_trans (eq_map (y. y *_Z (g x)) (eq_trans (fst ((snd (snd (snd (snd (snd (complex_laws Z)))))) (D x))) (rmul_comm (conj (D x)) (D x)))) rmul_assoc) ;
+  (eq_trans (eq_map (y. y *_Z (g x)) (eq_trans (fst ((snd (snd (snd (snd (snd (snd (complex_laws Z))))))) (D x))) (rmul_comm (conj (D x)) (D x)))) rmul_assoc) ;
 Schema complex_multiplier_onto (h : (HilbertSpace Space)) (v : Vec) : ((ValuesOf Space (Graph D)) v) :=
   (exists_elim (y. a. (exists_elim (g. i. (exists_elim (u. j.
       (exists_intro u (complex_multiplier_pair (conjugate_quotient_in cc un uc pr l s co q mD e0 null (fst (fst i)) (snd (fst i))) (snd (fst i))

@@ -125,8 +125,8 @@ Schema line_weyl_relation : HasWeylRelation K N (fn (v : el G) => (m i) v) Co Si
     (fn (x y : Points) => place_is_steady K x y) jC jS) U gU (coordinate_slopes_dense t cs (fst (fzero_lt_one K))
     (fn (x y : Points) => place_is_steady K x y) jC jS gU) Co Si (fn (r d : Scalar) (v : el G) => line_cosine_turned t h a cs mv jU nq jC jS u)
     (fn (r d : Scalar) (v : el G) => line_sine_turned t h a cs mv jU nq jC jS u)) ;
-Schema position_momentum_on_line (one : Id Complex (complex 1) (rone (cf_ring Z))) (hs : HilbertSpace Space)
-  : HasPositionMomentum Space n nq i u one Co Si T Any :=
+Schema position_momentum_on_line (hs : HilbertSpace Space)
+  : HasPositionMomentum Space n nq i u Co Si T Any :=
   (position_momentum_from_laws hs cs gU gV (line_weyl_relation t h a cs mv jU jC jS)
     copy_class_factors any_class_slopes copy_class_shifts (any_copy complete h a cs 0 (fzero_lt_one K)) (smooth_span_dense t mv jU jC jS u)
     (fn (ff : RealMap) (k : Any ff) (d : Scalar) => line_class_shifted t mv jU nq k d)
@@ -172,7 +172,7 @@ let RealMap := (Pi (t : Scalar) -> Scalar) ;
 let Any := (copyClass K complete F h a Co Si cs (AnyCopy K complete F h a Co Si cs)) ;
 # See the head of the file.
 Schema position_momentum_in_l2 (i : rel (cf_ring Z)) (u : IsImaginaryNumber Space i) (hs : HilbertSpace Space)
-    : HasPositionMomentum Space n nq i u (real_one_is_one Z complete rpart ipart join p) Co Si T Any :=
+    : HasPositionMomentum Space n nq i u Co Si T Any :=
   (exists_elim (U. jU. exists_elim (Cq. jC. exists_elim (Sq. jS. position_momentum_on_line t mv jU jC jS hs)
     (coordinate_sine_operators_exist Z complete rpart ipart join p Line I w l G m B Q R s q Co Si cs (fn (x : Points) => x) 1
       (fst (fzero_lt_one K)) (fn (x y : Points) => place_is_steady K x y)))

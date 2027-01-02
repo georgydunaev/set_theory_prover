@@ -200,7 +200,7 @@ Schema decomposition_by_calculus (Phi : Assign) (c : IsGroupCalculus E i Co Si P
       (fn (y : Vec) (m : (PerpOf E (rangesOver E U Phi f0 B)) y) => only_nothing_beside hs gU (fst c) (fst h) (snd h) mv bb m)
   qed ;
 # See the head of the file.
-Schema von_neumann (one : complex 1_R =_C (rone (cf_ring (field_of E)))) (gV : IsUnitaryFlow E n nq V) : Result :=
+Schema von_neumann (gV : IsUnitaryFlow E n nq V) : Result :=
   (exists_elim (Phi. c. decomposition_by_calculus hs u cs gU wr lp dc kM kC kD c)
-    (group_calculus_exists hs u cs one gV)) ;
+    (group_calculus_exists hs u cs gV)) ;
 End ;

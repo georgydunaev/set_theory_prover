@@ -315,7 +315,8 @@ Schema integration_exists (ne : NestedComplete E) :
     (bounded_extension ne (pairs_subspace sp) l (primitive_pairs_dense sp))) (pairs_large v st sp)) ;
 End ;
 End ;
-Section (sp : (Forall (c : Complex) -> (Exists (a b : Real) * c =_C complex a +_C complex b *_C i))) (un : complex 1_R =_C rone (cf_ring (field_of E))) ;
+Section (sp : (Forall (c : Complex) -> (Exists (a b : Real) * c =_C complex a +_C complex b *_C i))) ;
+let un := (real_one (field_of E)) ;
 let From0 := (starts_at_zero Reals complete I j) ;
 let From1 := (starts_at_one Reals complete I j) ;
 let mm := (-_R 1_R) ;
@@ -383,21 +384,21 @@ Schema turned_left_parts (x x' y : Vec) (h : B x y =_C 0_C) (k : B x' y =_C 0_C)
     =_C 0_C by both_parts_vanish (cf_ring (field_of E)) (conj i) (inner (J x) y) (inner (J x') y) (inner x (S y)) (inner x' (S y)) h k) ;
 Schema turned_on_dense_set (x y : Vec) (m : D x) (n : D y) : B x y =_C 0_C :=
   (exists_elim (f. a1. exists_elim (g. k. exists_elim (f'. b1. exists_elim (g'. l. proof
-    let tc f g c d := (turned_on_curves un js sj c d)
-    let tr := (turned_right_parts E complete I j i im V v sp un J S js sj)
+    let tc f g c d := (turned_on_curves js sj c d)
+    let tr := (turned_right_parts E complete I j i im V v sp J S js sj)
     have p : (Forall (r : RealFun) (c : Cont r) -> B (V r) (cv f' g') =_C 0_C) by
-      (fn (r : RealFun) (c : Cont r) => turned_right_parts un js sj (tc r f' c (fst (fst l))) (tc r g' c (snd (fst l))))
+      (fn (r : RealFun) (c : Cont r) => turned_right_parts js sj (tc r f' c (fst (fst l))) (tc r g' c (snd (fst l))))
     show B x y =_C 0_C by eq_trans (eq_map2 (r. r'. inner (J r) r' +_C inner r (S r')) (snd k) (snd l))
-      (turned_left_parts un js sj (p f (fst (fst k))) (p g (snd (fst k))))
+      (turned_left_parts js sj (p f (fst (fst k))) (p g (snd (fst k))))
   qed) b1) n) a1) m) ;
 let Rel x := (J x = S x + inner u x \Scaling u) ;
 Schema related_on_curves (f : RealFun) (c : Cont f) : Rel (V f) :=
   (exists_elim (F. p. proof
     let G := (fn (t : Real) => F t +_R mm *_R F 1_R)
-    have e : inner u (V f) =_C complex (F 1_R) by eq_trans (product_with_constant v sp un c (snd (fst p)))
+    have e : inner u (V f) =_C complex (F 1_R) by eq_trans (product_with_constant v sp c (snd (fst p)))
       (eq_map (r. complex r) (start_removed Reals (F 1_R) (F 0_R) (snd p)))
-    show Rel (V f) by eq_trans (onJ f F p) (eq_trans (end_taken_out v sp un (endcurve f F p))
-      (eq_map2 (r. r'. r + r' \Scaling u) (eq_sym (onS f G (ended_primitive v sp un c (snd (fst p))))) (eq_sym e)))
+    show Rel (V f) by eq_trans (onJ f F p) (eq_trans (end_taken_out v sp (endcurve f F p))
+      (eq_map2 (r. r'. r + r' \Scaling u) (eq_sym (onS f G (ended_primitive v sp c (snd (fst p))))) (eq_sym e)))
   qed) (start_primitive_exists v From0 c)) ;
 Schema related_parts (x y : Vec) (h : Rel x) (k : Rel y) : Rel (x + i \Scaling y) :=
   (calc J (x + i \Scaling y) = J x + J (i \Scaling y) by (fst lJ) x (i \Scaling y) = J x + i \Scaling J y by
@@ -412,35 +413,35 @@ Schema related_parts (x y : Vec) (h : Rel x) (k : Rel y) : Rel (x + i \Scaling y
       (fst lS) x (i \Scaling y)) ;
 Schema related_on_dense_set (x : Vec) (m : D x) : Rel x :=
   (exists_elim (f. a1. exists_elim (g. k. transport (r. Rel r) (eq_sym (snd k))
-    (related_parts un js sj (related_on_curves un js sj (fst (fst k))) (related_on_curves un js sj (snd (fst k))))) a1) m) ;
+    (related_parts js sj (related_on_curves js sj (fst (fst k))) (related_on_curves js sj (snd (fst k))))) a1) m) ;
 # each function with a continuous derivative is a value of S and a multiple of 1
 Schema smooth_curve_split (q q' : RealFun) (c : Cont q') (p : Prim q' q) : V q = S (V q') + complex (q 1_R) \Scaling u :=
-  (eq_trans (end_taken_out v sp un (primitive_curve Reals complete q' q c p))
-    (eq_map (r. r + complex (q 1_R) \Scaling u) (eq_sym (onS q' (fn (t : Real) => q t +_R mm *_R q 1_R) (ended_primitive v sp un c p))))) ;
+  (eq_trans (end_taken_out v sp (primitive_curve Reals complete q' q c p))
+    (eq_map (r. r + complex (q 1_R) \Scaling u) (eq_sym (onS q' (fn (t : Real) => q t +_R mm *_R q 1_R) (ended_primitive v sp c p))))) ;
 Schema turned_pair_on_space (ne : NestedComplete E) : IsTurnedPair E J S :=
   (exists_elim (b. k. exists_elim (b'. k'. turned_on_dense curve_vectors_dense (both complete ne) lJ lS k k'
-    (fn (x y : Vec) (m : D x) (n : D y) => turned_on_dense_set un js sj m n)) (snd (fst sj))) (snd (fst js))) ;
+    (fn (x y : Vec) (m : D x) (n : D y) => turned_on_dense_set js sj m n)) (snd (fst sj))) (snd (fst js))) ;
 Section (t : IsTurnedPair E J S) ;
 let dD := (curve_vectors_dense E complete I j i im V v) ;
-let g := (fn (x : Vec) (m : D x) => related_on_dense_set E complete I j i im V v sp un J S js sj x m) ;
-let uu := (constant_is_unit E complete I j i im V v sp un) ;
-Schema layers_exist : HasLayers E J S t u D dD g uu un :=
+let g := (fn (x : Vec) (m : D x) => related_on_dense_set E complete I j i im V v sp J S js sj x m) ;
+let uu := (constant_is_unit E complete I j i im V v sp) ;
+Schema layers_exist : HasLayers E J S t u D dD g uu :=
   (fn (e : Real) (e0 : pos E e) => exists_elim (d. k. exists_elim (q. a1. exists_elim (q'. l. proof
     have c : Cont q' by fst (fst l)
     have p : Prim q' q by snd (fst l)
     have qc : Cont q by primitive_curve Reals complete q' q c p
     have z : q 1_R <=_R e by fle_trans (snd (fst (snd (snd l)))) (snd (snd k))
     have q0 : 0_R <=_R q 1_R by fst (fst (snd (snd l)))
-    have m1 : inner u (V q') =_C complex (q 1_R) -_C complex 1_R by eq_trans (product_with_constant v sp un c p)
+    have m1 : inner u (V q') =_C complex (q 1_R) -_C complex 1_R by eq_trans (product_with_constant v sp c p)
       (eq_trans (eq_map (r. complex (q 1_R -_R r)) (fst (snd l))) (group_hom_sub (r. r'. creal_add E r r') (q 1_R) 1_R))
     have m2 : sqnorm (V q) <=_R e *_R e by fle_eq (eq_sym (curve_square v qc)) refl (fle_trans (snd (snd (snd l))) (fst (snd k)))
     show (Exists (r y : Vec) (a : Real) * Both (Both (r = S y + complex a \Scaling u) (inner u y =_C complex a -_C complex 1_R))
       (Both (sqnorm r <=_R e *_R e) (a *_R a <=_R e *_R e))) by exists_intro (V q) (exists_intro (V q') (exists_intro (q 1_R)
-      (both (both (smooth_curve_split un js sj c p) m1) (both m2 (fle_trans (fmul_le q0 z) (fmul_le_right (fst e0) z))))))
+      (both (both (smooth_curve_split js sj c p) m1) (both m2 (fle_trans (fmul_le q0 z) (fmul_le_right (fst e0) z))))))
   qed) a1) (falling_layer complete j (fst k))) (fsmaller_of_two (fmul_pos e0 e0) e0)) ;
 Section (w : Vec) (z : inner w u =_C 0_C) (n : (Forall (y : Vec) -> inner w (S y) =_C 0_C)) ;
 Schema beside_smooth_curves (q q' : RealFun) (c : Cont q') (p : Prim q' q) : inner w (V q) =_C 0_C :=
-  (calc inner w (V q) =_C inner w (S (V q') + complex (q 1_R) \Scaling u) by smooth_curve_split un js sj c p in Vec =_C inner w (S (V q')) +_C inner w
+  (calc inner w (V q) =_C inner w (S (V q') + complex (q 1_R) \Scaling u) by smooth_curve_split js sj c p in Vec =_C inner w (S (V q')) +_C inner w
     (complex (q 1_R) \Scaling u) by ip_add_right
     =_C 0_C +_C inner w (complex (q 1_R) \Scaling u) by n (V q') =_C 0_C +_C complex (q 1_R) *_C inner w u by ip_scale_right =_C 0_C +_C complex
       (q 1_R) *_C 0_C by z =_C 0_C +_C 0_C by ring_mul_zero (cf_ring (field_of E)) (complex (q 1_R)) =_C 0_C by algebra) ;
@@ -461,28 +462,28 @@ Schema product_by_near (f : RealFun) (c : Cont f) (e : Real) (e0 : pos E e) : sq
   (exists_elim (q. a1. exists_elim (q'. l. proof
     have d : Cont q by primitive_curve complete (fst (fst l)) (snd (fst l))
     let x := (V f + complex mm \Scaling V q)
-    have k : inner w x =_C inner w (V f) by same_product_beside un js sj t z n
-      (beside_smooth_curves E complete I j i im V v sp un J S js sj t w z n q q' (fst (fst l)) (snd (fst l)))
+    have k : inner w x =_C inner w (V f) by same_product_beside js sj t z n
+      (beside_smooth_curves E complete I j i im V v sp J S js sj t w z n q q' (fst (fst l)) (snd (fst l)))
     show sqabs (inner w (V f)) <=_R e *_R e *_R sqnorm w by fle_eq (eq_map (r. sqabs r) k) rmul_comm
       (fle_trans (cauchy_schwarz w x) (fmul_le Reals (sqnorm x) (e *_R e) (sqnorm w) (square_nonneg w)
-        (near_curve_length E complete I j i im V v sp un J S js sj t w z n f q c d e (fst e0) (snd l))))
+        (near_curve_length E complete I j i im V v sp J S js sj t w z n f q c d e (fst e0) (snd l))))
   qed) a1) (near_primitive Reals complete f c e e0)) ;
 Schema beside_curves (f : RealFun) (c : Cont f) : inner w (V f) =_C 0_C :=
   (product_zero (zero_of_small_squares Reals (sqabs (inner w (V f))) (sqnorm w) (modulus_nonneg (inner w (V f))) (square_nonneg w)
-    (fn (e : Real) (e0 : pos E e) => product_by_near un js sj t z n c e0))) ;
+    (fn (e : Real) (e0 : pos E e) => product_by_near js sj t z n c e0))) ;
 Schema beside_everything : w = 0 :=
   (dense_perp_zero dD (fn (x : Vec) (m : D x) => exists_elim (f. a1. exists_elim
     (g. k. (calc inner w x =_C inner w (V f + i \Scaling V g) by snd k in Vec =_C inner w (V f) +_C inner w (i \Scaling V g) by ip_add_right
-    =_C inner w (V f) +_C i *_C inner w (V g) by ip_scale_right =_C 0_C +_C i *_C inner w (V g) by beside_curves un js sj t z n
-      (fst (fst k)) =_C 0_C +_C i *_C 0_C by beside_curves un js sj t z n (snd (fst k))
+    =_C inner w (V f) +_C i *_C inner w (V g) by ip_scale_right =_C 0_C +_C i *_C inner w (V g) by beside_curves js sj t z n
+      (fst (fst k)) =_C 0_C +_C i *_C 0_C by beside_curves js sj t z n (snd (fst k))
     =_C 0_C +_C 0_C by ring_mul_zero (cf_ring (field_of E)) i =_C 0_C by algebra)) a1) m)) ;
 End ;
-Schema only_zero_beside : IsOnlyZeroBeside E J S t u D dD g uu un :=
-  (fn (w : Vec) (z : inner w u =_C 0_C) (n : (Forall (y : Vec) -> inner w (S y) =_C 0_C)) => beside_everything un js sj t z n) ;
+Schema only_zero_beside : IsOnlyZeroBeside E J S t u D dD g uu :=
+  (fn (w : Vec) (z : inner w u =_C 0_C) (n : (Forall (y : Vec) -> inner w (S y) =_C 0_C)) => beside_everything js sj t z n) ;
 Schema start_is_integration (ne : NestedComplete E) : IsIntegration E J u :=
-  (integration_from_layers layers_exist (only_zero_beside un js sj t) (both complete ne) lJ) ;
+  (integration_from_layers layers_exist (only_zero_beside js sj t) (both complete ne) lJ) ;
 Schema start_inverses (ne : NestedComplete E) (c : Complex) : HasBoundedInverse E (fn (y : Vec) => y - c \Scaling J y) :=
-  (exists_elim (b. k. exists_elim (b'. k'. inverses_from_bounds t uu un (both complete ne) lJ lS k k' dD (snd (snd js)) (snd (snd sj))) (snd (fst sj)))
+  (exists_elim (b. k. exists_elim (b'. k'. inverses_from_bounds t uu (both complete ne) lJ lS k k' dD (snd (snd js)) (snd (snd sj))) (snd (fst sj)))
     (snd (fst js))) ;
 End ;
 End ;
@@ -492,17 +493,17 @@ abbrevFm IsIntervalIntegration (J : Operator E) := (Both (Forall (f F : RealFun)
     (Forall (c : Complex) -> HasBoundedInverse E (fn (y : Vec) => y - c \Scaling J y))))) ;
 Schema integration_from_both (J S : Operator E) (js : IsIntegrationFrom E complete I j i im V v mm mms 0_R From0 sp J)
   (sj : IsIntegrationFrom E complete I j i im V v 1_R ones 1_R From1 sp S) (ne : NestedComplete E) :
-  IsIntervalIntegration E complete I j i im V v sp un J :=
+  IsIntervalIntegration E complete I j i im V v sp J :=
   proof
-    have t : IsTurnedPair E J S by turned_pair_on_space un js sj ne
-    have a : IsIntegration E J u by start_is_integration un js sj t ne
-    have b : (Forall (c : Complex) -> HasBoundedInverse E (fn (y : Vec) => y - c \Scaling J y)) by (fn (c : Complex) => start_inverses un js sj t ne)
+    have t : IsTurnedPair E J S by turned_pair_on_space js sj ne
+    have a : IsIntegration E J u by start_is_integration js sj t ne
+    have b : (Forall (c : Complex) -> HasBoundedInverse E (fn (y : Vec) => y - c \Scaling J y)) by (fn (c : Complex) => start_inverses js sj t ne)
     have d : (Exists (c : Real) * OperatorBoundedBy E J c) by snd (fst js)
     have e : (Forall (f F : RealFun) (p : Start0 f F) -> J (V f) = V F) by fst (snd js)
-    show IsIntervalIntegration E complete I j i im V v sp un J by both e (both a (both d b))
+    show IsIntervalIntegration E complete I j i im V v sp J by both e (both a (both d b))
   qed ;
 Schema interval_integration (ne : NestedComplete E) :
-  (Exists (J : Operator E) * IsIntervalIntegration E complete I j i im V v sp un J) :=
+  (Exists (J : Operator E) * IsIntervalIntegration E complete I j i im V v sp J) :=
   (exists_elim (J. js. exists_elim (S. sj. exists_intro J (integration_from_both js sj ne)) (integration_exists v From1 sp ne))
     (integration_exists v From0 sp ne)) ;
 End ;

@@ -46,12 +46,12 @@ Schema turned_sum_is_dense : IsDenseInGraph Reals N (x. y. Turned x y) (x. y. C 
       (fn (x y : Vec) (h : C x (j \Scaling y)) => turned_pairs_near forth back keeps h)) ;
 End ;
 
-Section (one : complex 1_R =_C rone (cf_ring (field_of E))) (i : Complex) (u : IsImaginaryNumber E i) (hs : HilbertSpace E)
+Section (i : Complex) (u : IsImaginaryNumber E i) (hs : HilbertSpace E)
   (A B : Relation E) (sA : SelfAdjointGraph E A) (sB : SelfAdjointGraph E B) (sC : IsEssentiallySelfAdjoint E (relationSum E A B)) (dA : DenseDomain E A)
     (dB : DenseDomain E B) (dC : DenseDomain E (relationSum E A B)) (U V W : (Pi (t : Real) -> Operator E))
-  (gU : IsGroupOf E one A sA i u n nq U) (gV : IsGroupOf E one B sB i u n nq V) (gW : IsGroupOf E one (closureGraph E (relationSum E A B)) sC i u n nq W) ;
+  (gU : IsGroupOf E A sA i u n nq U) (gV : IsGroupOf E B sB i u n nq V) (gW : IsGroupOf E (closureGraph E (relationSum E A B)) sC i u n nq W) ;
 let C := (closureGraph E (relationSum E A B)) ;
-Schema imaginary_length (y : Vec) : n (i \Scaling y) =_R n y := (imaginary_keeps_norm (fst gU) u one) ;
+Schema imaginary_length (y : Vec) : n (i \Scaling y) =_R n y := (imaginary_keeps_norm (fst gU) u) ;
 Schema conjugate_length (y : Vec) : n (conj i \Scaling y) =_R n y :=
   (eq_trans (eq_sym (imaginary_length hs dA dB dC gU gV gW)) (eq_map (z. n z) (imaginary_back u y))) ;
 Schema closure_forward (b : Real) (b0 : 0_R <=_R b) (x : Vec) : ProductFormula Reals N (splitStep Reals N U V) W b x :=

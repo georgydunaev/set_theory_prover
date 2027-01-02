@@ -124,10 +124,10 @@ Schema complex_by_parts (z : Complex) : (Exists (a b : Scalar) * Id Complex z (c
     (number_by_parts (imaginary_is_unit_part Z rpart ipart join p i (fst im) (snd im))))
     (eq_map (w. complex (rpart z) +_Z w) (rmul_comm i (complex (ipart i * ipart z))))))) ;
 let Sp := (fn (z : Complex) => complex_by_parts Z complete I j rpart ipart join p l G m B Q R s q T t i im z) ;
-let One := (real_one_is_one Z complete rpart ipart join p) ;
+let One := (real_one Z) ;
 Schema interval_integration_in_l2 (hs : HilbertSpace Space) :
   (Exists (J : Operator Space) * IsIntervalIntegration Space complete I j i im T
-    (interval_l2_laws Z complete I j rpart ipart join p l G m B Q R s q T t i im) Sp One J) :=
+    (interval_l2_laws Z complete I j rpart ipart join p l G m B Q R s q T t i im) Sp J) :=
   (interval_integration (snd hs)) ;
 End ;
 End ;

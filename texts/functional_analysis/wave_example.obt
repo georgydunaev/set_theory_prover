@@ -13,20 +13,19 @@ use "wave_multiplier.obt" ;
 use "vector_steps.obt" ;
 
 Section (E : InnerProductSpace) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (i : rel (cf_ring (field_of E))) (u : IsImaginaryNumber E i)
-  (one : Id (rel (cf_ring (field_of E))) ((cf_real (field_of E)) (rone (ring (cf_reals (field_of E))))) (rone (cf_ring (field_of E))))
   (Co Si : (Pi (x : el (Rx E)) -> el (Rx E))) ;
 open inner_signs E ;
 let Fam := (Pi (t : Real) -> Operator E) ;
-let On U g D := (restrictedGraph E (generatorGraph E n nq U g i u one) (x. D x)) ;
+let On U g D := (restrictedGraph E (generatorGraph E n nq U g i u) (x. D x)) ;
 let Domain U V g h D := (Both (Both (IsEssentiallySelfAdjoint E (On U g D)) (IsEssentiallySelfAdjoint E (On V h D)))
-  (IsCanonicalOn E i (generatorGraph E n nq U g i u one) (generatorGraph E n nq V h i u one) (x. D x))) ;
+  (IsCanonicalOn E i (generatorGraph E n nq U g i u) (generatorGraph E n nq V h i u) (x. D x))) ;
 let Weyl U V := (HasWeylRelation Reals (normedFrom E n nq) (fn (v : Vec) => i \Scaling v) Co Si U V) ;
 # Example: L^2 of the plane (wave_example_l2.obt).
 # Counterexample: C^n, as the trace of P Q - Q P is 0 for matrices.
 abbrevFm HasWaveExample := (Exists (U V : Fam) * (Exists (g : IsUnitaryFlow E n nq U) *
   (Exists (h : IsUnitaryFlow E n nq V) * (Exists (D : (Pi (x : Vec) -> prop)) * Both (Domain U V g h D) (Not (Weyl U V)))))) ;
 Schema wave_example_intro (U V : Fam) (g : IsUnitaryFlow E n nq U) (h : IsUnitaryFlow E n nq V) (D : (Pi (x : Vec) -> prop)) (a : Domain U V g h D)
-  (b : Not (Weyl U V)) : HasWaveExample E n nq i u one Co Si :=
+  (b : Not (Weyl U V)) : HasWaveExample E n nq i u Co Si :=
   (exists_intro (U. (Exists (V : Fam) * (Exists (g : IsUnitaryFlow E n nq U) *
     (Exists (h : IsUnitaryFlow E n nq V) * (Exists (D : (Pi (x : Vec) -> prop)) * Both (Domain U V g h D) (Not (Weyl U V))))))) U
     (exists_intro (V. (Exists (g : IsUnitaryFlow E n nq U) * (Exists (h : IsUnitaryFlow E n nq V) *
@@ -237,12 +236,12 @@ let D2 := (crossPart E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H 
   (parts_multiply_by_waves E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS) (fn (s t : Real) (x : Vec) => parts_meet_second E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS s t x) (fn (s : Real) (x : Vec) => parts_meet_corner E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS s x)) ;
 # See the head of the file.
 Schema wave_example_from_parts (qm : (Forall (f : PlaneMap) (t : Tame f) (z : (Forall (x y : Real) (l : 0_R <=_R x) -> f x y =_R 0_R)) -> H (Phi f) = - Phi f))
-  (nz : (Forall (f : PlaneMap) (t : Tame f) (e : Phi f = 0) (x y : Real) -> f x y =_R 0_R)) (one : complex 1_R =_C rone (cf_ring (field_of E)))
+  (nz : (Forall (f : PlaneMap) (t : Tame f) (e : Phi f = 0) (x y : Real) -> f x y =_R 0_R))
     (hs : HilbertSpace E)
-  : HasWaveExample E n nq i u one Co Si :=
-  (wave_example_intro E n nq i u one Co Si U (reflectedGroup E n nq Zf G) gU (reflected_flow E n nq Zf hZf G r)
+  : HasWaveExample E n nq i u Co Si :=
+  (wave_example_intro E n nq i u Co Si U (reflectedGroup E n nq Zf G) gU (reflected_flow E n nq Zf hZf G r)
     (sumOfSpaces E (x. D1 x) (x. D2 (G x))) (wave_example_domain E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs M
-      (parts_flow E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS) (parts_multiply_by_waves E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS) (fn (s t : Real) (x : Vec) => parts_meet_second E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS s t x) (fn (s : Real) (x : Vec) => parts_meet_corner E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS s x) one hs)
+      (parts_flow E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS) (parts_multiply_by_waves E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS) (fn (s t : Real) (x : Vec) => parts_meet_second E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS s t x) (fn (s : Real) (x : Vec) => parts_meet_corner E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS s x) hs)
     (wave_example_no_weyl E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs M
       (parts_flow E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS) (parts_multiply_by_waves E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS) (fn (s t : Real) (x : Vec) => parts_meet_second E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS s t x) (fn (s : Real) (x : Vec) => parts_meet_corner E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS s x) qm nz (parts_weyl E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq lC lS yC yS cc sq zC zS aC aS mC mS cW sW cG sG tC tS))) ;
 End ;
@@ -264,12 +263,12 @@ let Tame f := (IsTame Reals f) ;
 Schema wave_example_from_laws (Cq Sq : (Pi (t : el (Rx E)) -> Operator E)) (o1 : HasCircleLaws E Cq Sq) (o2 : MultipliesClasses E Phi Co Si Cq Sq)
   (o3 : HasTurnLaws E U W G Co Si Cq Sq)
   (qm : (Forall (f : PlaneMap) (t : Tame f) (z : (Forall (x y : Real) (l : 0_R <=_R x) -> f x y =_R 0_R)) -> H (Phi f) = - Phi f))
-  (nz : (Forall (f : PlaneMap) (t : Tame f) (e : Phi f = 0) (x y : Real) -> f x y =_R 0_R)) (one : complex 1_R =_C rone (cf_ring (field_of E)))
+  (nz : (Forall (f : PlaneMap) (t : Tame f) (e : Phi f = 0) (x y : Real) -> f x y =_R 0_R))
     (hs : HilbertSpace E)
-  : HasWaveExample E n nq i u one Co Si :=
+  : HasWaveExample E n nq i u Co Si :=
   (wave_example_from_parts E n nq Phi Ar m F h complete a i total U gU mU W gW mW G H H' r q q' u Co Si cs Cq Sq (fst o1) (fst (snd o1))
     (fst (snd (snd o1))) (fst (snd (snd (snd o1)))) (fst (snd (snd (snd (snd o1))))) (fst (snd (snd (snd (snd (snd o1))))))
     (fst (snd (snd (snd (snd (snd (snd o1))))))) (fst (snd (snd (snd (snd (snd (snd (snd o1)))))))) (fst (snd (snd (snd (snd (snd (snd (snd (snd o1)))))))))
     (snd (snd (snd (snd (snd (snd (snd (snd (snd o1))))))))) (fst o2) (snd o2) (fst o3) (fst (snd o3)) (fst (snd (snd o3))) (fst (snd (snd (snd o3))))
-    (fst (snd (snd (snd (snd o3))))) (snd (snd (snd (snd (snd o3))))) qm nz one hs) ;
+    (fst (snd (snd (snd (snd o3))))) (snd (snd (snd (snd (snd o3))))) qm nz hs) ;
 End ;

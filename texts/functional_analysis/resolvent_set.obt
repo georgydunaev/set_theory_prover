@@ -177,7 +177,7 @@ Schema scalar_inverse_left (s : Complex) (n : sqabs s ≠ 0) : scalarInverse Z s
   calc scalarInverse Z s *_Z s
     =_Z complex (inv (sqabs s)) *_Z (conj s *_Z s)
         by rmul_assoc (cf_ring Z) (complex (inv (sqabs s))) (conj s) s
-    =_Z complex (inv (sqabs s)) *_Z complex (sqabs s)  by sym fst ((snd (snd (snd (snd (snd (complex_laws Z)))))) s)
+    =_Z complex (inv (sqabs s)) *_Z complex (sqabs s)  by sym fst ((snd (snd (snd (snd (snd (snd (complex_laws Z))))))) s)
     =_Z complex (inv (sqabs s) * sqabs s)
         by sym ((fst (snd (complex_laws Z))) (inv (sqabs s))) (sqabs s)
     =_Z complex 1                                      by finv_left (cf_reals Z) (sqabs s) n in Scalar ;

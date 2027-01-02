@@ -48,22 +48,23 @@ Schema turned_equal (x v w : Vec) (h : inner x v =_C inner x w) : inner v x =_C 
   (eq_trans ip_hermitian (eq_trans (eq_map (z. conj z) h) (eq_sym (ip_hermitian w x)))) ;
 Schema zero_from_square (x : Vec) (h : sqnorm x =_R 0_R) : x = 0 := (ip_definite
   (eq_trans (eq_sym square_real) (eq_trans (eq_map (r. complex r) h) (creal_zero E)))) ;
-Section (u : Vec) (uu : inner u u =_C complex 1_R) (one : complex 1_R =_C rone (cf_ring (field_of E))) ;
+Section (u : Vec) (uu : inner u u =_C complex 1_R) ;
+let one := (real_one (field_of E)) ;
 Schema on_unit_right (b : Complex) : inner u (b \Scaling u) =_C b := (eq_trans ip_scale_right
   (eq_trans (eq_map (r. b *_C r) (eq_trans uu one)) (ring_one_right CR b))) ;
-Schema on_unit_left (b : Complex) : inner (b \Scaling u) u =_C conj b := (eq_trans ip_hermitian (eq_map (r. conj r) (on_unit_right uu one b))) ;
-Schema conj_undone (b : Complex) : conj (conj b) =_C b := (eq_trans (eq_map (r. conj r) (eq_sym (on_unit_left uu one b)))
-  (eq_trans (eq_sym ip_hermitian) (on_unit_right uu one b))) ;
+Schema on_unit_left (b : Complex) : inner (b \Scaling u) u =_C conj b := (eq_trans ip_hermitian (eq_map (r. conj r) (on_unit_right uu b))) ;
+Schema conj_undone (b : Complex) : conj (conj b) =_C b := (eq_trans (eq_map (r. conj r) (eq_sym (on_unit_left uu b)))
+  (eq_trans (eq_sym ip_hermitian) (on_unit_right uu b))) ;
 Schema modulus_of_conjugate (c : Complex) : sqabs (conj c) =_R sqabs c :=
-  (creal_injective (calc complex (sqabs (conj c)) =_C conj (conj c) *_C conj c by modulus_product =_C c *_C conj c by conj_undone uu one =_C conj c *_C c by rmul_comm CR c (conj c)
+  (creal_injective (calc complex (sqabs (conj c)) =_C conj (conj c) *_C conj c by modulus_product =_C c *_C conj c by conj_undone uu =_C conj c *_C c by rmul_comm CR c (conj c)
   =_C complex (sqabs c) by sym modulus_product)) ;
 Schema length_of_unit : sqnorm u =_R 1_R := (creal_injective (eq_trans square_real uu)) ;
 Schema length_on_unit (c : Complex) : sqnorm (c \Scaling u) =_R sqabs c :=
-  (eq_trans square_scale (eq_trans (eq_map (r. sqabs c *_R r) (length_of_unit uu one)) (ring_one_right (ring Reals) (sqabs c)))) ;
+  (eq_trans square_scale (eq_trans (eq_map (r. sqabs c *_R r) (length_of_unit uu)) (ring_one_right (ring Reals) (sqabs c)))) ;
 Schema modulus_of_times (a b : Complex) : sqabs (a *_C b) =_R sqabs a *_R sqabs b :=
-  (calc sqabs (a *_C b) =_R sqnorm ((a *_C b) \Scaling u) by sym length_on_unit uu one =_R sqnorm
+  (calc sqabs (a *_C b) =_R sqnorm ((a *_C b) \Scaling u) by sym length_on_unit uu =_R sqnorm
     (a \Scaling (b \Scaling u)) by sym scale_product in Vec =_R sqabs a *_R sqnorm
-    (b \Scaling u) by square_scale =_R sqabs a *_R sqabs b by length_on_unit uu one) ;
+    (b \Scaling u) by square_scale =_R sqabs a *_R sqabs b by length_on_unit uu) ;
 End ;
 # See the head of the file.
 # Example: J = 0 and S = 0. For J = 1 it is S = -1.
@@ -154,14 +155,15 @@ Schema parts_from_pair (x y : Vec) : inner (J x) y +_C inner x (J y) =_C inner x
       (inner u y \Scaling u) by t x y =_C 0_C +_C inner u y *_C inner x u by ip_scale_right =_C 0_C +_C inner x u *_C inner u y by rmul_comm CR (inner u y)
       (inner x u)
     =_C inner x u *_C inner u y by algebra) ;
-Section (uu : inner u u =_C complex 1_R) (one : complex 1_R =_C rone (cf_ring (field_of E))) ;
+Section (uu : inner u u =_C complex 1_R) ;
+let one := (real_one (field_of E)) ;
 Schema orthogonal_rest (v : Vec) : inner u (v - inner u v \Scaling u) =_C 0_C :=
   (eq_trans (minus_right v (inner u v \Scaling u) u) (products_no_difference CR (inner u v) (inner u (inner u v \Scaling u))
     (eq_sym (eq_trans (ip_scale_right (inner u v) u u) (eq_trans (eq_map (r. inner u v *_C r) (eq_trans uu one)) ring_one_right))))) ;
 Schema multiple_from_test (r : Vec) (o : (Forall (v : Vec) (z : inner u v =_C 0_C) -> inner r v =_C 0_C)) : r = inner u r \Scaling u :=
   proof
     let q := (r - inner u r \Scaling u)
-    have z : inner u q =_C 0_C by orthogonal_rest t d g uu one
+    have z : inner u q =_C 0_C by orthogonal_rest t d g uu
     have n : inner q q =_C 0_C by (calc inner q q =_C inner r q -_C inner (inner u r \Scaling u) q by ip_sub_left r (inner u r \Scaling u) q =_C 0_C -_C inner
       (inner u r \Scaling u) q by o q z =_C 0_C -_C conj (inner u r) *_C inner u q by ip_scale_left
       =_C 0_C -_C conj (inner u r) *_C 0_C by z =_C 0_C -_C 0_C by ring_mul_zero CR (conj (inner u r)) =_C 0_C by algebra)
@@ -174,10 +176,10 @@ abbrevFm HasLayers := (Forall (e : Real) (e0 : pos E e) -> (Exists (q y : Vec) (
 # See the head of the file.
 # Example: S = 1. Counterexample: S = 0 on C^2.
 abbrevFm IsOnlyZeroBeside := (Forall (w : Vec) (z : inner w u =_C 0_C) (n : (Forall (y : Vec) -> inner w (S y) =_C 0_C)) -> w = 0) ;
-Section (la : HasLayers E J S t u D d g uu one) (oz : IsOnlyZeroBeside E J S t u D d g uu one) ;
+Section (la : HasLayers E J S t u D d g uu) (oz : IsOnlyZeroBeside E J S t u D d g uu) ;
 Section (w : Vec) (p : (Forall (v : Vec) (z : inner u v =_C 0_C) -> inner w (J v) =_C 0_C)) ;
 Schema end_value_is_multiple : S w = inner u (S w) \Scaling u :=
-  (multiple_from_test t d g uu one (fn (v : Vec) (z : inner u v =_C 0_C) =>
+  (multiple_from_test t d g uu (fn (v : Vec) (z : inner u v =_C 0_C) =>
     (calc inner (S w) v =_C inner (S w) v +_C 0_C by algebra =_C inner (S w) v +_C inner w (J v) by sym p v z =_C 0_C by turned_pair_back t))) ;
 let c := (inner u (S w) +_C inner u w) ;
 Schema start_value_is_multiple : J w = c \Scaling u :=
@@ -200,7 +202,7 @@ Schema first_share : sqabs (inner w q) <=_R e *_R e *_R sqnorm w :=
   (fle_eq refl rmul_comm
       (fle_trans (cauchy_schwarz w q) (fmul_le Reals (sqnorm q) (e *_R e) (sqnorm w) (square_nonneg w) (fst (snd v))))) ;
 Schema other_share (z : Complex) : sqabs (complex a *_C z) <=_R e *_R e *_R sqabs z :=
-  (fle_eq (eq_sym (eq_trans (modulus_of_times uu one (complex a) z) (eq_map (s. s *_R sqabs z) (modulus_of_real a)))) refl
+  (fle_eq (eq_sym (eq_trans (modulus_of_times uu (complex a) z) (eq_map (s. s *_R sqabs z) (modulus_of_real a)))) refl
       (fmul_le_right Reals (a *_R a) (e *_R e) (sqabs z) (modulus_nonneg z) (snd (snd v)))) ;
 Schema multiple_small_by_layer : sqabs (conj c) <=_R e *_R e *_R (sqnorm w +_R sqnorm w +_R (N +_R N)) :=
   (transport (z. sqabs z <=_R e *_R e *_R (sqnorm w +_R sqnorm w +_R (N +_R N))) (eq_sym (multiple_in_layer la oz p v))
@@ -215,7 +217,7 @@ Schema start_value_zero : J w = 0 :=
     have z : sqabs (conj c) =_R 0_R by zero_of_small_squares Reals (sqabs (conj c)) (sqnorm w +_R sqnorm w +_R (N +_R N)) (modulus_nonneg (conj c)) n
       (fn (e : Real) (e0 : pos E e) => multiple_small la oz p e0)
     have z' : sqnorm (J w) =_R 0_R by eq_trans (eq_map (r. sqnorm r) (start_value_is_multiple la oz p))
-      (eq_trans (length_on_unit uu one) (eq_trans (eq_sym (modulus_of_conjugate uu one c)) z))
+      (eq_trans (length_on_unit uu) (eq_trans (eq_sym (modulus_of_conjugate uu c)) z))
     show J w = 0 by zero_from_square z'
   qed ;
 Schema orthogonal_to_ends_zero : w = 0 :=
@@ -238,7 +240,7 @@ Schema ends_zero_dense (h : HilbertSpace E) (l : IsLinearOperator E J) : IsDense
         (eq_trans (eq_map2 (r. s. r - s) (snd a) (snd b)) (eq_sym (group_hom_sub (r. s. (fst l) r s) y y'))))
       (fn (c : Complex) (x y : Vec) (a : Zero x y) => both (eq_trans ip_scale_right (eq_trans (eq_map (r. c *_C r) (fst a)) (ring_mul_zero CR c)))
         (eq_trans (eq_map (r. c \Scaling r) (snd a)) (eq_sym ((snd l) c y))))))
-    (fn (w : Vec) (a : (PerpOf E (DomainOf E Zero)) w) => orthogonal_to_ends_zero E J S t u D d g uu one la oz w
+    (fn (w : Vec) (a : (PerpOf E (DomainOf E Zero)) w) => orthogonal_to_ends_zero E J S t u D d g uu la oz w
       (fn (v : Vec) (z : inner u v =_C 0_C) => a (J v) (exists_intro v (both z refl))))) ;
 # See the head of the file.
 Schema integration_from_layers (h : HilbertSpace E) (l : IsLinearOperator E J) : IsIntegration E J u :=
@@ -246,7 +248,7 @@ Schema integration_from_layers (h : HilbertSpace E) (l : IsLinearOperator E J) :
 End ;
 End ;
 End ;
-Section (u : Vec) (uu : inner u u =_C complex 1_R) (one : complex 1_R =_C rone (cf_ring (field_of E))) ;
+Section (u : Vec) (uu : inner u u =_C complex 1_R) ;
 Schema no_perp_from_bound (c : Complex) (m : Real) (k : HasLowerBound E (fn (y : Vec) => y - (-_C (conj c)) \Scaling S y) m) : RangeHasNoPerp E
   (fn (y : Vec) => y - c \Scaling J y) :=
   (fn (w : Vec) (o : (Forall (y : Vec) -> inner w (y - c \Scaling J y) =_C 0_C)) => lower_bound_kernel k (zero_from_products (fn (y : Vec) =>
@@ -255,7 +257,7 @@ Schema no_perp_from_bound (c : Complex) (m : Real) (k : HasLowerBound E (fn (y :
       =_C inner w y -_C conj (-_C (conj c)) *_C (-_C (inner w (J y))) by other_from_sum CR (inner w (J y)) (inner (S w) y)
         (eq_trans gcomm (turned_pair_back t w y))
       =_C inner w y -_C (-_C (conj (conj c))) *_C (-_C (inner w (J y))) by conj_neg =_C inner w y -_C (-_C c) *_C
-        (-_C (inner w (J y))) by conj_undone uu one =_C inner w y -_C c *_C inner w (J y) by ring_neg_mul_neg CR c (inner w (J y))
+        (-_C (inner w (J y))) by conj_undone uu =_C inner w y -_C c *_C inner w (J y) by ring_neg_mul_neg CR c (inner w (J y))
       =_C inner w y -_C inner w (c \Scaling J y) by sym ip_scale_right =_C inner w (y - c \Scaling J y) by sym minus_right =_C 0_C by o y)))) ;
 # See the head of the file.
 Schema inverses_from_bounds (h : HilbertSpace E) (l : IsLinearOperator E J) (l' : IsLinearOperator E S) (b b' : Real)
@@ -263,7 +265,7 @@ Schema inverses_from_bounds (h : HilbertSpace E) (l : IsLinearOperator E J) (l' 
   HasBoundedInverse E (fn (y : Vec) => y - c \Scaling J y) :=
   (exists_elim (m. n. exists_elim (m'. n'. exists_intro (finv Reals m) (lower_bound_inverse h (shift_operator_linear l)
     (shift_operator_bounded k c) n
-    (no_perp_from_bound t uu one n'))) (lower_everywhere l' k' d a' (-_C (conj c)))) (lower_everywhere l k d a c)) ;
+    (no_perp_from_bound t uu n'))) (lower_everywhere l' k' d a' (-_C (conj c)))) (lower_everywhere l k d a c)) ;
 End ;
 End ;
 End ;

@@ -238,10 +238,10 @@ let Points := (el (vecs (fieldNormed (cf_reals (field_of E))))) ;
 let Fs := (mkSpaceOver (field_of E) G m B Q q) ;
 let Fam := (Pi (t : Real) -> Map G G) ;
 let Decomposed M C' D := (Exists (J : (Pi (b : Vec) -> (Pi (Rm : (Pi (x : el G) -> Vec)) -> prop))) * IsLineDecomposition E Fs M C' D U V i J) ;
-Schema decomposed_by_line_space (M C' D : Fam) (k : IsLineSpace E Fs nA nqA T Co Si M C' D) (one : complex 1_R =_C rone (cf_ring Z))
+Schema decomposed_by_line_space (M C' D : Fam) (k : IsLineSpace E Fs nA nqA T Co Si M C' D)
   (gV : IsUnitaryFlow E n nq V) : Decomposed M C' D :=
   (von_neumann hs u cs gU wr (fst (fst k)) (snd (fst k))
-    (fst (snd k)) (fst (snd (snd k))) (snd (snd (snd k))) one gV) ;
+    (fst (snd k)) (fst (snd (snd k))) (snd (snd (snd k))) gV) ;
 let IsMoved M := (IsTranslationFamily Z Line I rpart ipart G Rl 1_R M) ;
 let Acts V H := (MapsVectors (ComplexFun Z Points) (IsL2 Z Points (fn (f : (NumFun Reals Points)) => (IsBump Reals Line f)) I rpart ipart) G Rl
   (mulReal Z Points V) H) ;
@@ -265,7 +265,7 @@ Schema line_space_for_scalars (M C' D : Fam) (h : IsLineSpace Space Fs nA nqA T 
 Schema decomposed_in_l2 (M C' D : Fam) (jM : IsMoved M) (jC : Waves Co C') (jS : Waves Si D) (gV : IsUnitaryFlow E n nq V) : Decomposed M C' D :=
   (decomposed_by_line_space t lv mv u cs gU wr
     (line_space_for_scalars t lv mv u cs gU wr
-    (l2_is_line_space t lv mv nqA u cs gU wr jM jC jS)) (real_one_is_one (fst hs) p) gV) ;
+    (l2_is_line_space t lv mv nqA u cs gU wr jM jC jS)) gV) ;
 # See the head of the file.
 Schema von_neumann_in_l2 (gV : IsUnitaryFlow E n nq V) :
   (Exists (M C' D : Fam) * Known M C' D) :=
