@@ -27,6 +27,12 @@ open normed_signs K ;
 Schema two_exponents_sum : half + half = 1 := (eq_trans (calc half + half = half * (1 + 1) by algebra) (fhalf_double K 1)) ;
 Schema two_times_half : (1 + 1) * half = 1 := (eq_trans (calc (1 + 1) * half = half * (1 + 1) by algebra) (fhalf_double K 1)) ;
 End ;
+Section (K : OrderedField) (X : (Pi (t : rel (ring K)) -> rel (ring K))) (pw : (Pi (x a : rel (ring K)) -> rel (ring K))) ;
+open normed_signs K ;
+Schema two_is_conjugate (ex : IsRealExponential K X) (p : IsPowerFunction K X pw) : HasConjugatePowers K X pw half half (1 + 1) (1 + 1) :=
+  (both (both ex p) (both (both (both (fhalf_pos K) (fhalf_pos K)) (two_exponents_sum K)) (both (both (ftwo_pos K) (ftwo_pos K)) (both (two_times_half K) (two_times_half K))))) ;
+End ;
+
 Section (K : OrderedField) (complete : SupremumLaw K) (X : (Pi (t : rel (ring K)) -> rel (ring K))) (ex : IsRealExponential K X) (pw : (Pi (x a : rel (ring K)) -> rel (ring K))) (p : IsPowerFunction K X pw) ;
 open normed_signs K ;
 Schema power_two (x : Scalar) (x0 : 0 <= x) : pw x (1 + 1) = x * x := (eq_trans (power_sum ex p x0 fzero_lt_one fzero_lt_one) (eq_map2 (y. z. y * z) (power_one ex p x0) (power_one ex p x0))) ;
@@ -77,7 +83,7 @@ let BumpP := (fn (f : NumFun K Pt) => IsBump K (normedProduct K E F) f) ;
 let Double := (fn (f : NumFun K Pt) => iterated K (Vec E) (Vec F) I J f) ;
 let row k x := (fn (y : Vec F) => k (xyPair (Vec E) (Vec F) x y)) ;
 Section (X : (Pi (t : rel (ring K)) -> rel (ring K))) (ex : IsRealExponential K X) (pw : (Pi (x a : rel (ring K)) -> rel (ring K))) (p : IsPowerFunction K X pw) ;
-let Ker A C k := (IsKernelWithPowerBound K complete X ex pw p half half (fhalf_pos K) (fhalf_pos K) (two_exponents_sum K) (1 + 1) (1 + 1) (ftwo_pos K) (ftwo_pos K) (two_times_half K) (two_times_half K) E F I S J T M R (square_space_is_power_space K complete X ex pw p (Vec F) BumpF J T M R m) A C k) ;
+let Ker A C k := (IsKernelWithPowerBound K complete X pw half half (1 + 1) (1 + 1) (two_is_conjugate K X pw ex p) E F I S J T M R (square_space_is_power_space K complete X ex pw p (Vec F) BumpF J T M R m) A C k) ;
 Section (C : (rel (ring K))) (C0 : fle K (rzero (ring K)) C) (k : NumFun K (XYPairs (el (vecs E)) (el (vecs F)))) ;
 Schema square_rows_as_power (h : HoldsAlmost K (Vec E) BumpE I (fn (x : Vec E) => IsBoundedRow K (Vec F) BumpF J C (row k x))) : HoldsAlmost K (Vec E) BumpE I (fn (x : Vec E) => IsPowerBoundedRow K pw (Vec F) BumpF J (1 + 1) C (row k x)) :=
   (null_subset h (fn (x : Vec E) (z : Not (IsPowerBoundedRow K pw (Vec F) BumpF J (1 + 1) C (row k x))) (b : IsBoundedRow K (Vec F) BumpF J C (row k x)) => z (bounded_row_as_power complete ex p T C0 b))) ;
@@ -87,11 +93,11 @@ Schema square_kernel_as_power (A : (Pi (v : Vec M) -> NumFun K (Vec E))) (h : Is
   (both (both (fst (fst h)) (square_rows_as_power complete S T m ex p C0 (snd (fst h)))) (snd h)) ;
 End ;
 Schema square_has_kernel_by (b : (Pi (i : Nat) -> Vec M)) (dense : IsDenseSequence K M b) (A : (Pi (v : Vec M) -> NumFun K (Vec E))) (C : Scalar) (C0 : 0 <= C) (o : IsOperatorToBounded K M (Vec E) BumpE I A C) : (Exists (k : NumFun K Pt) * IsKernelWithSquareBound K E F I J M R A C k) :=
-  (exists_elim (k. h. exists_intro k (power_kernel_as_square C0 h)) (power_operator_has_kernel K complete X ex pw p half half (fhalf_pos K) (fhalf_pos K) (two_exponents_sum K) (1 + 1) (1 + 1) (ftwo_pos K) (ftwo_pos K) (two_times_half K) (two_times_half K) E F I S J T M R (square_space_is_power_space K complete X ex pw p (Vec F) BumpF J T M R m) b dense A C C0 o)) ;
+  (exists_elim (k. h. exists_intro k (power_kernel_as_square C0 h)) (power_operator_has_kernel K complete X pw half half (1 + 1) (1 + 1) (two_is_conjugate K X pw ex p) E F I S J T M R (square_space_is_power_space K complete X ex pw p (Vec F) BumpF J T M R m) b dense A C C0 o)) ;
 Schema square_gives_operator_by (C : Scalar) (C0 : 0 <= C) (k : NumFun K Pt) (h : HasRowsInSquare K E F I J C k) : (Exists (A : (Pi (v : Vec M) -> NumFun K (Vec E))) * Both (IsOperatorToBounded K M (Vec E) BumpE I A C) (IsKernelWithSquareBound K E F I J M R A C k)) :=
-  (exists_elim (A. o. exists_intro A (both (fst o) (power_kernel_as_square C0 (snd o)))) (power_kernel_gives_operator K complete X ex pw p half half (fhalf_pos K) (fhalf_pos K) (two_exponents_sum K) (1 + 1) (1 + 1) (ftwo_pos K) (ftwo_pos K) (two_times_half K) (two_times_half K) E F I S J T M R (square_space_is_power_space K complete X ex pw p (Vec F) BumpF J T M R m) C C0 k (fst h) (square_rows_as_power complete S T m ex p C0 (snd h)))) ;
+  (exists_elim (A. o. exists_intro A (both (fst o) (power_kernel_as_square C0 (snd o)))) (power_kernel_gives_operator K complete X pw half half (1 + 1) (1 + 1) (two_is_conjugate K X pw ex p) E F I S J T M R (square_space_is_power_space K complete X ex pw p (Vec F) BumpF J T M R m) C C0 k (fst h) (square_rows_as_power complete S T m ex p C0 (snd h)))) ;
 Schema square_kernels_equal_by (b : (Pi (i : Nat) -> Vec M)) (dense : IsDenseSequence K M b) (A : (Pi (v : Vec M) -> NumFun K (Vec E))) (C D : Scalar) (C0 : 0 <= C) (D0 : 0 <= D) (k l : NumFun K Pt) (hk : IsKernelWithSquareBound K E F I J M R A C k) (hl : IsKernelWithSquareBound K E F I J M R A D l) : HoldsAlmost K Pt BumpP Double (fn (q : Pt) => k q = l q) :=
-  (power_kernels_equal K complete X ex pw p half half (fhalf_pos K) (fhalf_pos K) (two_exponents_sum K) (1 + 1) (1 + 1) (ftwo_pos K) (ftwo_pos K) (two_times_half K) (two_times_half K) E F I S J T M R (square_space_is_power_space K complete X ex pw p (Vec F) BumpF J T M R m) b dense A C D C0 D0 k l (square_kernel_as_power complete S T m ex p C0 hk) (square_kernel_as_power complete S T m ex p D0 hl)) ;
+  (power_kernels_equal K complete X pw half half (1 + 1) (1 + 1) (two_is_conjugate K X pw ex p) E F I S J T M R (square_space_is_power_space K complete X ex pw p (Vec F) BumpF J T M R m) b dense A C D C0 D0 k l (square_kernel_as_power complete S T m ex p C0 hk) (square_kernel_as_power complete S T m ex p D0 hl)) ;
 End ;
 Schema square_operator_has_kernel (b : (Pi (i : Nat) -> Vec M)) (dense : IsDenseSequence K M b) (A : (Pi (v : Vec M) -> NumFun K (Vec E))) (C : Scalar) (C0 : 0 <= C) (o : IsOperatorToBounded K M (Vec E) BumpE I A C) : (Exists (k : NumFun K Pt) * IsKernelWithSquareBound K E F I J M R A C k) :=
   (exists_elim (X. ex. exists_elim (pw. p. square_has_kernel_by complete S T m ex p dense C0 o) (power_function_exists ex)) (real_exponential_exists complete)) ;
