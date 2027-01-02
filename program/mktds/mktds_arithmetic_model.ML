@@ -254,45 +254,19 @@ struct
           fun step hn hp = move (fn u => mem u omega) (sym (impE (at_with [sm, set_of hn] [vm, A.element hn] product_next) (set_of hp)))
                              (allInE (allInE sum_is_natural hp) hm)
       in allInI m omega (allInI k omega (W.natural_induction (x, q vx) base step hk)) end
-    val omega_is_transitive =
-      let val h = assume (mem vk omega)
-          val base = below zero omega (fn h => from_empty (mem (A.element h) omega) h)
-          fun step hn hp = let val u = A.element hn in below (next u) omega (fn h => orE2 (out h) (by_sub hp (assume (mem (A.element h) u)))
-                (move (fn z => mem z omega) (sym (assume (eq (A.element h) u))) hn)) end
-      in transitive omega (fn hz => fn hy => by_sub (W.natural_induction (x, sub vx omega) base step hz) hy) end
-    val next_is_not_zero =                                              (* all sets n. not S(n) = 0 *)
-      let val (sn, e) = (assume (set vn), eq (next vn) zero)
-      in allSetI n (notI e (T.not_in_empty (rewrite_member vn (assume e) (into (vn, next vn) sn (by [refl vn]))))) end
-    val next_is_injective =                          (* m, n in omega, S(m) = S(n): m = n *)
-      let
-        val hn = assume (mem vn omega)
-        fun no_loop hx = (* not x in x, for x in omega *)
-          W.natural_induction (x, neg (mem vx vx)) (notI (mem zero zero) (T.not_in_empty (assume (mem zero zero))))
-            (fn hx => fn no =>
-              let
-                val x = A.element hx
-                val (y, h) = (next x, mem (next x) (next x))
-                val own = into (x, y) (set_of hx) (by [refl x])
-                val x_trans = allInE W.natural_is_transitive hx
-                val loop = orE2 (out (assume h)) (allInE (allInE x_trans (assume (mem y x))) own) (rewrite_member x (assume (eq y x)) own)
-              in notI h (notE no loop) end) hx
-        val e = eq (next vm) (next vn)
-        fun one hm (a, b) e = orE2 (out (rewrite_member a e (into (a, next a) (set_of hm) (by [refl a]))))
-          (orI1 (eq a b) (assume (mem a b))) (orI2 (mem a b) (assume (eq a b)))
-        val (c1, c2) = (one hm (vm, vn) (assume e), one hn (vn, vm) (sym (assume e)))
-        val loop = notE (no_loop hm) (allInE (allInE (allInE W.natural_is_transitive hm) (assume (mem vn vm))) (assume (mem vm vn)))
-        val th = orE2 c1 (orE2 c2 (raa (eq vm vn) loop) (sym (assume (eq vn vm)))) (assume (eq vm vn))
-      in allInI m omega (allInI n omega (impI e th)) end
+    (* from the standard library: sets.mktds and natural_numbers.mktds *)
+    val omega_is_transitive = MKTDSTheoryFiles.theorem "elements_of_naturals_are_natural"
+    val next_is_not_zero = MKTDSTheoryFiles.theorem "successor_is_not_empty"                       (* all sets n. not S(n) = 0 *)
+    val next_is_injective =                                                                 (* m, n in omega, S(m) = S(n): m = n *)
+      allInI m omega (allInI n omega (at_with (List.map (set_of o assume o (fn u => mem u omega)) [vm, vn]) [vm, vn]
+        (MKTDSTheoryFiles.theorem "successor_is_injective")))
+    val subset_is_set = MKTDSTheoryFiles.theorem "subset_is_set"                         (* all sets a. all b included in a. isSet b *)
+    val omega_is_set = MKTDSTheoryFiles.theorem "omega_is_set"
 
     (* ---- sets inside a universe (Tarski's axiom) ---- *)
     (* f gets, for a universe u that has the set a (sa: isSet a) as a member: |- isSet u, |- a in u, |- isClassUniverse(u) *)
     fun with_universe sa f = obtain (allSetE (axiom "tarski" none) sa) (fn (_, h) =>
       let val th = andE2 h in f (andE1 h, andE1 th, parts 6 (open_def (andE2 th))) end)
-    val subset_is_set =                                                        (* all sets a. all b included in a. isSet b *)
-      let val h = assume (sub vb va)
-          val th = with_universe (assume (set va)) (fn (_, ha, us) => set_of (impE (allE vb (allInE (open_def (List.nth (us, 2))) ha)) h))
-      in allSetI a (allI b (impI (sub vb va) th)) end
-    val omega_is_set = with_universe (is_set [] zero) (fn (_, _, us) => set_of (hd us))
     fun included_in sa h = case (concl h, concl sa) of
         (Node (_, _, [b, a]), Node (_, _, [_])) => impE (at_with [sa] [a, b] subset_is_set) h | _ => raise MKTDS "included_in"
     (* a and b in a universe: (a, b) too *)

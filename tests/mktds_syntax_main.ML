@@ -15,7 +15,8 @@ struct
     fun passed depth =
       if at End then fail "qed expected"
       else if taken (Name "proof") then passed (depth + 1)
-      else if taken (Name "qed") then (if depth = 1 then passed_to_end () else passed (depth - 1))
+      (* [WHY] The translated program has natural numbers only: 0 - 1 is 0 there and ~1 here. *)
+      else if taken (Name "qed") then (if depth = 0 then fail "proof expected" else if depth = 1 then passed_to_end () else passed (depth - 1))
       else (ignore (next ()); passed depth)
     and passed_to_end () = if taken (Mark ";") then () else if at End then fail "; expected" else (ignore (next ()); passed_to_end ())
     fun stated kind =

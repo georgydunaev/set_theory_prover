@@ -1,6 +1,7 @@
 (* program/mktds/mktds_set_induction.ML: members of classes, and induction on the elements of sets. Untrusted: every theorem is a value
    of MKTDSPedestal.thm. *)
 use "mktds/mktds_proof_steps.ML";
+use "mktds/mktds_element_induction.mktds";
 structure MKTDSSetInduction =
 struct
   local
@@ -31,25 +32,8 @@ struct
     fun transitive t f = let val z = fresh () in close_def_with [z] (trans_class t) (allInI z t (below (Var z) t (f (assume (mem (Var z) t))))) end
 
     (* ---- induction on the elements of sets ---- *)
-    (* If a set is in c whenever all its elements are, then every set is in c: by regularity. *)
-    val element_induction =
-      let
-        val step = all_set x (imp (sub vx vc) (mem vx vc))
-        val (hs, sx, no) = (assume step, assume (set vx), assume (neg (mem vx vc)))
-        val bad = class z (neg (mem vz vc))
-        val x_bad = into (vx, bad) sx (fn _ => no)
-        val minimal = impE (allE bad (axiom "regularity" none)) (exI (V "u") (mem (Var (V "u")) bad) vx x_bad)
-        val absurd = obtain minimal (fn (u, hu) =>
-          let
-            val u = Var u
-            val none_in = andE2 hu
-            val v = fresh ()
-            val inside = close_def_with [v] (sub u vc) (allInI v u
-              (let val hv = assume (mem (Var v) u)
-               in raa_not (mem (Var v) vc) (notE none_in (exI x (conj (mem vx u) (mem vx bad)) (Var v)
-                    (andI2 hv (into (Var v, bad) (member_set hv) assume)))) end))
-          in notE (out (andE1 hu)) (impE (allSetE hs (member_set (andE1 hu))) inside) end)
-      in allI c (impI step (allSetI x (raa_not (mem vx vc) absurd))) end
+    (* If a set is in c whenever all its elements are, then every set is in c. *)
+    val element_induction = MKTDSTheoryFiles.theorem "element_induction"
     (* The same, where the parts of a set may lie deeper: x is in c if it is included in a transitive class w that is included in c. *)
     val part_induction =
       let

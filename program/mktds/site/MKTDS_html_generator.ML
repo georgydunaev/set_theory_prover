@@ -240,11 +240,11 @@ local
     htP (htAA [htAttr "href" ("../theorem_schemes/" ^ name ^ ".html")] (shown name) ^
          (if null cs then "" else ", side conditions proved:")) ^
     (if null cs then "" else htUl (String.concat (List.map (htLi o html_escape) (P.phrases cs))))
-  val theorem_records = records_of 8 (List.map (fn {name, meaning, uses, theorem, source} : MKTDSTheorems.entry => fn num =>
+  fun theorems_of sec entries = records_of sec (List.map (fn {name, meaning, uses, theorem, source} : MKTDSTheorems.entry => fn num =>
     {kind = "Thm", folder = "theorems", badge = ("badge-theorem", "Theorem"), num = num, name = name,
      fields = [("Meaning", html_escape meaning), ("Statement", formula_cell (P.theorem theorem))] @
               (if null uses then [] else [("Theorem schemes used", String.concat (List.map used uses))]) @ [checked, used_axioms theorem, proof source],
-     text = P.theorem theorem}) MKTDSTheorems.system_entries)
+     text = P.theorem theorem}) entries)
 
   (* [WHY] A label must name an entry of the pages; the examples of the library are not on them (decision mktds/library). *)
   val labels = List.filter (fn (name, _) => List.exists (fn e : MKTDSTheorems.entry => #name e = name) MKTDSTheorems.system_entries
@@ -285,5 +285,6 @@ in
                    citations = List.map (fn {name, uses, ...} : MKTDSTheorems.entry => (name, List.map #1 uses)) MKTDSTheorems.system_entries,
                    sections = [("Side conditions", condition_records),
                                ("Language of terms", term_records), ("Language of formulas", formula_records), ("Definitions", definition_records),
-                               ("Other inference rules", rule_records), ("Axioms", axiom_records), ("Theorem schemes", scheme_records), ("Theorems", theorem_records)]}
+                               ("Other inference rules", rule_records), ("Axioms", axiom_records), ("Theorem schemes", scheme_records), ("Theorems", theorems_of 8 MKTDSTheorems.set_entries),
+                               ("Natural numbers", theorems_of 9 MKTDSTheorems.number_entries)]}
 end;

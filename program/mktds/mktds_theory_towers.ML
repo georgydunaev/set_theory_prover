@@ -5,6 +5,7 @@
    Example 4 of Artemov's paper. *)
 use "mktds/mktds_truth_classes.ML";
 use "mktds/mktds_arithmetic.ML";
+use "mktds/natural_numbers.mktds";
 structure MKTDSTheoryTowers =
 struct
   local
@@ -21,45 +22,11 @@ struct
     fun in_next th = A.out_of th                                                  (* m in S(n) gives m in n or m = n *)
     fun into_next goal su facts = case goal of
         Node (_, _, [u, t]) => A.into_class (u, t) su (by facts) | _ => raise MKTDS "into_next"
-    (* all sets a. isSet S(a): it is the union of {a, {a}} *)
-    val successor_is_set =
-      let
-        val sa = assume (set va)
-        val two = sy "upair" [va, one va]
-        val u = sy "union" [two]
-        val su = allSetE (axiom "union_set" none) (is_set [sa] two)
-        val z = V "@e"
-        fun part w sw = A.into_class (w, two) sw (by [refl w])
-        val below = let val h = mem (Var z) u in impI h (obtain (A.out_of (assume h)) (fn (w, hw) =>
-            let
-              val sz = A.member_set (assume h)
-              val v = fresh ()
-              val inside = andE1 hw
-              val m = andE2 hw
-              fun with_ t = let val e = eq (Var w) t in swap (mem (Var z) (Var v)) v (assume e) m end
-              val z_is = MKTDSTruthClasses.in_one (with_ (one va))
-              val goal = mem (Var z) (next va)
-            in orE2 (A.out_of inside) (into_next goal sz [with_ va]) (into_next goal sz [z_is]) end)) end
-        val above = let val h = mem (Var z) (next va) in impI h
-            (let
-               val sz = A.member_set (assume h)
-               fun through w sw m = A.into_class (Var z, u) sz (fn goal => case goal of
-                   Node ("ExIn", [y], [_, p]) => exInI y p (part w sw) m | _ => raise MKTDS "union")
-               val v = fresh ()
-               val own = swap (mem (Var z) (one (Var v))) v (assume (eq (Var z) va))
-                           (impE (allE (Var z) S.self_member) sz)
-             in orE2 (in_next (assume h)) (through va sa (assume (mem (Var z) va))) (through (one va) (is_set [sa] (one va)) own) end) end
-        val same = impEs (at [u, next va] extensional) [allI z below, allI z above]
-        val v = fresh ()
-      in allSetI a (swap (set (Var v)) v same su) end
+    (* from the standard library: sets.mktds and natural_numbers.mktds *)
+    val successor_is_set = MKTDSTheoryFiles.theorem "successor_is_set"
     fun next_set sa = case concl sa of Node (_, _, [a]) => at_with [sa] [a] successor_is_set | _ => raise MKTDS "next_set"
-    fun two_parts th = let val th = open_def th in (andE1 th, andE2 th) end
-    val zero_natural = A.into_class (zero, omega) (is_set [] zero) (fn goal => case goal of
-        Node (_, [r], [Node (_, _, [h, _])]) => allI r (impI h (#1 (two_parts (assume h)))) | _ => raise MKTDS "omega")
-    fun next_natural hn =
-      A.into_class (next (A.element hn), omega) (next_set (A.member_set hn)) (fn goal => case goal of
-        Node (_, [r], [Node (_, _, [h, _])]) =>
-          allI r (impI h (allInE (#2 (two_parts (assume h))) (impE (allE (Var r) (A.out_of hn)) (assume h)))) | _ => raise MKTDS "omega")
+    val zero_natural = MKTDSTheoryFiles.theorem "zero_is_natural"
+    fun next_natural hn = allInE (MKTDSTheoryFiles.theorem "successor_is_natural") hn
     (* |- p[t/x] from ht: t in omega; base: p[0/x];  step hn hp: from x in omega and p to p[S(x)/x] *)
     fun natural_induction (x, p) base step ht =
       let
@@ -77,18 +44,9 @@ struct
     fun weaker h = into_next (case concl h of Node (_, _, [u, t]) => mem u (next t) | _ => raise MKTDS "weaker") (A.member_set h) [h]
     fun for_all_natural th = allInI m omega th
     val zero_below = for_all_natural (natural_induction (x, mem zero (next vx)) (own zero_natural) (fn _ => fn h => weaker h) hm)
-    val natural_is_transitive =
-      let
-        fun p t = all_in j t (all_in k vj (mem vk t))
-        val (hj, hk) = (fn t => assume (mem vj t), assume (mem vk vj))
-        val empty_ = allInI j zero (allInI k vj (raa (mem vk zero) (MKTDSTruthClasses.not_in_empty (hj zero))))
-        fun step hx hp =
-          let
-            val v = fresh ()
-            val from_eq = swap (mem vk (Var v)) v (assume (eq vj vx)) hk
-            val from_in = allInE (allInE hp (assume (mem vj vx))) hk
-          in allInI j (next vx) (allInI k vj (orE2 (in_next (hj (next vx))) (weaker from_in) (weaker from_eq))) end
-      in for_all_natural (natural_induction (x, p vx) empty_ step hm) end
+    val natural_is_transitive =                                       (* all m in omega. all j in m. all k in j. k in m *)
+      let val m_trans = open_def (allInE (MKTDSTheoryFiles.theorem "naturals_are_transitive") hm)
+      in for_all_natural (allInI j vm (allInI k vj (allInE (open_def (allInE m_trans (assume (mem vj vm)))) (assume (mem vk vj))))) end
     val next_below_next =       (* all n in omega. all j in n. S(j) in S(n) *)
       let
         fun p t = all_in j t (mem (next vj) (next t))

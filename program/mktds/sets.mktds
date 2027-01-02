@@ -1,0 +1,254 @@
+# program/mktds/sets.mktds: the standard library of MKTDS, part 1: what the elements of the defined classes are, and which classes are sets.
+# Each definition has its theorem here (member_union for union, ...), so a later proof cites the theorem and opens no definition.
+# The syntax: docs/reference/syntaxes/mktds_file_syntax.tex.
+theory MKTDS;
+use "mktds/library.mktds";
+
+# ---- elements ----
+
+theorem empty_class_has_no_element "nothing is an element of the empty class" :
+  forall x. x notin empty_class
+proof
+  fix x;
+  show by opening empty_class;
+qed;
+
+theorem nonempty_class_has_element "a class that is not the empty class has an element" :
+  forall a. a != empty_class --> (exists x. x in a)
+proof
+  fix a;
+  assume nonempty : a != empty_class;
+  suppose none : ~ (exists x. x in a);
+  have same : forall x. x in a <--> x in empty_class by none, empty_class_has_no_element;
+  show by nonempty, extensionality[a, empty_class], same;
+qed;
+
+theorem member_upair "the elements of {a, b} are the sets among a and b" :
+  forall a. forall b. forall x. x in upair(a, b) <--> isSet(x) /\ (x = a \/ x = b)
+proof
+  fix a, b, x;
+  show by opening upair;
+qed;
+
+theorem member_singleton "the only element of {a} is a, if a is a set" :
+  forall a. forall x. x in singleton(a) <--> isSet(x) /\ x = a
+proof
+  fix a, x;
+  show by member_upair opening singleton;
+qed;
+
+theorem member_union "the elements of the union of a are the elements of the elements of a" :
+  forall a. forall x. x in union(a) <--> (exists y in a. x in y)
+proof
+  fix a, x;
+  show by opening union;
+qed;
+
+theorem member_power "the elements of the power class of a are the sets that are subclasses of a" :
+  forall a. forall x. x in power(a) <--> isSet(x) /\ Subclass(x, a)
+proof
+  fix a, x;
+  show by opening power;
+qed;
+
+theorem member_image "the elements of f[a] are the sets y with a pair (x, y) in f for some x in a" :
+  forall f. forall a. forall y. y in image(f, a) <--> isSet(y) /\ (exists x in a. pair(x, y) in f)
+proof
+  fix f, a, y;
+  show by opening image;
+qed;
+
+theorem member_successor "the elements of the successor of a are the elements of a, and a itself if it is a set" :
+  forall a. forall x. x in successor(a) <--> x in a \/ (isSet(x) /\ x = a)
+proof
+  fix a, x;
+  show by opening successor;
+qed;
+
+# ---- subclasses ----
+
+theorem subclass_reflexive "a class is a subclass of itself" :
+  forall a. Subclass(a, a)
+proof
+  fix a;
+  unfold Subclass;
+  fix x with x_in;
+  show by x_in;
+qed;
+
+theorem subclass_transitive "a subclass of a subclass is a subclass" :
+  forall a. forall b. forall c. Subclass(a, b) --> Subclass(b, c) --> Subclass(a, c)
+proof
+  fix a, b, c;
+  assume ab : Subclass(a, b);
+  assume bc : Subclass(b, c);
+  unfold Subclass;
+  fix x with x_in;
+  show by ab, bc, x_in opening Subclass;
+qed;
+
+theorem subclass_antisymmetric "two classes are equal if each is a subclass of the other" :
+  forall a. forall b. Subclass(a, b) --> Subclass(b, a) --> a = b
+proof
+  fix a, b;
+  assume ab : Subclass(a, b);
+  assume ba : Subclass(b, a);
+  have same : forall x. x in a <--> x in b by ab, ba opening Subclass;
+  show by extensionality[a, b], same;
+qed;
+
+theorem empty_class_is_subclass "the empty class is a subclass of every class" :
+  forall a. Subclass(empty_class, a)
+proof
+  fix a;
+  unfold Subclass;
+  fix x with x_in;
+  show by x_in, empty_class_has_no_element;
+qed;
+
+# ---- sets ----
+
+theorem subset_is_set "a subclass of a set is a set" :
+  forall a set. forall b. Subclass(b, a) --> isSet(b)
+proof
+  fix a with a_set, b;
+  assume b_in : Subclass(b, a);
+  obtain u with u_set : isSet(u), a_u : a in u, universe : isClassUniverse(u) by tarski, a_set;
+  have hereditary : isHereditary(u) by universe opening isClassUniverse;
+  show by hereditary, a_u, b_in opening isHereditary;
+qed;
+
+theorem power_is_set "the power class of a set is a set" :
+  forall a set. isSet(power(a))
+proof
+  fix a with a_set;
+  obtain u with u_set : isSet(u), a_u : a in u, universe : isClassUniverse(u) by tarski, a_set;
+  have powerful : isPowerful(u) by universe opening isClassUniverse;
+  show by powerful, a_u opening isPowerful;
+qed;
+
+theorem omega_is_set "the class of the natural numbers is a set" :
+  isSet(omega)
+proof
+  obtain u with u_set : isSet(u), e_u : empty_class in u, universe : isClassUniverse(u) by tarski, empty_is_set;
+  show by universe opening isClassUniverse;
+qed;
+
+theorem universal_class_is_proper "the class of all sets is no set" :
+  ~ isSet({x | x = x})
+proof
+  assume all_set : isSet({x | x = x});
+  have included : Subclass({x | x notin x}, {x | x = x})
+  proof
+    unfold Subclass;
+    fix x with x_in;
+    show by x_in;
+  qed;
+  show by subset_is_set, all_set, included, russell_class_is_proper;
+qed;
+
+theorem upair_is_set "the unordered pair of two sets is a set" :
+  forall a set. forall b set. isSet(upair(a, b))
+proof
+  fix a with a_set, b with b_set;
+  # by replacement: f sends the empty class to a and omega to b, and both are elements of a universe u
+  let f := {z | z = pair(empty_class, a) \/ z = pair(omega, b)};
+  obtain u with u_set : isSet(u), o_u : omega in u, universe : isClassUniverse(u) by tarski, omega_is_set;
+  have parts : isTransClass(u) /\ empty_class in omega by universe, omega_is_set, empty_is_set opening isClassUniverse omega isIndClass;
+  have e_u : empty_class in u by parts, o_u opening isTransClass Subclass;
+  have e_not_o : empty_class != omega by parts, empty_class_has_no_element;
+  have first : forall x. forall y. isSet(x) --> isSet(y) --> pair(x, y) in f --> (x = empty_class /\ y = a) \/ (x = omega /\ y = b)
+  proof
+    fix x, y;
+    assume x_set;
+    assume y_set;
+    assume xy : pair(x, y) in f;
+    have two : pair(x, y) = pair(empty_class, a) \/ pair(x, y) = pair(omega, b) by xy;
+    cases two;
+    case one : pair(x, y) = pair(empty_class, a) by pair_injective, one, x_set, y_set, empty_is_set, a_set;
+    case other : pair(x, y) = pair(omega, b) by pair_injective, other, x_set, y_set, omega_is_set, b_set;
+  qed;
+  have single : isSingleValued(f)
+  proof
+    unfold isSingleValued;
+    fix x with x_set, y with y_set, z with z_set;
+    assume both;
+    have with_y : (x = empty_class /\ y = a) \/ (x = omega /\ y = b) by first[x, y], x_set, y_set, both;
+    have with_z : (x = empty_class /\ z = a) \/ (x = omega /\ z = b) by first[x, z], x_set, z_set, both;
+    show by with_y, with_z, e_not_o;
+  qed;
+  have image_set : isSet(image(f, u)) by replacement, single, u_set;
+  have a_pair : pair(empty_class, a) in f by pair_is_set, empty_is_set, a_set;
+  have b_pair : pair(omega, b) in f by pair_is_set, omega_is_set, b_set;
+  have a_in : a in image(f, u) by member_image, a_set, a_pair, e_u;
+  have b_in : b in image(f, u) by member_image, b_set, b_pair, o_u;
+  have included : Subclass(upair(a, b), image(f, u))
+  proof
+    unfold Subclass;
+    fix x with x_in;
+    show by x_in, member_upair, a_in, b_in;
+  qed;
+  show by subset_is_set, image_set, included;
+qed;
+
+theorem singleton_is_set "the class {a} is a set, if a is a set" :
+  forall a set. isSet(singleton(a))
+proof
+  fix a with a_set;
+  show by upair_is_set, a_set opening singleton;
+qed;
+
+theorem no_class_in_itself "no class is an element of itself" :
+  forall a. a notin a
+proof
+  fix a;
+  assume loop : a in a;
+  obtain u with u_in : u in singleton(a), least : ~ (exists z. z in u /\ z in singleton(a)) by regularity[singleton(a)], member_singleton, loop;
+  have same : u = a by u_in, member_singleton;
+  have in_u : a in u by same, loop;
+  have in_one : a in singleton(a) by member_singleton, loop;
+  show by least, in_u, in_one;
+qed;
+
+theorem no_membership_cycle "two classes are not elements of each other" :
+  forall a. forall b. a in b --> b notin a
+proof
+  fix a, b;
+  assume ab : a in b;
+  assume ba : b in a;
+  obtain u with u_in : u in upair(a, b), least : ~ (exists z. z in u /\ z in upair(a, b)) by regularity[upair(a, b)], member_upair, ab;
+  have two : u = a \/ u = b by u_in, member_upair;
+  have a_two : a in upair(a, b) by member_upair, ab;
+  have b_two : b in upair(a, b) by member_upair, ba;
+  cases two;
+  case is_a : u = a
+  proof
+    have in_u : b in u by is_a, ba;
+    show by least, in_u, b_two;
+  qed;
+  case is_b : u = b
+  proof
+    have in_u : a in u by is_b, ab;
+    show by least, in_u, a_two;
+  qed;
+qed;
+
+theorem successor_is_set "the successor of a set is a set" :
+  forall a set. isSet(successor(a))
+proof
+  fix a with a_set;
+  # it is the union of {a, {a}}
+  have one_set : isSet(singleton(a)) by singleton_is_set, a_set;
+  have two_set : isSet(upair(a, singleton(a))) by upair_is_set, a_set, one_set;
+  have union_is : isSet(union(upair(a, singleton(a)))) by union_set, two_set;
+  have included : Subclass(successor(a), union(upair(a, singleton(a))))
+  proof
+    unfold Subclass;
+    fix x with x_in;
+    have two : x in a \/ (isSet(x) /\ x = a) by x_in, member_successor;
+    cases two;
+    case old : x in a by old, a_set, member_union, member_upair;
+    case new : isSet(x) /\ x = a by new, one_set, member_union, member_upair, member_singleton;
+  qed;
+  show by subset_is_set, union_is, included;
+qed;
