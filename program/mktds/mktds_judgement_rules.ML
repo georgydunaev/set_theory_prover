@@ -280,19 +280,6 @@ struct
                [fn h => at (andE2 h) (reach "proof_axiom" [] [a] [ta] [known "says_axiom" [ta] [a] (andE1 h)]),
                 fn h => opened_form 3 h (fn ([v, w, c], [e, h1, h2]) => at e (detachment_reached reach (a, ta, tu) e (v, w, c) (h1, h2)) | _ => bad ())] end
       | proof_reached _ _ = bad ()
-    fun set_proof_reached (G, reach : reaching) ([w, c], [tw, tc, h]) =
-          opened_form 3 (open_def h) (fn ([u, k], [e, hk, hp]) =>
-            let val ts = tc :: tree_parts [A.member_set hk, #1 (proof_sets hp)] (move tr e tw)
-            in move (fn w => G [w, c]) (sym e) (reach "set_proof" [] [u, k, c] ts [known "says_assumption" ts [k] hk, known_proof ts hp]) end | _ => bad ())
-      | set_proof_reached _ _ = bad ()
-    fun assumption_reached (G, reach : reaching) ([u], [tu, mu]) =
-          alternatives (G [u]) (allInE ST.assumption_rules mu)
-            [fn e => at_equal G e (reach "assumption_true" [] [] [] []),
-             fn h => reach "assumption_axiom" [] [u] [tu] [known "says_set_axiom" [tu] [u] (andE2 (A.out_of h))],
-             fn h => member_form h (fn (ha, h) => member_form h (fn (hb, e) =>
-               let val ts = tree_parts (sets_of [ha, hb]) (move tr e tu)
-               in at_equal G e (reach "assumption_two" [] (els [ha, hb]) ts (List.map (fn h => known "says_assumption" ts (els [h]) h) [ha, hb])) end))]
-      | assumption_reached _ _ = bad ()
 
     (* ---- programs that run, and the axioms that a program lists ----
        A step of MKTDSProgramRuns: h says that there are trees us, with v = v' and c = c' for v' and c' made of them, and the premises.
@@ -410,7 +397,7 @@ struct
               "says_tree" => tree_reached | "says_name" => name_reached | "says_different" => difference_reached | "says_quotation" => quotation_reached
             | "says_term" => term_reached | "says_absent" => absence_reached | "says_substitution" => substitution_reached
             | "says_axiom" => axiom_reached false | "says_proof" => proof_reached | "says_diagonal" => diagonal_reached
-            | "says_set_axiom" => axiom_reached true | "says_assumption" => assumption_reached | "says_set_proof" => set_proof_reached
+            | "says_set_axiom" => axiom_reached true
             | "says_run" => run_reached | "says_listed" => listing_reached | "says_listed_proof" => listed_proof_reached
             | _ => raise MKTDS "by_rules"
         in move goal (sym e) (by_kind (fn vs => goal (says (s, vs)), reach_with use) (us, hs)) end)

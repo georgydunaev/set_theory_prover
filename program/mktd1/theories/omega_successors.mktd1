@@ -1,6 +1,7 @@
 theory MKTD1A;
 use "mktd1/theories/omega_ordinal.mktd1";
 use "mktd1/theories/ordinal_unions.mktd1";
+use "mktd1/theories/unordered_pair_members.mktd1";
 # Succ(a) = a u+ {a}, its members, and the members of omega.
 section "Successors and omega";
 
@@ -23,7 +24,7 @@ proof
   note q = andE2 (fwd (elem def_binary_union [a, {a}] [x]) m);
   cases q;
   case k by orI1 k;
-  case k by orI2 (andE2 (fwd (elem def_singleton [a] [x]) k));
+  case k by orI2 (lem_member_of_singleton [a, x] k);
 qed;
 
 lemma lem_successor_in_omega : forall n. n in omega --> Succ(n) in omega

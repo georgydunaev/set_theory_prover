@@ -17,8 +17,8 @@ definition def_at_end (v) : AtEnd(v) = Prepend(v, IdentityRelation(omega));
 lemma lem_two_members : set0 in set2 /\ set1 in set2 /\ set2 in omega
 proof
   note n = lem_numerals_in_omega;
-  have a : set0 in set2 by rewrite [eqSym thm_set2_pair] (lem_upair_member_left [set0, set1] (in_set (andE1 n)));
-  have b : set1 in set2 by rewrite [eqSym thm_set2_pair] (lem_upair_member_right [set0, set1] (in_set (andE2 n)));
+  have a : set0 in set2 by andE2 lem_numeral_members;
+  have b : set1 in set2 by andE3 lem_numeral_members;
   show by andI a b (andE3 n);
 qed;
 
@@ -230,7 +230,7 @@ proof
         assume r;
         cases lem_below_two [l] r;
         case u;
-          have zo : set0 in set1 by rewrite [eqSym thm_set1_singleton] (bwd (elem def_singleton [set0] [set0]) (andI (in_set (andE1 lem_numerals_in_omega)) (refl [set0])));
+          have zo : set0 in set1 by andE1 lem_numeral_members;
           have v : Succ(set0) in Succ(set1) by use (andE1 (lem_successor_monotone [set0, set1] (andE2 lem_numerals_in_omega))) zo;
           have w : Succ(l) in set2 by rewrite [eqSym u, eqSym (unfold def_set2 [])] v;
           have w2 : k in set2 by rewrite [eqSym (andE2 q)] w;

@@ -3,34 +3,9 @@
 % docs/reference/syntaxes/mktd3_syntax.tex and derivation rules in docs/reference/rules/mktd3_rules.tex).
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\modellink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\indexentry}[1]{\modellink{MKTD1A/entries.html\##1}{\ifmmode\text{\nolinkurl{#1}}\else\nolinkurl{#1}\fi}}
-\newcommand{\sourcefile}[2]{\code{#2}}
+\input{../article_preamble.tex}
+\input{../mktd3_symbols.tex}
 
-\newtheorem{definition}{Definition}
-\newtheorem{lemma}{Lemma}
-\newtheorem{theorem}{Theorem}
-\newtheorem{remark}{Remark}
-\newcommand{\LargeType}[1]{\mathsf{LargeType}_{#1}}
-\newcommand{\Small}[1]{\mathsf{SmallType}_{#1}}
-\newcommand{\Prop}{\modellink{MKTD3/symbols/prop-sort.html}{\mathsf{Prop}}}
-\newcommand{\Set}{\modellink{MKTD3/symbols/SetSort.html}{\mathsf{Set}}}
-\newcommand{\Class}{\modellink{MKTD3/symbols/class-type.html}{\mathsf{Class}}}
-\newcommand{\Nat}{\modellink{MKTD3/symbols/Nat.html}{\mathsf{Nat}}}
-\newcommand{\Id}{\mathsf{Id}}
-\newcommand{\refl}{\mathsf{refl}}
-\newcommand{\fst}{\mathsf{fst}}
-\newcommand{\snd}{\mathsf{snd}}
-\newcommand{\natrec}{\mathsf{natrec}}
-% A constructor of DependentSyntax.Term (program/mktd3/pedestal/dependent_syntax.ML), as in mktd3_rules.tex.
-\newcommand{\termctor}[1]{\code{#1}}
-\newcommand{\conv}{\equiv}
 % Codes of types, their elements, and the values of terms.
 \newcommand{\El}{\mathrm{El}}
 \newcommand{\cA}{\mathcal A}
@@ -40,7 +15,6 @@
 \newcommand{\cW}{\mathcal W}
 \newcommand{\cU}{\mathcal U}
 \newcommand{\cs}[1]{\mathcal U^{\mathrm s}_{#1}}
-\newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\codeof}[1]{\mathsf{#1}}
 \newcommand{\pr}{\star}
 \newcommand{\true}{\mathbf 1}
@@ -54,10 +28,6 @@
 \newcommand{\istype}[2]{#1\triangleright #2}
 
 \title{Models of MKTD3}
-\author{Obelisk project (set\_theory\_prover)}
-\providecommand{\modelcommit}{(unknown)}
-\providecommand{\modeldate}{\today}
-\date{Describes the code at commit \code{\modelcommit}, \modeldate}
 
 \begin{document}
 \sloppy
@@ -354,8 +324,7 @@ For every postulate $(c:A)\in\Sigma_0$ the proposition $A$ has the code $\true$,
 \item \emph{Limitation of size,}
       \modellink{MKTD3/axioms/axm_size_limitation.html}{\code{axm\_size\_limitation}}: in $M_\kappa$ the class
       $\modellink{MKTD3/symbols/card-op.html}{\code{Cardinality}}(V_\kappa)$ is $\kappa$, so the hypothesis of the axiom says
-      $|X|<\kappa$. As $\kappa$ is regular, the ranks of the members of $X\subseteq V_\kappa$ are bounded below
-      $\kappa$, so $X\in V_\kappa$.
+      $|X|<\kappa$, and so $X\in V_\kappa$ (\classmodel{} [C], \classref{Lemma}{1}).
 \end{itemize}
 
 \section{Soundness of the type checker}
@@ -402,8 +371,7 @@ implements the algorithm without discrepancy (\code{docs/generated/EVIDENCE\_REG
 strong normalization (which fails for unrestricted membership rewrites and remains open for the
 acyclic core via CIC translation, \#8156).
 
-\paragraph{Sources.} Pure type systems are described in \cite{Barendregt92}, the impredicative sort of propositions in \cite{CoquandHuet88}, identity types in \cite{MartinLof75} and W-types in \cite{MartinLof82}. That the stages $V_\kappa$ at inaccessible cardinals are models of set theory goes back to Zermelo \cite{Zermelo30}.
+\paragraph{Sources.} \sourcesDependentTypes{} \sourcesStages
 
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}

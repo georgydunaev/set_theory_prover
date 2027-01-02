@@ -3,40 +3,14 @@
 % docs/reference/syntaxes/mktd3_syntax.tex and semantic models in docs/reference/models/mktd3_model.tex).
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,stmaryrd,mathpartir,booktabs,enumitem,array}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\modellink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\sourcefile}[2]{\code{#2}}
+\input{../article_preamble.tex}
+\input{../mktd3_symbols.tex}
+\usepackage{mathpartir}
 
-\newtheorem{definition}{Definition}
-\newtheorem{proposition}{Proposition}
-\newtheorem{remark}{Remark}
-\newcommand{\LargeType}[1]{\mathsf{LargeType}_{#1}}
-\newcommand{\Small}[1]{\mathsf{SmallType}_{#1}}
-\newcommand{\Prop}{\modellink{MKTD3/symbols/prop-sort.html}{\mathsf{Prop}}}
-\newcommand{\Set}{\modellink{MKTD3/symbols/SetSort.html}{\mathsf{Set}}}
-\newcommand{\Class}{\modellink{MKTD3/symbols/class-type.html}{\mathsf{Class}}}
-\newcommand{\Nat}{\modellink{MKTD3/symbols/Nat.html}{\mathsf{Nat}}}
-\newcommand{\Id}{\mathsf{Id}}
-\newcommand{\refl}{\mathsf{refl}}
-\newcommand{\fst}{\mathsf{fst}}
-\newcommand{\snd}{\mathsf{snd}}
-\newcommand{\natrec}{\mathsf{natrec}}
-\newcommand{\code}[1]{\texttt{#1}}
 % A constructor of DependentSyntax.Term (program/mktd3/pedestal/dependent_syntax.ML); the evidence
 % register (tools/evidence_register.py) links each rule to the code through these names.
-\newcommand{\termctor}[1]{\code{#1}}
-\newcommand{\conv}{\equiv}
 
 \title{Derivation Rules of MKTD3}
-\author{Obelisk project (set\_theory\_prover)}
-\providecommand{\modelcommit}{(unknown)}
-\providecommand{\modeldate}{\today}
-\date{Describes the code at commit \code{\modelcommit}, \modeldate}
 
 \input{rule_names.tex}
 
@@ -382,10 +356,9 @@ One rule-level boundary remains open: \textbf{M7}, proving source-to-target stat
 \code{.mktd3} elaborator (\code{ProofExpressions}, \#8141), whose output proof terms must always pass
 \code{DependentTypeChecker.check}.
 
-\paragraph{Sources.} Pure type systems are described in \cite{Barendregt92}, the impredicative sort of propositions in \cite{CoquandHuet88}, identity types in \cite{MartinLof75} and W-types in \cite{MartinLof82}.
+\paragraph{Sources.} \sourcesDependentTypes
 
 \rulenames{mktd3}{MKTD3}
 
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}

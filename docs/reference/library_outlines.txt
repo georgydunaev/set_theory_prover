@@ -17,6 +17,7 @@ common/equality | Equality
 common/classical | Principles beyond the core, as premises
 common/excluded_middle | The axiom of the excluded middle
 common/choice_on_set | Unique choice on a set
+common/family_choice | One family of maps from a map for each index
 common/logic_examples | Examples for negation, conjunction and disjunction
 # Algebra
 common/abelian_group_laws | Laws of an abelian group
@@ -157,6 +158,21 @@ analysis/cluster_sequence | Bounded sequences have cluster points
 analysis/dense_points | A dense sequence of points of K^n
 analysis/listed_combinations | A dense sequence from sums of multiples of given vectors
 analysis/uniform_on_balls | Continuity that is uniform on balls
+# Linear algebra
+analysis/trace | The trace of a linear map
+analysis/finite_span | The span of finitely many vectors
+# Curves, second derivatives and integrals along curves
+analysis/curve_slopes | The velocity of a curve
+analysis/second_derivative | The type of second derivatives
+analysis/second_derivative_symmetric | Second derivatives are symmetric
+analysis/field_derivative | Second derivatives and derivatives along a field
+analysis/mixed_derivatives | Mixed derivatives
+analysis/increasing | Functions with a slope that is not negative
+analysis/intermediate_value | The intermediate value theorem
+analysis/parameter_integral | Integrals that depend on a parameter
+analysis/coordinate_tuple | A point with given coordinates
+analysis/segment_field | The integral along a segment
+analysis/coordinate_factors | A smooth function near a point of K^n
 # The Lebesgue integral
 integration/base | Integrals from simple functions: the definitions
 integration/series | Series of numbers
@@ -732,7 +748,9 @@ functional_analysis/real_classes | Classes of real functions in L^2
 functional_analysis/function_vectors_l2 | The classes in L^2 have the laws of function_vectors
 functional_analysis/multiplier_rules | From pointwise laws of functions to laws of operators on L^2
 # The spaces L^1, L^2 and L^p
+functional_analysis/space_of_functions | What the constructions of L^1, L^2 and L^p have in common
 functional_analysis/mean_space | L^1 as a normed space
+functional_analysis/listed_functions_dense | Countably many functions whose sums come near to each vector
 functional_analysis/mean_space_dense | L^1 has a dense sequence
 functional_analysis/square_space | L^2 of real functions as a normed space
 functional_analysis/square_space_dense | L^2 has a dense sequence
@@ -964,7 +982,7 @@ functional_analysis/space_over_model | Spaces over given scalars as records
 A library over MKTD3: manifolds, smooth maps, tangent vectors, vector fields and curvature, after the lecture notes Differential Geometry of C. Bär (University of Potsdam, version of July 6, 2023).
 The logic is that of MKTD3: https://obeliskproofassistant.github.io/MKTD3/outline.html
 Which statements of the notes are formalised, and which premises they have: https://obeliskproofassistant.github.io/papers/index.html#textbooks
-The chapters on connections and curvature have the algebra of the proofs only: the manifold, the fields and the connection are premises there.
+Connections, curvature and geodesics are proved in the coordinates of one chart first, with the change to another chart; later chapters carry them to a manifold.
 # Topological manifolds
 differential_geometry/topological_manifold | Manifolds and their charts
 differential_geometry/chart_maps | The parts of a chart
@@ -978,10 +996,10 @@ differential_geometry/smooth_between | Smooth maps and smooth atlases
 differential_geometry/smooth_atlas | The topology of a smooth atlas
 differential_geometry/inverse_on_manifold | The inverse function theorem on manifolds
 differential_geometry/maximal_atlas | The maximal smooth atlas
+differential_geometry/charts_from_values | An atlas from the values of the charts
 # Tangent vectors
 differential_geometry/derivative_in_charts | The derivative in charts
 differential_geometry/tangent_vectors | The tangent space
-differential_geometry/charts_from_values | An atlas from the values of the charts
 differential_geometry/tangent_bundle | The tangent bundle is a manifold
 differential_geometry/differential | The differential of a smooth map
 differential_geometry/velocity | Velocities of curves
@@ -989,51 +1007,50 @@ differential_geometry/velocity | Velocities of curves
 differential_geometry/vector_field | Smooth vector fields and integral curves
 differential_geometry/field_charts | A smooth field in one chart around each point
 differential_geometry/field_curve_unique | Integral curves are unique
-# Connections
-differential_geometry/levi_civita | The Levi-Civita connection is unique
-differential_geometry/levi_civita_existence | The Levi-Civita connection exists
-# Geodesics
+differential_geometry/lie_bracket | The Lie bracket of vector fields
+differential_geometry/derivations | Derivations are directional derivatives
+differential_geometry/manifold_derivations | Derivations on a manifold
+# Geodesics and parallel transport
+differential_geometry/geodesic | Geodesics in a chart
 differential_geometry/parallel_transport | Parallel transport in a chart
 differential_geometry/parallel_across_charts | Parallel transport across charts
 differential_geometry/chart_change_transport | Parallel fields under a change of charts
-differential_geometry/parallel_on_manifold | Parallel transport on a manifold
 differential_geometry/smooth_bounds | Bounds for parallel transport from smoothness
-differential_geometry/geodesic | Geodesics in a chart
+differential_geometry/parallel_on_manifold | Parallel transport on a manifold
+differential_geometry/transport_back_derivative | The covariant derivative from parallel transport
 differential_geometry/geodesics_in_charts | Geodesics under a change of charts
-differential_geometry/second_derivative_symmetric | Second derivatives are symmetric
+differential_geometry/geodesic_unique_on_manifold | Geodesics on a manifold are unique
+# Metrics and the Levi-Civita connection
+differential_geometry/levi_civita | The Levi-Civita connection is unique
+differential_geometry/levi_civita_existence | The Levi-Civita connection exists
 differential_geometry/christoffel_law | The Christoffel symbols of a metric under a change of charts
 differential_geometry/metric_inverse | The inverse of a metric
 differential_geometry/christoffel_exists | A metric has smooth Christoffel symbols
-differential_geometry/field_derivative | Second derivatives and derivatives along a field
-differential_geometry/lie_bracket | The Lie bracket of vector fields
+differential_geometry/metric_lower_bound | A lower bound for a Riemannian metric
+# Curvature
+differential_geometry/curvature_symmetry | The exchange of the pairs of arguments
+differential_geometry/curvature_tensor | The symmetries of the curvature tensor
+differential_geometry/curvature_tensoriality | Functions as factors of the arguments
+differential_geometry/plane_curvature | The curvature of a plane
+differential_geometry/curvature_determined | The curvature tensor from its values on planes
+differential_geometry/sectional_determines | The sectional curvature determines the curvature tensor
 differential_geometry/chart_curvature | The curvature tensor in a chart
+differential_geometry/symbols_on_sets | Symbols and their derivatives on a smaller set
 differential_geometry/curvature_in_charts | The curvature does not depend on the chart
 differential_geometry/chart_sectional | Sectional curvature in a chart
-differential_geometry/trace | The trace of a linear map
 differential_geometry/ricci_algebra | The algebra of the Ricci and scalar curvature
 differential_geometry/ricci | The Ricci and scalar curvature in a chart
-differential_geometry/finite_span | The span of finitely many vectors
 differential_geometry/orthonormal_basis | Orthonormal bases
 differential_geometry/flat_metric | Flat metrics
+differential_geometry/riemannian_chart | Names for the premises in a chart
+# Metrics, connections and curvature on a whole manifold
+differential_geometry/manifold_metric | A metric on a manifold, and the steps from chart to chart
+differential_geometry/connection_exists | The connection exists, in all charts at once
+# Jacobi fields
 differential_geometry/linear_pair | Linear systems for a pair of paths
 differential_geometry/jacobi_fields | Jacobi fields along a geodesic
-differential_geometry/mixed_derivatives | Mixed derivatives
 differential_geometry/geodesic_variation | Geodesic variations
 differential_geometry/conjugate_points | Conjugate points
-differential_geometry/exponential_everywhere | The exponential maps of all points
-differential_geometry/exponential_ray | Rays of the exponential map
-differential_geometry/varied_start | Varied starting data
-differential_geometry/exponential_variation | Geodesics from varied starting data
-differential_geometry/exponential_curve | Geodesics as curves of the exponential map
-differential_geometry/exponential_jacobi | The exponential map and Jacobi fields
-differential_geometry/transport_back_derivative | The covariant derivative from parallel transport
-differential_geometry/coordinate_tuple | A point with given coordinates
-differential_geometry/segment_field | The integral along a segment
-differential_geometry/coordinate_factors | A smooth function near a point of K^n
-differential_geometry/derivations | Derivations are directional derivatives
-differential_geometry/manifold_derivations | Derivations on a manifold
-differential_geometry/geodesic_unique_on_manifold | Geodesics on a manifold are unique
-differential_geometry/exponential_map | The exponential map in a chart
 # Submanifolds
 differential_geometry/second_fundamental_form | The second fundamental form
 differential_geometry/gauss_formula | The Gauss formula
@@ -1042,75 +1059,130 @@ differential_geometry/submanifold | Submanifolds and the Gauss formula
 differential_geometry/covariant_along_map | The covariant derivative along a map
 differential_geometry/submanifold_curvature | Normal vectors and curvature of a submanifold
 differential_geometry/submanifold_geodesics | Totally geodesic submanifolds
-differential_geometry/geodesic_submanifolds | Examples of totally geodesic submanifolds
+differential_geometry/submanifold_charts | Submanifolds are manifolds
 differential_geometry/hypersurface | Hypersurfaces and pseudospheres
+differential_geometry/geodesic_submanifolds | Examples of totally geodesic submanifolds
 differential_geometry/great_subspheres | Great subspheres
 differential_geometry/level_sets | Level sets as submanifolds
-differential_geometry/submanifold_charts | Submanifolds are manifolds
 differential_geometry/level_normal | Level sets of functions as hypersurfaces
 differential_geometry/critical_points | Regular and critical points
-differential_geometry/minkowski_lines | Lines and the circle in the Minkowski plane
+# The exponential map
+differential_geometry/exponential_map | The exponential map in a chart
+differential_geometry/exponential_everywhere | The exponential maps of all points
+differential_geometry/exponential_ray | Rays of the exponential map
+differential_geometry/varied_start | Varied starting data
+differential_geometry/exponential_variation | Geodesics from varied starting data
+differential_geometry/exponential_curve | Geodesics as curves of the exponential map
+differential_geometry/exponential_jacobi | The exponential map and Jacobi fields
+differential_geometry/gauss_lemma | The Gauss lemma
+differential_geometry/normal_metric | The metric in normal coordinates
+differential_geometry/normal_rays | Normal coordinates of the exponential map
+# Length and distance in a chart
+differential_geometry/curve_length | Length, energy and distance
+differential_geometry/riemannian_distance | The Riemannian distance is a metric
+differential_geometry/distance_topology | The distance and the open sets
+differential_geometry/divided_curves | Cutting a curve at a given length
+differential_geometry/root_growth | How fast a square root grows along a path
+differential_geometry/radial_length | Lengths of curves near a point
+differential_geometry/isometry_distance | Isometries keep the distance
+# Energy and its variations
+differential_geometry/energy_variation | The first variation of the energy
+differential_geometry/broken_variation | The first variation with corners
+differential_geometry/second_variation | The second variation of the energy
+differential_geometry/pushed_curve | A curve pushed in one direction
+differential_geometry/critical_curves | Critical points of the energy
+differential_geometry/broken_critical | Critical curves with corners
+# Complete metrics in a chart
+differential_geometry/complete_distance | Compact balls and completeness
+differential_geometry/geodesic_lasts | How long geodesics last
+differential_geometry/complete_geodesics | Geodesics of a complete metric
+differential_geometry/ray_lands | The rays of the exponential map
+differential_geometry/endless_geodesics | Geodesics for all times
+# Parallel frames and the second variation
+differential_geometry/parallel_fields | Parallel fields and frames
+differential_geometry/cosine_smooth | Cosine and sine are smooth
+differential_geometry/conjugate_curvature | Conjugate points for constant curvature
+differential_geometry/jacobi_dimension | The dimension 2n of the space of Jacobi fields
+differential_geometry/dual_basis | The dual basis of a chart
+differential_geometry/field_variation | The variation of a curve in the direction of a field
+differential_geometry/short_variation | Variations of a shortest geodesic
+differential_geometry/index_form | The second variation of a shortest geodesic
+# Shortest curves in a chart
+differential_geometry/shortest_is_geodesic | Shortest curves with constant speed
+differential_geometry/arc_length | The arc length as a parameter
+differential_geometry/even_time | A time in which the speed is constant
+differential_geometry/constant_speed | Shortest curves are geodesics up to parametrization
+differential_geometry/taylor_second | Taylor's formula of the second order
+differential_geometry/smoothed_radius | A smoothed radius around a point
+differential_geometry/short_geodesics | Short geodesics are shortest curves
+differential_geometry/no_corner | A shortest curve has no corner
+differential_geometry/first_step | The first step of a shortest geodesic
+differential_geometry/shortest_geodesic | A shortest geodesic between two points
+differential_geometry/least_energy | Curves of least energy
+differential_geometry/least_with_corners | Curves of least energy without completeness
+# The theorem of Bonnet and Myers in a chart
+differential_geometry/bonnet_myers | The theorem of Bonnet and Myers
+differential_geometry/moving_ends | Variations with end points that move on geodesics
+differential_geometry/frame_pieces | The second variations over an orthonormal frame
+differential_geometry/frame_on_piece | Frames at both ends of a piece of a geodesic
+# Spaces of constant curvature
 differential_geometry/model_space_forms | Spaces of constant curvature
 differential_geometry/model_space_numbers | Numbers for the geodesics of a space of constant curvature
 differential_geometry/model_space_geodesics | Geodesics of a space of constant curvature
+differential_geometry/turn_functions | Cosine and sine, and the hyperbolic functions
+differential_geometry/not_joined | Points that no geodesic joins
+differential_geometry/joined_spaces | Geodesics between any two points of a sphere
+differential_geometry/sum_form | The sum of two metrics, and a pseudosphere
+# Triangles
 differential_geometry/triangle_sides | The sides of a triangle
 differential_geometry/curved_sides | The sides of a triangle in a curved space
 differential_geometry/flat_sides | The sides of a triangle in a flat space
 differential_geometry/trigonometry | Trigonometry in spaces of constant curvature
 differential_geometry/angle_sum | The sum of the angles of a triangle
 differential_geometry/angle_functions | The number pi in the sum of the angles
-differential_geometry/parallel_fields | Parallel fields and frames
-differential_geometry/field_variation | The variation of a curve in the direction of a field
-differential_geometry/cosine_smooth | Cosine and sine are smooth
-differential_geometry/conjugate_curvature | Conjugate points for constant curvature
-differential_geometry/short_variation | Variations of a shortest geodesic
-differential_geometry/index_form | The second variation of a shortest geodesic
-differential_geometry/bonnet_myers | The theorem of Bonnet and Myers
-differential_geometry/riemannian_chart | Names for the premises in a chart
-differential_geometry/moving_ends | Variations with end points that move on geodesics
-differential_geometry/frame_pieces | The second variations over an orthonormal frame
-differential_geometry/frame_on_piece | Frames at both ends of a piece of a geodesic
-differential_geometry/gauss_lemma | The Gauss lemma
-differential_geometry/increasing | Functions with a slope that is not negative
-differential_geometry/radial_length | Lengths of curves near a point
-differential_geometry/curve_length | Length, energy and distance
-differential_geometry/metric_lower_bound | A lower bound for a Riemannian metric
-differential_geometry/riemannian_distance | The Riemannian distance is a metric
-differential_geometry/parameter_integral | Integrals that depend on a parameter
-differential_geometry/energy_variation | The first variation of the energy
-differential_geometry/broken_variation | The first variation with corners
-differential_geometry/second_variation | The second variation of the energy
-differential_geometry/pushed_curve | A curve pushed in one direction
-differential_geometry/critical_curves | Critical points of the energy
-differential_geometry/distance_topology | The distance and the open sets
-differential_geometry/broken_critical | Critical curves with corners
-differential_geometry/jacobi_dimension | The dimension 2n of the space of Jacobi fields
-differential_geometry/shortest_is_geodesic | Shortest curves with constant speed
-differential_geometry/arc_length | The arc length as a parameter
-differential_geometry/even_time | A time in which the speed is constant
-differential_geometry/constant_speed | Shortest curves are geodesics up to parametrization
-differential_geometry/taylor_second | Taylor's formula of the second order
-differential_geometry/normal_metric | The metric in normal coordinates
-differential_geometry/normal_rays | Normal coordinates of the exponential map
-differential_geometry/intermediate_value | The intermediate value theorem
-differential_geometry/turn_functions | Cosine and sine, and the hyperbolic functions
-differential_geometry/not_joined | Points that no geodesic joins
-differential_geometry/sum_form | The sum of two metrics, and a pseudosphere
-differential_geometry/joined_spaces | Geodesics between any two points of a sphere
+# Isometries
+differential_geometry/isometry_rigidity | Isometries fixed by one derivative
 differential_geometry/isometry_linear | Isometries of a quadric are linear
 differential_geometry/sphere_isometries | The isometries of spheres and hyperbolic spaces
 differential_geometry/riemannian_isometry | A Riemannian isometry keeps the geodesics
 differential_geometry/mixed_isometries | Isometries of pseudospheres and pseudohyperbolic spaces
 differential_geometry/model_isometries | Rotations and Lorentz boosts
-differential_geometry/sphere_diameter | The diameter of the sphere
+differential_geometry/model_group | The isometry group of the model surfaces
+# Examples of metrics
+differential_geometry/minkowski_lines | Lines and the circle in the Minkowski plane
 differential_geometry/polar_coordinates | Polar coordinates and metrics A + q(x) B
 differential_geometry/flat_cone | Cones are flat
+differential_geometry/flat_distance | Distances for a constant metric, and the space without a point
+differential_geometry/open_ball | The open ball: shortest curves without completeness
+differential_geometry/sphere_diameter | The diameter of the sphere
+differential_geometry/sphere_exponential | The exponential map of the sphere
+# Riemannian manifolds with many charts
+differential_geometry/chart_ball | A curve that starts in a ball of a chart
+differential_geometry/curve_in_chart | A curve of one chart read in another chart
+differential_geometry/manifold_distance | The distance on a Riemannian manifold
+differential_geometry/local_distance | Near a point the distance is the distance in a chart
+differential_geometry/riemannian_manifold | Names for the premises on a Riemannian manifold
+differential_geometry/first_step_on_manifold | The first step of a shortest geodesic on a manifold
+differential_geometry/shortest_on_manifold | Shortest geodesics on a complete manifold
+differential_geometry/ray_in_charts | A geodesic read in two charts
+differential_geometry/near_rays | Geodesics with near starts on a manifold
+differential_geometry/compact_balls | Closed balls of a complete manifold are compact
+differential_geometry/frames_on_manifold | Orthonormal frames along a geodesic on a manifold
+differential_geometry/bonnet_myers_on_manifold | The theorem of Bonnet and Myers on a manifold
+differential_geometry/rays_on_intervals | Geodesics on an interval of times on a manifold
+differential_geometry/rays_together | Two overlapping geodesics put together into one
+differential_geometry/rays_go_on | Geodesics of a complete manifold go on
+differential_geometry/rays_last_forever | Geodesics of a complete manifold last forever
+differential_geometry/hopf_rinow_on_manifold | The theorem of Hopf and Rinow on a manifold
+# Projective spaces
 differential_geometry/scalar_actions | Fields that act on normed spaces
 differential_geometry/scalar_spaces | The spaces F^n over a field of scalars
 differential_geometry/projective_charts | Projective spaces: the charts
 differential_geometry/projective_frames | Projective spaces: enough charts
 differential_geometry/projective_space | Projective spaces are manifolds
 differential_geometry/complex_projective_space | Real and complex projective spaces
+differential_geometry/projective_diameter | The diameter of the projective space
+# The theorem of Sard
 differential_geometry/sard_on_line | Sard's theorem for functions of one variable
 differential_geometry/sard_small_dimension | Images in a space of larger dimension are null sets
 differential_geometry/sard_between_manifolds | Images in a manifold of larger dimension are null sets
@@ -1120,6 +1192,7 @@ differential_geometry/functionals_by_vectors | Linear functionals on K^n are dot
 differential_geometry/critical_image | The image of the critical points in a ball is closed
 differential_geometry/sard_general | Sard's theorem for maps from K^m to K^n
 differential_geometry/sard_on_manifolds | Sard's theorem for maps between manifolds
+# Manifolds of dimension one
 differential_geometry/line_arcs | Arcs in a space
 differential_geometry/arc_ends | A curve leaves an arc along one of its ends
 differential_geometry/arc_changes | Increasing changes of the parameter of an arc
@@ -1136,52 +1209,6 @@ differential_geometry/arc_is_line | An open interval is homeomorphic to the line
 differential_geometry/chart_arcs | Arcs from the charts of a 1-dimensional manifold
 differential_geometry/loops_homeomorphic | Two closed curves are homeomorphic
 differential_geometry/one_manifolds | The connected 1-dimensional manifolds: line and circle
-differential_geometry/chart_ball | A curve that starts in a ball of a chart
-differential_geometry/curve_in_chart | A curve of one chart read in another chart
-differential_geometry/manifold_distance | The distance on a Riemannian manifold
-differential_geometry/dual_basis | The dual basis of a chart
-differential_geometry/model_group | The isometry group of the model surfaces
-differential_geometry/local_distance | Near a point the distance is the distance in a chart
-differential_geometry/riemannian_manifold | Names for the premises on a Riemannian manifold
-differential_geometry/first_step_on_manifold | The first step of a shortest geodesic on a manifold
-differential_geometry/shortest_on_manifold | Shortest geodesics on a complete manifold
-differential_geometry/ray_in_charts | A geodesic read in two charts
-differential_geometry/near_rays | Geodesics with near starts on a manifold
-differential_geometry/compact_balls | Closed balls of a complete manifold are compact
-differential_geometry/frames_on_manifold | Orthonormal frames along a geodesic on a manifold
-differential_geometry/bonnet_myers_on_manifold | The theorem of Bonnet and Myers on a manifold
-differential_geometry/rays_on_intervals | Geodesics on an interval of times on a manifold
-differential_geometry/rays_together | Two overlapping geodesics put together into one
-differential_geometry/rays_go_on | Geodesics of a complete manifold go on
-differential_geometry/rays_last_forever | Geodesics of a complete manifold last forever
-differential_geometry/hopf_rinow_on_manifold | The theorem of Hopf and Rinow on a manifold
-differential_geometry/projective_diameter | The diameter of the projective space
-differential_geometry/sphere_exponential | The exponential map of the sphere
-differential_geometry/isometry_distance | Isometries keep the distance
-differential_geometry/complete_distance | Compact balls and completeness
-differential_geometry/geodesic_lasts | How long geodesics last
-differential_geometry/complete_geodesics | Geodesics of a complete metric
-differential_geometry/ray_lands | The rays of the exponential map
-differential_geometry/root_growth | How fast a square root grows along a path
-differential_geometry/smoothed_radius | A smoothed radius around a point
-differential_geometry/short_geodesics | Short geodesics are shortest curves
-differential_geometry/divided_curves | Cutting a curve at a given length
-differential_geometry/first_step | The first step of a shortest geodesic
-differential_geometry/endless_geodesics | Geodesics for all times
-differential_geometry/no_corner | A shortest curve has no corner
-differential_geometry/shortest_geodesic | A shortest geodesic between two points
-differential_geometry/least_energy | Curves of least energy
-differential_geometry/least_with_corners | Curves of least energy without completeness
-differential_geometry/flat_distance | Distances for a constant metric, and the space without a point
-differential_geometry/open_ball | The open ball: shortest curves without completeness
-differential_geometry/isometry_rigidity | Isometries fixed by one derivative
-# Curvature
-differential_geometry/curvature_symmetry | The exchange of the pairs of arguments
-differential_geometry/curvature_tensor | The symmetries of the curvature tensor
-differential_geometry/curvature_tensoriality | Functions as factors of the arguments
-differential_geometry/plane_curvature | The curvature of a plane
-differential_geometry/curvature_determined | The curvature tensor from its values on planes
-differential_geometry/sectional_determines | The sectional curvature determines the curvature tensor
 # The rules of the structures, proved
 differential_geometry/chart_model | Charts as records
 
@@ -1678,7 +1705,7 @@ A run is a tree that shows each step of a program. theory_listed_by(p) is Peano 
 mktds/mktds_set_theory | ZF with numbers as a coded theory
 set_theory is Peano arithmetic with the axioms of ZF, a sign for membership and a quantifier for sets. The numbers are a set, and each is the set of the smaller ones.
 mktds/mktds_judgements | Rules for judgements about codes and proofs
-89 rules give the true judgements, such as "u is a proof of a", each from judgements with smaller numbers.
+85 rules give the true judgements, such as "u is a proof of a", each from judgements with smaller numbers.
 mktds/mktds_judgement_rules | Each true judgement comes from smaller ones
 mktds/mktds_tree_proofs | Proofs that are trees
 If Peano arithmetic proves a tree, it has a proof that is a tree, so the proof has a number.
@@ -1724,6 +1751,7 @@ mktds/mktds_bounded_quantifiers | Bounded quantifiers decided one number after a
 mktds/mktds_table_contexts | The inputs of the program that looks into a table
 mktds/mktds_recursive_selector | The selector is primitive recursive
 least_proof_selector gives for each numeral n the least proof of "n is no proof of falsity", as a numeral. One program on trees computes it: it decides for each number whether it is such a proof, and searches below a bound.
+# Primitive recursive functions of numbers
 mktds/mktds_number_programs | The usual primitive recursive functions of numbers
 A program is made from 0, the successor, projections, composition and primitive recursion. (j, (l, y)) in number_computations means that the function j has the value y for the list l of arguments. The numbers are the numerals of Peano arithmetic.
 mktds/mktds_number_tree_programs | They are computed by programs on trees
@@ -1732,6 +1760,7 @@ mktds/mktds_number_simulation | Programs on trees are such functions on the numb
 mktds/mktds_number_functions | Both notions of primitive recursion agree
 A function from numerals to numerals has a program on trees exactly if it is primitive recursive in the usual sense. So the selector for the consistency of Peano arithmetic is.
 mktds/mktds_natural_numerals | The numerals are a copy of the natural numbers
+# The selector of Section 3: truth definitions
 mktds/mktds_iteration | An operation repeated n times
 mktds/mktds_extension_assignments | A number that gives values to variables
 mktds/mktds_extension_term_values | The value of a term
@@ -1757,10 +1786,12 @@ mktds/mktds_inner_run_values | Peano arithmetic follows primitive recursive prog
 It proves for each program on trees that it has exactly one result for each tree. A run lists the steps.
 mktds/mktds_uniform_selector | The selector of Section 3, verified for all numbers at once
 One primitive recursive program s: Peano arithmetic proves for all x that s(x) is a proof of "x is no proof of falsity". The program follows the numeral of x and builds a formula of truth and the proof that it meets the conditions up to x.
+# Example 3 and Proposition 2 in Peano arithmetic
 mktds/mktds_inner_examples | Example 3 in Peano arithmetic
 Peano arithmetic proves for all trees x at once: an explicit term s(x) is a proof of "x implies not not x".
 mktds/mktds_inner_schemes | Proposition 2(i) in Peano arithmetic
 If Peano arithmetic proves "for all n, a", the scheme a(0), a(1), ... has a selector that it verifies.
+# Proposition 1: truth formulas for Σₙ and Πₙ
 mktds/mktds_two_sequences | Two sequences, each defined from the other
 mktds/mktds_formula_levels | The levels of formulas
 The formulas Σₙ and Πₙ of Peano arithmetic. For n = 0 all quantifiers are bounded. A formula Σₙ₊₁ is a block of quantifiers "for some" before a formula Πₙ, and Πₙ₊₁ a block "for all" before a formula Σₙ.
@@ -1780,6 +1811,7 @@ mktds/mktds_pi_truth_level | The level of the truth formula for Πₙ
 mktds/mktds_variable_lists | Lists of variables
 mktds/mktds_sigma_truth_in_arithmetic | Peano arithmetic proves that these truth formulas are right
 For each formula c of the level Σₙ, also with free variables, Peano arithmetic proves: sigma_truth(n) is true of c and the list of its variables exactly if c. This is Proposition 1 of the article.
+# Proposition 1 by one primitive recursive function
 mktds/mktds_truth_program_statements | One program for Proposition 1: lists, recursions and programs
 mktds/mktds_truth_recursion_statements | Records and tables of truth proofs
 mktds/mktds_quantifier_rules | Programs for generalisation
@@ -1806,6 +1838,7 @@ mktds/mktds_truth_recursion_nine_steps | The nine steps of the recursion
 mktds/mktds_truth_recursion_claim | Each formula has a right record
 mktds/mktds_truth_program | Proposition 1 by one function
 A primitive recursive function computes, from n and a formula c of the level Σₙ, a list t of its variables and a proof in Peano arithmetic that sigma_truth(n) is true of c and t exactly if c.
+# Example 1: complete induction
 mktds/mktds_explicit_proofs | Proofs that are written out as terms
 mktds/mktds_complete_induction | Example 1: complete induction
 If p(x) follows from p(y) for all y < x, then p(x) for all x. The proof uses ordinary induction for "p(y) for all y < x".
@@ -1817,6 +1850,7 @@ Peano arithmetic proves for all formulas p at once: an explicit term is a proof 
 mktds/mktds_code_numbers | Numbers of codes in Peano arithmetic
 mktds/mktds_induction_for_codes | Example 1 with the formula alone
 Peano arithmetic proves: for each number p of a code there are a second variable y and the formula e, p with y for x, and an explicit term is a proof of complete induction for them.
+# Example 2: products of polynomials
 mktds/mktds_chain_recursion | Recursion along a chain
 mktds/mktds_polynomials | Polynomials
 A polynomial is a term of Peano arithmetic: a sum of numerals times powers of one variable.
@@ -1832,8 +1866,7 @@ mktds/mktds_inner_polynomial_sums | Sums and multiples of polynomials in a compl
 mktds/mktds_inner_product_selector | Example 2 in Peano arithmetic
 Peano arithmetic proves for all numbers y and z of polynomials: y · z = u has a proof for the number u of some polynomial. The selector takes the least pair of such a number and its proof.
 mktds/mktds_recognised_polynomials | The terms that the formula for polynomials describes
-mktds/mktds_set_provability | ZF proves its own consistency scheme
-For each number n, set_theory proves that "n is no proof of falsity in set_theory" is provable in set_theory.
+# Section 4.1: theories with more axioms
 mktds/mktds_added_axiom | A theory with one more axiom
 theory_with_axiom(d, a) is the coded theory d with the axiom a. It proves c exactly if d proves a ⟶ c.
 mktds/mktds_operator_with_axiom | Provability from one more axiom
@@ -1842,8 +1875,6 @@ mktds/mktds_provability_with_axiom | Löb and Gödel with one more axiom
 If b is a notion of provability for d, "provable from a" is one for d with the axiom a. So the theorems of Löb and Gödel hold for d with a.
 mktds/mktds_arithmetic_extensions | PA with one more axiom
 PA with the axiom a proves its own consistency scheme, and not its own consistency as one formula, if it is consistent.
-mktds/mktds_set_consistency | ZF does not prove its consistency as one formula
-If set_theory is consistent, it does not prove "falsity is not provable in set_theory", as Peano arithmetic does not for itself.
 mktds/mktds_listed_provability | Each such theory proves its own consistency scheme
 For each number n, theory_listed_by(p) proves that "n is no proof of falsity in this theory" is provable in it.
 mktds/mktds_listed_consistency | No such theory proves its consistency as one formula
@@ -1851,12 +1882,16 @@ If theory_listed_by(p) is consistent, it does not prove "falsity is not provable
 mktds/mktds_listed_proof_notion | The formula "t is the least proof" for such a theory
 mktds/mktds_listed_selector | The selector of each such theory is primitive recursive
 least_listed_proof_selector(p) gives for each numeral n the least proof of "n is no proof of falsity in theory_listed_by(p)" in this theory, as a numeral. One program on trees computes it, as for Peano arithmetic.
+mktds/mktds_theory_listings | Every theory whose axioms a program lists
+Section 4.1 of the paper for each class d of axioms that a program lists besides those of PA: d proves its own consistency scheme, and not its consistency as one formula, if it is consistent.
+# Proposition 3: a scheme that has only its instances
 mktds/mktds_proof_number_pairs | The proof predicate at all pairs of numerals
 PA decides 'f is a proof of g' for all numerals f and g, also for those that are not the numbers of trees.
 mktds/mktds_true_provability | True provability is provability
 If the formula 'a is provable' is true in the standard model, PA proves a. A true equation or proof predicate at numerals is provable, since PA decides it.
 mktds/mktds_inconsistency_scheme | A scheme that has only its instances in PA
 Proposition 3 (i) of the paper, without hypotheses: for each number n, PA proves "n is no proof that falsity is provable". It does not prove that each of these formulas is provable.
+# Example 4: the union of PA, PA + Con(PA), ...
 mktds/mktds_iterated_consistency | Iterated consistency statements
 A(0) is a theorem of logic, and A(n + 1) says A(n) and that PA with the axiom A(n) is consistent. All of them are true in the standard model.
 mktds/mktds_consistency_tower | The union of PA, PA + Con(PA), ...
@@ -1865,12 +1900,12 @@ mktds/mktds_true_number_formula | Peano arithmetic is right about true numbers
 If PA proves of a numeral that it is the number of a true judgement, it is one, and if PA proves that it is none, it is none. So a program can ask PA.
 mktds/mktds_tree_encodings | Codes of trees
 A program cannot tell ∅ from {∅}, since both are leaves. In the codes of trees the two have different shapes, so programs can go along each tree.
-mktds/mktds_theory_listings | Every theory whose axioms a program lists
-Section 4.1 of the paper for each class d of axioms that a program lists besides those of PA: d proves its own consistency scheme, and not its consistency as one formula, if it is consistent.
 mktds/mktds_tower_program | The union of these theories proves its own consistency scheme
 One program lists the axioms of the union, so section 4.1 of the paper holds for it. The union proves for each number n that "n is no proof of falsity in the union" is provable in the union, and it does not prove its consistency as one formula.
+# ZF and its extensions
 mktds/mktds_set_theory_program | ZF and its extensions
 One program lists the axioms of set_theory. For each program p another one lists these and the results of p, so section 4.1 of the paper holds for each such extension of ZF.
+# MKTDS seen from inside
 mktds/mktds_quoted_language | The code of a formula of MKTDS
 quoted_s(a, b) is the code of the expression s(t, u), where a and b are the codes of t and u.
 mktds/mktds_element_induction | Induction on the elements of sets

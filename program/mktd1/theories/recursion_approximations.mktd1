@@ -6,6 +6,7 @@ use "mktd1/theories/dependent_products.mktd1";
 use "mktd1/theories/recursion_uniqueness.mktd1";
 use "mktd1/theories/regularity.mktd1";
 use "mktd1/theories/ordinals_inductive.mktd1";
+use "mktd1/theories/unordered_pair_members.mktd1";
 # Transfinite recursion on the ordinals. Two approximations agree where both are defined, so the approximations on the
 # successors of the members of A have one union, a class function on A that satisfies the recursion law. For an ordinal A
 # this is an approximation on A, and for A = ON it is the solution. No step uses the axiom of choice.
@@ -243,18 +244,18 @@ proof
   have v : (G)(g) set by thm_class_function_value_is_set [G, g] c (subE (eqSub2 d) (thm_set_in_universal_class [g] gs));
   note l = thm_left_subclass_of_binary_union [g, {(A, (G)(g))}];
   note ps = lem_dunaev_pair_set [A, (G)(g)] (andI (in_set o) v);
-  note n = subE (thm_right_subclass_of_binary_union [g, {(A, (G)(g))}]) (bwd (elem def_singleton [(A, (G)(g))] [(A, (G)(g))]) (andI ps (refl [(A, (G)(g))])));
+  note n = subE (thm_right_subclass_of_binary_union [g, {(A, (G)(g))}]) (lem_own_singleton [(A, (G)(g))] ps);
   have e : forall x y. (x, y) in Next(G, g, A) --> (x in A /\ y = g(x)) \/ (x = A /\ y = (G)(g)) proof
     take x y; assume m;
     cases thm_binary_union_member_cases [g, {(A, (G)(g))}, (x, y)] m;
     case q by orI1 (andI (subE (eqSub1 (andE2 (andE1 a))) (lem_first_component_in_domain [g, x, y] q)) (thm_class_function_pair_value [g, x, y] f q));
-    case q by orI2 (thm_dunaev_opair_injective [x, y, A, (G)(g)] (andE2 (fwd (elem def_singleton [(A, (G)(g))] [(x, y)]) q)));
+    case q by orI2 (thm_dunaev_opair_injective [x, y, A, (G)(g)] (lem_member_of_singleton [(A, (G)(g)), (x, y)] q));
   qed;
   have p : forall z. z in Next(G, g, A) --> (exists a. exists b. a set /\ (b set /\ z = (a, b))) proof
     take z; assume m;
     cases thm_binary_union_member_cases [g, {(A, (G)(g))}, z] m;
     case h by use (fwd (unfold def_pure_graph [g]) (lem_class_function_pure_graph [g] f)) [z] h;
-    case q by exI [A] (exI [(G)(g)] (andI (in_set o) (andI v (andE2 (fwd (elem def_singleton [(A, (G)(g))] [z]) q)))));
+    case q by exI [A] (exI [(G)(g)] (andI (in_set o) (andI v (lem_member_of_singleton [(A, (G)(g)), z] q))));
   qed;
   have w : forall x y z. (x, y) in Next(G, g, A) /\ (x, z) in Next(G, g, A) --> y = z proof
     take x y z; assume m;

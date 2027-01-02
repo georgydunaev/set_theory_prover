@@ -13,7 +13,7 @@
 # Compared with the notes: they exchange covariant derivatives and get the curvature from that. Here the curvature appears from its formula in the chart.
 # Premises: excluded middle, the supremum law, and that E is like a space of finite dimension.
 use "jacobi_fields.obt";
-use "mixed_derivatives.obt";
+use "../analysis/mixed_derivatives.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -136,11 +136,6 @@ Schema second_in_direction (H F : NormedSpace K) (Q : Sets (Vec H)) (C : Fun K H
         (along K H H F (inDirection K H F DD b) a)
         (direction_value K H F DD a b)
         (((snd (snd (snd t))) a) b)))) ;
-Schema slope_of_field (E H : NormedSpace K) (Q : Sets (Vec H)) (f : Fun K H E) (L : MapField K H H E)
-    (l : IsDerivativeField K H E Q f L) (Z : Path K H) (u : Scalar) (i : Q (Z u)) (z : Vec H)
-    (hz : HasSlopeAt K H Z u z) : HasSlopeAt K E (fn (t : Scalar) => f (Z t)) u ((L (Z u)) z) :=
-  slope_through K H E f Z u (L (Z u)) (fst ((l (Z u)) i)) (snd ((l (Z u)) i)) z hz ;
-
 # C is a family of geodesics with parameters in the open set Q of the space H, and dt is the direction of the time: the second derivative of C in the
 # direction dt is -G(C)(D dt, D dt). For the pairs (s, t) and dt = (0, 1), each curve t to C(s, t) is a geodesic.
 # Example: The straight lines through 0 in the plane, with G = 0: C(s, t) = (t cos s, t sin s).
@@ -568,21 +563,6 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 
 # ---- the pairs (s, t) ----
-
-Schema moving_time (s u : Scalar)
-    : HasSlopeAt K (normedProduct K (fieldNormed K) (fieldNormed K))
-      (fn (t : Scalar) => vpair K (fieldNormed K) (fieldNormed K) s t) u (vpair K (fieldNormed K) (fieldNormed K) 0 1)
-      :=
-  (slope_of_pair K (fieldNormed K) (fieldNormed K) (fn (t : Scalar) => s) (fn (t : Scalar) => t) u 0 1
-    (constant_slope K (fieldNormed K) s u)
-    (own_slope K u)) ;
-Schema moving_parameter (s u : Scalar)
-    : HasSlopeAt K (normedProduct K (fieldNormed K) (fieldNormed K))
-      (fn (r : Scalar) => vpair K (fieldNormed K) (fieldNormed K) r u) s (vpair K (fieldNormed K) (fieldNormed K) 1 0)
-      :=
-  (slope_of_pair K (fieldNormed K) (fieldNormed K) (fn (r : Scalar) => r) (fn (t : Scalar) => u) s 1 0
-    (own_slope K s)
-    (constant_slope K (fieldNormed K) u s)) ;
 
 # The line t to (s, t) in the plane of the parameters: the time runs, and the member s of the family is fixed.
 # Example: s = 0: the points (0, t).

@@ -23,7 +23,7 @@ use "radial_length.obt";
 use "taylor_second.obt";
 use "parallel_fields.obt";
 use "varied_start.obt";
-use "intermediate_value.obt";
+use "../analysis/intermediate_value.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;

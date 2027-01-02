@@ -139,36 +139,5 @@ struct
         val closed_ = close_def_with [y', a'] (sy "isSetAxiomClosed" [whole]) (andIs (List.map scheme (numbered scheme_names) @ [single, general false, general true]))
         val m = assume (mem vx set_axioms)
       in allInI x set_axioms (andE2 (out vx (A.least_in m closed_))) end
-
-    (* ---- the conjunctions of these axioms ---- *)
-    val assumptions = AA.conjunctions coded_axioms
-    val assumption_rules =
-      let
-        val own = AA.conjunctions vz
-        fun forms u = ors [eq u AA.code_true, mem u vz, some2 (s, e) (own, own) u AA.both]     (* [WHY] not a and b: the induction speaks of members a and b *)
-        val th = AA.conjunction_induction forms
-          (by [refl AA.code_true] (forms AA.code_true), fn h => by [h] (forms (A.element h)),
-           fn (ha, _) => fn (hb, _) =>
-             let val u = AA.both (A.element ha) (A.element hb)
-                 val some = exInI s (ex_in e own (eq u (AA.both vs ve))) ha (exInI e (eq u (AA.both (A.element ha) ve)) hb (refl u))
-             in by [some] (forms u) end)
-      in allE coded_axioms (allI z th) end
-    val true_code = AA.code_true
-    val true_assumption = allE coded_axioms AA.nothing_is_conjunction
-    val axiom_assumption = allE coded_axioms AA.axiom_is_conjunction
-    val two_assumptions = allE coded_axioms AA.two_are_conjunction
-    val proved_from_assumptions =    (* all sets c. set_theory proves c <-> for some conjunction k of these axioms, PA proves k --> c *)
-      AA.deduction_theorem_for (A.pa, coded_axioms) (unfold [] set_theory) A.arithmetic_is_theory
-
-    (* ---- proofs ----
-       A proof w of c from the set axioms is a pair of a conjunction k of them and a proof of k --> c in PA (deduction_theorem). *)
-    val (k, w) = (V "k", V "w")
-    fun proof_from u k w c = conjs [eq w (pair u k), mem k assumptions, proof u (oimp k c) A.pa]
-    val () = define_form ("isSetProof", ["w", "c"], ex u (ex k (proof_from vu (Var k) (Var w) vc)))
-    fun set_proof w c = sy "isSetProof" [w, c]
-    fun set_proof_intro (u, k, c) facts =         (* from |- k in assumptions and |- u is a proof of k --> c *)
-      let val goal = set_proof (pair u k) c val ys as [u', k'] = body_variables goal
-          fun body (u'', k'') = proof_from u'' k'' (pair u k) c
-      in close_def_with ys goal (exI u' (ex k' (body (Var u', Var k'))) u (exI k' (body (u, Var k')) k (andIs (refl (pair u k) :: facts)))) end
   end
 end;

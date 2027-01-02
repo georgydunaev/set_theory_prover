@@ -17,7 +17,6 @@
 # curve_with_velocity is the surjectivity in Lemma 1.3.5, with the same curve; velocity_of_image is the map of Lemma 1.3.8. Differences: their curves are defined
 # on (-e, e) and differentiable, here they are defined on all of K and smooth near t.
 use "differential.obt";
-use "../common/choice_on_set.obt";
 
 Section (irr : ProofIrrelevance) (K : OrderedField) ;
 open normed_signs K ;
@@ -321,13 +320,6 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 
 # ---- each tangent vector is a velocity ----
-
-Schema line_bounded_linear (E : NormedSpace K) (u : Vec E) : BoundedLinear K (fieldNormed K) E (multiples K E u) :=
-  (both
-    (IsLinear K (fieldNormed K) E (multiples K E u))
-    (Bounded K (fieldNormed K) E (multiples K E u))
-    (multiples_linear K E u)
-    (bounded_on_field K E (multiples K E u) (multiples_linear K E u))) ;
 
 # The map t to b + t u from K to E: the straight line through b with the direction u.
 # Example: E = R^2, b = (1, 0) and u = (0, 1): t to (1, t).

@@ -85,8 +85,6 @@ struct
        ("says_diagonal", 2, fn us => let val (w, c) = (hd us, List.nth (us, 1)) in pair c (pair w (pair w (pair w c))) end,
           fn us => [sy "isDiagonal" us]),
        ("says_set_axiom", 1, fn us => padded (hd us), fn us => [mem (hd us) ST.set_axioms]),
-       ("says_assumption", 1, fn us => pair (padded (hd us)) (padded (hd us)), fn us => [mem (hd us) ST.assumptions]),
-       ("says_set_proof", 2, fn us => let val (w, c) = (hd us, List.nth (us, 1)) in pair (pair w (oimp w c)) (pair (padded w) (pair (padded w) c)) end, fn us => [sy "isSetProof" us]),
        ("says_run", 4, fn [w, p, x, y] => PR.body (w, (p, x, y)) | _ => raise MKTDS "kinds", fn [w, p, x, y] => [PR.is_run (w, (p, x, y))] | _ => raise MKTDS "kinds"),
        ("says_listed", 3, fn [v, p, k] => PR.listing (v, (p, k)) | _ => raise MKTDS "kinds", fn [v, p, k] => [PR.is_listing (v, (p, k))] | _ => raise MKTDS "kinds"),
        ("says_listed_proof", 3, fn [w, p, c] => pair p (pair (pair w (oimp w c)) (pair (padded w) (pair (padded w) c))) | _ => raise MKTDS "kinds",
@@ -310,8 +308,7 @@ struct
       [rule "diagonal" 3 (fn [e, q, c] => ("says_diagonal", [pair e q, c]) | _ => bad ()) (fn [e, q, c] => [Q q c, put_ (e, c, zero, q)] | _ => bad ())
          (fn ([e, q, c], ts, hs) =>
               [diagonal_intro (e, q, c) (is_set (sets_of ts) q :: hs)] | _ => bad ())]
-    (* ---- the axioms for sets, and their conjunctions (mktds_set_theory.ML) ---- *)
-    fun as_ u = ("says_assumption", [u])
+    (* ---- the axioms for sets (mktds_set_theory.ML) ---- *)
     val set_axiom_rules =
       let
         open Schemes
@@ -329,13 +326,7 @@ struct
           of_sets "set_separation" ("separation_axioms", 1, ST.separation o hd, fn us => [absent_ ST.separated (hd us)], same),
           of_sets "set_collection" ("collection_axioms", 1, ST.collection o hd, fn us => [absent_ ST.collected (hd us)], same),
           rule "set_single" 0 (fn _ => sx ST.set_axiom) none (fn _ => [ST.single_member]),
-          general "set_general_numbers" false, general "set_general" true,
-          rule "assumption_true" 0 (fn _ => as_ ST.true_code) none (fn _ => [ST.true_assumption]),
-          rule "assumption_axiom" 1 (fn us => as_ (hd us)) (fn us => [sx (hd us)]) (fn (_, ts, hs) => [allInE ST.axiom_assumption (ST.coded_member (hd ts) (hd hs))]),
-          rule "assumption_two" 2 (fn [a, b] => as_ (ST.both_ a b) | _ => bad ()) (fn us => List.map as_ us)
-            (fn (_, _, [ha, hb]) => [allInE (allInE ST.two_assumptions ha) hb] | _ => bad ()),
-          rule "set_proof" 3 (fn [u, k, c] => ("says_set_proof", [pair u k, c]) | _ => bad ()) (fn [u, k, c] => [as_ k, pr_ (u, oimp k c)] | _ => bad ())
-            (fn ([u, k, c], _, hs) => [ST.set_proof_intro (u, k, c) hs] | _ => bad ())] end
+          general "set_general_numbers" false, general "set_general" true] end
     (* ---- the runs of programs, the axioms that a program lists, and proofs from them (mktds_program_runs.ML) ---- *)
     fun runs_ (w, (p, x, y)) = ("says_run", [w, p, x, y])
     fun lists_ (v, (p, k)) = ("says_listed", [v, p, k])

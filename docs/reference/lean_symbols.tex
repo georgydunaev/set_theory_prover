@@ -1,0 +1,5 @@
+% set_theory_prover/docs/reference/lean_symbols.tex: the articles lean_KIND.tex are one text for LEAN3 and LEAN4.
+% lean3_KIND.tex and lean4_KIND.tex set \leanversion to 3 or 4; \three{for LEAN3}{for LEAN4} says where they differ.
+\ifnum\leanversion=3 \newcommand{\three}[2]{#1}\else\newcommand{\three}[2]{#2}\fi
+\newcommand{\LEAN}{LEAN\leanversion}
+\newcommand{\sourcesLean}{\three{The type theory of Lean 3 is described in \cite{Carneiro19}.}{Lean 4 is described in \cite{MouraUllrich21}; its type theory in \cite{Carneiro26} and, for Lean 3, in \cite{Carneiro19}.}}

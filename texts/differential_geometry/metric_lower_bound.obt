@@ -12,7 +12,7 @@
 # f(v)^2 <= f(w_x) g_x(v, v), and f(w_x) is bounded near p. The norm of K^n is a sum of n functionals.
 # Premises: excluded middle.
 use "metric_inverse.obt";
-use "smooth_between.obt";
+use "manifold_metric.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -208,11 +208,6 @@ Schema size_power (n : Nat) : SizeFromFunctionals K (normedPower K n) :=
     n) ;
 
 # ---- the inequality of Cauchy and Schwarz ----
-# The metric g is positive definite on W: g(x)(v, v) > 0 for each x of W and each vector v that is not 0.
-# Example: The scalar product of R^2 at each point.
-# Counterexample: R^2 with v_1 w_1 - v_2 w_2: the vector (1, 1) has the value 0.
-abbrevFm IsPositive (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) :=
-  (Forall (x : Vec E) (i : W x) (v : Vec E) (n : v ≠_E 0_E) -> 0 < ((g x) v) v) ;
 Schema functional_combined (E : NormedSpace K) (f : Fun K E (fieldNormed K)) (l : IsLinear K E (fieldNormed K) f)
     (x y : Scalar) (w v : Vec E) : f (x \Scaling_E w +_E y \Scaling_E v) = x * f w + y * f v :=
   calc f (x \Scaling_E w +_E y \Scaling_E v)

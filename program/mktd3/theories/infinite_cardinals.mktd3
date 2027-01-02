@@ -104,15 +104,13 @@ term theorem thm_block_start_card :
 
 term theorem thm_block_start_finite :
   (Pi (n : Class) (_ : (In n omega)) -> (In (block_start n) omega))
-  := (thm_omega_induction (fn (n : Class) => (In (block_start n) omega))
-       (ms_member_from_eq EmptySet omega (block_start EmptySet) (thm_iteration_zero ON EmptySet block_step thm_blocks_iterable) thm_emptyset_in_omega)
-       (fn (n : Class) (hn : (In n omega)) (ih : (In (block_start n) omega)) =>
-         ((fn (on : (In n ON)) =>
-            (ms_member_from_eq (OrdSum (block_start n) (square n)) omega (block_start (Succ n))
-              (thm_iteration_successor ON EmptySet block_step n thm_blocks_iterable on
-                (thm_ordinal_sum_left_subset (block_start n) (square n) (thm_block_start_is_ordinal n on) (thm_square_is_ordinal n on)))
-              (thm_sum_in_omega (block_start n) (square n) ih (thm_product_in_omega (Succ n) (Succ n) (thm_successor_in_omega n hn) (thm_successor_in_omega n hn)))))
-           (on_below omega n thm_omega_in_on hn))));
+  := (thm_iteration_at_naturals_in_class ON EmptySet omega block_step thm_blocks_iterable
+       (fn (n : Class) (hn : (In n omega)) =>
+         ((fn (on : (In n ON)) => (thm_ordinal_sum_left_subset (block_start n) (square n) (thm_block_start_is_ordinal n on) (thm_square_is_ordinal n on)))
+           (on_below omega n thm_omega_in_on hn)))
+       thm_emptyset_in_omega
+       (fn (n x : Class) (hn : (In n omega)) (hx : (In x omega)) =>
+         (thm_sum_in_omega x (square n) hx (thm_product_in_omega (Succ n) (Succ n) (thm_successor_in_omega n hn) (thm_successor_in_omega n hn)))));
 
 subsection "An infinite ordinal is as large as its successor";
 term theorem thm_one_plus_infinite :
@@ -281,7 +279,7 @@ term theorem thm_infinite_cardinality_contains_omega :
 term theorem thm_infinite_set_square :
   (Pi (A : Class) (_ : (isSet A)) (_ : (CardLessEq omega A)) -> (CardLessEq (Times A A) A))
   := (fn (A : Class) (sa : (isSet A)) (inf : (CardLessEq omega A)) =>
-       ((fn (s : (same_size (Cardinality A) A)) =>
+       ((fn (s : (SameSize (Cardinality A) A)) =>
           (thm_card_less_eq_transitive (Times A A) (Times (Cardinality A) (Cardinality A)) A (thm_times_monotone A A (Cardinality A) (Cardinality A) (snd s) (snd s))
             (thm_card_less_eq_transitive (Times (Cardinality A) (Cardinality A)) (Cardinality A) A
               (thm_infinite_ordinal_square (Cardinality A) (thm_cardinality_of_set_in_on A sa) (thm_infinite_cardinality_contains_omega A inf)) (fst s))))
@@ -292,7 +290,7 @@ term theorem thm_infinite_cardinal_product :
   (Pi (k l x : Class) (_ : (isSet k)) (_ : (CardLessEq omega k)) (_ : (In x l)) (_ : (CardLessEq l k)) -> (Id Class (CardProduct k l) (Cardinality k)))
   := (fn (k l x : Class) (sk : (isSet k)) (inf : (CardLessEq omega k)) (hx : (In x l)) (le : (CardLessEq l k)) =>
        (typed (Id Class (CardProduct k l) (Cardinality k))
-         (same_card (Times k l) k
+         (thm_equinumerous_classes_same_cardinality (Times k l) k
            ((thm_card_less_eq_transitive (Times k l) (Times k k) k (thm_times_monotone k l k k (thm_card_less_eq_reflexive k) le) (thm_infinite_set_square k sk inf)),
              (thm_card_less_eq_transitive k (Times l k) (Times k l) (thm_second_factor_card_less_eq l k x hx) (thm_times_commutes l k))))));
 
@@ -332,7 +330,7 @@ term theorem thm_infinite_cardinal_sum :
   (Pi (k l : Class) (_ : (isSet k)) (_ : (CardLessEq omega k)) (_ : (CardLessEq l k)) -> (Id Class (CardSum k l) (Cardinality k)))
   := (fn (k l : Class) (sk : (isSet k)) (inf : (CardLessEq omega k)) (le : (CardLessEq l k)) =>
        (typed (Id Class (CardSum k l) (Cardinality k))
-         (same_card (DisjointUnion k l) k
+         (thm_equinumerous_classes_same_cardinality (DisjointUnion k l) k
            ((thm_card_less_eq_transitive (DisjointUnion k l) (DisjointUnion k k) k (thm_disjoint_union_monotone k l k k (thm_card_less_eq_reflexive k) le)
                (thm_card_less_eq_transitive (DisjointUnion k k) (Times set2 k) k (thm_disjoint_union_in_two_copies k)
                  (thm_card_less_eq_transitive (Times set2 k) (Times k k) k
@@ -344,7 +342,7 @@ term theorem thm_infinite_cardinal_power :
   (Pi (a k : Class) (_ : (isSet a)) (_ : (isSet k)) (_ : (CardLessEq omega k)) (_ : (CardLessEq set2 a)) (_ : (CardLessEq a (Maps k set2))) -> (Id Class (CardPower a k) (CardPower set2 k)))
   := (fn (a k : Class) (sa : (isSet a)) (sk : (isSet k)) (inf : (CardLessEq omega k)) (low : (CardLessEq set2 a)) (high : (CardLessEq a (Maps k set2))) =>
        (typed (Id Class (CardPower a k) (CardPower set2 k))
-         (same_card (Maps k a) (Maps k set2)
+         (thm_equinumerous_classes_same_cardinality (Maps k a) (Maps k set2)
            ((thm_card_less_eq_transitive (Maps k a) (Maps k (Maps k set2)) (Maps k set2) (thm_maps_monotone k a (Maps k set2) sk (thm_maps_set k set2 sk thm_two_set) high)
                (thm_card_less_eq_transitive (Maps k (Maps k set2)) (Maps (Times k k) set2) (Maps k set2) (thm_maps_uncurry k k set2 sk sk thm_two_set)
                  (thm_maps_same_exponent (Times k k) k set2 sk thm_two_set (thm_infinite_set_square k sk inf)

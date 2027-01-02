@@ -2,27 +2,10 @@
 % The rules of HoTT, and their names in the theory file program/obt/hott.obt (compared by tests/test_obt.py).
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,array}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\ab}[1]{\mathsf{#1}}
-\newcommand{\sem}[1]{[\![#1]\!]}
-\newtheorem{definition}{Definition}
-\newtheorem{lemma}[definition]{Lemma}
-\newtheorem{proposition}[definition]{Proposition}
-\newtheorem{theorem}[definition]{Theorem}
-\theoremstyle{remark}
-\newtheorem{remark}[definition]{Remark}
+\input{../article_preamble.tex}
+\renewcommand{\ab}[1]{\mathsf{#1}}
 
 \title{Rules of HoTT}
-\author{Obelisk project (set\_theory\_prover)}
-\providecommand{\modelcommit}{(unknown)}
-\providecommand{\modeldate}{\today}
-\date{Commit \code{\modelcommit}, \modeldate}
 
 \input{rule_names.tex}
 
@@ -103,6 +86,9 @@ The book uses another definition of an equivalence, half adjoint equivalences, a
 
 \code{univalence}: for $A,B:\mathcal U_i$ the function $\ab{idtoeqv}:(A=_{\mathcal U_i}B)\to(A\simeq B)$ is an equivalence.
 
+The file proves the two directions that are used most: for $e:A\simeq B$ there is the path $\ab{ua}(e):A=_{\mathcal U_i}B$, and
+transport along it applies $e$ (\code{ua\_beta}).
+
 \section{Function extensionality}
 
 The appendix has function extensionality as a second axiom. The file proves it as \code{funext}: if $f,g:\Pi x{:}A.\,B(x)$ and
@@ -122,6 +108,8 @@ The axiom of the appendix says more: the function $(f=g)\to\Pi x{:}A.\;f(x)=g(x)
 
 Two proofs of $a=_A b$ need not be equal. A rule or axiom that they are equal, as it holds in
 \sitelink{rules/lean4_rules.pdf}{LEAN4} for proofs of a proposition, contradicts univalence for types.
+The file proves it: $\mathcal U_0$ is no set (\code{universe\_is\_no\_set}). The function that exchanges the elements of a type
+with two elements is an equivalence. If its path were $\ab{refl}$, transport along it would change nothing.
 So no theorem of HoTT that uses univalence may be carried to a system that has such a rule or axiom.
 
 In HoTT univalence is an axiom, so a term that uses it need not compute. In \sitelink{rules/antt_rules.pdf}{AnTT} a path between
@@ -135,6 +123,5 @@ the equations of \code{max} only, so $\max(i,j)$ and $\max(j,i)$ are not the sam
 
 \rulenames{hott}{HoTT}
 
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}

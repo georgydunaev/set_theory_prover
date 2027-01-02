@@ -1,0 +1,38 @@
+% set_theory_prover/docs/reference/models/sets_for_types.tex: the sets that interpret the types of ROCQ and LEAN.
+% Read by rocq_model.tex and lean_model.tex; the two macros at the end are the same step of both articles.
+\section{Sets for types}
+
+Work in ZFC and assume strongly inaccessible cardinals $\kappa_0<\kappa_1<\kappa_2<\cdots$, all uncountable. Put
+$0=\emptyset$, $1=\{\emptyset\}$, $2=\{0,1\}$. A type is interpreted by a set, its elements by the elements of the set.
+
+A function is not coded by its graph, because the functions into propositions must form a set in $2$. The following
+coding is due to Aczel \cite{Aczel99}.
+
+\begin{definition}
+For a set $A$ and sets $b(a)$, $a\in A$, let
+\[
+ \ab{lam}(A,b)=\{(a,y)\mid a\in A,\ y\in b(a)\},\qquad \ab{app}(f,a)=\{y\mid (a,y)\in f\}.
+\]
+For sets $B(a)$, $a\in A$, let $\ab\Pi(A,B)$ be the set of all $\ab{lam}(A,b)$ with $b(a)\in B(a)$ for every $a\in A$.
+\end{definition}
+
+\begin{lemma}\label{lem:pi}
+\begin{enumerate}[nosep]
+\item $\ab{app}(\ab{lam}(A,b),a)=b(a)$ for $a\in A$. If $f\in\ab\Pi(A,B)$, then $\ab{app}(f,a)\in B(a)$ for $a\in A$, and
+$\ab{lam}(A,a\mapsto\ab{app}(f,a))=f$.
+\item If every $B(a)$ is in $2$, then $\ab\Pi(A,B)$ is in $2$, and it is $1$ iff every $B(a)$ is $1$.
+\item If $\kappa$ is strongly inaccessible, $A\in V_\kappa$ and every $B(a)\in V_\kappa$, then $\ab\Pi(A,B)\in V_\kappa$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) is immediate from the definitions. (2) If some $B(a)=0$, there is no $b$, and the set is $0$. Otherwise every $B(a)=1$, the only
+$b$ has $b(a)=\emptyset$ for all $a$, and $\ab{lam}(A,b)=\emptyset$; so the set is $1$. (3) $|A|<\kappa$ and $\kappa$ is regular, so there
+is $\beta<\kappa$ with $A\in V_\beta$ and $B(a)\in V_\beta$ for all $a\in A$. Each $\ab{lam}(A,b)$ is a subset of $A\times V_\beta$, so $\ab\Pi(A,B)\subseteq\mathcal P(A\times V_\beta)\in V_\kappa$.
+\end{proof}
+
+% The assignments that satisfy a context.
+\newcommand{\satisfiescontext}{An assignment \emph{satisfies} a context $x_1{:}A_1,\dots,x_n{:}A_n$ if $\rho(x_k)\in\sem{A_k}_\rho$ for all $k$.}
+% The proof of consistency from the theorem \ref{thm:sound} on soundness.
+\newcommand{\consistencyfromsoundness}{By Theorem~\ref{thm:sound} such a term would be an element of $\emptyset$. ZFCT proves that there is a strongly
+inaccessible cardinal above every ordinal (\sitelink{rules/zfct_axioms.pdf}{\emph{Axioms of ZFCT}}, last remark), so it also proves
+that a sequence $\kappa_0<\kappa_1<\cdots$ of them exists.}

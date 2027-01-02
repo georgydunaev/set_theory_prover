@@ -1,8 +1,8 @@
 # The point of K^n with given coordinates, for coordinate_factors.obt: Bär, Differential Geometry, Lemma 1.4.9.
 #
 #   tupleOf K n c            the point of K^n with the coordinates c(0), ..., c(n-1)
-use "field_derivative.obt";
-use "../analysis/finite_sums.obt";
+use "finite_sums.obt";
+use "smooth_inverse_family.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;

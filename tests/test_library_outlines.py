@@ -126,6 +126,15 @@ class LibraryOutlines(unittest.TestCase):
         self.assertEqual((text[first - 2], text[last]), ("proof", "qed;"))
         self.assertIn('<a class="type" href="outline.html#complement">complement</a> <span class="type">x</span> <a class="keyword" href="../words/mktds/by.html">by</a></span>', source)
 
+    def test_definitions_that_a_program_makes_alike_are_a_closed_section(self):
+        names = ["quoted_a", "quoted_b", "definition_of_a", "quoted_c", "by_axiom", "quoted_d"]
+        with tempfile.TemporaryDirectory() as folder:
+            made = library_outlines.MktdsOutline("@ Lib | Lib | program/mktds\nAbout.\n", folder, [f"Def\tmktds/mktds_proof_codes.ML\t{n}\t{n}" for n in names])
+            page = made.page(made.libraries[0])
+        self.assertEqual(re.findall(r'<span id="([^"]+)"><span class="ol-num">1.(\d+) ', page), [(n, str(i)) for i, n in enumerate(names, 1)])
+        inside, = re.findall(r'<details class="ol-sec"><summary class="ol-head">4 definitions: .*?</details>', page, re.S)
+        self.assertEqual(re.findall(r'<span id="([^"]+)"><span class="ol-num">', inside), names[:4])
+
     def test_a_very_long_statement_is_folded(self):
         folded = library_outlines.MktdsOutline.folded
         self.assertEqual(folded("a =\n  b"), "  a =\n  b\n")

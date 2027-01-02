@@ -680,19 +680,19 @@ fun is_type_row name = name = "Prop" orelse List.exists (fn (b, _) => b = name) 
 fun outline_row (r as (_, kind, name, _, _, _)) =
   unnumbered_row {name = name, kind = kind, html = outline2_html [r], text = outline2_plain [r]};
 fun outline_decls_of declRows k = List.filter (fn (_, kind, _, _, _, _) => kind = k) declRows;
-(* [WHY] The axioms as declared in the pedestal and the postulates are the last two sections, whatever
-   the sections of the .mktd3 files are called: the pages link to the rows of the declared axioms.
-   Shared by the MKTD3 and MKTD2 outlines (#8233). The declared axioms share their names with the
-   records: the namespace "pedestal" keeps their anchors distinct (pedestal__axm_...). *)
-fun outline_with_declarations tree0 declsOf =
+(* [WHY] The axioms and the postulates stand before the first theorem, whatever the sections of the .mktd3 files are
+   called: a reader asks first what is assumed. An axiom is a record and a declaration of the pedestal with the same
+   statement; it has one row, that of the record (axiomRows), and a declared axiom without a record has its own. *)
+fun outline_with_assumptions {axiomRows : outline_row list, declsOf, tree} =
   let
-    fun collapsed (title, mark, rs) =
-      OlSection {title = title, expanded = true, mark = mark,
-                 children = List.map (fn r => OlItem (outline_row r)) rs}
-    val declaredAxioms = collapsed ("Axioms as declared in the pedestal", Structure "pedestal", declsOf "Axm")
-  in
-    tree0 @ [declaredAxioms, collapsed ("Postulates", Unmarked, declsOf "Pst")]
-  end;
+    fun recorded (_, _, name, _, _, _) = List.exists (fn r : outline_row => #name r = name) axiomRows
+    fun section title rows = OlSection {title = title, expanded = true, mark = Unmarked, children = List.map OlItem rows}
+    val assumed = [section "Axioms" (axiomRows @ List.map outline_row (List.filter (not o recorded) (declsOf "Axm"))),
+                   section "Postulates" (List.map outline_row (declsOf "Pst"))]
+    fun declares (OlSection {title, ...}) = List.exists (fn t => t = title) ["Types", "Notation", "Constants"]
+      | declares _ = false
+    val (declared, theorems) = List.partition declares tree
+  in declared @ assumed @ theorems end;
 
 (* Outline occurrences use the declaration of their symbol. The legacy notation printer
    and the AST printer can spell the same page address in two ways. *)

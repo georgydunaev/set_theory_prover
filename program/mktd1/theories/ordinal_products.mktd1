@@ -14,7 +14,7 @@ proof
     take x; assume o;
     show by in_set (thm_ordinal_sum_in_on [x, a] (andI o h));
   qed;
-  show by values_of_pairs [OrdProductMap(a), OrdSum(x, a)] (unfold def_ordinal_product_map [a]) t;
+  show by andE2 (andE2 (map_on [OrdProductMap(a), ON, x => OrdSum(x, a)] (unfold def_ordinal_product_map [a]) t));
 qed;
 
 lemma lem_ordinal_product_map_closed : forall a. a in ON --> (forall x. x in ON --> (OrdProductMap(a))(x) in ON)

@@ -14,7 +14,7 @@ use "power_complex_multiplier.obt";
 use "averaged_translates.obt";
 use "../functional_analysis/coordinate_waves_l2.obt";
 use "../functional_analysis/line_factors.obt";
-use "../differential_geometry/intermediate_value.obt";
+use "../analysis/intermediate_value.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;

@@ -3,39 +3,13 @@
 % docs/reference/syntaxes/mktd2_syntax.tex and semantic models in docs/reference/models/mktd2_model.tex).
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,stmaryrd,mathpartir,booktabs,enumitem,array}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\indexentry}[1]{\sitelink{MKTD1A/entries.html\##1}{\ifmmode\text{\nolinkurl{#1}}\else\nolinkurl{#1}\fi}}
-\newcommand{\sourcefile}[2]{\code{#2}}
+\input{../article_preamble.tex}
+\input{../mktd2_symbols.tex}
+\usepackage{mathpartir}
 
-\newtheorem{definition}{Definition}
-\newtheorem{remark}{Remark}
-\newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\Prop}{\mathsf{Prop}}
-\newcommand{\Set}{\mathsf{Set}}
-\newcommand{\Class}{\mathsf{Class}}
-\newcommand{\Nat}{\mathsf{Nat}}
-\newcommand{\Small}[1]{\mathsf{SmallType}_{#1}}
-\newcommand{\LargeType}[1]{\mathsf{LargeType}_{#1}}
-\newcommand{\W}{\mathsf W}
-\newcommand{\Id}{\mathsf{Id}}
-\newcommand{\refl}{\mathsf{refl}}
-\newcommand{\fst}{\mathsf{fst}}
-\newcommand{\snd}{\mathsf{snd}}
-\newcommand{\natrec}{\mathsf{natrec}}
 \newcommand{\setel}{\ \mathsf{setel}}
-\newcommand{\type}{\ \mathsf{type}}
-\newcommand{\conv}{\equiv}
 
 \title{Derivation Rules of MKTD2}
-\author{Obelisk project (set\_theory\_prover)}
-\providecommand{\modelcommit}{(unknown)}
-\providecommand{\modeldate}{\today}
-\date{Describes the code at commit \code{\modelcommit}, \modeldate}
 
 \begin{document}
 \sloppy
@@ -330,8 +304,7 @@ is classified \code{Strict}; one with a nonempty type/symbol parameter prefix is
 constant (such as \code{pst\_funext}) or an \code{MKTD3Only} record is itself classified
 \code{MKTD3Only} (listed in \code{docs/generated/MKTD2\_STRICT\_REPORT.txt}).
 
-\paragraph{Sources.} Pure type systems are described in \cite{Barendregt92}, the impredicative sort of propositions in \cite{CoquandHuet88}, identity types in \cite{MartinLof75} and W-types in \cite{MartinLof82}.
+\paragraph{Sources.} \sourcesDependentTypes
 
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}

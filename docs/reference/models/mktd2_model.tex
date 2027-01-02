@@ -3,39 +3,10 @@
 % docs/reference/syntaxes/mktd2_syntax.tex and derivation rules in docs/reference/rules/mktd2_rules.tex).
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\indexentry}[1]{\sitelink{MKTD1A/entries.html\##1}{\ifmmode\text{\nolinkurl{#1}}\else\nolinkurl{#1}\fi}}
-
-\newtheorem{definition}{Definition}
-\newtheorem{theorem}{Theorem}
-\newtheorem{remark}{Remark}
-\newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\Prop}{\mathsf{Prop}}
-\newcommand{\Set}{\mathsf{Set}}
-\newcommand{\Class}{\mathsf{Class}}
-\newcommand{\Nat}{\mathsf{Nat}}
-\newcommand{\Small}[1]{\mathsf{SmallType}_{#1}}
-\newcommand{\W}{\mathsf W}
-\newcommand{\Id}{\mathsf{Id}}
-\newcommand{\refl}{\mathsf{refl}}
-\newcommand{\LargeType}[1]{\mathsf{LargeType}_{#1}}
-\newcommand{\type}{\ \mathsf{type}}
-\newcommand{\conv}{\equiv}
-\newcommand{\fst}{\mathsf{fst}}
-\newcommand{\snd}{\mathsf{snd}}
-\newcommand{\natrec}{\mathsf{natrec}}
-\newcommand{\sem}[1]{\llbracket #1\rrbracket}
+\input{../article_preamble.tex}
+\input{../mktd2_symbols.tex}
 
 \title{Models of MKTD2}
-\author{Obelisk project (set\_theory\_prover)}
-\providecommand{\modelcommit}{(unknown)}
-\providecommand{\modeldate}{\today}
-\date{Describes the code at commit \code{\modelcommit}, \modeldate}
 
 \begin{document}
 \sloppy
@@ -301,8 +272,7 @@ The ten axioms of class theory in $\Sigma_2$ become the axioms and theorems of M
 \paragraph{What this gives.} In $M_\kappa$ the arguments show that MKTD2 with typed conversion does not derive \code{False}, if ZFC with the cardinal $\kappa$ of \emph{Models of MKTD1A} is consistent. Universes above the classes, as for MKTD3, are not needed. With them, the soundness theorem of MKTD3 gives the same for everything that the checker accepts (argument~7).
 The translation of whole MKTD2 proofs into MKTD1A derivations is not written, neither on paper nor as a program.
 
-\paragraph{Sources.} Pure type systems are described in \cite{Barendregt92}, the impredicative sort of propositions in \cite{CoquandHuet88}, identity types in \cite{MartinLof75} and W-types in \cite{MartinLof82}. Morse--Kelley class theory is from \cite{Kelley,Morse65}, Tarski's axiom from \cite{Tarski38}.
+\paragraph{Sources.} \sourcesDependentTypes{} \sourcesMK
 
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}

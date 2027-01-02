@@ -3,45 +3,14 @@
 % docs/reference/syntaxes/mktd1_syntax.tex and derivation rules in docs/reference/rules/mktd1_rules.tex).
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\modellink}[2]{\href{https://obeliskproofassistant.github.io/MKTD1A/#1}{#2}}
-\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\proofctor}[1]{\modellink{proofs/rule_P#1_prf.html}{\ensuremath{\mathsf{#1}}}}
-\newcommand{\indexentry}[1]{\modellink{entries.html\##1}{\ifmmode\text{\nolinkurl{#1}}\else\nolinkurl{#1}\fi}}
-\newcommand{\sourcefile}[2]{\code{#2}}
+\input{../article_preamble.tex}
+\input{../mktd1_symbols.tex}
 
-\newtheorem{definition}{Definition}
-\newtheorem{proposition}{Proposition}
-\newtheorem{theorem}{Theorem}
-\newtheorem{corollary}{Corollary}
-\newtheorem{lemma}{Lemma}
-\newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\Class}{\modellink{symbols/class-type.html}{\mathsf{Class}}}
-\newcommand{\Fm}{\modellink{symbols/fm-sort.html}{\mathsf{Fm}}}
-\newcommand{\Ty}{\modellink{symbols/type-sort.html}{\mathsf{Type}}}
-\newcommand{\Ctx}{\modellink{symbols/ctx-sort.html}{\mathsf{Ctx}}}
-\newcommand{\Stmt}{\modellink{symbols/stmt-sort.html}{\mathsf{Stmt}}}
-\newcommand{\Expr}[1]{#1.\mathsf{Expression}}
-\newcommand{\q}[1]{\langle #1\rangle}
 \newcommand{\Fmp}{\Fm_0^{+}}
 \newcommand{\Classp}{\Class_0^{+}}
-\newcommand{\aq}[1]{\llbracket #1\rrbracket}
-\newcommand{\sem}[1]{{#1}^{M}}
-\newcommand{\T}{\mathcal T}
-\newcommand{\F}{\mathcal F}
-\newcommand{\W}{\mathcal W}
-\newcommand{\Holds}{\modellink{symbols/turnstile-derivability.html}{\mathsf{Holds}}}
-\newcommand{\set}{\ \mathsf{set}}
+\renewcommand{\sem}[1]{{#1}^{M}}
 
 \title{Models of MKTD1A}
-\author{Obelisk project (set\_theory\_prover)}
-\providecommand{\modelcommit}{(unknown)}
-\providecommand{\modeldate}{\today}
-\date{Describes the code at commit \code{\modelcommit}, \modeldate}
 
 \begin{document}
 \sloppy
@@ -367,29 +336,17 @@ Because $\mathcal P(V_\kappa)$ is a set in ZFC, Tarski truth for all $\Fm_0$ for
 quantifiers range over $\mathcal P(V_\kappa)$) and the valuation $V(e,\rho)$ on
 $\mathcal L_R$ are ordinary set-level definitions in ZFC.
 
-Three standard properties of $V_\kappa$ govern $M_\kappa$:
-(a)~$V_\kappa$ is transitive and closed under subsets, unordered and Dunaev pairs, unions and power
-sets, so internal class functions on set domains coincide with set-theoretic functions between
-subsets of $V_\kappa$;
-(b)~for $X\subseteq V_\kappa$, $X\in V_\kappa$ iff $|X|<\kappa$ (since $\kappa$ is regular and a
-strong limit);
-(c)~the defined injection order (\indexentry{def_card_less_eq}, \indexentry{def_card_less}) is
-set-theoretic injection on $\mathcal P(V_\kappa)$, and the defined cardinality
-(\indexentry{def_cardinality}) $|K|^{M_\kappa}$ equals the ZFC cardinal $|K|$ when $|K|<\kappa$ and
-$\mathrm{On}^{M_\kappa}=\kappa$ when $|K|=\kappa$; in both cases $|K|^{M_\kappa}$ is in bijection
-with $K$ because $|V_\kappa|=\kappa$.
-
-\begin{proof}
-(a)~If $y\in V_\kappa$ and $x\subseteq y$ or $x\in y$, then $x\in V_\kappa$. The ranks of $\{x,y\}$, $(x,y)$, $\bigcup x$ and
-$\mathcal P(x)$ are at most finitely many steps above those of $x$ and $y$, and $\kappa$ is a limit ordinal.
-(b)~By induction $|V_\alpha|<\kappa$ for $\alpha<\kappa$, since $\kappa$ is a regular strong limit; if $X\in V_\kappa$, then
-$X\subseteq V_\alpha$ for some $\alpha<\kappa$. Conversely, if $|X|<\kappa$, the ranks of the elements of $X$ are bounded below
-$\kappa$, because $\kappa$ is regular.
-(c)~$\kappa\subseteq V_\kappa=\bigcup_{\alpha<\kappa}V_\alpha$, so $|V_\kappa|=\kappa$ by~(b). By~(a) an injection between subsets of $V_\kappa$
-is itself a subset of $V_\kappa$, hence a class of $M_\kappa$. The value $|K|^{M_\kappa}$ is
-$\mathrm{On}\cap\bigcap\{a\in\mathrm{On}\mid K\preccurlyeq a\}$: the least such $a$ if $|K|<\kappa$. Otherwise there is no such $a$, the
+We use the following, where (a) and (b) are \classref{Lemma}{1} and \classref{Lemma}{2}, \classmodel{} [C]:
+\begin{enumerate}[label=(\alph*),nosep]
+\item $V_\kappa$ is transitive and closed under subsets, unordered and Dunaev pairs, unions and power sets, and every function between subsets of $V_\kappa$ is a class of $M_\kappa$.
+So the defined injection order (\indexentry{def_card_less_eq}, \indexentry{def_card_less}) is set-theoretic injection on $\mathcal P(V_\kappa)$.
+\item $|V_\kappa|=\kappa$, and for $X\subseteq V_\kappa$, $X\in V_\kappa$ iff $|X|<\kappa$.
+\item The defined cardinality (\indexentry{def_cardinality}) $|K|^{M_\kappa}$ is the ZFC cardinal $|K|$ if $|K|<\kappa$, and $\mathrm{On}^{M_\kappa}=\kappa$ if $|K|=\kappa$.
+In both cases it is in bijection with $K$.
+\end{enumerate}
+A Dunaev pair of sets has a rank at most finitely many steps above theirs, so $V_\kappa$ contains it.
+For (c), $|K|^{M_\kappa}$ is $\mathrm{On}\cap\bigcap\{a\in\mathrm{On}\mid K\preccurlyeq a\}$. This is the least such $a$ if $|K|<\kappa$. Otherwise there is no such $a$, the
 intersection of the empty class is $V$, and the value is $\mathrm{On}$.
-\end{proof}
 
 \begin{proposition}[Satisfaction of MKTD1A axioms in $M_\kappa$]
 Every axiom and checked definition rule of MKTD1A holds in $M_\kappa$:
@@ -414,9 +371,7 @@ Every axiom and checked definition rule of MKTD1A holds in $M_\kappa$:
       $\proofctor{PowSetAx}$, \indexentry{axm_exponent}; $\proofctor{PairSetAx}$, \indexentry{axm_pair_set}; \indexentry{thm_union}): by~(a),
       $V_\kappa$ is closed under subsets, power sets, unordered pairs and unions. The value of $\mathcal P(X)$ for $X\in V_\kappa$ is
       the class of all $Y\in V_\kappa$ with $Y\subseteq X$, which is the power set of ZFC.
-\item \emph{$\in$-induction} ($\proofctor{EpsIndAx}$, \indexentry{axm_regularity}): if every
-      $x\in V_\kappa$ with $x\subseteq K$ satisfies $x\in K$, an element of $V_\kappa\setminus K$
-      of minimal rank cannot exist, so $V_\kappa\subseteq K$.
+\item \emph{$\in$-induction} ($\proofctor{EpsIndAx}$, \indexentry{axm_regularity}): \classref{Theorem}{3}(f).
 \item \emph{Limitation of size} ($\proofctor{SizeLimElimAx}$, $\proofctor{SizeLimIntroAx}$,
       \indexentry{axm_size_limitation_elim}, \indexentry{axm_size_limitation_intro}):
       $|V|^{M_\kappa}=\kappa$ by~(c), so
@@ -424,11 +379,8 @@ Every axiom and checked definition rule of MKTD1A holds in $M_\kappa$:
 \item \emph{Infinity} ($\proofctor{OmegaSetAx}$, \indexentry{axm_omega_is_set}):
       $\omega^{M_\kappa}$ (\indexentry{def_omega}) equals the von Neumann $\omega\in V_\kappa$ since
       $\kappa>\omega$.
-\item \emph{Tarski's axiom} ($\proofctor{TarskiAx}$, \indexentry{axm_tarski_universes}): each
-      $x\in V_\kappa$ satisfies $x\in V_\mu\in V_\kappa$ for some inaccessible $\mu$ with
-      $\max(\omega,\operatorname{rank}(x))<\mu<\kappa$; $V_\mu$ satisfies
-      \indexentry{def_class_universe} (including tightness \indexentry{def_tight_class}) by (a)--(c)
-      at $\mu$.
+\item \emph{Tarski's axiom} ($\proofctor{TarskiAx}$, \indexentry{axm_tarski_universes}): \classref{Theorem}{4}. Its definition of a universe is
+      \indexentry{def_class_universe} with tightness \indexentry{def_tight_class}.
 \item \emph{Set choice and class choice} ($\proofctor{EpsChoiceAx}$, $\proofctor{EpsClassAx}$,
       \indexentry{axm_global_choice}, \indexentry{axm_class_epsilon}): selected directly by $c$ on
       non-empty subsets of $V_\kappa$ and by $c_{\mathrm{cl}}$ on non-empty subcollections of
@@ -844,8 +796,7 @@ paper does not claim a machine-checked verification of the Standard ML implement
 of derived statements under $\mathcal L_R$ rests on the pedestal check described in the
 paragraph ``Scope of pedestal guards versus $\mathcal L_R$'' (\#8260).
 
-\paragraph{Sources.} Morse--Kelley class theory is from \cite{Kelley,Morse65}, Tarski's axiom from \cite{Tarski38}. That the stages $V_\kappa$ at inaccessible cardinals are models of set theory goes back to Zermelo \cite{Zermelo30}.
+\paragraph{Sources.} \sourcesMK{} \sourcesStages
 
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}

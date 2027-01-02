@@ -1,0 +1,34 @@
+theory BASE;
+# Which classes are sets.
+use "sets.base";
+
+theorem set_of_equal : forall a b. a = b --> isSet(a) --> isSet(b) by search;
+theorem union_is_set : forall a. isSet(a) --> isSet(union(a)) by search(union_set);
+theorem join_as_union : forall a b. isSet(a) --> isSet(b) --> union({a, b}) = join(a, b) by search;
+theorem join_is_set : forall a b. isSet(a) --> isSet(b) --> isSet(join(a, b)) by search(join_as_union, set_of_equal, union_is_set, pairing);
+theorem separation : forall a b. isSet(a) --> isSet(inter(a, b)) by search(subclass_of_set_is_set);
+theorem diff_is_set : forall a b. isSet(a) --> isSet(diff(a, b)) by search(subclass_of_set_is_set);
+theorem meet_is_set : forall a x. x in a --> isSet(meet(a)) by search(subclass_of_set_is_set);
+theorem successor_as_join : forall a. isSet(a) --> join(a, {a}) = successor(a) by search;
+theorem successor_is_set : forall a. isSet(a) --> isSet(successor(a))
+  by search(successor_as_join, join_is_set, singleton_of_set_is_set, set_of_equal);
+theorem universal_class_is_proper : ~isSet(V) by search(not_in_itself, in_universal);
+theorem compl_of_set_is_proper : forall a. isSet(a) --> ~isSet(compl(a))
+  by search(universal_class_is_proper, join_is_set, join_compl, set_of_equal);
+theorem union_of_power : forall a. union(power(a)) = a by search(singleton_of_set_is_set);
+theorem set_if_power_is_set : forall a. isSet(power(a)) --> isSet(a) by search(union_of_power, union_is_set, set_of_equal);
+theorem set_if_union_is_set : forall a. isSet(union(a)) --> isSet(a) by search(power_of_set_is_set, subclass_of_set_is_set);
+
+# Consequences of regularity.
+
+theorem power_not_sub : forall a. isSet(a) --> ~(power(a) c= a) by search(not_in_itself);
+theorem regularity_upair : forall a b. (exists u. u in {a, b}) --> exists u in {a, b}. ~(exists x. x in u /\ x in {a, b})
+  by search(regularity);
+theorem not_in_each_other : forall a b. ~(a in b /\ b in a) by search(regularity_upair);
+
+# Successors and singletons.
+
+theorem in_successor : forall a. isSet(a) --> a in successor(a) by search;
+theorem successor_injective : forall a b. isSet(a) --> isSet(b) --> successor(a) = successor(b) --> a = b by search(not_in_each_other);
+theorem successor_not_empty : forall a. isSet(a) --> ~(successor(a) = 0) by search;
+theorem singleton_injective : forall a b. isSet(a) --> {a} = {b} --> a = b by search;

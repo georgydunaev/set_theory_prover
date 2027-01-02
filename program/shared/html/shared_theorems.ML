@@ -42,7 +42,7 @@ val shared_theorems : (string * string * string * string * string) list = [
   (* classes and sets *)
   ("extensionality", "extensionality", "extensionality", "thm_extensionality", "axm_extensionality"),
   ("", "", "equal_classes_same_elements", "thm_left_in_sound", ""),
-  ("members_are_sets", "", "members_are_sets element_is_set", "", ""),
+  ("members_are_sets", "", "members_are_sets", "", ""),
   ("empty_is_empty", "", "empty_is_empty", "", ""),
   ("universal_class_members", "", "universal_class_members", "thm_set_in_universal_class", "thm_every_set_in_v"),
   ("universal_class_is_proper", "", "universal_class_is_proper", "thm_v_is_proper_class", "thm_universal_class_proper"),
@@ -118,10 +118,10 @@ val shared_theorems : (string * string * string * string * string) list = [
   (* ordinals *)
   ("", "", "in_successor", "", "thm_member_of_successor"),
   ("", "", "successor_injective", "", "thm_successor_injective"),
-  ("omega_inductive", "", "", "thm_omega_inductive", "thm_omega_ind"),
+  ("omega_inductive", "", "omega_inductive", "thm_omega_inductive", "thm_omega_ind"),
   ("", "", "", "thm_universal_class_inductive", "thm_v_ind"),
   ("", "", "", "thm_ordinals_inductive", "thm_on_ind"),
-  ("", "", "", "thm_omega_transitive", "thm_tr_omega"),
+  ("", "", "omega_transitive", "thm_omega_transitive", "thm_tr_omega"),
   ("", "", "", "thm_omega_ordinal", "thm_ord_omega"),
   ("", "", "", "thm_omega_in_ordinals", "thm_omega_in_on"),
   ("", "", "", "thm_ordinals_is_ordinal", "thm_ordinals_is_ordinal"),
@@ -161,7 +161,7 @@ val shared_theorems : (string * string * string * string * string) list = [
   ("", "", "", "thm_omega_cardinal", "thm_omega_card"),
   ("", "", "", "thm_set_less_than_universal_class", "thm_set_less_than_universal_class"),
   ("", "", "", "thm_cardinality_of_universal_class", "thm_cardinality_of_universal_class"),
-  ("", "", "", "thm_ordinals_cardinal", "thm_ordinals_is_cardinal thm_on_card"),
+  ("", "", "", "thm_ordinals_cardinal", "thm_ordinals_is_cardinal"),
   ("", "", "", "thm_universal_class_not_cardinal", "thm_v_not_card"),
   ("", "", "", "thm_universal_class_is_tight", "thm_universal_class_tight")
 ];

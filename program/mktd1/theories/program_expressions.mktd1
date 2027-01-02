@@ -1,148 +1,11 @@
 theory MKTD1A;
 use "mktd1/theories/program_semantics.mktd1";
 use "mktd1/theories/cardinal_infinite_squares.mktd1";
-use "mktd1/theories/family_extensionality.mktd1";
-use "mktd1/theories/w_types.mktd1";
+use "mktd1/theories/labelled_trees.mktd1";
 # Expressions with variables, conditions and assignments (decision mktd1/program-expressions). Expressions and conditions are
 # trees of a W-type; their values in a state are functions given by recursion. A condition gives the set of the states in
 # which it is true, and an assignment gives a relation on states, so both are parts of the programs of program_semantics.mktd1.
-section "Trees with given labels";
-
-definition def_branch_signature (L) : BranchSignature(L) = {p | exists q. q in L /\ p = (q, LabelBranches(q))};
-definition def_labelled_trees (L) : LabelledTrees(L) = WType(BranchSignature(L));
-definition def_tree_recursion (L X a) : TreeRecursion(L, X, a) = {z | forall H. H class-function /\ (Dom(H) = LabelledTrees(L) /\ WAlgHom(BranchSignature(L), X, a, H)) --> z in H};
-
-lemma lem_branch_signature_value : forall L l. l in L --> l in Dom(BranchSignature(L)) /\ (BranchSignature(L))(l) = LabelBranches(l)
-proof
-  take L l; assume h;
-  have s : (l, LabelBranches(l)) set by lem_dunaev_pair_set [l, LabelBranches(l)] (andI (in_set h) (lem_label_branches_set [l]));
-  have m : (l, LabelBranches(l)) in BranchSignature(L) by bwd (elem def_branch_signature [L] [(l, LabelBranches(l))]) (andI s (exI [l] (andI h (refl [(l, LabelBranches(l))]))));
-  have u : forall x y z. (x, y) in BranchSignature(L) /\ (x, z) in BranchSignature(L) --> y = z proof
-    take x y z; assume k;
-    obtain p where a : p in L /\ (x, y) = (p, LabelBranches(p)) by andE2 (fwd (elem def_branch_signature [L] [(x, y)]) (andE1 k));
-    obtain q where b : q in L /\ (x, z) = (q, LabelBranches(q)) by andE2 (fwd (elem def_branch_signature [L] [(x, z)]) (andE2 k));
-    note i = thm_dunaev_opair_injective [x, y, p, LabelBranches(p)] (andE2 a);
-    note j = thm_dunaev_opair_injective [x, z, q, LabelBranches(q)] (andE2 b);
-    have w : z = LabelBranches(p) by rewrite [eqTrans (eqSym (andE1 j)) (andE1 i)] (andE2 j);
-    show by eqTrans (andE2 i) (eqSym w);
-  qed;
-  have d : l in Dom(BranchSignature(L)) by bwd (elem def_big_domain [BranchSignature(L)] [l]) (andI (in_set h) (exI [LabelBranches(l)] m));
-  show l in Dom(BranchSignature(L)) /\ (BranchSignature(L))(l) = LabelBranches(l) by andI d (lem_single_valued_graph_value [BranchSignature(L), l, LabelBranches(l)] (bwd (unfold def_single_valued [BranchSignature(L)]) u) m);
-qed;
-
-lemma lem_branch_signature_label : forall L l. l in Dom(BranchSignature(L)) --> l in L
-proof
-  take L l; assume h;
-  obtain y where m : (l, y) in BranchSignature(L) by andE2 (fwd (elem def_big_domain [BranchSignature(L)] [l]) h);
-  obtain q where a : q in L /\ (l, y) = (q, LabelBranches(q)) by andE2 (fwd (elem def_branch_signature [L] [(l, y)]) m);
-  show by rewrite [eqSym (andE1 (thm_dunaev_opair_injective [l, y, q, LabelBranches(q)] (andE2 a)))] (andE1 a);
-qed;
-
-lemma lem_labelled_tree : forall L l f. l in L --> f in Arrow(LabelBranches(l), LabelledTrees(L)) --> (l, f) in LabelledTrees(L)
-proof
-  take L l f; assume h k;
-  note v = lem_branch_signature_value [L, l] h;
-  have k2 : f in Arrow((BranchSignature(L))(l), WType(BranchSignature(L))) by rewrite [eqSym (andE2 v), unfold def_labelled_trees [L]] k;
-  show by rewrite [eqSym (unfold def_labelled_trees [L])] (lem_w_intro [BranchSignature(L), l, f] (andI (andE1 v) k2));
-qed;
-
-lemma lem_labelled_leaf : forall L l. l in L --> LabelBranches(l) = set0 --> (l, EmptySet) in LabelledTrees(L)
-proof
-  take L l; assume h e;
-  have f : EmptySet in Arrow(LabelBranches(l), LabelledTrees(L)) by rewrite [eqSym e] (lem_no_branches [LabelledTrees(L)]);
-  show by lem_labelled_tree [L, l, EmptySet] h f;
-qed;
-
-# a sends a label and the values at its branches to a value.
 abbrevFm IsStep (L X a) := forall l. forall k. l in L --> k in Arrow(LabelBranches(l), X) --> (a)((l, k)) in X;
-abbrevFm IsRecursion (L X a H) := H class-function /\ (Dom(H) = LabelledTrees(L) /\ WAlgHom(BranchSignature(L), X, a, H));
-
-lemma lem_tree_recursion_unique : forall L X a H G. IsRecursion(L, X, a, H) --> IsRecursion(L, X, a, G) --> H = G
-proof
-  take L X a H G; assume h g;
-  note e = fwd (unfold def_family_equality_over [H, G, WType(BranchSignature(L))]) (thm_w_type_recursion_unique [BranchSignature(L), X, a, H, G] (andI (andE2 (andE2 h)) (andE2 (andE2 g))));
-  have v : forall x. x in (Dom(H) n+ Dom(G)) --> H(x) = G(x) proof
-    take x; assume m;
-    have w : x in WType(BranchSignature(L)) by rewrite [eqTrans (andE1 (andE2 h)) (unfold def_labelled_trees [L])] (andE1 (andE2 (fwd (elem def_binary_intersection [Dom(H), Dom(G)] [x]) m)));
-    show by e [x] w;
-  qed;
-  note f = bwd (unfold def_family_equality [H, G]) (andI (eqTrans (andE1 (andE2 h)) (eqSym (andE1 (andE2 g)))) (bwd (unfold def_family_equality_over [H, G, (Dom(H) n+ Dom(G))]) v));
-  show by lem_family_ext [H, G] (andE1 (fwd (unfold def_class_function [H]) (andE1 h))) (andE1 (fwd (unfold def_class_function [G]) (andE1 g))) f;
-qed;
-
-lemma lem_tree_recursion : forall L X a. IsStep(L, X, a) --> IsRecursion(L, X, a, TreeRecursion(L, X, a))
-proof
-  take L X a; assume h;
-  have st : forall x k. x in Dom(BranchSignature(L)) /\ k in Arrow((BranchSignature(L))(x), X) --> a((x, k)) in X proof
-    take x k; assume m;
-    note l = lem_branch_signature_label [L, x] (andE1 m);
-    have k2 : k in Arrow(LabelBranches(x), X) by rewrite [andE2 (lem_branch_signature_value [L, x] l)] (andE2 m);
-    show by h [x, k] l k2;
-  qed;
-  obtain M where m : (M class-function /\ Dom(M) = WType(BranchSignature(L))) /\ WAlgHom(BranchSignature(L), X, a, M) by thm_w_type_recursion [BranchSignature(L), X, a] st;
-  have g : IsRecursion(L, X, a, M) by andI (andE1 (andE1 m)) (andI (eqTrans (andE2 (andE1 m)) (eqSym (unfold def_labelled_trees [L]))) (andE2 m));
-  have p : forall z. z in TreeRecursion(L, X, a) --> z in M proof
-    take z; assume k;
-    show by use (andE2 (fwd (elem def_tree_recursion [L, X, a] [z]) k)) [M] g;
-  qed;
-  have b : forall z. z in M --> z in TreeRecursion(L, X, a) proof
-    take z; assume k;
-    have all : forall H. IsRecursion(L, X, a, H) --> z in H proof
-      take H; assume q;
-      show by rewrite [lem_tree_recursion_unique [L, X, a, M, H] g q] k;
-    qed;
-    show by bwd (elem def_tree_recursion [L, X, a] [z]) (andI (in_set k) all);
-  qed;
-  have e : M = TreeRecursion(L, X, a) by eqI (subI b) (subI p);
-  show IsRecursion(L, X, a, TreeRecursion(L, X, a)) by rewrite [e] g;
-qed;
-
-lemma lem_tree_recursion_value : forall L X a c. IsStep(L, X, a) --> c in LabelledTrees(L) --> (TreeRecursion(L, X, a))(c) in X
-proof
-  take L X a c; assume h m;
-  have m2 : c in WType(BranchSignature(L)) by rewrite [unfold def_labelled_trees [L]] m;
-  show by lem_w_hom_value [BranchSignature(L), X, a, TreeRecursion(L, X, a), c] (andE2 (andE2 (lem_tree_recursion [L, X, a] h))) m2;
-qed;
-
-lemma lem_tree_recursion_hom : forall L X a. IsStep(L, X, a) --> WAlgHom(BranchSignature(L), X, a, TreeRecursion(L, X, a))
-proof
-  take L X a; assume h;
-  show by andE2 (andE2 (lem_tree_recursion [L, X, a] h));
-qed;
-
-lemma lem_tree_recursion_leaf : forall L X a H l. WAlgHom(BranchSignature(L), X, a, H) --> l in L --> LabelBranches(l) = set0 --> H((l, EmptySet)) = a((l, EmptySet))
-proof
-  take L X a H l; assume h i e;
-  note v = lem_branch_signature_value [L, l] i;
-  show by thm_w_recursion_no_branches [BranchSignature(L), X, a, H, l] h (andE1 v) (eqTrans (andE2 v) e);
-qed;
-
-lemma lem_tree_recursion_one_branch : forall L X a H l c. WAlgHom(BranchSignature(L), X, a, H) --> l in L --> LabelBranches(l) = set1 --> c in LabelledTrees(L) --> H((l, OneBranch(c))) = a((l, OneBranch(H(c))))
-proof
-  take L X a H l c; assume h i e m;
-  note v = lem_branch_signature_value [L, l] i;
-  have m2 : c in WType(BranchSignature(L)) by rewrite [unfold def_labelled_trees [L]] m;
-  show by thm_w_recursion_one_branch [BranchSignature(L), X, a, H, l, c] h (andE1 v) (eqTrans (andE2 v) e) m2;
-qed;
-
-lemma lem_tree_recursion_two_branches : forall L X a H l c d. WAlgHom(BranchSignature(L), X, a, H) --> l in L --> LabelBranches(l) = set2 --> c in LabelledTrees(L) --> d in LabelledTrees(L) --> H((l, TwoBranches(c, d))) = a((l, TwoBranches(H(c), H(d))))
-proof
-  take L X a H l c d; assume h i e m n;
-  note v = lem_branch_signature_value [L, l] i;
-  have m2 : c in WType(BranchSignature(L)) by rewrite [unfold def_labelled_trees [L]] m;
-  have n2 : d in WType(BranchSignature(L)) by rewrite [unfold def_labelled_trees [L]] n;
-  show by thm_w_recursion_two_branches [BranchSignature(L), X, a, H, l, c, d] h (andE1 v) (eqTrans (andE2 v) e) m2 n2;
-qed;
-
-lemma lem_branch_members : set0 in set2 /\ set1 in set2 /\ set0 in set1
-proof
-  note n = lem_numerals_in_omega;
-  have a : set0 in set2 by rewrite [eqSym thm_set2_pair] (lem_upair_member_left [set0, set1] (in_set (andE1 n)));
-  have b : set1 in set2 by rewrite [eqSym thm_set2_pair] (lem_upair_member_right [set0, set1] (in_set (andE2 n)));
-  have c : set0 in set1 by rewrite [eqSym thm_set1_singleton] (bwd (elem def_singleton [set0] [set0]) (andI (in_set (andE1 n)) (refl [set0])));
-  show by andI a b c;
-qed;
-
 section "Expressions";
 
 definition def_states (N) : States(N) = Arrow(N, omega);
@@ -222,11 +85,8 @@ qed;
 
 lemma lem_one_not_zero : ~(set1 = set0)
 proof
-  have a : set1 = set0 --> Bot proof
-    assume e;
-    show by negE (andE1 thm_numeral_tags_distinct) (eqSym e);
-  qed;
-  show by negI a;
+  note a = lem_unequal_symmetric [set0, set1] (andE1 thm_numeral_tags_distinct);
+  show by a;
 qed;
 
 lemma lem_expression_step_numeral : forall s n k. ExpressionStep(s, (set0, (set1, n)), k) = n
@@ -244,19 +104,7 @@ qed;
 lemma lem_expression_algebra_value : forall s l k. l set --> k set --> ExpressionStep(s, l, k) set --> (ExpressionAlgebra(s))((l, k)) = ExpressionStep(s, l, k)
 proof
   take s l k; assume h i j;
-  have q : ((l, k), ExpressionStep(s, l, k)) set by lem_dunaev_pair_set [(l, k), ExpressionStep(s, l, k)] (andI (lem_dunaev_pair_set [l, k] (andI h i)) j);
-  have m : ((l, k), ExpressionStep(s, l, k)) in ExpressionAlgebra(s) by bwd (elem def_expression_algebra [s] [((l, k), ExpressionStep(s, l, k))]) (andI q (exI [l] (exI [k] (refl [((l, k), ExpressionStep(s, l, k))]))));
-  have u : forall x y z. (x, y) in ExpressionAlgebra(s) /\ (x, z) in ExpressionAlgebra(s) --> y = z proof
-    take x y z; assume a;
-    obtain c d where b : (x, y) = ((c, d), ExpressionStep(s, c, d)) by andE2 (fwd (elem def_expression_algebra [s] [(x, y)]) (andE1 a));
-    obtain f g where e : (x, z) = ((f, g), ExpressionStep(s, f, g)) by andE2 (fwd (elem def_expression_algebra [s] [(x, z)]) (andE2 a));
-    note b1 = thm_dunaev_opair_injective [x, y, (c, d), ExpressionStep(s, c, d)] b;
-    note e1 = thm_dunaev_opair_injective [x, z, (f, g), ExpressionStep(s, f, g)] e;
-    note v = thm_dunaev_opair_injective [f, g, c, d] (eqTrans (eqSym (andE1 e1)) (andE1 b1));
-    have r : z = ExpressionStep(s, c, d) by rewrite [andE1 v, andE2 v] (andE2 e1);
-    show by eqTrans (andE2 b1) (eqSym r);
-  qed;
-  show (ExpressionAlgebra(s))((l, k)) = ExpressionStep(s, l, k) by lem_single_valued_graph_value [ExpressionAlgebra(s), (l, k), ExpressionStep(s, l, k)] (bwd (unfold def_single_valued [ExpressionAlgebra(s)]) u) m;
+  show by use (map_on_pairs [ExpressionAlgebra(s), x y => ExpressionStep(s, x, y)] (unfold def_expression_algebra [s])) [l, k] h i j;
 qed;
 
 # In a state the step gives natural numbers.
@@ -274,8 +122,8 @@ proof
     assume e;
     have w : LabelBranches(l) = set2 by rewrite [eqSym e] (andE2 (lem_label_branches_values [set0]));
     have j2 : k in Arrow(set2, omega) by rewrite [w] j;
-    note v0 = lem_function_space_value [set2, omega, k, set0] j2 (andE1 lem_branch_members);
-    note v1 = lem_function_space_value [set2, omega, k, set1] j2 (andE2 lem_branch_members);
+    note v0 = lem_function_space_value [set2, omega, k, set0] j2 (andE2 lem_numeral_members);
+    note v1 = lem_function_space_value [set2, omega, k, set1] j2 (andE3 lem_numeral_members);
     have g : ExpressionStep(s, (set1, set0), k) in omega by rewrite [eqSym (lem_expression_step_sum [s, k])] (thm_omega_closed_under_sum [k(set0), k(set1)] (andI v0 v1));
     show by rewrite [eqSym e] g;
   qed;
@@ -398,11 +246,11 @@ proof
   take x y;
   have a : x = y --> (CIF x = y THEN set1 ELSE set0 FI) in set2 proof
     assume e;
-    show by rewrite [eqSym (use (if_true {x = y} [set1, set0]) e)] (andE2 lem_branch_members);
+    show by rewrite [eqSym (use (if_true {x = y} [set1, set0]) e)] (andE3 lem_numeral_members);
   qed;
   have b : ~(x = y) --> (CIF x = y THEN set1 ELSE set0 FI) in set2 proof
     assume e;
-    show by rewrite [eqSym (use (if_false {x = y} [set1, set0]) e)] (andE1 lem_branch_members);
+    show by rewrite [eqSym (use (if_false {x = y} [set1, set0]) e)] (andE2 lem_numeral_members);
   qed;
   have c : (CIF x = y THEN set1 ELSE set0 FI) = set1 --> x = y proof
     assume e;
@@ -420,11 +268,11 @@ proof
   take v;
   have a : v = set1 --> OppositeValue(v) in set2 proof
     assume e;
-    show by rewrite [eqSym (use (if_true {v = set1} [set0, set1]) e)] (andE1 lem_branch_members);
+    show by rewrite [eqSym (use (if_true {v = set1} [set0, set1]) e)] (andE2 lem_numeral_members);
   qed;
   have b : ~(v = set1) --> OppositeValue(v) in set2 proof
     assume e;
-    show by rewrite [eqSym (use (if_false {v = set1} [set0, set1]) e)] (andE2 lem_branch_members);
+    show by rewrite [eqSym (use (if_false {v = set1} [set0, set1]) e)] (andE3 lem_numeral_members);
   qed;
   have c : OppositeValue(v) = set1 --> ~(v = set1) proof
     assume e;
@@ -448,29 +296,14 @@ qed;
 lemma lem_condition_step_negation : forall N s k. ConditionStep(N, s, (set3, set0), k) = OppositeValue(k(set0))
 proof
   take N s k;
-  have n : set0 = set3 --> Bot proof
-    assume e;
-    show by negE (andE1 lem_set3_distinct) (eqSym e);
-  qed;
-  show by eqTrans (unfold def_condition_step [N, s, (set3, set0), k]) (use (if_false {pr1((set3, set0)) = set0} [EqualityValue(N, s, (set3, set0)), OppositeValue(k(set0))]) (lem_tag_distinct [set3, set0, set0] (negI n)));
+  note n = lem_unequal_symmetric [set3, set0] (andE1 lem_set3_distinct);
+  show by eqTrans (unfold def_condition_step [N, s, (set3, set0), k]) (use (if_false {pr1((set3, set0)) = set0} [EqualityValue(N, s, (set3, set0)), OppositeValue(k(set0))]) (lem_tag_distinct [set3, set0, set0] n));
 qed;
 
 lemma lem_condition_algebra_value : forall N s l k. l set --> k set --> ConditionStep(N, s, l, k) set --> (ConditionAlgebra(N, s))((l, k)) = ConditionStep(N, s, l, k)
 proof
   take N s l k; assume h i j;
-  have q : ((l, k), ConditionStep(N, s, l, k)) set by lem_dunaev_pair_set [(l, k), ConditionStep(N, s, l, k)] (andI (lem_dunaev_pair_set [l, k] (andI h i)) j);
-  have m : ((l, k), ConditionStep(N, s, l, k)) in ConditionAlgebra(N, s) by bwd (elem def_condition_algebra [N, s] [((l, k), ConditionStep(N, s, l, k))]) (andI q (exI [l] (exI [k] (refl [((l, k), ConditionStep(N, s, l, k))]))));
-  have u : forall x y z. (x, y) in ConditionAlgebra(N, s) /\ (x, z) in ConditionAlgebra(N, s) --> y = z proof
-    take x y z; assume a;
-    obtain c d where b : (x, y) = ((c, d), ConditionStep(N, s, c, d)) by andE2 (fwd (elem def_condition_algebra [N, s] [(x, y)]) (andE1 a));
-    obtain f g where e : (x, z) = ((f, g), ConditionStep(N, s, f, g)) by andE2 (fwd (elem def_condition_algebra [N, s] [(x, z)]) (andE2 a));
-    note b1 = thm_dunaev_opair_injective [x, y, (c, d), ConditionStep(N, s, c, d)] b;
-    note e1 = thm_dunaev_opair_injective [x, z, (f, g), ConditionStep(N, s, f, g)] e;
-    note v = thm_dunaev_opair_injective [f, g, c, d] (eqTrans (eqSym (andE1 e1)) (andE1 b1));
-    have r : z = ConditionStep(N, s, c, d) by rewrite [andE1 v, andE2 v] (andE2 e1);
-    show by eqTrans (andE2 b1) (eqSym r);
-  qed;
-  show (ConditionAlgebra(N, s))((l, k)) = ConditionStep(N, s, l, k) by lem_single_valued_graph_value [ConditionAlgebra(N, s), (l, k), ConditionStep(N, s, l, k)] (bwd (unfold def_single_valued [ConditionAlgebra(N, s)]) u) m;
+  show by use (map_on_pairs [ConditionAlgebra(N, s), x y => ConditionStep(N, s, x, y)] (unfold def_condition_algebra [N, s])) [l, k] h i j;
 qed;
 
 lemma lem_condition_step_value : forall N s l k. l in ConditionLabels(N) --> ConditionStep(N, s, l, k) in set2

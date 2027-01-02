@@ -164,21 +164,25 @@ term theorem thm_aleph_limit :
   (Pi (a : Class) (_ : (In a ON)) (_ : (isNonemptyLimitOrd a)) (x : Class) -> (Iff (In x (Aleph a)) (Exists Class (fn (c : Class) => (And (In c a) (In x (Aleph c)))))))
   := (fn (a : Class) (ha : (In a ON)) (lim : (isNonemptyLimitOrd a)) => (thm_iteration_limit infinite_cardinals omega aleph_step a thm_alephs_iterable ha lim));
 
+term theorem thm_aleph_is_normal :
+  (normal_function (fn (a : Class) => (Aleph a)))
+  := (thm_iteration_is_normal infinite_cardinals omega aleph_step
+       (typed (Subclass infinite_cardinals ON) (fn (k : Class) (hk : (In k infinite_cardinals)) => (fst (snd (typed (And (isSet k) (infinite_cardinal k)) hk)))))
+       thm_alephs_iterable
+       (fn (c : Class) (hc : (In c ON)) => (thm_cardinal_in_next_cardinal (Aleph c) (fst (thm_aleph_infinite_cardinal c hc)))));
+
 term theorem thm_aleph_strictly_monotone :
   (Pi (a c : Class) (_ : (In a ON)) (_ : (In c a)) -> (In (Aleph c) (Aleph a)))
-  := (fn (a c : Class) (ha : (In a ON)) (hc : (In c a)) =>
-       ((fn (k : (infinite_cardinal (Aleph c))) =>
-          (ms_restrict (CardSucc (Aleph c)) (Aleph a) (Aleph c) (thm_iteration_below_subset infinite_cardinals omega aleph_step a c thm_alephs_iterable ha hc)
-            (thm_cardinal_in_next_cardinal (Aleph c) (fst k))))
-         (thm_aleph_infinite_cardinal c (on_below a c ha hc))));
+  := (fst (snd thm_aleph_is_normal));
 
 term theorem thm_ordinal_subset_aleph :
   (Pi (a : Class) (_ : (In a ON)) -> (Subclass a (Aleph a)))
-  := (thm_transfinite_induction (fn (a : Class) => (Subclass a (Aleph a)))
-       (fn (a : Class) (ha : (In a ON)) (ih : (Pi (c : Class) (_ : (In c a)) -> (Subclass c (Aleph c)))) =>
-         (typed (Subclass a (Aleph a))
-           (fn (c : Class) (hc : (In c a)) =>
-             (thm_ordinal_subset_then_member c (Aleph c) (Aleph a) (on_below a c ha hc) (fst (thm_aleph_infinite_cardinal a ha)) (ih c hc) (thm_aleph_strictly_monotone a c ha hc))))));
+  := (thm_increasing_is_expanding (fn (a : Class) => (Aleph a)) (fst thm_aleph_is_normal) (fst (snd thm_aleph_is_normal)));
+
+# Above each ordinal there is an e with Aleph e = e.
+term theorem thm_aleph_fixed_points_unbounded :
+  (Pi (b : Class) (_ : (In b ON)) -> (Exists Class (fn (e : Class) => (fixed_point_above (fn (a : Class) => (Aleph a)) b e))))
+  := (fn (b : Class) (hb : (In b ON)) => (thm_normal_function_fixed_point (fn (a : Class) => (Aleph a)) b thm_aleph_is_normal hb));
 
 # The ordinals a with k <= aleph a.
 abbrevTerm reaching (k : Class) : Class := (Kappa (fn (a : Class) => (And (In a ON) (Subclass k (Aleph a)))));

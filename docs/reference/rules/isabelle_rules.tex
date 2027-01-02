@@ -2,31 +2,11 @@
 % The rules of ISABELLE, and their names in the theory file program/obt/isabelle.obt (compared by tests/test_obt.py).
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,array}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\ab}[1]{\mathsf{#1}}
-\newcommand{\sem}[1]{[\![#1]\!]}
-\newcommand{\Imp}{\Longrightarrow}
-\newcommand{\All}{\textstyle\bigwedge}
-\newcommand{\imp}{\longrightarrow}
-\newcommand{\fun}{\Rightarrow}
-\newtheorem{definition}{Definition}
-\newtheorem{lemma}[definition]{Lemma}
-\newtheorem{proposition}[definition]{Proposition}
-\newtheorem{theorem}[definition]{Theorem}
-\theoremstyle{remark}
-\newtheorem{remark}[definition]{Remark}
+\input{../article_preamble.tex}
+\input{../isabelle_symbols.tex}
+\renewcommand{\ab}[1]{\mathsf{#1}}
 
 \title{Rules of ISABELLE}
-\author{Obelisk project (set\_theory\_prover)}
-\providecommand{\modelcommit}{(unknown)}
-\providecommand{\modeldate}{\today}
-\date{Commit \code{\modelcommit}, \modeldate}
 
 \input{rule_names.tex}
 
@@ -131,7 +111,7 @@ where $\ab{type\_definition}\;\ab{Rep}\;\ab{Abs}\;A$ is $(\forall x.\,\ab{Rep}\;
 with them as arguments.
 
 The file has one instance, the type \code{nat}. $\ab{Nat}\;i$ says that $i$ has every property that $\ab{Zero\_Rep}$ has and that passes from $j$ to $\ab{Suc\_Rep}\;j$. The axiom $\ab{typedef\_nat}$ is the one above for the set
-$\{i.\,\ab{Nat}\;i\}$; $0$ is $\ab{Abs\_Nat}\;\ab{Zero\_Rep}$ (\code{Zero\_nat}), and $\ab{Suc}\;n$ is $\ab{Abs\_Nat}(\ab{Suc\_Rep}(\ab{Rep\_Nat}\;n))$. Induction, $\ab{nat\_induct}$, and $\neg\,\ab{Suc}\;n=0$ are theorems of the file.
+$\{i.\,\ab{Nat}\;i\}$; $0$ is $\ab{Abs\_Nat}\;\ab{Zero\_Rep}$ (\code{Zero\_nat}), and $\ab{Suc}\;n$ is $\ab{Abs\_Nat}(\ab{Suc\_Rep}(\ab{Rep\_Nat}\;n))$. The axioms of Peano are theorems of the file: induction, $\ab{nat\_induct}$; $\neg\,\ab{Suc}\;n=0$, $\ab{Suc\_not\_Zero}$; and $\ab{Suc}\;m=\ab{Suc}\;n\Imp m=n$, $\ab{Suc\_inject}$.
 
 \section{Where the file differs from Isabelle}
 
@@ -145,7 +125,7 @@ Each such step of the file has a proof in Pure.
 \item \emph{Sorts.} There are two. In Isabelle a sort is any finite set of classes.
 \item \emph{The predicate} $\ab{Nat}$ is defined by a quantifier over all properties. Isabelle has the command \code{inductive}, which defines it as a least fixed point.
 \item \emph{Names.} The axiom $\ab{typedef\_nat}$ is called \code{type\_definition\_nat} in Isabelle, as is the theorem that follows from it. $\ab{Nat\_rule\_induct}$ is \code{Nat.induct}, and the theorems $\ab{type\_definition\_Rep}$ and so on are
-\code{type\_definition.Rep} and so on. \code{Suc\_Rep\_closed}, \code{Nat\_set} and \code{Suc\_Abs\_Nat} are names of the file only.
+\code{type\_definition.Rep} and so on. \code{Suc\_Rep\_closed}, \code{Nat\_set}, \code{Suc\_Abs\_Nat}, \code{Rep\_Nat\_Zero} and \code{Rep\_Nat\_Suc} are names of the file only.
 \end{itemize}
 
 \section{What the file leaves out}
@@ -164,6 +144,5 @@ those of the sources of Isabelle2026 \cite{IsabelleSources}. HOL goes back to Ch
 
 \rulenames{isabelle}{ISABELLE}
 
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}

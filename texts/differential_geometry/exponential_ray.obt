@@ -6,7 +6,7 @@
 # k = m/t with 0 < m < 1. At t = 0 the equation follows because both sides are continuous (zero_by_limit).
 use "exponential_map.obt";
 use "conjugate_points.obt";
-use "coordinate_factors.obt";
+use "../analysis/coordinate_factors.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;

@@ -330,7 +330,6 @@ thm_w_recursion_two_branches
 def_state_relations
 def_program_labels
 def_label_branches
-def_program_signature
 def_programs
 def_step_program
 def_sequence_program

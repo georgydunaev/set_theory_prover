@@ -193,8 +193,10 @@ struct
                     [impI (concl h_new) out, impI (concl h_one) one_in, impI (concl h_two) two_in])
                    (iff (mem va extended) (disj (mem va A.pa) (mem va (listed_axioms new)))))) end)) end
 
-    (* ---- both results of section 4.1 for each of these extensions. For set_theory itself: mktds_set_provability.ML, mktds_set_consistency.ML ---- *)
+    (* ---- both results of section 4.1 for set_theory and for each of these extensions ---- *)
     fun for_listings d law = allI q (at_with [] [vq, d] law)            (* the law at the theory d, for every program q that lists it *)
+    val set_theory_proves_consistency_scheme = for_listings S.set_theory listing_proves_consistency_scheme
+    val set_theory_does_not_prove_consistency = for_listings S.set_theory listing_does_not_prove_consistency
     val extension = MKTDSAddedAxioms.with_axioms S.set_theory (listed_axioms vp)
     val set_theory_extensions_prove_consistency_scheme = allI p (for_listings extension listing_proves_consistency_scheme)
     val set_theory_extensions_do_not_prove_consistency = allI p (for_listings extension listing_does_not_prove_consistency)

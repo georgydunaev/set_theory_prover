@@ -22,7 +22,7 @@ proof
     take B; assume m;
     show forall X. X c= B --> X in V proof
       take X; assume s;
-      show by thm_set_in_universal_class [X] (use (inst HeredityAx [X, B]) (andI s (in_set m)));
+      show by thm_set_in_universal_class [X] (HeredityAx [X, B] (andI s (in_set m)));
     qed;
   qed;
   show by bwd (unfold def_hereditary_class [V]) h;
@@ -31,7 +31,7 @@ qed;
 lemma lem_universal_class_powerful : isPowerful(V)
 proof
   have p : forall B. B in V --> Power(B) in V proof
-    take B; assume m; show by thm_set_in_universal_class [Power(B)] (use (inst PowSetAx [B]) (in_set m)); qed;
+    take B; assume m; show by thm_set_in_universal_class [Power(B)] (PowSetAx [B] (in_set m)); qed;
   show by bwd (unfold def_powerful_class [V]) p;
 qed;
 
@@ -39,7 +39,7 @@ lemma lem_universal_class_pairful : isPairful(V)
 proof
   have p : forall A B. A in V /\ B in V --> {A, B} in V proof
     take A B; assume m;
-    show by thm_set_in_universal_class [{A, B}] (use (inst PairSetAx [A, B]) (andI (in_set (andE1 m)) (in_set (andE2 m))));
+    show by thm_set_in_universal_class [{A, B}] (PairSetAx [A, B] (andI (in_set (andE1 m)) (in_set (andE2 m))));
   qed;
   show by bwd (unfold def_pairful_class [V]) p;
 qed;

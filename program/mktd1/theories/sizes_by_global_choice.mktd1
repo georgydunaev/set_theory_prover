@@ -46,7 +46,7 @@ proof
     have a : ON <= {v | v in V /\ R(v) c= R(x)} --> Bot proof
       assume l;
       note j = thm_card_less_eq_transitive [ON, {v | v in V /\ R(v) c= R(x)}, Power(S(R(x)))] l (thm_subclass_implies_card_less_eq [{v | v in V /\ R(v) c= R(x)}, Power(S(R(x)))] b);
-      note k = thm_set_from_injection_into_set [ON, Power(S(R(x)))] j (use (inst PowSetAx [S(R(x))]) (lem_von_neumann_stage_set [R(x)] (r [x] m)));
+      note k = thm_set_from_injection_into_set [ON, Power(S(R(x)))] j (PowSetAx [S(R(x))] (lem_von_neumann_stage_set [R(x)] (r [x] m)));
       show by negE (fwd (unfold def_is_proper_class [ON]) thm_burali_forti_on_proper) k;
     qed;
     show by negI a;
