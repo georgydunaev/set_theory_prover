@@ -25,6 +25,8 @@
 %   \code{..}          typewriter (escape underscores)   \raw{..}  typewriter, underscores as they are
 %   \ab{isSet}           upright name of an abbreviation, predicate or function (text and math)
 %   \sitelink{path}{text}    link into the Obelisk site
+%   \mathref{class_theory}{Theorem}{3.2}   link to a numbered statement of a paper of math/; tools/math_entries.py --check
+%                            reports a number or kind that is not there
 %   \sourcefile{path}{text}  a file of this repository, which is not public: no link
 %   \NBGT \MKTDS \BASE \MKTDone \MKTDtwo \MKTDthree \MKT   names of the systems
 %   \proves  \entails  \sem{t}  \iffdef  \Pow  \pair{a}{b}  \set{..}  \classof{x}{phi}  \dom  \ran  \rk
@@ -40,6 +42,7 @@
 
 \bibliographystyle{plain}
 \newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\mathref}[3]{\sitelink{papers/math/#1.pdf\#nameddest=theorem.#3}{#2~#3}}
 \newcommand{\sourcefile}[2]{\code{#2}}
 \newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\raw}[1]{\texttt{\detokenize{#1}}}

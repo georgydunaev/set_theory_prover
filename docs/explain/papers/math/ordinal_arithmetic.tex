@@ -21,11 +21,7 @@ of the proofs. The proofs are complete and on paper.
 
 The arithmetic of ordinals and the normal form are due to Cantor \cite{Cantor97}, the justification of definitions by transfinite recursion to von Neumann \cite{Neumann28}. A textbook treatment in set theory is \cite[Chapter 2]{Jech}. Here the theory is a class theory.
 
-Every statement of this paper is a statement of Morse--Kelley class theory \cite{Kelley,Morse65}. A \emph{class} is any object; a \emph{set} is a class that
-is an element of a class; $V$ is the class of all sets. We use extensionality, class comprehension
-$\classof{x}{\varphi}$ (the class of the \emph{sets} $x$ with $\varphi$), pairing, union, infinity,
-regularity, and replacement: \emph{if $F$ is a class function and $a$ is a set, then the image
-$F[a]$ is a set}. The arguments below do not use global choice, and Tarski's axiom is mentioned only in
+Every statement of this paper is a statement of Morse--Kelley class theory. The axioms and the notation are in \sitelink{papers/math/class_theory.pdf}{\emph{Classes, Sets and Universes}} (cited as [C]). The arguments below do not use global choice, and universes occur only in
 Section~\ref{sec:universe}. Of the ordered pair we use only that
 $\pair ab=\pair{a'}{b'}$ implies $a=a'$ and $b=b'$ for sets, and that a pair of sets is a set, so the
 choice of the pair does not matter.
@@ -34,7 +30,7 @@ choice of the pair does not matter.
 
 \section{Ordinals}
 
-\begin{definition}
+\begin{definition}\label{def:ord}
 A class $A$ is \emph{transitive} if $y\in x\in A$ implies $y\in A$. It is an \emph{ordinal class},
 $\ab{isOrdClass}(A)$, if it is transitive and all its elements are transitive. $\On=\classof{x}{\ab{isOrdClass}(x)}$.
 The elements of $\On$ are called \emph{ordinals} and are written $\alpha,\beta,\gamma,\dots$. We write
@@ -184,7 +180,7 @@ $\beta=\sup\classof{\gamma_n}{n\in\omega}$, which exists by replacement and the 
 
 \section{The sum}\label{sec:sum}
 
-\begin{definition}
+\begin{definition}\label{def:sum}
 For each ordinal $\alpha$, $\beta\mapsto\alpha+\beta$ is the function of Corollary~\ref{cor:rec3} with
 \[
 \alpha+0=\alpha,\qquad \alpha+\Suc(\beta)=\Suc(\alpha+\beta),\qquad
@@ -248,7 +244,7 @@ $1+\alpha=(1+\omega)+\beta=\omega+\beta=\alpha$. If $\alpha<\omega$, then $1+\al
 
 \section{The product}
 
-\begin{definition}
+\begin{definition}\label{def:prod}
 $\displaystyle
 \alpha\cdot0=0,\qquad \alpha\cdot\Suc(\beta)=\alpha\cdot\beta+\alpha,\qquad
 \alpha\cdot\lambda=\sup_{\beta<\lambda}\alpha\cdot\beta\quad(\lambda\text{ a limit}).
@@ -328,8 +324,10 @@ $\omega\cdot2=\omega\cdot1+\omega=\omega+\omega>\omega+0=\omega$.
 
 \section{The operations as order types}
 
-A well-order of a set has an \emph{order type}: the unique ordinal isomorphic to it. We need only the
-uniqueness. If $f:\alpha\to\beta$ is an isomorphism of ordinals, then $f(\xi)=\xi$ for every
+\begin{definition}[Order type]\label{def:type}
+The \emph{order type} of a well-order of a set is the unique ordinal that is isomorphic to it.
+\end{definition}
+We need only the uniqueness. If $f:\alpha\to\beta$ is an isomorphism of ordinals, then $f(\xi)=\xi$ for every
 $\xi<\alpha$, by induction: $f(\xi)$ is the least ordinal of $\beta$ greater than all $f(\eta)=\eta$ with
 $\eta<\xi$, because $f$ is onto and increasing. So $\alpha=\beta$.
 
@@ -356,7 +354,7 @@ use Theorem~\ref{thm:sum}(a). The image is $\alpha\cdot\beta$ by Theorem~\ref{th
 
 \section{The power}
 
-\begin{definition}
+\begin{definition}\label{def:pow}
 $\displaystyle
 \alpha^0=1,\qquad \alpha^{\Suc(\beta)}=\alpha^\beta\cdot\alpha,\qquad
 \alpha^\lambda=\sup_{\beta<\lambda}\alpha^\beta\quad(\lambda\text{ a limit}).
@@ -491,38 +489,18 @@ written with $0$, $\omega$, sums and powers only.
 
 \section{Arithmetic inside a universe}\label{sec:universe}
 
-Write $A\preccurlyeq B$ if there is an injective class function from $A$ to $B$. A \emph{class universe} is a class $U$ with $\omega\in U$ that is transitive, closed
-under subsets, power sets and pairs of its elements, and \emph{tight}: $B\in U\leftrightarrow\neg(U\preccurlyeq B)$ for every class $B\subseteq U$. Tarski's axiom \cite{Tarski38}
-says that every set is an element of a universe that is a set.
+Class universes are defined in [C, \mathref{class_theory}{Definition}{2.3}].
 
-\begin{lemma}[Closure of universes]\label{lem:universe}
-Let $U$ be a class universe.
-\begin{enumerate}[label=(\alph*),nosep]
-\item If $\alpha\in U\cap\On$, then $\Suc(\alpha)\in U$.
-\item If $x\in U$ and $f$ is a class function with $f(i)\in U$ for all $i\in x$, then $f[x]\in U$ and $\bigcup_{i\in x}f(i)\in U$.
-\end{enumerate}
-\end{lemma}
-\begin{proof}
-(a) The elements of $\Suc(\alpha)$ are subsets of $\alpha$. So $\Suc(\alpha)\subseteq\Pow(\alpha)\in U$.
-
-(b) Suppose $U\preccurlyeq f[x]$. Let $j:U\to f[x]$ be injective, and
-$D=\classof{i\in x}{\exists v\in U\,(f(i)=j(v)\wedge i\notin v)}$. As a subset of $x$, $D\in U$. So $j(D)=f(i)$ for some $i\in x$, and for this $i$ the only $v$ with $f(i)=j(v)$ is $D$. Hence $i\in D$ iff
-$i\notin D$, a contradiction. By tightness $f[x]\in U$.
-
-For the union it remains to show that $\bigcup y\in U$ for $y\in U$. This is the theorem of \sitelink{papers/math/union_and_size.pdf}{\emph{The Union Axiom and Limitation of Size}} that the strong form of limitation of size gives unions, with the elements of $U$ as the sets and the subclasses of $U$ as the classes.
-Its assumptions hold: $U$ is closed under subsets and pairs of its elements, and tightness is the strong form.
-\end{proof}
-
-\begin{theorem}[Arithmetic inside a universe]
+\begin{theorem}[Arithmetic inside a universe]\label{thm:inside}
 Let $U$ be a class universe and $\alpha,\beta\in U\cap\On$. Then $\alpha+\beta$, $\alpha\cdot\beta$ and
 $\alpha^\beta$ are in $U$.
 \end{theorem}
 \begin{proof}
 Induction on $\beta$, for each operation in turn. Every $\beta'<\beta$ is in $U$, since $U$ is
 transitive. The case $0$ gives $\alpha$, $0$, $1$, which are in $U$. The successor case is
-closure under $\Suc$ for the sum, closure under the sum for the product, and closure under the product
+closure under $\Suc$ for the sum [C, \mathref{class_theory}{Corollary}{3.4}], closure under the sum for the product, and closure under the product
 for the power. For a limit $\beta$, the value is the union of the values at $\beta'<\beta$. These are in
-$U$ by the induction hypothesis, and $\beta\in U$, so the union is in $U$ by Lemma~\ref{lem:universe}(b).
+$U$ by the induction hypothesis, and $\beta\in U$, so the union is in $U$ by the same corollary.
 \end{proof}
 
 \section{Predicative comprehension}\label{sec:nbg}
