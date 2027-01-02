@@ -113,12 +113,6 @@ Schema place_once (j a : I) (X : Path K E) (t : Scalar) (z z' : Vec E) (h : (((H
     u1')) u')) h')) u1)) u)) h) ;
 
 # ---- a curve with a slope, read in the other chart ----
-Schema point_with_place (j : I) (x : Vec E) (h : (codomainOf (c j)) x) : (Exists (m : M) (d : (domainOf (c j)) m) * (placeIn K M E I (i. c i) j m d) =_E x) :=
-  (exists_intro
-    (fst ((inverseOf (c j)) (point (normSpace K E) (codomainOf (c j)) x h)))
-    (exists_intro
-    (snd ((inverseOf (c j)) (point (normSpace K E) (codomainOf (c j)) x h)))
-    (chart_inverse_value (point (normSpace K E) (codomainOf (c j)) x h)))) ;
 Schema read_place (j a : I) (W : Sets (Vec E)) (h : Fun K E E) (rd : (ReadsAs K M E (domainOf (c j)) (reading K M E (c j)) M E (domainOf (c a))
   (reading K M E (c a)) (x. x) W h)) (X : Path K E) (t : Scalar) (w : W (X t)) (v : (codomainOf (c j)) (X t)) :
   (((HasPlace K M E I (i. c i) j a X) t) (h (X t))) :=

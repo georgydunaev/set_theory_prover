@@ -20,41 +20,6 @@ use "flat_metric.obt";
 Section (K : OrderedField) ;
 open normed_signs K ;
 
-# phi is a smooth map from W to V with the derivative L and the second derivative LL. Each L(x) reaches all vectors, and g2(phi(x))(L(x) v, L(x) w) =
-# g(x)(v, w).
-# Example: The logarithm, from the numbers above 0 with g(x)(v, w) = v w / x^2 to R with g2(v, w) = v w.
-# Counterexample: x to 2 x on R with g(v, w) = g2(v, w) = v w: it doubles the lengths.
-abbrevFm IsLocalIsometry (E : NormedSpace K) (W V : Sets (Vec E)) (phi : Fun K E E) (L : MapField K E E E)
-    (LL : ConnectionMap K E) (g g2 : (Pi (x v w : Vec E) -> Scalar)) :=
-  Both (IsPatch K E E W V phi L LL) (Both (ReachesAll K E W L) (KeepsMetric K E W phi L g g2)) ;
-
-End ;
-
-Section (em : ExcludedMiddle) (K : OrderedField) ;
-open normed_signs K ;
-
-Schema isometry_law (complete : SupremumLaw K) (E : NormedSpace K) (hE : FiniteLike K E) (W V : Sets (Vec E))
-    (phi : Fun K E E) (L : MapField K E E E) (LL : ConnectionMap K E) (g g2 : (Pi (x v w : Vec E) -> Scalar))
-    (r : IsLocalIsometry K E W V phi L LL g g2) (G : ConnectionMap K E) (lc : LeviCivitaIn K E W g G)
-    (G2 : ConnectionMap K E) (lc2 : LeviCivitaIn K E V g2 G2) : ChristoffelLaw K E W phi L LL G G2 :=
-  (christoffel_law K E hE W V phi L LL g G g2 G2
-    (patch_is_change em K complete E hE W V phi L LL (fst r) (fst (snd r)))
-    lc
-    lc2
-    (snd (snd r))) ;
-
-End ;
-
-Section (B : AbelianGroup) ;
-open group_signs B ;
-
-# ---- geodesics ----
-
-End ;
-
-Section (K : OrderedField) ;
-open normed_signs K ;
-
 Schema isometry_acceleration (E : NormedSpace K) (W V : Sets (Vec E)) (phi : Fun K E E) (L : MapField K E E E)
     (LL : ConnectionMap K E) (q : IsPatch K E E W V phi L LL) (G G2 : ConnectionMap K E)
     (law : ChristoffelLaw K E W phi L LL G G2) (x : Vec E) (i : W x) (v : Vec E)
