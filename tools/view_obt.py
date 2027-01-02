@@ -30,7 +30,7 @@ TOKEN = re.compile(r'(?P<comment>#[^\n]*)|(?P<string>"(?:[^"\\\n]|\\.)*")' r"|(?
 SECTIONS = ("Formation", "Introduction", "Elimination", "Computation", "Uniqueness")
 # the first word of a block, and its colour; an abbreviation of a proof is proved as a theorem
 BLOCK_WORDS = {"Type": "keyword", "Const": "keyword", "Schema": "theorem", "Thm": "theorem", "Axm": "axiom",
-               "Example": "theorem", "Counterexample": "theorem",
+               "Example": "theorem", "Counterexample": "theorem", "AdmissibleConst": "keyword", "AdmissibleAxiom": "theorem",
                "abbrevType": "keyword", "abbrevFm": "keyword", "abbrevTerm": "keyword", "abbrevPrf": "theorem",
                "discouraged": "comment", "checked": "comment",
                "Section": "keyword", "Notation": "keyword", "let": "keyword", "open": "keyword", "End": "keyword"}
@@ -147,7 +147,7 @@ def is_premise(code, i):
     return word(k) == ":"
 
 
-USE = re.compile(r'\s*use\s+"([^"\n]+\.obt)"\s*;')
+USE = re.compile(r'\s*(?:use|model)\s+"([^"\n]+\.obt)"\s*;')
 
 
 @functools.lru_cache(maxsize=None)

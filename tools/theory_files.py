@@ -22,7 +22,7 @@ import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
-from tools import step_memory, theory_notation  # noqa: E402
+from tools import admissible, step_memory, theory_notation  # noqa: E402
 from tools.polyml import poly_version  # noqa: E402
 
 STORE = os.path.join(REPO, "build", "obt_verdicts")
@@ -34,7 +34,8 @@ WRITTEN_KEPT = 5000    # files, 50 kB each; texts/ has about 1,000
 CHECKER = [os.path.join(REPO, "program", "obt", name) for name in ("obt_type_checker.ML", "obt_fill.ML", "obt_files.ML")]
 DRIVER = os.path.join(REPO, "tools", "theory_check.py")
 CONST = re.compile(r"(?<!\S)Const(?!\S)(.*?)(?<!\S)End(?!\S)", re.S)
-USE = re.compile(r'\s*use\s+"([^"\n]+\.obt)"\s*;\s*(#.*)?$')
+USE = re.compile(r'\s*(?:use|model)\s+"([^"\n]+\.obt)"\s*;\s*(#.*)?$')
+MODEL = re.compile(r'^\s*model\s+"([^"\n]+\.obt)"\s*;', re.M)    # a file with admissible constants uses it, those who use that file do not
 
 
 def content(path):
@@ -57,7 +58,7 @@ def split(text, shown):
         if found and head:
             paths.append(found.group(1))
             lines[i] = ""
-        elif re.match(r'use\s*"', code):
+        elif re.match(r'(?:use|model)\s*"', code):
             raise UseError(f'{shown}, line {i + 1}: expected use "FILE.obt"; alone on a line, before the first block')
         else:
             head = False
@@ -175,10 +176,13 @@ class Files:
         self.stored = stored
         self.texts = {}       # path -> what the type checker reads: without `use` lines, local notation written out
         self.seen = {}        # path -> what the type checker reads of it when another file uses it
+        self.admitted = {}    # path -> its admissible constants and axioms (tools/admissible.py)
         self.notations = {}   # path -> its Notation blocks
         self.signs = {}       # path -> a hash of its signs and symbols
         self.symbols = {}     # path -> the names that its blocks declare
         self.direct = {}
+        self.sights = {}      # path -> the files that it sees
+        self.open = {}        # path -> those of them that its users see too, and itself: not the files that only make a model
         self.closures = {}    # path -> its closure. [WHY] Without it each way through the `use` lines is walked: minutes for texts/.
         self.keys = {}
         self.digests = {}     # text -> its hash
@@ -206,7 +210,7 @@ class Files:
             return f.read()
 
     def closure(self, path, above=()):
-        """The files that `path` uses, directly or not, each after those it uses; then `path`."""
+        """The files on which the verdict on `path` rests, each after those it uses; then `path`. Not all of them are seen by it (`sight`)."""
         path = os.path.realpath(path)
         if path in above:
             raise UseError("files use each other: " + " -> ".join(os.path.basename(p) for p in above + (path,)))
@@ -215,7 +219,9 @@ class Files:
         text = None
         if path not in self.texts:
             try:
-                names, text = split(self.read(path), path)
+                text = self.read(path)
+                models = set(MODEL.findall(text))
+                names, text = split(text, path)
             except OSError as e:
                 raise UseError(f"{path}: {e.strerror}" + (f" (used by {above[-1]})" if above else "")) from e
             self.direct[path] = [os.path.join(os.path.dirname(path), name) for name in names]
@@ -223,21 +229,48 @@ class Files:
         for used in self.direct[path]:
             order += [p for p in self.closure(used, above + (path,)) if p not in order]
         if text is not None:
-            known = {name: value for p in order for name, value in self.notations[p].items()}
-            self.symbols[path] = theory_notation.declared_symbols(text)
-            key = self.written_key(path, text, order) if self.stored else None
+            try:
+                text, self.admitted[path] = admissible.proved(text)
+            except admissible.AdmissibleError as e:
+                raise UseError(f"{path}, {e}") from e
+            shown = {p for used in self.direct[path] for p in self.open[os.path.realpath(used)]}
+            self.sights[path] = sight = [p for p in order if p in shown]
+            known = {name: value for p in sight for name, value in self.notations[p].items()}
+            self.symbols[path] = theory_notation.declared_symbols(text) | admissible.symbols(self.admitted[path])
+            key = self.written_key(path, text, sight) if self.stored else None
             self.texts[path], self.notations[path] = read_written(key), {}
             if self.texts[path] is None:
                 try:
                     self.texts[path], self.notations[path] = theory_notation.written_out(
-                        text, known, path, frozenset().union(*(self.symbols[p] for p in order)))
+                        text, known, path, frozenset().union(admissible.symbols(self.admitted[path]), *(self.symbols[p] for p in sight)))
                 except theory_notation.NotationError as e:
                     del self.texts[path]
                     raise UseError(str(e)) from e
                 if not self.notations[path]:    # [WHY] The few files with a Notation are written out each time.
                     write_written(key, self.texts[path])
+            self.open[path] = {path}.union(*(self.open[os.path.realpath(used)] for name, used in zip(names, self.direct[path]) if name not in models))
+            self.keep_apart(path, models)
         self.closures[path] = order + [path]
         return order + [path]
+
+    def sight(self, path):
+        """The files whose declarations `path` may name, each after those it uses, without `path`: those behind a line `model` of another file are not among them."""
+        path = os.path.realpath(path)
+        self.closure(path)
+        return self.sights[path]
+
+    def keep_apart(self, path, models):
+        """What the users of `path` see names nothing that only its models declare. [WHY] Another file may declare such a name again, with another
+        meaning, and then a law of `path` would be a wrong axiom about it."""
+        if not models:
+            return
+        if not self.admitted[path]:
+            raise UseError(f"{path}: `model` is for a file with admissible constants or axioms; write `use`")
+        given = frozenset().union(*(self.symbols[p] for p in self.open[path]))
+        hidden = frozenset().union(*(self.symbols[p] for p in self.sights[path] if p not in self.open[path])) - given
+        named = sorted(words(self.seen_by_users(path)) & hidden)
+        if named:
+            raise UseError(f"{path}: its users do not see {', '.join(named)}, which only a model declares: name its file with `use`, or write another law")
 
     @functools.cached_property
     def writer(self):
@@ -259,11 +292,17 @@ class Files:
 
     def whole(self, path):
         """One text without `use` lines: the files that `path` uses, then `path`."""
-        return "\n".join(self.texts[p] for p in self.closure(path))
+        return "\n".join(self.parts(path))
+
+    def parts(self, path):
+        """The files that `path` uses, then `path`, for a program that reads them as one text. Of a used file with admissible constants it is what the
+        users see. [WHY] Their proofs were checked with the constants and not with the model, which can take more steps than there are."""
+        used = self.sight(path)
+        return [*(admissible.for_users(self.texts[p], self.admitted[p]) for p in used), self.texts[os.path.realpath(path)]]
 
     def seen_by_users(self, path):
         if path not in self.seen:
-            self.seen[path] = without_proofs(self.texts[path])
+            self.seen[path] = admissible.for_users(without_proofs(self.texts[path]), self.admitted[path])
         return self.seen[path]
 
     def cut(self, path):
@@ -282,10 +321,12 @@ class Files:
         declare a name, all statements are given, so that the type checker finds it."""
         path = os.path.realpath(path)
         if path not in self.shown:
-            used = self.closure(path)[:-1]
+            used = self.sight(path)
             self.left_out[path] = set()
             texts = None if not self.stored or path in self.whole_ones else self.selected(path, used)
-            self.shown[path] = [self.seen_by_users(p) for p in used] if texts is None else texts
+            seen = dict(zip(used, [self.seen_by_users(p) for p in used] if texts is None else texts))
+            # [WHY] One text for each file of the closure: a file that only makes a model of another one gives nothing.
+            self.shown[path] = [seen.get(p, "") for p in self.closure(path)[:-1]]
         return self.shown[path]
 
     def selected(self, path, used):

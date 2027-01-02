@@ -24,6 +24,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(REPO), str(REPO / "tools")]
+import admissible  # noqa: E402
 import definition_examples  # noqa: E402
 import outline_parts  # noqa: E402
 import statement_lines  # noqa: E402
@@ -41,8 +42,8 @@ PARTS = ("Rule", "Empty", "Remark")   # rows of library_rows.ML that are lines o
 REST = "Further files"
 SML = "program/mktds"              # the "folder of texts" of the library over MKTDS
 URL = re.compile(r"https://[^\s<>]*[^\s<>.,;:)]")
-USE = re.compile(r'^use "([^"]+)"', re.M)
-BLOCK = re.compile(r"(?:Type|Const|Axm|Thm|Schema|Example|Counterexample|abbrev\w+)\s+([^\s:(]+)")
+USE = re.compile(r'^(?:use|model) "([^"]+)"', re.M)
+BLOCK = re.compile(r"(?:Type|Const|Axm|Thm|Schema|Example|Counterexample|abbrev\w+|Admissible\w+)\s+([^\s:(]+)")
 EXAMPLE = re.compile(r"# (?:Example|Counterexample): ")   # [WHY] (Morty, 2026-12-30) an example is read after the definition; decision mktd3/definition-comments
 DEFINING = re.compile(r"^# Defining (\S+): (.+)$", re.M)   # the laws that define a symbol; decision systems/defining-axioms
 ADDRESS = re.compile(r'<a href="@([^"]*)"([^>]*)>(.*?)</a>', re.S)
@@ -129,7 +130,7 @@ def defining(text):
 def proof_lines(text):
     """name -> (first, last line) of the proof of a theorem."""
     found = {}
-    for m in re.finditer(r"^(?:Thm|Schema|Example|Counterexample|abbrevPrf) +(\S+)\s.*?:=\s*(.*?)\s*;[ \t]*$", text, re.S | re.M):
+    for m in re.finditer(r"^(?:Thm|Schema|Example|Counterexample|abbrevPrf|AdmissibleAxiom|AdmissibleConst[^;]*?\n?[ \t]*\bwith) +(\S+)\s.*?:=\s*(.*?)\s*;[ \t]*$", text, re.S | re.M):
         found[m[1]] = (text.count("\n", 0, m.start(2)) + 1, text.count("\n", 0, m.end(2)) + 1)
     return found
 
@@ -141,7 +142,7 @@ def rows_of(paths, files):
         jobs = []
         for path, i in number.items():
             copy = Path(tmp) / f"{i}.obt"
-            copy.write_text(files.texts[path], encoding="utf-8")
+            copy.write_text(admissible.for_users(files.texts[path], admissible.existing(files.admitted[path])), encoding="utf-8")
             jobs.append(f"({sml_string(str(copy))}, {[number[p] for p in files.closure(path)[:-1]]})")
         output = Path(tmp) / "rows"
         loads = "\n".join(f"use {sml_string(name)};" for name in LOADS)
@@ -302,11 +303,12 @@ class Outlines:
             else:
                 entries.append(found)
                 parts.setdefault(found[2], [])
+        words = admissible.words(self.files.admitted[path])     # the word of the file in the place of Def, Thm and Axm
         for i, (kind, row, block, symbol, statement) in enumerate(entries, 1):
             line = lines.get(symbol) or lines.get(row.partition(".")[0]) or lines[block]
             notes, examples = explained([] if block in said else above.get(block, []))
             said.add(block)
-            word, of, definition = self.illustrated.get(here[row], (kind, "", None))
+            word, of, definition = self.illustrated.get(here[row], (words.get(row, kind), "", None))
             shown = f'<a href="{address_of(definition)}" class="sym-link">{html.escape(of)}</a>' if definition else html.escape(of)
             out.append(f'<span id="{html.escape(here[row][1])}"><span class="ol-num">{number}.{i} </span>'
                        f'<span class="ol-kind ol-{kind}">{word} </span><a class="ol-name" href="{page}#L{line}">{html.escape(row)}</a>' +

@@ -1,5 +1,5 @@
 % set_theory_prover/docs/reference/syntaxes/obt_file_syntax.tex
-% Source of truth: program/obt/obt_type_checker.ML (tokenize, readAfter), tools/theory_files.py (use) and tools/theory_notation.py (local notation).
+% Source of truth: program/obt/obt_type_checker.ML (tokenize, readAfter), tools/theory_files.py (use, model), tools/admissible.py and tools/theory_notation.py (local notation).
 \input{file_syntax_common}
 \title{Syntax of \code{.obt} files}
 \begin{document}
@@ -81,6 +81,20 @@ A definition that uses a name $x$ is refused where $x$ is bound anew, and bound 
 means the same everywhere. A variable with the name of a local name hides it. A name that the file or a file that it uses declares, such as
 \code{False}, is no local name: the printed statement would not be the proved one. Only a \code{Notation} block may take such a name, for the
 \code{0} and the \code{1} of a field.
+
+\section{Admissible constants and axioms}\label{sec:admissible}
+A file may say what its users see of a model, and that they do not see the model itself. Such a file declares nothing but these forms, and \code{Notation} blocks.
+\begin{itemize}[leftmargin=*]
+\item \code{AdmissibleConst c : A := t ;} In this file it is read as \code{abbrevTerm c : A := t ;}. A file that uses this one reads \code{Const c c : A ; End ;}, a constant without rules.
+\item \code{AdmissibleAxiom a (x : B) : C := p ;} In this file it is read as \code{Schema}, and as \code{Thm} without parameters, so $p$ must prove $C$ about the model. A file that uses this one
+ reads \code{Axm a (x : B) : C ;}.
+\item \code{AdmissibleConst c : A with a : C := p ;} In this file it is read as the theorem \code{a\_exists} with the statement \code{(Exists (c : A) * C)}, and \code{c} has no other meaning here. A file that
+ uses this one reads \code{Const c c : A ; End ;} and \code{Axm a : C ;}.
+\item \code{model "FILE.obt";} stands where \code{use} stands. This file may name what the used file declares, and its users may not, unless they use that file as well. A file in which a statement for the users names
+ such a declaration is refused.
+\end{itemize}
+Nothing new is assumed: in a proof of a user, replace $c$ by $t$, or by the element that exists, and \code{a} by its proof. In the third form \code{a} has no parameters, and the
+replacement is the elimination rule of \code{Exists}; so it holds for theorems, which is all that a user proves.
 
 \section{Arguments that a proof leaves out}\label{sec:leftout}
 The statement \code{Schema fle\_trans (K : OrderedField) (x y z : F) (p : x <= y) (q : y <= z) : x <= z} is cited in full as \code{(fle\_trans K x y z p q)}. A proof may leave out what its other parts show:

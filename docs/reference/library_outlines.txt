@@ -182,7 +182,6 @@ integration/bump | Lipschitz functions with bounded support
 integration/bump_laws | Laws of these functions
 integration/line_integral | The integral on the line
 integration/the_complex_numbers | The real and complex numbers and the integral on the line, as constants
-integration/complex_numbers_exist | There are such numbers and such an integral
 integration/line_translation | Translations and reflection of the line
 integration/tent_integral | The integral of a tent
 integration/product_integral | Integrals on a product

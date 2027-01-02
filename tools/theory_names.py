@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools import theory_files  # noqa: E402
 
-DECLARATION = re.compile(r"^(Type|Const|Axm|Thm|Schema|Example|Counterexample|abbrev\w+|axiom|definition|(?:term )?theorem)\s+([^\s:({]+)", re.M)
+DECLARATION = re.compile(r"^(Type|Const|Axm|Thm|Schema|Example|Counterexample|abbrev\w+|Admissible\w+|axiom|definition|(?:term )?theorem)\s+([^\s:({]+)", re.M)
 
 
 def theory_names(paths):
@@ -29,7 +29,7 @@ def theory_names(paths):
     for path in paths:
         source = re.sub(r"#.*", "", path.read_text(encoding="utf-8"))
         for word, name in DECLARATION.findall(source):
-            to = symbols if word in ("Type", "Const", "definition") or (word.startswith("abbrev") and word != "abbrevPrf") else statements
+            to = symbols if word in ("Type", "Const", "definition", "AdmissibleConst") or (word.startswith("abbrev") and word != "abbrevPrf") else statements
             # a file X_model.obt declares the symbols of X.obt again, some as abbreviations of proofs
             if to is symbols or not path.name.endswith("_model.obt"):
                 to.setdefault(name, path.name)

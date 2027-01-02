@@ -256,7 +256,7 @@ def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], qui
     if failed:
         print(f"obelisk extract: the type checker rejects {len(failed)} blocks of '{abs_path}'; nothing is extracted", file=sys.stderr)
         return 1
-    used = [files.texts[p] for p in files.closure(abs_path)]
+    used = files.parts(abs_path)
     key = None if load or fresh else kept_programs.key("text", entry or "", *(theory_files.content(os.path.join(PROGRAM_DIR, part)) for part in EXTRACTOR),
                                                        theory_files.content(__file__), theory_files.content(theory_files.DRIVER), poly_version(), *used)
     kept = kept_programs.read(key) if key else None
