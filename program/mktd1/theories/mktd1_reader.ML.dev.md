@@ -99,6 +99,9 @@ dialogue). It runs the unfinished proof from its beginning at each step; `ended`
   and cited in later justifications as `NAME [t1, t2] J1 ...` (shown as one `PAlias_prf` step).
   A parameter with arguments, `rule NAME [A B T(x)]`, stands for a term with the variable x; the instance is
   `NAME [A, B, x => {x}] J1 ...`. `injection` in `injections.mktd1` is such a rule.
+  A class that is defined by its pairs (x, T(x)) needs no proof of its own that it is a map: `map_on`, `map_on_sets`, `map_on_pairs`,
+  `map_on_pairs_with` (`class_function_graphs.mktd1`) and `map_in_arrow` (`function_spaces.mktd1`) give its domain and values.
+  A new kind of syntax tree with at most two branches is an instance of `labelled_trees.mktd1`.
   An abbreviation before the rule may mention its parameters; it is read with those of each instance.
 
 Test: `tests/test_mktd1_reader.py` (saves the MKTD1A heap with `tools/heap_debug.sh` if it is stale).
