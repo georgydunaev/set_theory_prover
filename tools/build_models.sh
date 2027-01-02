@@ -50,7 +50,7 @@ fi
 # the .tex files, so it cannot go stale. The .tex files read it as \modelcommit and \modeldate.
 COMMIT="$(git -C "$ROOT" rev-parse --short HEAD)"
 CDATE="$(git -C "$ROOT" log -1 --format=%cs HEAD)"
-if [ -n "$(git -C "$ROOT" status --porcelain -- docs/reference/references.bib docs/reference/syntaxes docs/reference/rules docs/reference/models docs/explain/papers program)" ]; then COMMIT="$COMMIT+"; fi
+if [ -n "$(git -C "$ROOT" status --porcelain -- docs/reference docs/explain/papers program)" ]; then COMMIT="$COMMIT+"; fi
 
 # The sources that the documents cite: docs/reference/references.bib.
 export BIBINPUTS="$ROOT/docs/reference:${BIBINPUTS:-}"

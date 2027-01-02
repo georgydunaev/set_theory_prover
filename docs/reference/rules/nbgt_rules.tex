@@ -3,25 +3,11 @@
 % docs/reference/models/nbgt_model.tex). Source of truth: program/nbgt/nbgt_pedestal.ML.
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\sourcefile}[2]{\code{#2}}
-\newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\ab}[1]{\mathrm{#1}}
+\input{../article_preamble.tex}
 \newcommand{\rulename}[1]{\textsc{#1}}
 \newcommand{\infer}[3]{\dfrac{#1}{#2}\;\rulename{#3}}
-\newtheorem{definition}{Definition}
-\newtheorem{remark}{Remark}
 
 \title{Derivation Rules of NBGT}
-\author{Obelisk project (set\_theory\_prover)}
-\providecommand{\modelcommit}{(unknown)}
-\providecommand{\modeldate}{\today}
-\date{Describes the code at commit \code{\modelcommit}, \modeldate}
 
 \begin{document}
 \sloppy
@@ -168,8 +154,7 @@ argument (in NBG their existence is a theorem); the axioms \code{replacement}, \
 a minimality axiom, so with \code{extensionality} they are unique. NBGT does not have the full
 class comprehension of Morse--Kelley, and no equivalence with MKTD1A, MKTD2 or MKTD3 is claimed.
 \end{remark}
-\paragraph{Sources.} Finite axiomatisations of class theory are due to von Neumann, Bernays and G\"odel \cite{Neumann25,Bernays37,Godel40}; Tarski's axiom is from \cite{Tarski38}.
+\paragraph{Sources.} \sourcesNBG
 
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}
