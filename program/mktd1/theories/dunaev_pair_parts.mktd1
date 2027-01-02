@@ -11,7 +11,7 @@ section "Tags and the parts of a pair";
 lemma lem_tagged_projection_of_mark : forall A n. n set --> pr(n)(mark(A, n)) = A
 proof
   take A n; assume sn;
-  have s0 : set0 set by rewrite [eqSym (unfold def_set0 [])] (HeredityAx [EmptySet, n] (andI (thm_empty_set_is_subclalem_own_singleton [n]) sn));
+  have s0 : set0 set by rewrite [eqSym (unfold def_set0 [])] (HeredityAx [EmptySet, n] (andI (thm_empty_set_is_subclass [n]) sn));
   have one : forall s t. s in {t} --> s = t proof
     take s t; assume m;
     show by lem_member_of_singleton [t, s] m;
@@ -91,7 +91,7 @@ qed;
 
 lemma lem_tag_members : (set0 set /\ set1 set) /\ (set2 set /\ (set0 in set1 /\ (set0 in set2 /\ set1 in set2)))
 proof
-  have s0 : set0 set by rewrite [eqSym (unfold def_set0 [])] (in_set (andE1 (fwd (unfold def_inductive_clalem_own_singleton [omega]) thm_omega_inductive)));
+  have s0 : set0 set by rewrite [eqSym (unfold def_set0 [])] (in_set (andE1 (fwd (unfold def_inductive_class [omega]) thm_omega_inductive)));
   have s1 : set1 set by rewrite [eqSym thm_set1_singleton] (thm_singleton_is_set [set0] s0);
   have s2 : set2 set by rewrite [eqSym thm_set2_pair] (andE1 (thm_unordered_set_pair [set0, set1] (andI s0 s1)));
   have m1 : set0 in set1 by rewrite [eqSym thm_set1_singleton] (lem_own_singleton [set0] s0);

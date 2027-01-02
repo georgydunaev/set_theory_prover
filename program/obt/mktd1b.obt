@@ -3,7 +3,7 @@
 # Check:  ./obelisk compile program/obt/mktd1b.obt     Show:  ./obelisk view program/obt/mktd1b.obt --word And
 #
 # Every connective, every defined symbol and every axiom of the class theory stands in the block of a
-# symbol; the file has no Axm. A comment names the rule or axiom of the MKTD1A pedestal behind a rule.
+# symbol; the file has no Axm, and one abbreviation, Russell. A comment names the rule or axiom of the MKTD1A pedestal behind a rule.
 # These rules are assumptions of this file. The MKTD1A pedestal does not check it, and nothing here
 # proves that both have the same theorems.
 #
@@ -759,40 +759,71 @@ Thm pair_member_cases :
   := (all (a. (all (b. (all (z. (assume (In z (UPair a b)) (m.
        (member_prop (x. (Or (Eq x a) (Eq x b))) m))))))))) ;
 
+Thm pair_member_right :
+  (All (a. (All (b. (Implies (isSet b) (In b (UPair a b)))))))
+  := (all (a. (all (b. (assume (isSet b) (s.
+       (member (x. (Or (Eq x a) (Eq x b))) s (inr (Eq b a) (at equality_is_reflexive b))))))))) ;
+
+# the laws of = and of subclasses
+Thm equality_is_symmetric : (All (a. (All (b. (Implies (Eq a b) (Eq b a))))))
+  := (all (a. (all (b. (assume (Eq a b) (e. (both (right e) (left e)))))))) ;
+
+Thm subclass_is_transitive :
+  (All (a. (All (b. (All (c. (Implies (Subclass a b) (Implies (Subclass b c) (Subclass a c)))))))))
+  := (all (a. (all (b. (all (c. (assume (Subclass a b) (r. (assume (Subclass b c) (s.
+       (all (x. (assume (In x a) (m. (mp (at s x) (mp (at r x) m)))))))))))))))) ;
+
+Thm equality_is_transitive :
+  (All (a. (All (b. (All (c. (Implies (Eq a b) (Implies (Eq b c) (Eq a c)))))))))
+  := (all (a. (all (b. (all (c. (assume (Eq a b) (d. (assume (Eq b c) (e.
+       (both (mp (mp (at (at (at subclass_is_transitive a) b) c) (left d)) (left e))
+             (mp (mp (at (at (at subclass_is_transitive c) b) a) (right e)) (right d))))))))))))) ;
+
+# A class that is an element of a class is a set, and so an element of V.
+Schema element_is_set (x : Class) (a : Class) (m : (In x a)) : (isSet x)
+  := (some (y. (In x y)) a m) ;
+
+Schema set_in_v (x : Class) (s : (isSet x)) : (In x V)
+  := (member (x. True) s trivial) ;
+
+Thm own_singleton : (All (a. (Implies (isSet a) (In a (Singleton a)))))
+  := (all (a. (assume (isSet a) (s. (member (x. (Eq x a)) s (at equality_is_reflexive a)))))) ;
+
+Thm member_of_singleton : (All (a. (All (x. (Implies (In x (Singleton a)) (Eq x a))))))
+  := (all (a. (all (x. (assume (In x (Singleton a)) (m. (member_prop (x. (Eq x a)) m))))))) ;
+
+Thm empty_set_has_no_member : (All (x. (Not (In x EmptySet))))
+  := (all (x. (neg (In x EmptySet) (m. (member_prop (x. False) m))))) ;
+
 # Russell: the class of the classes that are not in themselves is no set
-Thm russell_class_is_proper : (isProper (Kappa (x. (Not (In x x)))))
-  := (neg (isSet (Kappa (x. (Not (In x x))))) (s.
-       (absurd (neg (In (Kappa (x. (Not (In x x)))) (Kappa (x. (Not (In x x))))) (i.
-                 (absurd (member_prop (x. (Not (In x x))) i) i)))
-               (member (x. (Not (In x x))) s
-                 (neg (In (Kappa (x. (Not (In x x)))) (Kappa (x. (Not (In x x))))) (i.
-                   (absurd (member_prop (x. (Not (In x x))) i) i))))))) ;
+abbrevTerm Russell : Class := (Kappa (x. (Not (In x x)))) ;
+
+Thm russell_not_in_itself : (Not (In Russell Russell))
+  := (neg (In Russell Russell) (i. (absurd (member_prop (x. (Not (In x x))) i) i))) ;
+
+Thm russell_class_is_proper : (isProper Russell)
+  := (neg (isSet Russell) (s.
+       (absurd russell_not_in_itself (member (x. (Not (In x x))) s russell_not_in_itself)))) ;
 
 # with HeredityAx: V is no set
 Thm v_is_proper : (isProper V)
   := (neg (isSet V) (s.
        (absurd russell_class_is_proper
-         (heredity V
-           (all (x. (assume (In x (Kappa (x. (Not (In x x))))) (m.
-             (member (x. True) (some (y. (In x y)) (Kappa (x. (Not (In x x)))) m) trivial)))))
-           s)))) ;
+         (heredity V (all (x. (assume (In x Russell) (m. (set_in_v x (element_is_set x Russell m)))))) s)))) ;
 
-# with EpsIndAx: no class is an element of itself
+# with EpsIndAx: every set is in the Russell class, so no class is an element of itself
+Thm v_sub_russell : (Subclass V Russell)
+  := (set_induction Russell
+       (all (y. (assume (In y (Power Russell)) (m.
+         (member (x. (Not (In x x))) (element_is_set y (Power Russell) m)
+           (neg (In y y) (j.
+             (absurd (member_prop (x. (Not (In x x)))
+                       (mp (at (member_prop (x. (Subclass x Russell)) m) y) j))
+                     j))))))))) ;
+
 Thm not_in_self : (All (x. (Not (In x x))))
   := (all (x. (neg (In x x) (i.
-       (absurd
-         (member_prop (x. (Not (In x x)))
-           (mp (at (set_induction (Kappa (x. (Not (In x x))))
-                     (all (y. (assume (In y (Power (Kappa (x. (Not (In x x)))))) (m.
-                       (member (x. (Not (In x x))) (some (z. (In y z)) (Power (Kappa (x. (Not (In x x))))) m)
-                         (neg (In y y) (j.
-                           (absurd
-                             (member_prop (x. (Not (In x x)))
-                               (mp (at (member_prop (x. (Subclass x (Kappa (x. (Not (In x x)))))) m) y) j))
-                             j)))))))))
-                   x)
-               (member (x. True) (some (y. (In x y)) x i) trivial)))
-         i))))) ;
+       (absurd (member_prop (x. (Not (In x x))) (mp (at v_sub_russell x) (set_in_v x (element_is_set x x i)))) i))))) ;
 
 Thm zero_in_omega : (In EmptySet omega)
   := (in_omega (q. h. (left h))) ;
@@ -828,4 +859,4 @@ Thm omega_is_least : (All (q. (Implies (isIndClass q) (Subclass omega q))))
   := (all (q. (assume (isIndClass q) (h. (all (x. (assume (In x omega) (m. (induction q m h))))))))) ;
 
 Thm omega_in_v : (In omega V)
-  := (member (x. True) omega_is_set trivial) ;
+  := (set_in_v omega omega_is_set) ;
