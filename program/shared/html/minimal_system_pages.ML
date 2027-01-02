@@ -114,25 +114,42 @@ struct
     in String.concat (go (Substring.full html)) end
   (* The comments of a theory file that stand directly above a declaration, by its name; a comment with an empty line below it is a heading.
      words: the words that begin a declaration. *)
+  fun declared words line =
+    case String.tokens (fn c => Char.isSpace c orelse c = #"(" orelse c = #":") line of
+        word :: name :: _ => if List.exists (fn w => w = word) words then SOME name else NONE
+      | _ => NONE
   fun comments_of words path =
     let
       val file = TextIO.openIn path
-      fun declared line =
-        case String.tokens (fn c => Char.isSpace c orelse c = #"(" orelse c = #":") line of
-            word :: name :: _ => if List.exists (fn w => w = word) words then SOME name else NONE
-          | _ => NONE
       fun go said found =
         case TextIO.inputLine file of
             NONE => List.rev found
           | SOME line =>
               if String.isPrefix "# " line then go (String.substring (line, 2, size line - 3) :: said) found
-              else case (said, declared line) of
+              else case (said, declared words line) of
                        (_ :: _, SOME name) => go [] ((name, List.rev said) :: found)
                      | _ => go [] found
     in go [] [] before TextIO.closeIn file end
-  (* a meaning that a page shows in a cell, as a comment *)
+  (* The sections of a theory file: the titles, in lines "# == Title", each with the names that are declared below it. *)
+  fun titled_parts words path =
+    let
+      val file = TextIO.openIn path
+      fun go found =
+        case TextIO.inputLine file of
+            NONE => List.rev (List.map (fn (title, names) => (title, List.rev names)) found)
+          | SOME line =>
+              if String.isPrefix "# == " line then go ((String.substring (line, 5, size line - 6), []) :: found)
+              else case (declared words line, found) of
+                       (NONE, _) => go found
+                     | (SOME name, (title, names) :: rest) => go ((title, name :: names) :: rest)
+                     | (SOME name, []) => raise Fail (path ^ ": " ^ name ^ " stands above the first title")
+    in go [] before TextIO.closeIn file end
+  (* a meaning that a page shows in a cell, as a comment. The name of a variable at its beginning stays as it is, and the article "a"
+     is taken for one, so a meaning begins with another word. *)
   fun as_sentence "" = ""
-    | as_sentence m = str (Char.toUpper (String.sub (m, 0))) ^ String.extract (m, 1, NONE) ^ "."
+    | as_sentence m =
+        if size m > 1 andalso String.sub (m, 1) = #" " then m ^ "."
+        else str (Char.toUpper (String.sub (m, 0))) ^ String.extract (m, 1, NONE) ^ "."
   (* the numbers of the records go on from one part of a section to the next: [(title, makers)] *)
   fun parts_of_section sec parts =
     let fun go _ [] = []

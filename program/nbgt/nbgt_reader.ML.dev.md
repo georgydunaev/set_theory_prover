@@ -10,6 +10,7 @@ trusted: a wrong reader can refuse a proof, or prove another formula than the te
 - An abbreviation is its meaning: a proof may use `isEmpty(a)` as `forall x. ~(x in a)`, with `h[x]`.
 - [WHY] The language is NBGT's own. BASE has another one (`../base/base_reader.ML.dev.md`), because the systems share no code
   and each has its own proof language (operator, 2026-12-30).
+- A comment `# == Title` begins a section of the outline, and one directly above a theorem is shown there with it.
 - A name of a hypothesis hides no other name: a name that is taken is refused.
 - A refusal names the line on which the refused line of the proof begins.
 

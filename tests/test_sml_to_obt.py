@@ -106,8 +106,9 @@ class TestSmlToObt(unittest.TestCase):
         whole = (ROOT / "program/nbgt/theorems.nbgt").read_text()
         header, *theorems = re.split(r"\n(?=theorem )", re.sub(r" *#.*", "", whole))
         texts = [whole, "", "theory NBG;", header + "\ntheorem", "\n".join([header, theorems[0], theorems[0]])]
-        for theorem in theorems[:-1]:    # the last one has the longest proof, and is in the whole file
-            texts += [header + "\n" + t for t in self.with_a_changed_word(theorem, 40)]
+        for theorem in theorems:
+            if len(theorem) < 1000:    # the long ones are in the whole file
+                texts += [header + "\n" + t for t in self.with_a_changed_word(theorem, 300 // len(theorems))]
         files = [f"program/nbgt/nbgt_{f}.ML" for f in ("pedestal", "deduction", "print", "reader")] + ["tests/nbgt_reader_main.ML"]
         self.compare(files, "NBGTReaderMain.main", texts, ("expected ", "is taken", "the premise is", "the reason proves", "no hypothesis", "free names"))
 

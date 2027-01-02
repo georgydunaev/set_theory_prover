@@ -213,8 +213,10 @@ struct
          s_derives ^ " " ^ formula (NBGTDeduction.concl s) end
 
     (* [WHY] A Hilbert proof DAG as numbered, deduplicated steps s1, s2, ..., qed sn (#8482):
-       each line names one NBGTPedestal constructor and its formula/term arguments in ASCII. *)
-    fun proof_lines (root : NBGTProof.proof) : string list =
+       each line names one NBGTPedestal constructor and its formula/term arguments in ASCII.
+       [WHY] The proof of a theorem in named is not written again where it is used: a step cites the theorem. With the proofs
+       written out each time, the file of 36 theorems had 16 MB. *)
+    fun proof_lines (named : (string * NBGTProof.proof) list) (root : NBGTProof.proof) : string list =
       let
         open NBGTProof
         val by_id : (int * string) list ref = ref []
@@ -229,6 +231,9 @@ struct
           | NONE =>
               let
                 val rhs =
+                  case List.find (fn (_, other) => id_of other = id_of pr andalso id_of pr <> id_of root) named of
+                    SOME (n, _) => "theorem " ^ n
+                  | NONE =>
                   case step_of pr of
                     Axiom n => "axiom " ^ n
                   | Weakening (p, q) => "weakening " ^ fm p ^ " " ^ fm q
@@ -267,12 +272,12 @@ struct
         val axms = List.map (fn (n, a) => "axiom " ^ n ^ " : " ^ ascii_formula a ^ ";") axioms
         fun thm_block (n, pr) =
           ["theorem " ^ n ^ " : " ^ ascii_formula (NBGTProof.concl pr), "proof"] @
-          proof_lines pr @ ["end;", ""]
+          proof_lines proofs pr @ ["end;", ""]
         val text = String.concatWith "\n"
           (["theory NBGT;",
             "# NBGT: NBG class theory with Tarski's axiom (generated from program/nbgt/).",
             "# Abbreviations, axioms and theorems in the ASCII notation of NOTATION.txt;",
-            "# each proof is a sequence of named Hilbert steps of NBGTPedestal.",
+            "# each proof is a sequence of named Hilbert steps of NBGTPedestal; a step may cite a theorem above.",
             "",
             "section \"Abbreviations\";"] @ tdefs @ fdefs @
            ["",
