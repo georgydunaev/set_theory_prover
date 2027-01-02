@@ -20,42 +20,6 @@ use "../common/choice_on_set.obt";
 Section (K : OrderedField) ;
 open normed_signs K ;
 
-# ---- a path whose velocity is bounded ----
-
-Schema step_sum (E : NormedSpace K) (x y z : Vec E) : x -_E y -_E z +_E z =_E x -_E y :=
-  calc x -_E y -_E z +_E z =_E x -_E y by algebra ;
-
-End ;
-
-Section (em : ExcludedMiddle) (K : OrderedField) ;
-open normed_signs K ;
-
-Schema bounded_velocity_speed (E : NormedSpace K) (complete : SupremumLaw K) (Z B : Path K E) (s t : Scalar)
-    (l0 : s <= t) (C : Scalar) (C0 : 0 <= C) (h : HasVelocity K E Z B s t C) (M : Scalar)
-    (m : PathBelow K E B s t M) : SpeedBelow K E Z s t M :=
-  (speed_refined em K E complete Z M C C0 s t
-    (fn (u w : Scalar) (i : s <= u) (j : u <= w) (l : w <= t) =>
-      (norm_same_below K E
-        (Z w -_E Z u -_E (w - u) \Scaling_E B u +_E (w - u) \Scaling_E B u)
-        (Z w -_E Z u)
-        ((w - u) * (C * (w - u) + 0) + (w - u) * M)
-        ((w - u) * (M + C * halved K (w - u) zero))
-        (step_sum K E (Z w) (Z u) ((w - u) \Scaling_E B u))
-        (norm_sum_below K E (Z w -_E Z u -_E (w - u) \Scaling_E B u) ((w - u) \Scaling_E B u)
-          ((w - u) * (C * (w - u) + 0))
-          ((w - u) * M)
-          (((((h u) w) i) j) l)
-          (multiple_below K E (w - u) (fsub_nonneg K u w j) (B u) M (((m u) i) (fle_trans K u w t j l))))
-        (fle_of_eq K
-          ((w - u) * (C * (w - u) + 0) + (w - u) * M)
-          ((w - u) * (M + C * halved K (w - u) zero))
-          (rough_error K (w - u) C M))))) ;
-
-End ;
-
-Section (K : OrderedField) ;
-open normed_signs K ;
-
 # ---- a solution of V' = A(t) V for a short time ----
 
 Schema inside_shift (s t : Scalar) (l0 : s <= t) (u : Scalar) (i : 0 <= u) (j : u <= t - s)
@@ -126,29 +90,6 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 
-# The path u to u w in E, with the constant velocity w.
-# Example: w = (1, 2) in R^2: (u, 2 u).
-abbrevTerm steadyPath (E : NormedSpace K) (w : Vec E) : Path K E := (fn (u : Scalar) => u w) ;
-Schema steady_step (E : NormedSpace K) (w : Vec E) (u r : Scalar) : 0_E =_E r w -_E u w -_E (r - u) w :=
-  calc 0_E
-    =_E r w -_E u w -_E (r w -_E u w)  by algebra
-    =_E r w -_E u w -_E (r - u) w
-        by sym (eq_map (Vec E) (Vec E) (z. r w -_E u w -_E z) ((r - u) w) (r w -_E u w)
-          (sub_scaled K E r u w)) at r w -_E u w -_E (r w -_E u w) ;
-Schema steady_velocity (E : NormedSpace K) (w : Vec E) (s t : Scalar)
-    : HasVelocity K E (steadyPath K E w) (fn (u : Scalar) => w) s t 0 :=
-  (fn (u r : Scalar) (i : s <= u) (j : u <= r) (l : r <= t) =>
-    (fle_of_eq K
-      (|(steadyPath K E w) r -_E (steadyPath K E w) u -_E (r - u) \Scaling_E (fn (u : Scalar) => w) u|_E)
-      ((r - u) * (0 * (r - u) + 0))
-      (calc |(steadyPath K E w) r -_E (steadyPath K E w) u -_E (r - u) \Scaling_E (fn (u : Scalar) => w) u|_E
-        = |0_E|_E
-            by sym (eq_map (Vec E) Scalar (z. |z|_E) 0_E
-              ((steadyPath K E w) r -_E (steadyPath K E w) u -_E (r - u) \Scaling_E (fn (u : Scalar) => w) u)
-              (steady_step K E w u r))
-            at |(steadyPath K E w) r -_E (steadyPath K E w) u -_E (r - u) \Scaling_E (fn (u : Scalar) => w) u|_E
-        = 0                            by norm_zero K E
-        = (r - u) * (0 * (r - u) + 0)  by algebra))) ;
 Schema drift_numbers (L N m n d : Scalar) : L * (m * d) + N * n * d = (L * m + N * n) * d :=
   calc L * (m * d) + N * n * d = (L * m + N * n) * d by algebra ;
 

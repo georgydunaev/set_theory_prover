@@ -170,7 +170,7 @@ val shared_theorems : (string * string * string * string * string) list = [
   ("", "", "", "thm_omega_cardinal", "thm_omega_card"),
   ("", "", "", "thm_set_less_than_universal_class", "thm_set_less_than_universal_class"),
   ("", "", "", "thm_cardinality_of_universal_class", "thm_cardinality_of_universal_class"),
-  ("", "", "", "thm_ordinals_cardinal", "thm_ordinals_is_cardinal thm_on_card"),
+  ("", "", "", "thm_ordinals_cardinal", "thm_ordinals_is_cardinal"),
   ("", "", "", "thm_universal_class_not_cardinal", "thm_v_not_card"),
   ("", "", "", "thm_universal_class_is_tight", "thm_universal_class_tight")
 ];

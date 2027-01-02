@@ -2,28 +2,10 @@
 % A model of the theory file program/obt/metamath.obt, after Carneiro.
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,array}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\ab}[1]{\mathsf{#1}}
-\newcommand{\sem}[1]{[\![#1]\!]}
-\newtheorem{definition}{Definition}
-\newtheorem{lemma}[definition]{Lemma}
-\newtheorem{proposition}[definition]{Proposition}
-\newtheorem{theorem}[definition]{Theorem}
-\newtheorem{corollary}[definition]{Corollary}
-\theoremstyle{remark}
-\newtheorem{remark}[definition]{Remark}
+\input{../article_preamble.tex}
+\renewcommand{\ab}[1]{\mathsf{#1}}
 
 \title{Models of Metamath}
-\author{Obelisk project (set\_theory\_prover)}
-\providecommand{\modelcommit}{(unknown)}
-\providecommand{\modeldate}{\today}
-\date{Commit \code{\modelcommit}, \modeldate}
 
 \begin{document}
 \sloppy\frenchspacing
@@ -137,6 +119,5 @@ In the model $x\mathrel\#\varphi$ means that $\varphi$ does not depend on $x$, s
 Carneiro also takes the expressions themselves as values \cite[Section 4.2]{Carneiro16}: over an infinite supply of variables of each typecode, all of them disjoint, a formula is true if it is provable without hypotheses. In this model $a\mathrel\# b$ says
 that $a$ and $b$ have no common variable, and a statement without hypotheses, whose variables are all disjoint, is true if and only if it is provable (cited).
 
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}

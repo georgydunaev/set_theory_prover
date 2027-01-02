@@ -13,9 +13,8 @@
 # [WHY] No theory of dimension is needed: FormReaches is proved by induction on n, for functionals on a subspace, and n -> n + 1 is the case of one functional.
 # Then A(x) = D(g x v) is a smooth family of linear bijections, and its inverses are smooth by smooth_inverse_family.obt.
 # Premises: em (excluded middle) and unique choice, to collect the inverses in one map.
-use "christoffel_law.obt";
 use "../analysis/smooth_inverse_family.obt";
-use "../common/choice_on_set.obt";
+use "christoffel_law.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;

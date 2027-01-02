@@ -16,7 +16,7 @@
 # Premises: excluded middle and the supremum law; energies_exist also takes unique choice, for the integrals.
 use "submanifold_curvature.obt";
 use "curve_length.obt";
-use "parameter_integral.obt";
+use "../analysis/parameter_integral.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;

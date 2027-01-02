@@ -33,6 +33,7 @@ local
       | "BinInter" => SOME ("intersection", (g_intersection, "n*"))
       | "CardLessEq" => SOME ("has at most as many elements as", (g_precedes_or_equal_to, "<="))
       | "CardLess" => SOME ("has fewer elements than", (g_precedes, "<"))
+      | "SameSize" => SOME ("has the same size as", (g_almost_equal_to, "~~"))
       | "In" => SOME ("is an element of", (g_element_of, "in")) | _ => NONE
 
   (* The operations of the libraries (texts/), whose first argument is the structure: the sign, what it says and the forms.

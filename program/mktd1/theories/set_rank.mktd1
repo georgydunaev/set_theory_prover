@@ -1,6 +1,7 @@
 theory MKTD1A;
 use "mktd1/theories/stage_functions.mktd1";
 use "mktd1/theories/omega_inductive.mktd1";
+use "mktd1/theories/unordered_pair_members.mktd1";
 # The rank of a set x is the least ordinal a with x c= VStageGraph(a). These values satisfy SetRankLaws, and by
 # epsilon-induction every class function with these laws has the same values, hence they are the values of SetRankGraph.
 section "The rank of a set";
@@ -239,10 +240,10 @@ proof
     have l : forall z. z in Union(K(Q, {c})) --> z in S(Q, c) proof
       take z; assume m;
       obtain w where p : w in {c} /\ z in S(Q, w) by lem_member_of_rank_family [Q, {c}, z] m;
-      show by rewrite [andE2 (fwd (elem def_singleton [c] [w]) (andE1 p))] (andE2 p);
+      show by rewrite [lem_member_of_singleton [c, w] (andE1 p)] (andE2 p);
     qed;
     note o = in_set (lem_successor_in_ordinals [(Q)(c)] (andE1 (andE1 (thm_set_rank_is_least_stage [c] s))));
-    note r = thm_member_subclass_of_union [K(Q, {c}), S(Q, c)] (lem_successor_of_rank_in_family [Q, {c}, c] (bwd (elem def_singleton [c] [c]) (andI s (refl [c]))) o);
+    note r = thm_member_subclass_of_union [K(Q, {c}), S(Q, c)] (lem_successor_of_rank_in_family [Q, {c}, c] (lem_own_singleton [c] s) o);
     show by eqTrans (lem_set_rank_equation [{c}] (thm_singleton_is_set [c] s)) (eqI (subI l) r);
   qed;
   show proof

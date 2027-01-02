@@ -3,6 +3,7 @@ use "mktd1/theories/cardinal_products.mktd1";
 use "mktd1/theories/injections.mktd1";
 use "mktd1/theories/class_injection_bounds.mktd1";
 use "mktd1/theories/dunaev_pair_parts.mktd1";
+use "mktd1/theories/unordered_pair_members.mktd1";
 # The disjoint sum of two classes; its size is the sum of the cardinalities. The laws of addition and distributivity hold
 # for all classes. Nearly all of them follow from lem_union_into_disjoint_parts.
 section "Sums of classes";
@@ -65,7 +66,7 @@ lemma lem_sum_tags_differ : ~(set0 = set1)
 proof
   have n : set0 = set1 --> Bot proof
     assume e;
-    have m : set0 in {set0} by bwd (elem def_singleton [set0] [set0]) (andI (andE1 (andE1 lem_tag_members)) (refl [set0]));
+    have m : set0 in {set0} by lem_own_singleton [set0] (andE1 (andE1 lem_tag_members));
     show by negE (lem_empty_set_has_no_member [set0]) (subE (eqSub1 (eqTrans (eqTrans (eqSym thm_set1_singleton) (eqSym e)) (unfold def_set0 []))) m);
   qed;
   show by negI n;
@@ -137,7 +138,7 @@ qed;
 lemma lem_tagged_in : forall K t x. x in K --> t set --> (x, t) in ClassProduct(K, {t})
 proof
   take K t x; assume m s;
-  show by lem_pair_in_class_product [K, {t}, x, t] m (bwd (elem def_singleton [t] [t]) (andI s (refl [t])));
+  show by lem_pair_in_class_product [K, {t}, x, t] m (lem_own_singleton [t] s);
 qed;
 
 lemma thm_class_sum_left_member : forall A B x. x in A --> (x, set0) in ClassSum(A, B)

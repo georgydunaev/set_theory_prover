@@ -11,8 +11,8 @@
 # quadratic in x, the estimate for short x gives the one for all x.
 use "arc_length.obt";
 use "isometry_distance.obt";
-use "mixed_derivatives.obt";
-use "second_derivative_symmetric.obt";
+use "../analysis/mixed_derivatives.obt";
+use "../analysis/second_derivative_symmetric.obt";
 use "exponential_variation.obt";
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) ;

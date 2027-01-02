@@ -246,13 +246,13 @@ term theorem thm_right_copy_subset :
   := (fn (A B : Class) => (typed (Subclass (right_copy B) (DisjointUnion A B)) (thm_union_subset_right (left_copy A) (right_copy B))));
 
 term theorem thm_left_copy_card :
-  (Pi (A : Class) -> (And (CardLessEq A (left_copy A)) (CardLessEq (left_copy A) A)))
+  (Pi (A : Class) -> (SameSize A (left_copy A)))
   := (fn (A : Class) =>
        ((thm_second_factor_card_less_eq set1 A EmptySet thm_zero_in_one),
          (typed (CardLessEq (left_copy A) A) (thm_times_singleton_card_less_eq EmptySet A))));
 
 term theorem thm_right_copy_card :
-  (Pi (B : Class) -> (And (CardLessEq B (right_copy B)) (CardLessEq (right_copy B) B)))
+  (Pi (B : Class) -> (SameSize B (right_copy B)))
   := (fn (B : Class) =>
        ((thm_second_factor_card_less_eq (Singleton set1) B set1 (thm_singleton_self_in set1 thm_one_set)), (thm_times_singleton_card_less_eq set1 B)));
 
@@ -339,7 +339,7 @@ term theorem thm_times_of_union :
              (thm_times_member A (BinUnion B C) p hp)))));
 
 term theorem thm_times_distributes :
-  (Pi (A B C : Class) -> (And (CardLessEq (Times A (DisjointUnion B C)) (DisjointUnion (Times A B) (Times A C))) (CardLessEq (DisjointUnion (Times A B) (Times A C)) (Times A (DisjointUnion B C)))))
+  (Pi (A B C : Class) -> (SameSize (Times A (DisjointUnion B C)) (DisjointUnion (Times A B) (Times A C))))
   := (fn (A B C : Class) =>
        ((thm_card_less_eq_transitive (Times A (DisjointUnion B C)) (BinUnion (Times A (left_copy B)) (Times A (right_copy C))) (DisjointUnion (Times A B) (Times A C))
            (thm_subclass_implies_card_less_eq (Times A (DisjointUnion B C)) (BinUnion (Times A (left_copy B)) (Times A (right_copy C)))
@@ -773,7 +773,7 @@ term theorem thm_times_of_maps_from :
              (thm_times_member (Maps A C) (Maps B C) p hp) (thm_times_member (Maps A C) (Maps B C) r hr) (thm_joined_values A B C p hp) (thm_joined_values A B C r hr)))));
 
 term theorem thm_maps_from_one :
-  (Pi (A : Class) (_ : (isSet A)) -> (And (CardLessEq (Maps set1 A) A) (CardLessEq A (Maps set1 A))))
+  (Pi (A : Class) (_ : (isSet A)) -> (SameSize (Maps set1 A) A))
   := (fn (A : Class) (sa : (isSet A)) =>
        ((thm_card_less_eq_by_operation (Maps set1 A) A (fn (f : Class) => (ValOf f EmptySet))
            (fn (f : Class) (hf : (In f (Maps set1 A))) => (thm_maps_value set1 A f EmptySet hf thm_zero_in_one))
@@ -786,7 +786,7 @@ term theorem thm_maps_from_one :
 
 # [WHY] Both classes have exactly one member: a class with a member and at most one member is as large as set1.
 term theorem thm_one_member_card :
-  (Pi (A a : Class) (_ : (In a A)) (_ : (Pi (x y : Class) (_ : (In x A)) (_ : (In y A)) -> (Id Class x y))) -> (And (CardLessEq A set1) (CardLessEq set1 A)))
+  (Pi (A a : Class) (_ : (In a A)) (_ : (Pi (x y : Class) (_ : (In x A)) (_ : (In y A)) -> (Id Class x y))) -> (SameSize A set1))
   := (fn (A a : Class) (ha : (In a A)) (one : (Pi (x y : Class) (_ : (In x A)) (_ : (In y A)) -> (Id Class x y))) =>
        ((thm_card_less_eq_by_operation A set1 (fn (x : Class) => EmptySet)
            (fn (x : Class) (hx : (In x A)) => thm_zero_in_one) (fn (x y : Class) (hx : (In x A)) (hy : (In y A)) (e : (Id Class EmptySet EmptySet)) => (one x y hx hy))),
@@ -794,7 +794,7 @@ term theorem thm_one_member_card :
            (fn (x y : Class) (hx : (In x set1)) (hy : (In y set1)) (e : (Id Class a a)) => (eq_trans x EmptySet y (thm_member_of_one x hx) (eq_sym y EmptySet (thm_member_of_one y hy)))))));
 
 term theorem thm_maps_from_empty :
-  (Pi (A : Class) (_ : (isSet A)) -> (And (CardLessEq (Maps EmptySet A) set1) (CardLessEq set1 (Maps EmptySet A))))
+  (Pi (A : Class) (_ : (isSet A)) -> (SameSize (Maps EmptySet A) set1))
   := (fn (A : Class) (sa : (isSet A)) =>
        (thm_one_member_card (Maps EmptySet A) (map_of EmptySet (fn (x : Class) => x))
          (thm_operation_in_maps EmptySet A (fn (x : Class) => x) thm_emptyset_is_set sa (fn (x : Class) (hx : (In x EmptySet)) => (thm_emptyset_is_subclass A x hx)))
@@ -802,7 +802,7 @@ term theorem thm_maps_from_empty :
            (thm_maps_equal EmptySet A f g hf hg (fn (x : Class) (hx : (In x EmptySet)) => (false_elim (Id Class (ValOf f x) (ValOf g x)) (thm_empty_no_elements x hx)))))));
 
 term theorem thm_maps_into_one :
-  (Pi (A : Class) (_ : (isSet A)) -> (And (CardLessEq (Maps A set1) set1) (CardLessEq set1 (Maps A set1))))
+  (Pi (A : Class) (_ : (isSet A)) -> (SameSize (Maps A set1) set1))
   := (fn (A : Class) (sa : (isSet A)) =>
        (thm_one_member_card (Maps A set1) (map_of A (fn (x : Class) => EmptySet))
          (thm_operation_in_maps A set1 (fn (x : Class) => EmptySet) sa thm_one_set (fn (x : Class) (hx : (In x A)) => thm_zero_in_one))

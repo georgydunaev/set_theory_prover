@@ -91,16 +91,6 @@ qed;
 # The walls of a cube x on a box. The cube fills them.
 definition def_cube_on_box (A n w x) : CubeOnBox(A, n, w, x) = {p | exists s. s in OpenBox(n, w) /\ p = (s, A((x, s)))};
 
-lemma lem_cube_on_box_pair : forall A n w x r c. (r, c) in CubeOnBox(A, n, w, x) --> r in OpenBox(n, w) /\ c = A((x, r))
-proof
-  take A n w x r c; assume h;
-  obtain t where q : t in OpenBox(n, w) /\ (r, c) = (t, A((x, t))) by andE2 (fwd (elem def_cube_on_box [A, n, w, x] [(r, c)]) h);
-  note e = thm_dunaev_opair_injective [r, c, t, A((x, t))] (andE2 q);
-  have a : r in OpenBox(n, w) by rewrite [eqSym (andE1 e)] (andE1 q);
-  have b : c = A((x, r)) by rewrite [eqSym (andE1 e)] (andE2 e);
-  show by andI a b;
-qed;
-
 lemma lem_cube_on_box : forall X A n w a. CubicalSet(X, A) --> a in X --> CubeOnBox(A, n, w, a) in Arrow(OpenBox(n, w), X) /\ (forall r. r in OpenBox(n, w) --> (CubeOnBox(A, n, w, a))(r) = A((a, r)))
 proof
   take X A n w a; assume c m;
@@ -109,30 +99,7 @@ proof
     take r; assume q;
     show by use (andE1 l) [a, r] m (andE1 (lem_box_parts [n, w, r] q));
   qed;
-  have i : forall r. r in OpenBox(n, w) --> (r, A((a, r))) in CubeOnBox(A, n, w, a) proof
-    take r; assume q;
-    have t : (r, A((a, r))) set by lem_dunaev_pair_set [r, A((a, r))] (andI (in_set q) (in_set (v [r] q)));
-    show by bwd (elem def_cube_on_box [A, n, w, a] [(r, A((a, r)))]) (andI t (exI [r] (andI q (refl [(r, A((a, r)))]))));
-  qed;
-  have p : forall z. z in CubeOnBox(A, n, w, a) --> exists u v. z = (u, v) /\ (u in OpenBox(n, w) /\ v in X) proof
-    take z; assume q;
-    obtain r where e : r in OpenBox(n, w) /\ z = (r, A((a, r))) by andE2 (fwd (elem def_cube_on_box [A, n, w, a] [z]) q);
-    show by exI [r] (exI [A((a, r))] (andI (andE2 e) (andI (andE1 e) (v [r] (andE1 e)))));
-  qed;
-  have t : forall x. x in OpenBox(n, w) --> exists y. (x, y) in CubeOnBox(A, n, w, a) proof
-    take x; assume q;
-    show by exI [A((a, x))] (i [x] q);
-  qed;
-  have u : forall x y z. (x, y) in CubeOnBox(A, n, w, a) /\ (x, z) in CubeOnBox(A, n, w, a) --> y = z proof
-    take x y z; assume q;
-    show by eqTrans (andE2 (lem_cube_on_box_pair [A, n, w, a, x, y] (andE1 q))) (eqSym (andE2 (lem_cube_on_box_pair [A, n, w, a, x, z] (andE2 q))));
-  qed;
-  have f : CubeOnBox(A, n, w, a) in Arrow(OpenBox(n, w), X) by lem_arrow_from_pairs [OpenBox(n, w), X, CubeOnBox(A, n, w, a)] (lem_open_box_set [n, w]) p t (bwd (unfold def_single_valued [CubeOnBox(A, n, w, a)]) u);
-  have g : forall r. r in OpenBox(n, w) --> (CubeOnBox(A, n, w, a))(r) = A((a, r)) proof
-    take r; assume q;
-    show by andE3 (lem_arrow_pair [OpenBox(n, w), X, CubeOnBox(A, n, w, a), r, A((a, r))] f (i [r] q));
-  qed;
-  show CubeOnBox(A, n, w, a) in Arrow(OpenBox(n, w), X) /\ (forall r. r in OpenBox(n, w) --> (CubeOnBox(A, n, w, a))(r) = A((a, r))) by andI f g;
+  show by map_in_arrow [CubeOnBox(A, n, w, a), OpenBox(n, w), X, x => A((a, x))] (unfold def_cube_on_box [A, n, w, a]) (lem_open_box_set [n, w]) v;
 qed;
 
 lemma thm_cube_fills_its_walls : forall X A n w a. CubicalSet(X, A) --> a in X --> HasSize(A, n, a) --> BoxContents(X, A, n, w, CubeOnBox(A, n, w, a)) /\ Filler(X, A, n, w, CubeOnBox(A, n, w, a), a)
@@ -485,8 +452,8 @@ proof
   obtain z where f : Filler(X, A, Succ(n), w, Join(A, n, w, b, x, y), z) by use (andE2 kan) [Succ(n), w, Join(A, n, w, b, x, y)] (lem_successor_size [n] (andE2 hd)) (lem_wall_successor [n, w] hw) j;
   note p = lem_filler_parts [X, A, Succ(n), w, Join(A, n, w, b, x, y), z] f;
   note q = lem_numerals_in_omega;
-  have i0 : set0 in set2 by rewrite [eqSym thm_set2_pair] (lem_upair_member_left [set0, set1] (in_set (andE1 q)));
-  have i1 : set1 in set2 by rewrite [eqSym thm_set2_pair] (lem_upair_member_right [set0, set1] (in_set (andE2 q)));
+  have i0 : set0 in set2 by andE2 lem_numeral_members;
+  have i1 : set1 in set2 by andE3 lem_numeral_members;
   have e0 : forall s. s in M --> (n, set0) in s --> A((z, s)) = A((x, s)) proof
     take s; assume hs a;
     note o = lem_on_new_wall [n, w, set0, s] (andE2 hd) hw i0 hs a;

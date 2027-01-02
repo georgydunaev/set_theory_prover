@@ -1,8 +1,5 @@
-\documentclass[11pt]{article}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern,amsmath,amssymb}
-\usepackage[margin=1in]{geometry}
-\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black]{hyperref}
+\documentclass[11pt,a4paper]{article}
+\input{../article_preamble.tex}
 \hypersetup{pdftitle={Families over classes of sets in MKTD2}}
 \newcommand{\id}{\mathrm{id}}
 \newcommand{\Class}{\mathsf{Class}}
@@ -11,7 +8,6 @@
 \newcommand{\Nat}{\mathsf{Nat}}
 \newcommand{\Small}[1]{\mathsf{SmallType}_{#1}}
 \newcommand{\Dom}{\mathrm{Dom}}
-\newcommand{\sem}[1]{[\![#1]\!]}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.5em}
 \raggedbottom
@@ -22,12 +18,12 @@
 \end{center}
 
 MKTD2 is the part of MKTD3 in which every type is a predicate on classes
-(\href{https://obeliskproofassistant.github.io/rules/mktd2_rules.pdf}{\emph{Derivation Rules of MKTD2}}, rules R1--R7). This note describes the category in which its contexts, types and
+(\sitelink{rules/mktd2_rules.pdf}{\emph{Derivation Rules of MKTD2}}, rules R1--R7). This note describes the category in which its contexts, types and
 terms live when they are read in MKTD1A, and shows where rule R1, that a data function has
 a set-elemented domain (a type whose elements are all sets), is needed. What is not proved is said in the last section.
 
 \section{The syntactic category of strict contexts}\label{sec:syntactic}
-Categories with families (CwF) are Definition 3 of \href{https://obeliskproofassistant.github.io/catmodels/categorical_definitions.pdf}{\emph{Definitions from Category Theory}}.
+Categories with families (CwF) are Definition 3 of \catdefs.
 A CwF needs types and terms that are closed under substitution. Earlier versions of this note stated that as an unproved obligation (S), for the terms that
 the strict pass of the checker accepts. In that form it is false. It holds for the calculus of rules R1--R7.
 
@@ -46,7 +42,7 @@ a term that the rules allow, since $\Nat:\Small1$ by (R6-level). With the ascrip
 $\Nat$ the pass accepts the second term.
 
 \subsection*{The calculus $\mathcal S$}
-Let $\mathcal S$ be the calculus with the rules of \href{https://obeliskproofassistant.github.io/rules/mktd2_rules.pdf}{\emph{Derivation Rules of MKTD2}},
+Let $\mathcal S$ be the calculus with the rules of \sitelink{rules/mktd2_rules.pdf}{\emph{Derivation Rules of MKTD2}},
 typed conversion, and these readings:
 \begin{itemize}
 \item \emph{Judgements.} $C\vdash A\ \mathsf{type}$, $C\vdash A\equiv B\ \mathsf{type}$, $C\vdash A\ \mathsf{setel}$, $C\vdash A\ \mathsf{small}_n$, $C\vdash t:A$,
@@ -55,7 +51,7 @@ typed conversion, and these readings:
 \item \emph{Smallness} is derived by the clauses that compute the level, without an order among them: propositions, $\Nat$ and $\Prop$ are $\mathsf{small}_0$; $\Small m$ is $\mathsf{small}_{m+1}$;
  a product, sum, list, tree or W-type is $\mathsf{small}_n$ if its parts are; $A$ is $\mathsf{small}_n$ if $C\vdash A:\Small n$, or if $A$ is $\mathsf{small}_m$ with $m\le n$. A type that is $\mathsf{small}_n$ has the type $\Small n$.
 \item \emph{No premise denies a judgement.} The premise $C,x{:}A\nvdash B:\Prop$ of R1 is left out. A product or function that R1 then forms over a set-elemented
- $A$, although $B$ is a proposition, is formed by R2 too, and by argument~1 of \href{https://obeliskproofassistant.github.io/models/mktd2_model.pdf}{\emph{Models of MKTD2}} both readings have the same value.
+ $A$, although $B$ is a proposition, is formed by R2 too, and by argument~1 of \sitelink{models/mktd2_model.pdf}{\emph{Models of MKTD2}} both readings have the same value.
  R7 calls $S$ a symbol type only if $S$ itself is not strict. This is left out as well: a data function $f$ may stand for an operator, and it is then read as $f[x]$.
 \item \emph{R5}: $\mathsf{LargeType}_i$ occurs in no derivation. So the body of a function may have any strict type, for $\Nat$ the type $\Small0$.
 \item \emph{R7}: an operator is a symbol of the signature, a parameter of $\Theta$, an operator variable, a term $\lambda x{:}A.\,h$ with $h$ an operator or a strict term or type over $C,x{:}A$, or an
@@ -164,13 +160,12 @@ that what the checker and its strict pass accept is derivable in the calculus $\
 the soundness theorem of \emph{Models of MKTD3} covers whatever the checker accepts.
 
 \paragraph{Further reading.}
-\href{https://obeliskproofassistant.github.io/rules/mktd2_rules.pdf}{\emph{Derivation Rules of MKTD2}}
-gives rules R1--R7, \href{https://obeliskproofassistant.github.io/models/mktd2_model.pdf}{\emph{Models of MKTD2}}
+\sitelink{rules/mktd2_rules.pdf}{\emph{Derivation Rules of MKTD2}}
+gives rules R1--R7, \sitelink{models/mktd2_model.pdf}{\emph{Models of MKTD2}}
 gives the interpretation table in MKTD1A, and the
-\href{https://obeliskproofassistant.github.io/catmodels/mktd3_categorical_semantics.pdf}{MKTD3
+\sitelink{catmodels/mktd3_categorical_semantics.pdf}{MKTD3
 note} gives the category with families of the shared pedestal.
-\paragraph{Sources.} Categories with families are from \cite{Dybjer96}; an introduction to the semantics of dependent types is \cite{Hofmann97}.
+\paragraph{Sources.} \sourcesCwF
 
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}

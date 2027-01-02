@@ -3,26 +3,10 @@
 % Syntax: docs/reference/syntaxes/nbgt_syntax.tex; rules and axioms: docs/reference/rules/nbgt_rules.tex.
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\sourcefile}[2]{\code{#2}}
-\newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\ab}[1]{\mathrm{#1}}
+\input{../article_preamble.tex}
 \newcommand{\rulename}[1]{\textsc{#1}}
-\newtheorem{definition}{Definition}
-\newtheorem{lemma}{Lemma}
-\newtheorem{theorem}{Theorem}
-\newtheorem{remark}{Remark}
 
 \title{Models of NBGT}
-\author{Obelisk project (set\_theory\_prover)}
-\providecommand{\modelcommit}{(unknown)}
-\providecommand{\modeldate}{\today}
-\date{Describes the code at commit \code{\modelcommit}, \modeldate}
 
 \begin{document}
 \sloppy
@@ -117,9 +101,8 @@ guarantees.
 
 Work in ZFC and assume an inaccessible cardinal $\kappa$ such that for every $\alpha<\kappa$
 there is an inaccessible $\lambda$ with $\alpha<\lambda<\kappa$. Let $M=V_{\kappa+1}$ and $E$ be
-membership. The elements of $M$ are the subsets of $V_\kappa$ (the \emph{classes}); an element
-$x$ of $M$ satisfies $\ab{isSet}(x)$ iff $x\in V_\kappa$, since $x\in y\subseteq V_\kappa$ gives
-$x\in V_\kappa$, and $x\in V_\kappa$ gives $x\in\{x\}\in M$. Fix a well-order $<_w$ of
+membership. The elements of $M$ are the subsets of $V_\kappa$ (the \emph{classes}), and the sets among them are the elements of $V_\kappa$
+(\classmodel{} [C], \classref{Lemma}{2}). Fix a well-order $<_w$ of
 $V_\kappa$ (axiom of choice). The function symbols are interpreted as follows; $\langle x,y\rangle$
 is the Kuratowski pair, which for sets $x,y$ is the pair of ZFC.
 \begin{center}
@@ -151,8 +134,7 @@ $(V_{\kappa+1},\in)$ with these functions is a model of NBGT.
 \begin{proof}
 We check each axiom, under its name in the rules paper.
 \begin{itemize}[nosep]
-\item \code{extensionality}: every element of $M$ is a subset of $V_\kappa$, so two of them
-with the same elements are equal.
+\item \code{extensionality}, \code{replacement}, \code{regularity}, \code{pairing}, \code{union\_set}, \code{power\_set} and \code{infinity}: \classref{Theorem}{3}.
 \item \code{upair\_members}, \code{intersection}, \code{complement}, \code{union\_members} and \code{power\_members} are
 the rows of the table, with ``is a set'' read as ``is in $V_\kappa$''. In \code{union\_members}, $x\in y\in a$ gives $x\in V_\kappa$, because
 $V_\kappa$ is transitive.
@@ -161,28 +143,14 @@ ranges over all of $M$, in the axiom and in the row alike, so a proper class $y$
 difference between them. In \code{image\_members} both components are sets: $x\in a$, and $y$ by the axiom.
 \item \code{mem\_rel\_members}, \code{circular\_permutation} and \code{transposition} hold by the table, because the Kuratowski pair is
 injective on sets.
-\item \code{pairing}, \code{union\_set}, \code{power\_set}, \code{infinity}: $V_\kappa$ is closed
-under pairs, unions and power sets and contains $\omega$, because $\kappa$ is an uncountable
-strong limit.
-\item \code{replacement}: the image of $a\in V_\kappa$ under a single-valued class has fewer
-than $\kappa$ elements of $V_\kappa$; as $\kappa$ is regular, their ranks are bounded below
-$\kappa$, so the image is in $V_\kappa$.
 \item \code{omega\_inductive}, \code{omega\_least}: $\omega$ contains $\emptyset$ and is closed
 under $x\mapsto x\cup\{x\}$, and every class with these two properties contains every natural
 number.
-\item \code{regularity}: foundation in ZFC.
 \item \code{global\_choice}: by the definition of $\varepsilon^M$.
-\item \code{tarski}, \code{universe\_contains}: for $x\in V_\kappa$ the inaccessible $\lambda$
-exists by the choice of $\kappa$, and $x\in V_\lambda\in V_\kappa$. The set $u=V_\lambda$ satisfies
-$\ab{isUniverse}$: it contains $\omega$, is transitive, and contains every subclass and the power set
-of each of its members and the pair of any two of them. It is $\ab{isTight}$: for $b\subseteq V_\lambda$,
-$b\in V_\lambda$ iff $|b|<\lambda=|V_\lambda|$ iff there is no injection of $V_\lambda$ into $b$;
-every such injection is a subset of $V_\kappa$, so it is in $M$, and $M$ sees the same
-injections as ZFC.
-\item \code{universe\_least}: a set $u$ with $\ab{isUniverse}(u)$ in $M$ is transitive, closed
-under subsets and power sets of its members, contains $\omega$ and every subset of smaller
-cardinality; by Tarski's theorem it is $V_\mu$ for a strongly inaccessible $\mu$. If $x\in V_\mu$,
-then $\lambda\le\mu$ for the least inaccessible $\lambda$ with $x\in V_\lambda$, so $U^M(x)=V_\lambda\subseteq V_\mu$.
+\item \code{tarski}, \code{universe\_contains}: for $x\in V_\kappa$ the least strongly inaccessible $\lambda$ with $x\in V_\lambda$ is less than $\kappa$, and
+$U^M(x)=V_\lambda$ satisfies $\ab{isUniverse}$, by \classref{Theorem}{4}.
+\item \code{universe\_least}: a set $u$ with $\ab{isUniverse}(u)$ in $M$ is $V_\mu$ for a strongly inaccessible $\mu$, by \classref{Theorem}{4}. If $x\in V_\mu$,
+then $\lambda\le\mu$ for the least strongly inaccessible $\lambda$ with $x\in V_\lambda$, so $U^M(x)=V_\lambda\subseteq V_\mu$.
 \qedhere
 \end{itemize}
 \end{proof}
@@ -195,8 +163,7 @@ $\vdash\bot$.
 By soundness every theorem $\vdash\varphi$ holds in the model of the previous theorem, and $\bot$ holds in no
 model.
 \end{proof}
-\paragraph{Sources.} Finite axiomatisations of class theory are due to von Neumann, Bernays and G\"odel \cite{Neumann25,Bernays37,Godel40}; Tarski's axiom is from \cite{Tarski38}. That the stages $V_\kappa$ at inaccessible cardinals are models of set theory goes back to Zermelo \cite{Zermelo30}.
+\paragraph{Sources.} \sourcesNBG{} \sourcesStages
 
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}

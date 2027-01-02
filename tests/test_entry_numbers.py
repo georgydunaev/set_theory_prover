@@ -78,7 +78,8 @@ class Table(unittest.TestCase):
             text = paper.read_text()
             for name in re.findall(r"\\indexentry\{([a-z][a-z0-9_]+)\}", text):
                 self.assertIn(name, names, paper)
-                self.assertIn(r"\nolinkurl{#1}", text, paper)
+        preamble = (ROOT / "docs/reference/article_preamble.tex").read_text()
+        self.assertRegex(preamble, r"\\newcommand\{\\indexentry\}.*\\nolinkurl\{#1\}")
 
 
 class Tree(unittest.TestCase):

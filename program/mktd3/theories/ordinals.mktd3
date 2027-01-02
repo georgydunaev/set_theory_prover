@@ -17,6 +17,7 @@ term theorem thm_ordinal_member_in_on :
   := (fn (a b : Class) (o : (isOrdClass a)) (k : (In b a)) =>
        (typed (In b ON) (typed (And (isSet b) (isOrdClass b)) ((thm_member_is_set b a k), (thm_member_of_ordinal a b o k)))));
 
+subsection "Membership has no cycles";
 term theorem thm_membership_induction :
   (Pi (P : (Pi (_ : Class) -> Prop)) (_ : (Pi (x : Class) (_ : (isSet x)) (_ : (Pi (y : Class) (_ : (In y x)) -> (P y))) -> (P x))) (x : Class) (_ : (isSet x)) ->
     (P x))
@@ -83,6 +84,7 @@ term theorem thm_minimal_member :
                        (typed (And (In v A) (disjoint v A)) (e, ih)))))
                  x (thm_member_is_set x A hx) hx))))));
 
+subsection "Classes of ordinals";
 term theorem thm_ordinals_transitive :
   (isTransClass ON)
   := (typed (isTransClass ON)
@@ -192,6 +194,7 @@ term theorem thm_union_of_two_ordinals :
                  (fn (l : (In B a)) => ((snd oa) B l))
                  (fn (r : (In B b)) => ((snd ob) B r))))))));
 
+subsection "Any two ordinals are comparable";
 term theorem thm_ordinal_member_reaches :
   (Pi (u x v : Class) (_ : (isOrdClass u)) (_ : (In x u)) (_ : (Or (Id Class x v) (In v x))) -> (In v u))
   := (fn (u x v : Class) (ou : (isOrdClass u)) (hx : (In x u)) (c : (Or (Id Class x v) (In v x))) =>
@@ -265,6 +268,7 @@ term theorem thm_ordinals_comparable_by_inclusion :
                  (transport Class (fn (q : Class) => (Subclass a q)) a b c3
                    (typed (Subclass a a) (fn (z : Class) (hz : (In z a)) => hz))))) (fn (c4 : (In b a)) => (or_inr (Subclass a b) (In b a) c4))))));
 
+subsection "Least ordinals and induction";
 abbrevFm least_by_inclusion (A m : Class) := (And (In m A) (Pi (y : Class) (_ : (In y A)) -> (Subclass m y)));
 
 term theorem thm_least_ordinal :
@@ -291,6 +295,25 @@ term theorem thm_transfinite_induction :
            (H v o (fn (b : Class) (hb : (In b v)) => (ih b hb (thm_ordinal_member_in_on v b (snd o) hb)))))
          a (fst h) h));
 
+abbrevTerm naturals_with (P : (Pi (_ : Class) -> Prop)) : Class := (Kappa (fn (k : Class) => (And (In k omega) (P k))));
+
+term theorem thm_omega_induction :
+  (Pi (P : (Pi (_ : Class) -> Prop)) (_ : (P EmptySet)) (_ : (Pi (n : Class) (_ : (In n omega)) (_ : (P n)) -> (P (Succ n)))) (n : Class) (_ : (In n omega)) ->
+    (P n))
+  := (fn (P : (Pi (_ : Class) -> Prop)) (zero : (P EmptySet)) (step : (Pi (n : Class) (_ : (In n omega)) (_ : (P n)) -> (P (Succ n)))) (n : Class) (hn : (In n omega)) =>
+       (snd
+         (snd
+           (typed (And (isSet n) (And (In n omega) (P n)))
+             ((fst (def_omega n)) hn (naturals_with P)
+               (typed (isIndClass (naturals_with P))
+                 ((typed (In EmptySet (naturals_with P))
+                    (thm_emptyset_is_set, (thm_emptyset_in_omega, zero))),
+                   (fn (k : Class) (hk : (In k (naturals_with P))) =>
+                     (typed (In (Succ k) (naturals_with P))
+                       ((thm_member_is_set (Succ k) omega (thm_successor_in_omega k (fst (snd hk)))),
+                         ((thm_successor_in_omega k (fst (snd hk))), (step k (fst (snd hk)) (snd (snd hk))))))))))))));
+
+subsection "The ordinal classes are the ordinals and ON";
 term theorem thm_ordinal_class_is_ordinal_or_on :
   (Pi (a : Class) (_ : (isOrdClass a)) -> (Or (In a ON) (Id Class a ON)))
   := (fn (a : Class) (o : (isOrdClass a)) =>
@@ -390,6 +413,7 @@ term theorem thm_ordinal_classes_induction :
                (H v ov (fn (c : Class) (hc : (In c v)) => (ih c hc (thm_member_of_ordinal v c ov hc)))))
              b (thm_member_is_set b a hb) (thm_member_of_ordinal a b oa hb)))));
 
+subsection "Successors and limits";
 term theorem thm_successor_member_cases :
   (Pi (x a : Class) (_ : (In x (Succ a))) -> (Or (In x a) (Id Class x a)))
   := (fn (x a : Class) (h : (In x (Succ a))) =>

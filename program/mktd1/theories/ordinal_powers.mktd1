@@ -14,7 +14,7 @@ proof
     take x; assume o;
     show by in_set (thm_ordinal_product_in_on [x, a] (andI o h));
   qed;
-  show by values_of_pairs [OrdPowerMap(a), OrdProd(x, a)] (unfold def_ordinal_power_map [a]) t;
+  show by andE2 (andE2 (map_on [OrdPowerMap(a), ON, x => OrdProd(x, a)] (unfold def_ordinal_power_map [a]) t));
 qed;
 
 lemma lem_ordinal_power_map_closed : forall a. a in ON --> (forall x. x in ON --> (OrdPowerMap(a))(x) in ON)
