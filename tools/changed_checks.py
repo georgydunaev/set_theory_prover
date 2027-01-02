@@ -35,7 +35,7 @@ QUICK_TOOLS = [["check_gate_coverage.py"], ["check_document_paths.py"], ["check_
                ["evidence_register.py", "--check"], ["program_inventory.py", "--check"]]
 BY_FOLDER = {
     "program/obt/": ["test_obt_type_checker_verdicts", "test_obt_warnings", "test_obt_termination", "test_obt_extract", "test_obt_extract_typed",
-                     "test_obt_labels", "test_theory_files", "test_open_references"],
+                     "test_obt_labels", "test_theory_files", "test_admissible", "test_open_references"],
     "program/base/": ["test_base_pedestal", "test_base_reader", "test_open_references"],
     "program/nbgt/": ["test_nbgt_pedestal", "test_nbgt_reader", "test_open_references"],
 }
