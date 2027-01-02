@@ -1,7 +1,19 @@
 theory MKTD1A;
 use "mktd1/theories/mktd1_reader.ML";
-# Members of the unordered pair {a,b}: a component that is a set is a member; a member is a component.
+# Members of {a} and {a,b}: a component that is a set is a member; a member is a component.
 section "Members of unordered pairs";
+
+lemma lem_own_singleton : forall a. a set --> a in {a}
+proof
+  take a; assume h;
+  show by bwd (elem def_singleton [a] [a]) (andI h (refl [a]));
+qed;
+
+lemma lem_member_of_singleton : forall a x. x in {a} --> x = a
+proof
+  take a x; assume h;
+  show by andE2 (fwd (elem def_singleton [a] [x]) h);
+qed;
 
 lemma lem_upair_member_left : forall a b. a set --> a in {a,b}
 proof

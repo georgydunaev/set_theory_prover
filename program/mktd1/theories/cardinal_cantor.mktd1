@@ -3,6 +3,7 @@ use "mktd1/theories/size_induction.mktd1";
 use "mktd1/theories/injections.mktd1";
 use "mktd1/theories/class_injection_bounds.mktd1";
 use "mktd1/theories/cardinality_of_sets.mktd1";
+use "mktd1/theories/unordered_pair_members.mktd1";
 # Cantor's theorem and its consequences for all classes: X < Power(X) exactly when X is a set, all proper classes have the
 # size of V, and there is no set of all cardinals.
 section "Cantor's theorem";
@@ -58,13 +59,13 @@ proof
     take x; assume m;
     have s : forall z. z in {x} --> z in X proof
       take z; assume h;
-      show by rewrite [andE2 (fwd (elem def_singleton [x] [z]) h)] m;
+      show by rewrite [lem_member_of_singleton [x, z] h] m;
     qed;
     show by bwd (lem_member_of_power_class [X, {x}]) (andI (thm_singleton_is_set [x] (in_set m)) (subI s));
   qed;
   have i : forall x y. x in X --> y in X --> {x} = {y} --> x = y proof
     take x y; assume m n h;
-    show by andE2 (fwd (elem def_singleton [y] [x]) (subE (eqSub1 h) (bwd (elem def_singleton [x] [x]) (andI (in_set m) (refl [x])))));
+    show by lem_member_of_singleton [y, x] (subE (eqSub1 h) (lem_own_singleton [x] (in_set m)));
   qed;
   show by injection [X, Power(X), x => {x}] r i;
 qed;

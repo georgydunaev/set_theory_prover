@@ -128,21 +128,8 @@ qed;
 lemma lem_path_action : forall X A z0 g0. CubicalSet(X, A) --> z0 in X --> g0 in M --> (PathAction(A))((z0, g0)) = A((z0, LiftedMap(g0)))
 proof
   take X A z0 g0; assume c h k;
-  note l = fwd (unfold def_substitution_action [X, A]) (lem_cubical_action [X, A] c);
-  note v = use (andE1 l) [z0, LiftedMap(g0)] h (thm_lifted_map_in_substitutions [g0] k);
-  have u : forall x y z. (x, y) in PathAction(A) /\ (x, z) in PathAction(A) --> y = z proof
-    take x y z; assume q;
-    obtain a1 b1 where i : b1 in M /\ (x, y) = ((a1, b1), A((a1, LiftedMap(b1)))) by andE2 (fwd (elem def_path_action [A] [(x, y)]) (andE1 q));
-    obtain a2 b2 where j : b2 in M /\ (x, z) = ((a2, b2), A((a2, LiftedMap(b2)))) by andE2 (fwd (elem def_path_action [A] [(x, z)]) (andE2 q));
-    note e1 = thm_dunaev_opair_injective [x, y, (a1, b1), A((a1, LiftedMap(b1)))] (andE2 i);
-    note e2 = thm_dunaev_opair_injective [x, z, (a2, b2), A((a2, LiftedMap(b2)))] (andE2 j);
-    note e3 = thm_dunaev_opair_injective [a1, b1, a2, b2] (eqTrans (eqSym (andE1 e1)) (andE1 e2));
-    have e4 : A((a1, LiftedMap(b1))) = A((a2, LiftedMap(b2))) by rewrite [andE1 e3, andE2 e3] (refl [A((a2, LiftedMap(b2)))]);
-    show by eqTrans (andE2 e1) (eqTrans e4 (eqSym (andE2 e2)));
-  qed;
-  have t : ((z0, g0), A((z0, LiftedMap(g0)))) set by lem_dunaev_pair_set [(z0, g0), A((z0, LiftedMap(g0)))] (andI (lem_dunaev_pair_set [z0, g0] (andI (in_set h) (in_set k))) (in_set v));
-  have i : ((z0, g0), A((z0, LiftedMap(g0)))) in PathAction(A) by bwd (elem def_path_action [A] [((z0, g0), A((z0, LiftedMap(g0))))]) (andI t (exI [z0] (exI [g0] (andI k (refl [((z0, g0), A((z0, LiftedMap(g0))))])))));
-  show (PathAction(A))((z0, g0)) = A((z0, LiftedMap(g0))) by lem_single_valued_graph_value [PathAction(A), (z0, g0), A((z0, LiftedMap(g0)))] (bwd (unfold def_single_valued [PathAction(A)]) u) i;
+  note v = use (andE1 (fwd (unfold def_substitution_action [X, A]) (lem_cubical_action [X, A] c))) [z0, LiftedMap(g0)] h (thm_lifted_map_in_substitutions [g0] k);
+  show by use (map_on_pairs_with [PathAction(A), M, x y => A((x, LiftedMap(y)))] (unfold def_path_action [A])) [z0, g0] (in_set h) k (in_set v);
 qed;
 
 # The end e of a path moved by g0 is the end e of the path, moved by g0.
@@ -272,18 +259,7 @@ definition def_start_map (A) : StartMap(A) = {p | exists k. p = (k, A((k, AtEnd(
 lemma lem_start_map_value : forall A z0. z0 set --> A((z0, AtEnd(set0))) set --> (StartMap(A))(z0) = A((z0, AtEnd(set0)))
 proof
   take A z0; assume h q;
-  have u : forall x y z. (x, y) in StartMap(A) /\ (x, z) in StartMap(A) --> y = z proof
-    take x y z; assume m;
-    obtain a1 where i : (x, y) = (a1, A((a1, AtEnd(set0)))) by andE2 (fwd (elem def_start_map [A] [(x, y)]) (andE1 m));
-    obtain a2 where j : (x, z) = (a2, A((a2, AtEnd(set0)))) by andE2 (fwd (elem def_start_map [A] [(x, z)]) (andE2 m));
-    note e1 = thm_dunaev_opair_injective [x, y, a1, A((a1, AtEnd(set0)))] i;
-    note e2 = thm_dunaev_opair_injective [x, z, a2, A((a2, AtEnd(set0)))] j;
-    have e3 : A((a1, AtEnd(set0))) = A((a2, AtEnd(set0))) by rewrite [eqTrans (eqSym (andE1 e1)) (andE1 e2)] (refl [A((a2, AtEnd(set0)))]);
-    show by eqTrans (andE2 e1) (eqTrans e3 (eqSym (andE2 e2)));
-  qed;
-  have t : (z0, A((z0, AtEnd(set0)))) set by lem_dunaev_pair_set [z0, A((z0, AtEnd(set0)))] (andI h q);
-  have i : (z0, A((z0, AtEnd(set0)))) in StartMap(A) by bwd (elem def_start_map [A] [(z0, A((z0, AtEnd(set0))))]) (andI t (exI [z0] (refl [(z0, A((z0, AtEnd(set0))))])));
-  show (StartMap(A))(z0) = A((z0, AtEnd(set0))) by lem_single_valued_graph_value [StartMap(A), z0, A((z0, AtEnd(set0)))] (bwd (unfold def_single_valued [StartMap(A)]) u) i;
+  show by use (map_on_sets [StartMap(A), x => A((x, AtEnd(set0)))] (unfold def_start_map [A])) [z0] h q;
 qed;
 
 lemma lem_start_map_in : forall X A z0. CubicalSet(X, A) --> z0 in X --> A((z0, AtEnd(set0))) in X /\ (StartMap(A))(z0) = A((z0, AtEnd(set0)))

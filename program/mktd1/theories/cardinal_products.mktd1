@@ -3,6 +3,7 @@ use "mktd1/theories/size_induction.mktd1";
 use "mktd1/theories/kuratowski_injectivity.mktd1";
 use "mktd1/theories/injections.mktd1";
 use "mktd1/theories/class_injection_bounds.mktd1";
+use "mktd1/theories/unordered_pair_members.mktd1";
 # The product of two classes, with Dunaev pairs; its size is the product of the cardinalities. The laws of multiplication
 # hold for all classes; equality of cardinal numbers is |X| = |Y|.
 section "Products of classes";
@@ -159,7 +160,7 @@ qed;
 lemma thm_product_with_singleton_tag : forall A a x. x in ClassProduct(A, {a}) --> pr2(x) = a
 proof
   take A a x; assume m;
-  show by andE2 (fwd (elem def_singleton [a] [pr2(x)]) (andE1 (andE2 (lem_class_product_projections [A, {a}, x] m))));
+  show by lem_member_of_singleton [a, pr2(x)] (andE1 (andE2 (lem_class_product_projections [A, {a}, x] m)));
 qed;
 
 lemma thm_class_product_singleton : forall A b. b set --> |ClassProduct(A, {b})| = |A|
@@ -174,7 +175,7 @@ proof
     take z w; assume m n e;
     show by lem_class_product_member_eq [A, {b}, A, {b}, z, w] m n e (eqTrans (v [z] m) (eqSym (v [w] n)));
   qed;
-  show by thm_cantor_bernstein [X(A, {b}), A] (injection [X(A, {b}), A, z => pr1(z)] r i) (lem_class_injects_into_product_at [A, {b}, b] (bwd (elem def_singleton [b] [b]) (andI s (refl [b]))));
+  show by thm_cantor_bernstein [X(A, {b}), A] (injection [X(A, {b}), A, z => pr1(z)] r i) (lem_class_injects_into_product_at [A, {b}, b] (lem_own_singleton [b] s));
 qed;
 
 lemma thm_class_product_empty : forall A. ClassProduct(A, EmptySet) = EmptySet

@@ -1,6 +1,7 @@
 theory MKTD1A;
 use "mktd1/library/members_are_sets.ML";
 use "mktd1/library/class_definitions.ML";
+use "mktd1/theories/unordered_pair_members.mktd1";
 # The successor of an ordinal is an ordinal.
 section "Ordinal successor";
 
@@ -14,7 +15,7 @@ proof
     have l : x in a --> x c= a by use (fwd (unfold def_transitive_class [a]) t) [x];
     have r : x in {a} --> x c= a proof
       assume k;
-      show by eqSub1 (andE2 (fwd (elem def_singleton [a] [x]) k));
+      show by eqSub1 (lem_member_of_singleton [a, x] k);
     qed;
     show by bwd (elem def_power_class [a] [x]) (andI (in_set m) (orE (andE2 (fwd (elem def_binary_union [a, {a}] [x]) m)) l r));
   qed;
@@ -30,7 +31,7 @@ proof
   qed;
   part;
     take x; assume m;
-    show by bwd (elem def_unordered_pair [a, a] [x]) (andI (in_set m) (orI1 (andE2 (fwd (elem def_singleton [a] [x]) m))));
+    show by bwd (elem def_unordered_pair [a, a] [x]) (andI (in_set m) (orI1 (lem_member_of_singleton [a, x] m)));
   qed;
 qed;
 
@@ -59,7 +60,7 @@ proof
       have l : B in b --> isTransClass(B) by use (andE2 o) [B];
       cases andE2 (fwd (elem def_binary_union [b, {b}] [B]) m);
       case h by l h;
-      case k by rewrite [andE2 (fwd (elem def_singleton [b] [B]) k)] (andE1 o);
+      case k by rewrite [lem_member_of_singleton [b, B] k] (andE1 o);
     qed;
     show isOrdClass(b u+ {b}) by bwd (unfold def_ordinal_class [b u+ {b}]) (andI (bwd (unfold def_transitive_class [b u+ {b}]) t) e);
   qed;
@@ -69,5 +70,5 @@ qed;
 lemma thm_in_own_successor : forall a. a set --> a in (a u+ {a})
 proof
   take a; assume s;
-  show by bwd (elem def_binary_union [a, {a}] [a]) (andI s (orI2 (bwd (elem def_singleton [a] [a]) (andI s (refl [a])))));
+  show by bwd (elem def_binary_union [a, {a}] [a]) (andI s (orI2 (lem_own_singleton [a] s)));
 qed;
