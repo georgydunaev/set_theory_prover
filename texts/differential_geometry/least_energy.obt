@@ -130,11 +130,12 @@ End ;
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (W : Sets (el (vecs E)))
     (g : (Pi (x v w : (el (vecs E))) -> (rel (ring K)))) ;
 open normed_signs K ;
+open plane_signs K ;
 
 # compare a curve of least energy with a curve of constant speed r that is not longer
 Schema least_energy_below (c c' : Path K E) (s : Path K (fieldNormed K)) (a b : Scalar) (ab : a < b) (h : IsCurve K E W g c c' s a b) (L : Scalar)
     (l : IsLength K s a b L) (En : Scalar) (e : IsEnergy K E g c c' a b En) (least : HasLeastEnergy K E W g c a b En)
-    (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
+    (uc : UniqueChoice Scalar (PairOf K Plane (fieldNormed K)))
     (c2 c2' : Path K E) (r : Scalar) (r0 : 0 <= r) (h2 : IsCurve K E W g c2 c2' (fn (u : Scalar) => r) a b) (x : c2 a =_E c a) (y : c2 b =_E c b)
     (low : r * (b - a) <= L)
     : Both (L = r * (b - a)) (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> s u = meanValue K L (b - a)) :=
@@ -163,7 +164,7 @@ Schema least_energy_below (c c' : Path K E) (s : Path K (fieldNormed K)) (a b : 
 # the same with a curve of constant speed whose length is the distance d
 Schema least_energy_compared (c c' : Path K E) (s : Path K (fieldNormed K)) (a b : Scalar) (ab : a < b) (h : IsCurve K E W g c c' s a b) (L : Scalar)
     (l : IsLength K s a b L) (En : Scalar) (e : IsEnergy K E g c c' a b En) (least : HasLeastEnergy K E W g c a b En)
-    (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
+    (uc : UniqueChoice Scalar (PairOf K Plane (fieldNormed K)))
     (d : Scalar) (d0 : 0 <= d) (di : RiemannianDistance K E W g (c a) (c b) d) (c2 c2' : Path K E)
     (h2 : IsCurve K E W g c2 c2' (fn (u : Scalar) => inv (b - a) * d) a b) (x : c2 a =_E c a) (y : c2 b =_E c b)
     : Both (RiemannianDistance K E W g (c a) (c b) L) (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> s u = meanValue K L (b - a)) :=
@@ -184,7 +185,7 @@ Schema least_energy_compared (c c' : Path K E) (s : Path K (fieldNormed K)) (a b
         (snd result))
   qed ;
 # the other direction: constant speed and the length of the distance
-Schema shortest_least_energy (m : IsMetric K E W g) (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
+Schema shortest_least_energy (m : IsMetric K E W g) (uc : UniqueChoice Scalar (PairOf K Plane (fieldNormed K)))
     (c c' : Path K E) (s : Path K (fieldNormed K)) (a b : Scalar) (ab : a < b) (h : IsCurve K E W g c c' s a b) (L : Scalar)
     (l : IsLength K s a b L) (En : Scalar) (e : IsEnergy K E g c c' a b En) (r : Scalar) (q : (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> s u = r))
     (di : RiemannianDistance K E W g (c a) (c b) L) : HasLeastEnergy K E W g c a b En :=

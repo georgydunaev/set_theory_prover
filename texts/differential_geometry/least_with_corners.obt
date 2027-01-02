@@ -461,6 +461,7 @@ End ;
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (W : Sets (el (vecs E)))
   (g : (Pi (x v w : (el (vecs E))) -> (rel (ring K)))) (m : IsMetric K E W g) ;
 open normed_signs K ;
+open plane_signs K ;
 
 # ---- the converse: a shortest curve with constant speed has the least energy ----
 
@@ -484,7 +485,7 @@ Schema curve_with_ends (c c' : Path K E) (s : Path K (fieldNormed K)) (a b : Sca
   (e : c a =_E x) (e' : c b =_E y) (L : Scalar) (l : IsLength K s a b L) : JoinedByCurve K E W g x y L :=
   (transport (z. JoinedByCurve K E W g z y L) e (transport (z. JoinedByCurve K E W g (c a) z L) e'
     (joined_by_curve_of ab h l))) ;
-Schema short_for_curve (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
+Schema short_for_curve (uc : UniqueChoice Scalar (PairOf K Plane (fieldNormed K)))
   (X Y : (PairOf K E (fieldNormed K))) (En : Scalar) (c c' : Path K E) (s : Path K (fieldNormed K))
   (q : Both (Both ((snd X) <= (snd Y)) (IsCurve K E W g c c' s (snd X) (snd Y)))
   (Both (Both (c (snd X) =_E (fst X)) (c (snd Y) =_E (fst Y))) (IsEnergy K E g c c' (snd X) (snd Y) En))) : ShortFor K (PairOf K E (fieldNormed K))
@@ -496,7 +497,7 @@ Schema short_for_curve (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fie
       (curve_with_ends em complete m (fst (fst q)) (snd (fst q)) (fst (fst (snd q))) (snd (fst (snd q))) l)
       (square_by_energy em complete m (fst (fst q)) (snd (fst q)) l (snd (snd q)))))
     (length_exists em complete uc (fst (fst q)) (snd (fst q)))) ;
-Schema curves_short_for (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
+Schema curves_short_for (uc : UniqueChoice Scalar (PairOf K Plane (fieldNormed K)))
   (X Y : (PairOf K E (fieldNormed K))) (En : Scalar) (h : ChainLength K (PairOf K E (fieldNormed K))
   (fn (x y : (PairOf K E (fieldNormed K))) (En : Scalar) => EnergyPiece K E W g x y En) X Y En) : ShortFor K (PairOf K E (fieldNormed K))
   (fn (x y : (PairOf K E (fieldNormed K))) (En : Scalar) => EnergyPiece K E W g x y En)
@@ -507,7 +508,7 @@ Schema curves_short_for (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fi
       (v : JoinedByCurve K E W g (fst Y) (fst Z) N) => chain_joined u v)
     (fn (X Y : (PairOf K E (fieldNormed K))) (En : Scalar) (v : EnergyPiece K E W g X Y En) =>
       (exists_elim (c. v1. (exists_elim (c'. v2. (exists_elim (s. v3. (short_for_curve em complete m uc v3)) v2)) v1)) v)) h) ;
-Schema corners_shortest_least (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K))) (c c' : Path K E)
+Schema corners_shortest_least (uc : UniqueChoice Scalar (PairOf K Plane (fieldNormed K))) (c c' : Path K E)
   (s : Path K (fieldNormed K)) (a b : Scalar) (ab : a < b) (h : IsCurve K E W g c c' s a b) (L : Scalar) (l : IsLength K s a b L) (En : Scalar)
   (e : IsEnergy K E g c c' a b En) (di : RiemannianDistance K E W g (c a) (c b) L) (r : Scalar)
   (q : (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> s u = r)) : LeastWithCorners K E W g c a b En :=

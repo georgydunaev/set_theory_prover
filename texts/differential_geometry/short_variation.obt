@@ -504,6 +504,7 @@ End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) ;
 open normed_signs K ;
+open plane_signs K ;
 
 Schema slope_product_smooth (complete : SupremumLaw K) (H E : NormedSpace K) (hH : FiniteLike K H)
     (hE : FiniteLike K E) (Q : Sets (Vec H)) (W : Sets (Vec E)) (C : Fun K H E) (D : MapField K H H E)
@@ -516,8 +517,7 @@ Schema slope_product_smooth (complete : SupremumLaw K) (H E : NormedSpace K) (hH
 Schema energy_slopes (complete : SupremumLaw K) (H E : NormedSpace K) (hH : FiniteLike K H) (hE : FiniteLike K E)
     (Q : Sets (Vec H)) (W : Sets (Vec E)) (C : Fun K H E) (D : MapField K H H E)
     (DD : (Pi (x u : Vec H) -> Fun K H E)) (pa : IsPatch K H E Q W C D DD) (g : (Pi (x v w : Vec E) -> Scalar))
-    (G : ConnectionMap K E) (lc : LeviCivitaIn K E W g G) (hG : IsConnectionMap K E W G)
-    (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
+    (G : ConnectionMap K E) (lc : LeviCivitaIn K E W g G) (hG : IsConnectionMap K E W G) (uc : UniqueChoice Scalar (PairOf K Plane (fieldNormed K)))
     (uk : UniqueChoice Scalar Scalar) (p : (Pi (r u : Scalar) -> Vec H)) (ds dt : Vec H) (gr : IsGrid K H p ds dt)
     (sg : SegmentIn K (fn (r u : Scalar) => Q ((p r) u)) 0 0 1) (En : Path K (fieldNormed K)) (d : Scalar)
     (d0 : 0 < d)
@@ -557,8 +557,7 @@ Schema energy_slopes (complete : SupremumLaw K) (H E : NormedSpace K) (hH : Fini
 Schema energy_slope_function (complete : SupremumLaw K) (H E : NormedSpace K) (hH : FiniteLike K H)
     (hE : FiniteLike K E) (Q : Sets (Vec H)) (W : Sets (Vec E)) (C : Fun K H E) (D : MapField K H H E)
     (DD : (Pi (x u : Vec H) -> Fun K H E)) (pa : IsPatch K H E Q W C D DD) (g : (Pi (x v w : Vec E) -> Scalar))
-    (G : ConnectionMap K E) (lc : LeviCivitaIn K E W g G) (hG : IsConnectionMap K E W G)
-    (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
+    (G : ConnectionMap K E) (lc : LeviCivitaIn K E W g G) (hG : IsConnectionMap K E W G) (uc : UniqueChoice Scalar (PairOf K Plane (fieldNormed K)))
     (uk : UniqueChoice Scalar Scalar) (p : (Pi (r u : Scalar) -> Vec H)) (ds dt : Vec H) (gr : IsGrid K H p ds dt)
     (sg : SegmentIn K (fn (r u : Scalar) => Q ((p r) u)) 0 0 1) (En : Path K (fieldNormed K)) (d : Scalar)
     (d0 : 0 < d)
@@ -610,12 +609,12 @@ End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) ;
 open normed_signs K ;
+open plane_signs K ;
 
 Schema energy_not_less (complete : SupremumLaw K) (H E : NormedSpace K) (hH : FiniteLike K H) (hE : FiniteLike K E)
     (Q : Sets (Vec H)) (W : Sets (Vec E)) (C : Fun K H E) (D : MapField K H H E)
     (DD : (Pi (x u : Vec H) -> Fun K H E)) (pa : IsPatch K H E Q W C D DD) (g : (Pi (x v w : Vec E) -> Scalar))
-    (G : ConnectionMap K E) (lc : LeviCivitaIn K E W g G)
-    (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
+    (G : ConnectionMap K E) (lc : LeviCivitaIn K E W g G) (uc : UniqueChoice Scalar (PairOf K Plane (fieldNormed K)))
     (uk : UniqueChoice Scalar Scalar) (p : (Pi (r u : Scalar) -> Vec H)) (ds dt : Vec H) (gr : IsGrid K H p ds dt)
     (sm : (Forall (y : Scalar) -> IsSmooth K (fieldNormed K) H (allPoints K (fieldNormed K)) (p y))) (r : Scalar)
     (r0 : 0 < r)
@@ -651,8 +650,7 @@ Schema variation_not_negative (complete : SupremumLaw K) (H E : NormedSpace K) (
     (hE : FiniteLike K E) (Q : Sets (Vec H)) (W : Sets (Vec E)) (C : Fun K H E) (D : MapField K H H E)
     (DD : (Pi (x u : Vec H) -> Fun K H E)) (pa : IsPatch K H E Q W C D DD) (g : (Pi (x v w : Vec E) -> Scalar))
     (G : ConnectionMap K E) (lc : LeviCivitaIn K E W g G) (GG : (Pi (x t u v : Vec E) -> Vec E))
-    (hG : IsConnectionMap K E W G) (dG : IsSymbolDerivative K E W G GG)
-    (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
+    (hG : IsConnectionMap K E W G) (dG : IsSymbolDerivative K E W G GG) (uc : UniqueChoice Scalar (PairOf K Plane (fieldNormed K)))
     (uk : UniqueChoice Scalar Scalar) (p : (Pi (r u : Scalar) -> Vec H)) (ds dt : Vec H) (gr : IsGrid K H p ds dt)
     (sm : (Forall (y : Scalar) -> IsSmooth K (fieldNormed K) H (allPoints K (fieldNormed K)) (p y)))
     (sg : SegmentIn K (fn (r u : Scalar) => Q ((p r) u)) 0 0 1) (r : Scalar) (r0 : 0 < r)

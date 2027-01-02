@@ -436,24 +436,24 @@ End ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
+open plane_signs K ;
 
 # ---- the pairs (s, t) ----
 
 # The line t to (s, t) in the plane of the parameters: the time runs, and the member s of the family is fixed.
 # Example: s = 0: the points (0, t).
-abbrevTerm timeLine (s : Scalar) : Path K (normedProduct K (fieldNormed K) (fieldNormed K)) :=
+abbrevTerm timeLine (s : Scalar) : Path K Plane :=
   (fn (t : Scalar) => vpair K (fieldNormed K) (fieldNormed K) s t) ;
 
 # The line r to (r, u) in the plane of the parameters: the member of the family changes, and the time u is fixed.
 # Example: u = 1: the points (r, 1). For C(s, t) = (t cos s, t sin s) the image is the unit circle.
-abbrevTerm parameterLine (u : Scalar) : Path K (normedProduct K (fieldNormed K) (fieldNormed K)) :=
+abbrevTerm parameterLine (u : Scalar) : Path K Plane :=
   (fn (r : Scalar) => vpair K (fieldNormed K) (fieldNormed K) r u) ;
 Schema lines_cross (s u : Scalar)
     :
-      (Exists (Y : Path K (normedProduct K (fieldNormed K) (fieldNormed K))) (r : Scalar) * Both
-         (Id (Vec (normedProduct K (fieldNormed K) (fieldNormed K))) (Y r) ((timeLine K s) u))
-         (HasSlopeAt K (normedProduct K (fieldNormed K) (fieldNormed K)) Y r
-            (vpair K (fieldNormed K) (fieldNormed K) 1 0))) :=
+      (Exists (Y : Path K Plane) (r : Scalar) * Both
+         (Id (Vec Plane) (Y r) ((timeLine K s) u))
+         (HasSlopeAt K Plane Y r (Point 1 0))) :=
   (exists_intro
     (parameterLine K u)
     (exists_intro
@@ -461,12 +461,10 @@ Schema lines_cross (s u : Scalar)
       (both
         refl
         moving_parameter))) ;
-Schema line_moves (Q : Sets (Vec (normedProduct K (fieldNormed K) (fieldNormed K)))) (s a b : Scalar)
-    (line : (Forall (u : Scalar) (l : a <= u) (l' : u <= b) -> Q ((timeLine K s) u)))
+Schema line_moves (Q : Sets (Vec Plane)) (s a b : Scalar) (line : (Forall (u : Scalar) (l : a <= u) (l' : u <= b) -> Q ((timeLine K s) u)))
     :
       (Forall (u : Scalar) (l : a <= u) (l' : u <= b) -> Both (Q ((timeLine K s) u))
-         (HasSlopeAt K (normedProduct K (fieldNormed K) (fieldNormed K)) (timeLine K s) u
-            (vpair K (fieldNormed K) (fieldNormed K) 0 1))) :=
+         (HasSlopeAt K Plane (timeLine K s) u (Point 0 1))) :=
   (fn (u : Scalar) (l : a <= u) (l' : u <= b) =>
     (both
       (((line u) l) l')
@@ -476,32 +474,22 @@ End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) ;
 open normed_signs K ;
+open plane_signs K ;
 
 Schema geodesic_variation_jacobi (complete : SupremumLaw K) (E : NormedSpace K) (hE : FiniteLike K E)
     (W : Sets (Vec E)) (o : IsNormOpen K E W) (G : ConnectionMap K E) (GG : (Pi (x t u v : Vec E) -> Vec E))
-    (h : IsConnectionMap K E W G) (d : IsSymbolDerivative K E W G GG) (tf : IsTorsionFree K E W G)
-    (Q : Sets (Vec (normedProduct K (fieldNormed K) (fieldNormed K))))
-    (oQ : IsNormOpen K (normedProduct K (fieldNormed K) (fieldNormed K)) Q)
-    (C : Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (D : MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (DD : (Pi (p a : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))
-    (t : TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E Q C D DD)
-    (m : MapsInto K (normedProduct K (fieldNormed K) (fieldNormed K)) E Q W C)
-    (geo : GeodesicVariation K E G (normedProduct K (fieldNormed K) (fieldNormed K)) (vpair K (fieldNormed K) (fieldNormed K) 0 1) Q C D DD)
+    (h : IsConnectionMap K E W G) (d : IsSymbolDerivative K E W G GG) (tf : IsTorsionFree K E W G) (Q : Sets (Vec Plane)) (oQ : IsNormOpen K Plane Q)
+    (C : Fun K Plane E) (D : MapField K Plane Plane E) (DD : (Pi (p a : Vec Plane) -> Fun K Plane E)) (t : TwiceOn K Plane E Q C D DD)
+    (m : MapsInto K Plane E Q W C) (geo : GeodesicVariation K E G Plane (Point 0 1) Q C D DD)
     (s a b : Scalar) (line : (Forall (u : Scalar) (l : a <= u) (l' : u <= b) -> Q ((timeLine K s) u)))
-    : IsJacobiField K E G GG (variedPoint K E (normedProduct K (fieldNormed K) (fieldNormed K)) C (timeLine K s))
-      (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K s)
-         (vpair K (fieldNormed K) (fieldNormed K) 0 1))
-      (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K s)
-         (vpair K (fieldNormed K) (fieldNormed K) 1 0))
+    : IsJacobiField K E G GG (variedPoint K E Plane C (timeLine K s))
+      (variedDirection K E Plane D (timeLine K s) (Point 0 1))
+      (variedDirection K E Plane D (timeLine K s) (Point 1 0))
       (fn (r : Scalar) =>
-         (variedSecond K E (normedProduct K (fieldNormed K) (fieldNormed K)) DD (timeLine K s)
-            (vpair K (fieldNormed K) (fieldNormed K) 1 0) (vpair K (fieldNormed K) (fieldNormed K) 0 1)) r +_E
-           (pathSymbol K E G (variedPoint K E (normedProduct K (fieldNormed K) (fieldNormed K)) C (timeLine K s))
-              (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K s)
-                 (vpair K (fieldNormed K) (fieldNormed K) 0 1))
-              (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K s)
-                 (vpair K (fieldNormed K) (fieldNormed K) 1 0))) r) a b :=
+         (variedSecond K E Plane DD (timeLine K s) (Point 1 0) (Point 0 1)) r +_E
+           (pathSymbol K E G (variedPoint K E Plane C (timeLine K s))
+              (variedDirection K E Plane D (timeLine K s) (Point 0 1))
+              (variedDirection K E Plane D (timeLine K s) (Point 1 0))) r) a b :=
   (variation_jacobi em complete hE o h d tf
     (finite_like_product finite_like_field finite_like_field)
     oQ
