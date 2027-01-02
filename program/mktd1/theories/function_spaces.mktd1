@@ -107,12 +107,17 @@ proof
   show by lem_arrow_from_pairs [A, X, F] s p t (bwd (unfold def_single_valued [F]) u);
 qed;
 
-# The map x |-> T(x) on a set A.
-rule function_space_map [A X T(x)] (s : A set) (r : forall xv. xv in A --> T(xv) in X) : exists kv. kv in Arrow(A, X) /\ (forall xv. xv in A --> kv(xv) = T(xv))
+# The map x |-> T(x) on a set A: a class that is defined by its pairs, and the existence of such a class.
+rule map_in_arrow [M A X T(x)] (d : M = {pv | exists sv. sv in A /\ pv = (sv, T(sv))}) (s : A set) (r : forall xv. xv in A --> T(xv) in X) : M in Arrow(A, X) /\ (forall xv. xv in A --> (M)(xv) = T(xv))
 proof
   have t : forall xv. xv in A --> T(xv) set proof take xv; assume m; show by in_set (r [xv] m); qed;
-  obtain fv where f : fv class-function /\ (Dom(fv) = A /\ (forall xv. xv in A --> fv(xv) = T(xv))) by class_function [A, xv => T(xv)] t;
-  have v : forall xv. xv in A --> fv(xv) in X proof
+  note f = map_on [M, A, xv => T(xv)] d t;
+  have v : forall xv. xv in A --> (M)(xv) in X proof
     take xv; assume m; show by rewrite [use (andE2 (andE2 f)) [xv] m] (r [xv] m); qed;
-  show by exI [fv] (andI (lem_class_function_in_arrow [A, X, fv] s (andE1 f) (andE1 (andE2 f)) v) (andE2 (andE2 f)));
+  show by andI (lem_class_function_in_arrow [A, X, M] s (andE1 f) (andE1 (andE2 f)) v) (andE2 (andE2 f));
+qed;
+abbrevTerm Graph := {pv | exists sv. sv in A /\ pv = (sv, T(sv))};
+rule function_space_map [A X T(x)] (s : A set) (r : forall xv. xv in A --> T(xv) in X) : exists kv. kv in Arrow(A, X) /\ (forall xv. xv in A --> kv(xv) = T(xv))
+proof
+  show by exI [Graph] (map_in_arrow [Graph, A, X, xv => T(xv)] (refl [Graph]) s r);
 qed;

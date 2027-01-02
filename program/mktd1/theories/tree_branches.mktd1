@@ -3,6 +3,7 @@ use "mktd1/theories/w_type_recursion.mktd1";
 use "mktd1/theories/function_spaces.mktd1";
 use "mktd1/library/syntax_codes.ML";
 use "mktd1/theories/omega_successors.mktd1";
+use "mktd1/theories/unordered_pair_members.mktd1";
 # Trees of a W-type whose label has no, one or two branches, and the law of recursion for them:
 # H((l, TwoBranches(c, d))) = a((l, TwoBranches(H(c), H(d)))).
 section "Branches of a tree";
@@ -33,7 +34,7 @@ proof
   have b : set3 = set1 --> Bot proof
     assume e;
     have k : set2 in {set0} by rewrite [eqTrans e thm_set1_singleton] m;
-    show by negE (andE1 (andE2 t)) (eqSym (andE2 (fwd (elem def_singleton [set0] [set2]) k)));
+    show by negE (andE1 (andE2 t)) (eqSym (lem_member_of_singleton [set0, set2] k));
   qed;
   have c : set3 = set2 --> Bot proof
     assume e;
@@ -72,11 +73,11 @@ proof
   take c; assume h;
   have q : (set0, c) set by lem_dunaev_pair_set [set0, c] (andI (in_set (andE1 lem_numerals_in_omega)) h);
   have s : OneBranch(c) set by rewrite [eqSym (unfold def_one_branch [c])] (thm_singleton_is_set [(set0, c)] q);
-  have m : (set0, c) in OneBranch(c) by rewrite [eqSym (unfold def_one_branch [c])] (bwd (elem def_singleton [(set0, c)] [(set0, c)]) (andI q (refl [(set0, c)])));
+  have m : (set0, c) in OneBranch(c) by rewrite [eqSym (unfold def_one_branch [c])] (lem_own_singleton [(set0, c)] q);
   have e : forall x y. (x, y) in OneBranch(c) --> x = set0 /\ y = c proof
     take x y; assume k;
     have k2 : (x, y) in {(set0, c)} by rewrite [unfold def_one_branch [c]] k;
-    show by thm_dunaev_opair_injective [x, y, set0, c] (andE2 (fwd (elem def_singleton [(set0, c)] [(x, y)]) k2));
+    show by thm_dunaev_opair_injective [x, y, set0, c] (lem_member_of_singleton [(set0, c), (x, y)] k2);
   qed;
   show by andI s m e;
 qed;
@@ -86,16 +87,16 @@ proof
   take X c; assume h;
   note q = lem_one_branch_pairs [c] (in_set h);
   note z0 = in_set (andE1 lem_numerals_in_omega);
-  have i : set0 in set1 by rewrite [eqSym thm_set1_singleton] (bwd (elem def_singleton [set0] [set0]) (andI z0 (refl [set0])));
+  have i : set0 in set1 by andE1 lem_numeral_members;
   have p : forall z. z in OneBranch(c) --> exists u v. z = (u, v) /\ (u in set1 /\ v in X) proof
     take z; assume k;
     have k2 : z in {(set0, c)} by rewrite [unfold def_one_branch [c]] k;
-    show by exI [set0] (exI [c] (andI (andE2 (fwd (elem def_singleton [(set0, c)] [z]) k2)) (andI i h)));
+    show by exI [set0] (exI [c] (andI (lem_member_of_singleton [(set0, c), z] k2) (andI i h)));
   qed;
   have t : forall x. x in set1 --> exists y. (x, y) in OneBranch(c) proof
     take x; assume k;
     have k2 : x in {set0} by rewrite [thm_set1_singleton] k;
-    have m : (x, c) in OneBranch(c) by rewrite [eqSym (andE2 (fwd (elem def_singleton [set0] [x]) k2))] (andE2 q);
+    have m : (x, c) in OneBranch(c) by rewrite [eqSym (lem_member_of_singleton [set0, x] k2)] (andE2 q);
     show by exI [c] m;
   qed;
   have v : forall x y z. (x, y) in OneBranch(c) /\ (x, z) in OneBranch(c) --> y = z proof
@@ -154,8 +155,8 @@ proof
   note n = lem_numerals_in_omega;
   note q = lem_two_branches_pairs [c, d] (in_set h) (in_set k);
   note w = lem_two_branches_values [c, d];
-  have i0 : set0 in set2 by rewrite [eqSym thm_set2_pair] (lem_upair_member_left [set0, set1] (in_set (andE1 n)));
-  have i1 : set1 in set2 by rewrite [eqSym thm_set2_pair] (lem_upair_member_right [set0, set1] (in_set (andE2 n)));
+  have i0 : set0 in set2 by andE2 lem_numeral_members;
+  have i1 : set1 in set2 by andE3 lem_numeral_members;
   have p : forall z. z in TwoBranches(c, d) --> exists u v. z = (u, v) /\ (u in set2 /\ v in X) proof
     take z; assume m;
     have m2 : z in {(set0, c), (set1, d)} by rewrite [unfold def_two_branches [c, d]] m;
@@ -242,7 +243,7 @@ proof
   have e : forall b. b in F(l) --> (OneBranch(H(c)))(b) = H((OneBranch(c))(b)) proof
     take b; assume v;
     have v2 : b in {set0} by rewrite [eqTrans s thm_set1_singleton] v;
-    show by rewrite [eqSym (andE2 (fwd (elem def_singleton [set0] [b]) v2))] e0;
+    show by rewrite [eqSym (lem_member_of_singleton [set0, b] v2)] e0;
   qed;
   show H((l, OneBranch(c))) = a((l, OneBranch(H(c)))) by lem_w_recursion_at [F, X, a, H, l, OneBranch(c), OneBranch(H(c))] h m i j e;
 qed;

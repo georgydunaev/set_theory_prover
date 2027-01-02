@@ -670,11 +670,14 @@ thm_inaccessible_stage_is_class_universe
 thm_class_universe_cardinality_inaccessible
 
 = Programs and their meaning {Programs}
+== Trees with given labels
+def_label_branches
+def_branch_signature
+def_labelled_trees
+def_tree_recursion
 == Programs
 def_state_relations
 def_program_labels
-def_label_branches
-def_program_signature
 def_programs
 def_step_program
 def_sequence_program
@@ -705,9 +708,6 @@ thm_outcomes_of_if
 def_skip_program
 thm_while_unfolded
 == Expressions
-def_branch_signature
-def_labelled_trees
-def_tree_recursion
 def_states
 def_expression_labels
 def_expressions

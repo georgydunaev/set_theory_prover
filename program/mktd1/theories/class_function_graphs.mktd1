@@ -44,18 +44,26 @@ proof
   show by andI (lem_class_function_from_graph [F] (bwd (unfold def_pure_graph [F]) g) v) v;
 qed;
 
-# The class function x |-> T(x) on A. [WHY] The names xv, yv, ...: a bound name that occurs in the terms A, T stops the instance.
+# Equal sets give equal values of a term T(x). [WHY] T may bind variables, where no equation is rewritten: the equation acts on
+# the member of a class instead. The names cv, xv, pv, ...: a bound name that occurs in a term of the instance stops the instance.
+rule same_term [a b T(x)] (s : a set) (e : a = b) : T(a) = T(b)
+proof
+  have k : b in {cv | T(a) = T(cv)} by rewrite [e] (bwd (compr [{cv | T(a) = T(cv)}] [a]) (andI s (refl [T(a)])));
+  show by andE2 (fwd (compr [{cv | T(a) = T(cv)}] [b]) k);
+qed;
+
+# A class that is defined as the class of the pairs (x, T(x)) is the class function x |-> T(x). The four rules below differ in
+# the form of the definition: x in A, any set x, a pair (x, y), a pair (x, y) with y in A.
+section "Maps given by a term";
 abbrevTerm Graph := {pv | exists sv. sv in A /\ pv = (sv, T(sv))};
-rule class_function [A T(x)] (s : forall xv. xv in A --> T(xv) set) : exists fv. fv class-function /\ (Dom(fv) = A /\ (forall xv. xv in A --> fv(xv) = T(xv)))
+rule map_on [M A T(x)] (d : M = Graph) (s : forall xv. xv in A --> T(xv) set) : M class-function /\ (Dom(M) = A /\ (forall xv. xv in A --> (M)(xv) = T(xv)))
 proof
   have q : forall xv yv. (xv, yv) in Graph --> xv in A /\ yv = T(xv) proof
     take xv yv; assume m;
     obtain av where h : av in A /\ (xv, yv) = (av, T(av)) by andE2 (fwd (compr [Graph] [(xv, yv)]) m);
     note j = thm_dunaev_opair_injective [xv, yv, av, T(av)] (andE2 h);
     have m : xv in A by rewrite [andE1 j] (andE1 h);
-    # [WHY] T may bind variables, where no equation is rewritten: av = xv acts on the member of a class instead.
-    have k : xv in {sv | T(sv) = T(av)} by rewrite [andE1 j] (bwd (compr [{sv | T(sv) = T(av)}] [av]) (andI (in_set (andE1 h)) (refl [T(av)])));
-    show by andI m (eqTrans (andE2 j) (eqSym (andE2 (fwd (compr [{sv | T(sv) = T(av)}] [xv]) k))));
+    show by andI m (eqTrans (andE2 j) (same_term [av, xv, xv => T(xv)] (in_set (andE1 h)) (eqSym (andE1 j))));
   qed;
   have p : forall pv. pv in Graph --> (exists av. exists bv. av set /\ (bv set /\ pv = (av, bv))) proof
     take pv; assume m;
@@ -71,7 +79,7 @@ proof
     take xv; assume m;
     show by bwd (compr [Graph] [(xv, T(xv))]) (andI (lem_dunaev_pair_set [xv, T(xv)] (andI (in_set m) (s [xv] m))) (exI [xv] (andI m (refl [(xv, T(xv))]))));
   qed;
-  have d : forall xv. xv in Dom(Graph) --> xv in A proof
+  have i : forall xv. xv in Dom(Graph) --> xv in A proof
     take xv; assume m;
     obtain yv where h : (xv, yv) in Graph by andE2 (fwd (elem def_big_domain [Graph] [xv]) m);
     show by andE1 (q [xv, yv] h);
@@ -84,5 +92,64 @@ proof
     take xv; assume m;
     show by lem_single_valued_graph_value [Graph, xv, T(xv)] (andE2 g) (e [xv] m);
   qed;
-  show by exI [Graph] (andI (andE1 g) (andI (eqI (subI d) (subI c)) v));
+  show by rewrite [d] (andI (andE1 g) (andI (eqI (subI i) (subI c)) v));
+qed;
+
+rule class_function [A T(x)] (s : forall xv. xv in A --> T(xv) set) : exists fv. fv class-function /\ (Dom(fv) = A /\ (forall xv. xv in A --> fv(xv) = T(xv)))
+proof
+  show by exI [Graph] (map_on [Graph, A, xv => T(xv)] (refl [Graph]) s);
+qed;
+
+abbrevTerm AllPairs := {pv | exists sv. pv = (sv, T(sv))};
+rule map_on_sets [M T(x)] (d : M = AllPairs) : forall xv. xv set --> T(xv) set --> (M)(xv) = T(xv)
+proof
+  take xv; assume s t;
+  have i : (xv, T(xv)) in M by rewrite [eqSym d] (bwd (compr [AllPairs] [(xv, T(xv))]) (andI (lem_dunaev_pair_set [xv, T(xv)] (andI s t)) (exI [xv] (refl [(xv, T(xv))]))));
+  have u : forall yv. (xv, yv) in M --> yv = T(xv) proof
+    take yv; assume m;
+    have n : (xv, yv) in AllPairs by rewrite [d] m;
+    obtain av where h : (xv, yv) = (av, T(av)) by andE2 (fwd (compr [AllPairs] [(xv, yv)]) n);
+    note j = thm_dunaev_opair_injective [xv, yv, av, T(av)] h;
+    show by eqTrans (andE2 j) (eqSym (same_term [xv, av, xv => T(xv)] s (andE1 j)));
+  qed;
+  show by lem_eval_unique_pair [M, xv, T(xv)] (andI i (andI t u));
+qed;
+
+# The value at a pair, for a class whose members are some of the pairs ((x, y), T(x, y)).
+rule value_at_pair [M T(x y)] (d : forall pv. pv in M --> (exists sv tv. pv = ((sv, tv), T(sv, tv)))) : forall xv yv. xv set --> yv set --> T(xv, yv) set --> ((xv, yv), T(xv, yv)) in M --> (M)((xv, yv)) = T(xv, yv)
+proof
+  take xv yv; assume s r t i;
+  have u : forall zv. ((xv, yv), zv) in M --> zv = T(xv, yv) proof
+    take zv; assume m;
+    obtain av bv where h : ((xv, yv), zv) = ((av, bv), T(av, bv)) by d [((xv, yv), zv)] m;
+    note j = thm_dunaev_opair_injective [(xv, yv), zv, (av, bv), T(av, bv)] h;
+    note k = thm_dunaev_opair_injective [xv, yv, av, bv] (andE1 j);
+    show by eqTrans (andE2 j) (eqSym (eqTrans (same_term [xv, av, xv => T(xv, yv)] s (andE1 k)) (same_term [yv, bv, yv => T(av, yv)] r (andE2 k))));
+  qed;
+  show by lem_eval_unique_pair [M, (xv, yv), T(xv, yv)] (andI i (andI t u));
+qed;
+
+abbrevTerm TwoArguments := {pv | exists sv tv. pv = ((sv, tv), T(sv, tv))};
+rule map_on_pairs [M T(x y)] (d : M = TwoArguments) : forall xv yv. xv set --> yv set --> T(xv, yv) set --> (M)((xv, yv)) = T(xv, yv)
+proof
+  have e : forall pv. pv in TwoArguments --> (exists sv tv. pv = ((sv, tv), T(sv, tv))) proof
+    take pv; assume m; show by andE2 (fwd (compr [TwoArguments] [pv]) m); qed;
+  note v = value_at_pair [TwoArguments, xv yv => T(xv, yv)] e;
+  take xv yv; assume s r t;
+  have i : ((xv, yv), T(xv, yv)) in TwoArguments by bwd (compr [TwoArguments] [((xv, yv), T(xv, yv))]) (andI (lem_dunaev_pair_set [(xv, yv), T(xv, yv)] (andI (lem_dunaev_pair_set [xv, yv] (andI s r)) t)) (exI [xv] (exI [yv] (refl [((xv, yv), T(xv, yv))]))));
+  show by rewrite [d] (v [xv, yv] s r t i);
+qed;
+
+abbrevTerm SecondIn := {pv | exists sv tv. tv in A /\ pv = ((sv, tv), T(sv, tv))};
+rule map_on_pairs_with [M A T(x y)] (d : M = SecondIn) : forall xv yv. xv set --> yv in A --> T(xv, yv) set --> (M)((xv, yv)) = T(xv, yv)
+proof
+  have e : forall pv. pv in SecondIn --> (exists sv tv. pv = ((sv, tv), T(sv, tv))) proof
+    take pv; assume m;
+    obtain av bv where h : bv in A /\ pv = ((av, bv), T(av, bv)) by andE2 (fwd (compr [SecondIn] [pv]) m);
+    show by exI [av] (exI [bv] (andE2 h));
+  qed;
+  note v = value_at_pair [SecondIn, xv yv => T(xv, yv)] e;
+  take xv yv; assume s r t;
+  have i : ((xv, yv), T(xv, yv)) in SecondIn by bwd (compr [SecondIn] [((xv, yv), T(xv, yv))]) (andI (lem_dunaev_pair_set [(xv, yv), T(xv, yv)] (andI (lem_dunaev_pair_set [xv, yv] (andI s (in_set r))) t)) (exI [xv] (exI [yv] (andI r (refl [((xv, yv), T(xv, yv))])))));
+  show by rewrite [d] (v [xv, yv] s (in_set r) t i);
 qed;

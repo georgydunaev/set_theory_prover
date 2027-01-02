@@ -3,6 +3,7 @@ use "mktd1/theories/m_type_bisimulation.mktd1";
 use "mktd1/theories/least_classes.mktd1";
 use "mktd1/theories/closed_sets.mktd1";
 use "mktd1/theories/cardinal_products.mktd1";
+use "mktd1/theories/unordered_pair_members.mktd1";
 # Corecursion into an M-type. A coalgebra on a class X gives each x in X a label a(x) in Dom(F) and for each b in F(a(x)) a next
 # state s(x)(b) in X. If the values of F are sets, exactly one homomorphism goes from X into MType(F) (uniqueness:
 # thm_m_corecursion_unique).
@@ -178,7 +179,7 @@ proof
       take q; assume e;
       note qv = subE (andE1 (andE2 (andE2 o))) e;
       note lt = l [y, b] m i;
-      note sq = bwd (elem def_singleton [q] [q]) (andI (in_set e) (refl [q]));
+      note sq = lem_own_singleton [q] (in_set e);
       note t = bwd (compr [Longer(q)] [(((a)(y), b), q)]) (andI (lem_dunaev_pair_set [((a)(y), b), q] (andI (in_set lt) (in_set e))) (exI {exists v c. v in Letters /\ (c in {q} /\ (((a)(y), b), q) = (v, c))} [((a)(y), b)] (exI {exists c. ((a)(y), b) in Letters /\ (c in {q} /\ (((a)(y), b), q) = (((a)(y), b), c))} [q] (andI lt (andI sq (refl [(((a)(y), b), q)]))))));
       show by subE (use (andE2 (andE2 (andE2 o))) [q] e) (subE (eqSub2 (use (andE2 (andE2 g)) [q] qv)) t);
     qed;
