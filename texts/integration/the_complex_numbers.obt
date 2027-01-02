@@ -27,7 +27,7 @@ AdmissibleAxiom complexes_are_pairs : (Id ComplexField Complexes (ComplexNumbers
 AdmissibleAxiom complexes_over_reals : (Id OrderedField (cf_reals Complexes) TheReals) := (refl TheReals) ;
 
 # Each set of real numbers that is not empty and has an upper bound has a least one.
-AdmissibleAxiom real_numbers_complete : (SupremumLaw (cf_reals Complexes)) := reals_complete ;
+AdmissibleAxiom real_numbers_complete : (SupremumLaw (cf_reals Complexes)) := the_reals_complete ;
 
 # The real part of a complex number.
 # Example: the real part of 2 + 3 i is 2.
@@ -50,7 +50,7 @@ AdmissibleAxiom complexes_have_parts : (HasRealParts Complexes realPart imagPart
 # Example: the integral of tent(u) = max(0, 1 - |u|) is 1.
 AdmissibleConst lineIntegral : (Pi (f : (NumFun (cf_reals Complexes) (rel (ring (cf_reals Complexes))))) -> (rel (ring (cf_reals Complexes))))
   with line_integral_values : (GivesLineValues (cf_reals Complexes) lineIntegral)
-  := (line_function_exists excluded_middle TheReals reals_complete (unique_choice _ _) (unique_choice _ _)) ;
+  := (line_function_exists excluded_middle TheReals the_reals_complete (unique_choice _ _) (unique_choice _ _)) ;
 
 # The short names in which the proofs speak of them.
 Notation the_complex_numbers ;

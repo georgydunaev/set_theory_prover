@@ -83,7 +83,7 @@ means the same everywhere. A variable with the name of a local name hides it. A 
 \code{0} and the \code{1} of a field.
 
 \section{Admissible constants and axioms}\label{sec:admissible}
-A file may say what its users see of a model, and that they do not see the model itself. Such a file declares nothing but these forms, and \code{Notation} blocks.
+A file may say what its users see of a model, and that they do not see the model itself. Besides these forms such a file may have only \code{Const}, \code{Axm} and \code{Notation} blocks.
 \begin{itemize}[leftmargin=*]
 \item \code{AdmissibleConst c : A := t ;} In this file it is read as \code{abbrevTerm c : A := t ;}. A file that uses this one reads \code{Const c c : A ; End ;}, a constant without rules.
 \item \code{AdmissibleAxiom a (x : B) : C := p ;} In this file it is read as \code{Schema}, and as \code{Thm} without parameters, so $p$ must prove $C$ about the model. A file that uses this one

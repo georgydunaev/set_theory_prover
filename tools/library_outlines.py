@@ -45,7 +45,7 @@ FAMILY = 4                          # so many rows of one family make a closed s
 SML = "program/mktds"              # the "folder of texts" of the library over MKTDS
 URL = re.compile(r"https://[^\s<>]*[^\s<>.,;:)]")
 USE = re.compile(r'^(?:use|model) "([^"]+)"', re.M)
-BLOCK = re.compile(r"(?:Type|Const|Axm|Thm|Schema|Example|Counterexample|abbrev\w+|Admissible\w+)\s+([^\s:(]+)")
+BLOCK = re.compile(r"(?:Type|Const|Axm|Thm|Schema|Example|Counterexample|abbrev\w+|Admissible\w+|[ \t]+(?:and|with)(?=\s+\S+ : ))\s+([^\s:(]+)")
 EXAMPLE = re.compile(r"# (?:Example|Counterexample): ")   # [WHY] (Morty, 2026-12-30) an example is read after the definition; decision mktd3/definition-comments
 DEFINING = re.compile(r"^# Defining (\S+): (.+)$", re.M)   # the laws that define a symbol; decision systems/defining-axioms
 ADDRESS = re.compile(r'<a href="@([^"]*)"([^>]*)>(.*?)</a>', re.S)

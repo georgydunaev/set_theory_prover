@@ -1,10 +1,10 @@
 """Admissible constants and axioms of a theory file (.obt): what its users may use without seeing the model.
 
     AdmissibleConst TheReals : OrderedField := (realField ...) ;                    TheReals is a name for a model
-    AdmissibleAxiom reals_complete : (SupremumLaw TheReals) := real_supremum ;      a theorem about this model
+    AdmissibleAxiom the_reals_complete : (SupremumLaw TheReals) := real_supremum ;      a theorem about this model
     AdmissibleConst root : Real with root_law : (Id Real (sq root) two) := proof ;  an element with this law; the proof shows that there is one
 
-The file itself is checked with TheReals as an abbreviation and reals_complete as a theorem, so the type checker accepts an admissible axiom only if its
+The file itself is checked with TheReals as an abbreviation and the_reals_complete as a theorem, so the type checker accepts an admissible axiom only if its
 statement is proved about the model. The files that use this one see TheReals as a constant without rules, and its law as an axiom.
 
 The third form is first the theorem root_law_exists : (Exists (root : Real) * (Id Real (sq root) two)), and behind it, for this file and its users, root is a
@@ -22,7 +22,7 @@ WORDS = ("AdmissibleConst", "AdmissibleAxiom")
 BEGIN = re.compile(r"^[ \t]*(AdmissibleConst|AdmissibleAxiom)\b", re.M)
 HIDDEN = re.compile(r'"(?:[^"\\\n]|\\.)*"|#[^\n]*')
 NAME = re.compile(r"[A-Za-z0-9_']+\Z")
-NOT_ALONE = re.compile(r"^[ \t]*(Type|Const|Axm|Thm|Schema|Example|Counterexample|abbrev\w+|Section)\b", re.M)
+NOT_ALONE = re.compile(r"^[ \t]*(Type|Thm|Schema|Example|Counterexample|abbrev\w+|Section)\b", re.M)
 
 
 class AdmissibleError(Exception):
@@ -75,7 +75,7 @@ def proved(text):
     other = NOT_ALONE.search(bare)
     if other:
         # [WHY] A lemma here could be proved by computing in the model, and where files are joined to one text (Files.parts) its proof would fail.
-        raise AdmissibleError(f"line {bare.count(chr(10), 0, other.start(1)) + 1}: a file with admissible constants or axioms declares nothing else, but here is {other[1]}")
+        raise AdmissibleError(f"line {bare.count(chr(10), 0, other.start(1)) + 1}: a file with admissible constants or axioms proves and defines nothing else, but here is {other[1]}")
     pieces, at, seen = [], 0, {}
     for m in BEGIN.finditer(bare):
         def fail(message, place=m.start(1)):
@@ -108,6 +108,16 @@ def proved(text):
                    text[body:end], " ;", *(f" Const {c} {c} : {t} ; End ;" for c, t in constants), "".join(f" Axm {a} : {t} ;" for a, t in laws)[:-2]]
         at = end
     return "".join(pieces) + text[at:], seen
+
+
+def lines(text):
+    """{a name that `and` or `with` gives in an admissible constant: its line}, for the pages that link to it."""
+    bare, found = blank(text), {}
+    for m in BEGIN.finditer(bare):
+        end = bare.find(";", m.end())
+        for name in re.finditer(r"^[ \t]*(?:and|with)\s+([A-Za-z0-9_']+)\s*:(?!=)", bare[:end if end >= 0 else None][m.end():], re.M):
+            found[name[1]] = bare.count("\n", 0, m.end() + name.start(1)) + 1
+    return found
 
 
 def words(seen):

@@ -14,4 +14,4 @@ AdmissibleConst TheReals : OrderedField := (realField TruePadding (both (Equalit
 
 # Each set of real numbers that is not empty and has an upper bound has a least one.
 # Example: the numbers x with x^2 <= 2.
-AdmissibleAxiom reals_complete : (SupremumLaw TheReals) := (real_supremum TruePadding (both (EqualityPremises TruePadding) ExcludedMiddle equality_principles excluded_middle)) ;
+AdmissibleAxiom the_reals_complete : (SupremumLaw TheReals) := (real_supremum TruePadding (both (EqualityPremises TruePadding) ExcludedMiddle equality_principles excluded_middle)) ;

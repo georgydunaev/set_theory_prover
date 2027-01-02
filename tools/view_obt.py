@@ -22,6 +22,7 @@ import unicodedata
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
+from tools import admissible  # noqa: E402
 from tools.obt_places import Places  # noqa: E402
 
 # A string is one piece: the \n in it is no Greek letter.
@@ -174,6 +175,8 @@ def declarations(text):
             if head and head[0][0] in ("word", "num") and head[0][2] not in ("bound", "keyword", "name"):
                 places.setdefault(head[0][1], head[0][3])
             start = i + 1
+    for name, line in admissible.lines(text).items():
+        places.setdefault(name, line)
     return places
 
 
