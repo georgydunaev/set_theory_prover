@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""The outlines of the libraries, the theories that texts/ builds on MKTD3 and program/mktds/ on MKTDS: SITE/<FOLDER>/<FOLDER>_outline.html, in
+"""The outlines of the libraries, the theories that texts/ builds on MKTD3 or ZFCT and program/mktds/ on MKTDS: SITE/<FOLDER>/<FOLDER>_outline.html, in
 the format of the outlines of the systems.
 
     python3 tools/library_outlines.py --folders  # the folders on the site
     python3 tools/library_outlines.py SITE [FOLDER...]   # all or some; after the formalised texts (tools/papers_index.py), whose pages the rows link
 
 The libraries, their chapters and the titles of the sections are docs/reference/library_outlines.txt. A section is one theory file, a row one
-block of it. A name leads to its row: in this library, in the library that declares it, or in the outline of MKTD3. The name of a row leads to
-the theory file. The statements are printed by program/obt/site/library_rows.ML in the notation of the outline of MKTD3.
+block of it. A name leads to its row: in this library, in the library that declares it, or in the outline of its system. The name of a row leads to
+the theory file. The statements are printed by program/obt/site/library_rows.ML in the notation of the outline of that system.
 The library over MKTDS has its proofs in Standard ML and in .mktds files; its rows come from program/mktds/site/library_rows.ML, which needs all of MKTDS: half a
 minute after `tools/libraries.py check mktds` has passed, else about 15 minutes.
 """
@@ -35,7 +35,8 @@ from tools.sml_utils import sml_string  # noqa: E402
 
 TEXTS = REPO / "texts"
 SPEC = REPO / "docs/reference/library_outlines.txt"
-CORE = "mktd3_types.obt"           # the rules of MKTD3
+# system -> (the theory file with its rules, its notation in SML)
+CORES = {"MKTD3": ("mktd3_types.obt", "MKTD3Pages.notation"), "ZFCT": ("zfct.obt", "ZFCTNotation.notation")}
 DECLARATION = "TypeDeclaration"
 PARTS = ("Rule", "Empty", "Remark")   # rows of library_rows.ML that are lines of the TypeDeclaration above them
 REST = "Further files"
@@ -44,16 +45,18 @@ URL = re.compile(r"https://[^\s<>]*[^\s<>.,;:)]")
 USE = re.compile(r'^use "([^"]+)"', re.M)
 BLOCK = re.compile(r"(?:Type|Const|Axm|Thm|Schema|Example|Counterexample|abbrev\w+)\s+([^\s:(]+)")
 EXAMPLE = re.compile(r"# (?:Example|Counterexample): ")   # [WHY] (Morty, 2026-12-30) an example is read after the definition; decision mktd3/definition-comments
+HEADING = re.compile(r"^# =+ (.*\S) =+$")     # "# ==== sets ====" in a theory file, above the first block that it is about
 DEFINING = re.compile(r"^# Defining (\S+): (.+)$", re.M)   # the laws that define a symbol; decision systems/defining-axioms
 ADDRESS = re.compile(r'<a href="@([^"]*)"([^>]*)>(.*?)</a>', re.S)
 LOADS = ("shared/libs/000_use_all_libs.ML", "shared/html/html_common.ML", "shared/html/minimal_system_pages.ML", "obt/obt_type_checker.ML",
-         "obt/obt_files.ML", "obt/site/mktd3_pages.ML", "obt/site/library_rows.ML")
+         "obt/obt_files.ML", "obt/site/mktd3_pages.ML", "zfct/site/zfct_notation.ML", "obt/site/library_rows.ML")
 
 
 class Library:
-    def __init__(self, folder, title, texts):
-        self.folder, self.title, self.texts, self.about, self.chapters = folder, title, texts, [], []
+    def __init__(self, folder, title, texts, system="MKTD3"):
+        self.folder, self.title, self.texts, self.system, self.about, self.chapters = folder, title, texts, system, [], []
         self.comments = {}      # file -> the lines of the comment of its section
+        self.without_rows = []  # files with no section (lines "~ FILE"), such as copies that a program writes
 
     def files(self):
         return [name for _, files in self.chapters for name, _ in files]
@@ -66,11 +69,15 @@ def libraries(spec, texts):
         line = line.strip()
         parts = [p.strip() for p in line.lstrip("@#").split("|")]
         if line.startswith("@"):
-            found.append(Library(parts[0], parts[1], parts[2].split()))
+            found.append(Library(parts[0], parts[1], parts[2].split(), *parts[3:]))
+            if found[-1].system not in CORES:
+                raise SystemExit(f"library_outlines: {parts[0]}: no system {parts[3]}; known: {', '.join(CORES)}")
         elif not line or not found:
             continue
         elif line.startswith("#"):
             found[-1].chapters.append((parts[0], []))
+        elif line.startswith("~"):
+            found[-1].without_rows += line[1:].split()
         elif found[-1].chapters and len(parts) == 1:
             found[-1].comments.setdefault(found[-1].files()[-1], []).append(line)
         elif found[-1].chapters:
@@ -82,13 +89,13 @@ def libraries(spec, texts):
             continue
         there = {f"{t}/{p.stem}" for t in library.texts for p in (Path(texts) / t).glob("*.obt")}
         listed = library.files()
-        for name in sorted(set(listed) - there):
+        for name in sorted(set(listed + library.without_rows) - there):
             print(f"library_outlines: {library.folder}: no such file: {name}")
         if len(set(listed)) != len(listed):
             raise SystemExit(f"library_outlines: {library.folder}: a file is listed twice")
         library.chapters = [(t, [f for f in files if f[0] in there]) for t, files in library.chapters]
         library.chapters = [c for c in library.chapters if c[1]]
-        rest = sorted(there - set(listed))
+        rest = sorted(there - set(listed) - set(library.without_rows))
         if rest:
             print(f"library_outlines: {library.folder}: without a chapter: {', '.join(rest)}")
             library.chapters.append((REST, [(name, name.split("/")[1].replace("_", " ").capitalize()) for name in rest]))
@@ -102,6 +109,8 @@ def comments(text):
         said = line[1:].strip()
         if not line.startswith("#") or said.startswith("[WHY]") or (head and not said):
             break
+        if said.startswith("Written by tools/"):    # for whoever changes the file, not for a reader
+            continue
         if not re.fullmatch(r"\S+\.obt", said):
             head.append(line)
     block = []
@@ -109,6 +118,7 @@ def comments(text):
         m = BLOCK.match(line)
         if m:
             above.setdefault(m[1], block)
+        line = HEADING.sub(r"# \1", line)
         block = block + [line] if line.startswith("#") and not re.match(r"#\s*-{3,}", line) else []
         if block and DEFINING.match(line):
             block.pop()
@@ -134,8 +144,8 @@ def proof_lines(text):
     return found
 
 
-def rows_of(paths, files):
-    """path -> [(kind, name, block, symbol, html)] for theory files, each of which stands after those it uses."""
+def rows_of(paths, files, notation):
+    """path -> [(kind, name, block, symbol, html)] for theory files, each of which stands after those it uses; notation: an SML value."""
     number = {path: i for i, path in enumerate(paths)}
     with tempfile.TemporaryDirectory() as tmp:
         jobs = []
@@ -146,7 +156,7 @@ def rows_of(paths, files):
         output = Path(tmp) / "rows"
         loads = "\n".join(f"use {sml_string(name)};" for name in LOADS)
         code, out, err = run_polyml(f'val _ = OS.FileSys.chDir "program";\n{loads}\n'
-                                    f"val _ = LibraryRows.write {sml_string(str(output))} [{', '.join(jobs)}];", timeout=300, heap=1500)
+                                    f"val _ = LibraryRows.write {notation} {sml_string(str(output))} [{', '.join(jobs)}];", timeout=300, heap=1500)
         if code:
             raise SystemExit(f"library_outlines: the theory files were not read:\n{out[-3000:]}\n{err}")
         found = {path: [] for path in paths}
@@ -179,26 +189,28 @@ def use_line(shown, name):
 
 
 class Outlines:
-    def __init__(self, spec, texts, site):
-        self.texts, self.site = Path(texts).resolve(), Path(site)
-        self.libraries = [library for library in libraries(spec, self.texts) if library.texts != [SML]]
+    """The libraries over one system. Two files that do not use each other may declare the same name, so each name is looked up from its file."""
+    def __init__(self, spec, texts, site, system="MKTD3"):
+        self.texts, self.site, self.system = Path(texts).resolve(), Path(site), system
+        self.core_file, notation = CORES[system]
+        self.libraries = [library for library in libraries(spec, self.texts) if library.texts != [SML] and library.system == system]
         self.files = theory_files.Files()
         self.paths = {name: str(self.texts / (name + ".obt")) for library in self.libraries for name in library.files()}
         order = list(dict.fromkeys(p for path in self.paths.values() for p in self.files.closure(path)))
-        self.rows = rows_of(order, self.files)
-        core = outline_parts.published(self.site, "MKTD3") if (self.site / "MKTD3/MKTD3_outline.html").exists() else ""
+        self.rows = rows_of(order, self.files, notation)
+        core = outline_parts.published(self.site, system) if (self.site / system / f"{system}_outline.html").exists() else ""
         self.core = set(re.findall(r'<span id="([^"]+)"><(?:span class="ol-num"|a class="ol-name")', core))
-        # symbol -> the row or the rule that gives it a type, in the rules of MKTD3
+        # symbol -> the row or the rule that gives it a type, in the rules of the system
         self.core_symbols = {}
         for path in order:
-            if path.endswith("/" + CORE):
+            if path.endswith("/" + self.core_file):
                 for _, row, _, symbol, _ in self.rows[path]:
                     if symbol:
                         self.core_symbols.setdefault(symbol, row)
         self.ids = {}       # path -> {name of a row: (folder of the library, id of its row)}
         self.symbols = {}   # path -> {symbol: the same of the row that gives it a type}
         # [WHY] A file X_model.obt declares the symbols of X.obt again, some as abbreviations of proofs: those are the symbols, no other theorems.
-        separate_names("the libraries over MKTD3",
+        separate_names(f"the libraries over {system}",
                        {row for path in self.paths.values() if not path.endswith("_model.obt") for kind, row, *_ in self.rows[path] if kind not in ("Def", DECLARATION, "Empty", "Remark")},
                        {symbol for path in self.paths.values() for kind, _, _, symbol, _ in self.rows[path] if kind in ("Def", DECLARATION, "Rule") and symbol})
         for library in self.libraries:
@@ -238,14 +250,17 @@ class Outlines:
     def uses(self, name):
         """[(the address as the theory file has it, the name of that file)] for its lines "use" that name a file of a library."""
         named = {path: other for other, path in self.paths.items()}
+        named.update({str(self.texts / (other + ".obt")): other for library in self.libraries for other in library.without_rows})
         path = Path(self.paths[name])
         found = [(shown, named.get(str((path.parent / shown).resolve()))) for shown in USE.findall(path.read_text(encoding="utf-8"))]
         return [(shown, other) for shown, other in found if other]
 
     def core_row(self, symbol):
         row = self.core_symbols.get(symbol, symbol)
+        if row not in self.core:
+            row = symbol        # an abbreviation of ZFCT has a row of its own name, not one for each rule
         # [WHY] The outline of MKTD3 has no row for some of its rules; all of them stand at its beginning.
-        return "../MKTD3/outline.html" + (f"#{html.escape(row)}" if row in self.core else "")
+        return f"../{self.system}/outline.html" + (f"#{html.escape(row)}" if row in self.core else "")
 
     @staticmethod
     def rules(parts, here, link, address):
@@ -273,7 +288,7 @@ class Outlines:
         head, above = comments(source)
         lines, proofs, scope = view_obt.declarations(source), proof_lines(source), self.scope(path)
         page = f"../texts/{name}.html"
-        core = view_obt.declarations(next((self.files.texts[p] for p in self.files.closure(path) if p.endswith("/" + CORE)), ""))
+        core = view_obt.declarations(next((self.files.texts[p] for p in self.files.closure(path) if p.endswith("/" + self.core_file)), ""))
 
         def address_of(row):
             return f"#{html.escape(row[1])}" if row[0] == library.folder else f"../{row[0]}/outline.html#{html.escape(row[1])}"
@@ -560,11 +575,14 @@ def main():
         return 0
     site = Path(sys.argv[1])
     spec, wanted = SPEC.read_text(encoding="utf-8"), sys.argv[2:]
-    known = {library.folder: library.texts == [SML] for library in libraries(spec, TEXTS)}
+    known, system = {}, {}
+    for library in libraries(spec, TEXTS):
+        known[library.folder], system[library.folder] = library.texts == [SML], library.system
     if set(wanted) - set(known):
         raise SystemExit(f"library_outlines: no such library: {', '.join(sorted(set(wanted) - set(known)))}")
     wanted = wanted or list(known)
-    for made in ([Outlines(spec, TEXTS, site)] if any(not known[f] for f in wanted) else []) + (
+    systems = dict.fromkeys(system[f] for f in wanted if not known[f])
+    for made in [Outlines(spec, TEXTS, site, s) for s in systems] + (
             [MktdsOutline(spec, site, mktds_rows())] if any(known[f] for f in wanted) else []):
         for library in made.libraries:
             if library.folder in wanted:
