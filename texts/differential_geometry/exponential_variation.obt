@@ -17,6 +17,7 @@ use "varied_start.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;
+open plane_signs K ;
 
 # ---- the variation solves the geodesic equation; Q and C stand for variationSet and variationMap ----
 
@@ -44,83 +45,61 @@ Schema pair_value_is (E : NormedSpace K) (A : Fun K (normedProduct K E E) E) (X 
 Schema ray_stays (E : NormedSpace K) (W : Sets (Vec E)) (A : Fun K (normedProduct K E E) E) (x : Vec E)
     (e : Fun K E E) (i : IsExpMap K E W A x e) (y : Vec E) (u : Scalar) (m : (ExpSet K E W A x) (u \Scaling_E y))
     : W ((rayPath K E e y) u) := exponential_stays K E W A x e i (u \Scaling_E y) m ;
-Schema time_slope_one (E : NormedSpace K) (Q : Sets (Vec (normedProduct K (fieldNormed K) (fieldNormed K))))
-    (C : Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (D : MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (DD : (Pi (z a : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))
-    (t : TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E Q C D DD) (s u : Scalar)
-    (m : Q ((timeLine K s) u))
-    : HasSlopeAt K E (variedPoint K E (normedProduct K (fieldNormed K) (fieldNormed K)) C (timeLine K s)) u ((D ((timeLine K s) u)) (vpair K (fieldNormed K) (fieldNormed K) 0 1)) :=
+Schema time_slope_one (E : NormedSpace K) (Q : Sets (Vec Plane)) (C : Fun K Plane E) (D : MapField K Plane Plane E)
+    (DD : (Pi (z a : Vec Plane) -> Fun K Plane E)) (t : TwiceOn K Plane E Q C D DD) (s u : Scalar) (m : Q ((timeLine K s) u))
+    : HasSlopeAt K E (variedPoint K E Plane C (timeLine K s)) u ((D ((timeLine K s) u)) (Point 0 1)) :=
   (point_slope
     t
     m
     moving_time) ;
-Schema time_slope_two (E : NormedSpace K) (Q : Sets (Vec (normedProduct K (fieldNormed K) (fieldNormed K))))
-    (C : Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (D : MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (DD : (Pi (z a : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))
-    (t : TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E Q C D DD) (s u : Scalar)
-    (m : Q ((timeLine K s) u))
-    : HasSlopeAt K E (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K s) (vpair K (fieldNormed K) (fieldNormed K) 0 1)) u (((DD ((timeLine K s) u)) (vpair K (fieldNormed K) (fieldNormed K) 0 1)) (vpair K (fieldNormed K) (fieldNormed K) 0 1)) :=
+Schema time_slope_two (E : NormedSpace K) (Q : Sets (Vec Plane)) (C : Fun K Plane E) (D : MapField K Plane Plane E)
+    (DD : (Pi (z a : Vec Plane) -> Fun K Plane E)) (t : TwiceOn K Plane E Q C D DD) (s u : Scalar) (m : Q ((timeLine K s) u))
+    : HasSlopeAt K E (variedDirection K E Plane D (timeLine K s) (Point 0 1)) u (((DD ((timeLine K s) u)) (Point 0 1)) (Point 0 1)) :=
   (direction_slope
     t
     m
     moving_time) ;
-Schema time_slope_three (E : NormedSpace K) (Q : Sets (Vec (normedProduct K (fieldNormed K) (fieldNormed K))))
-    (C : Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (D : MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (DD : (Pi (z a : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))
-    (t : TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E Q C D DD)
-    (oQ : IsNormOpen K (normedProduct K (fieldNormed K) (fieldNormed K)) Q) (s u : Scalar)
+Schema time_slope_three (E : NormedSpace K) (Q : Sets (Vec Plane)) (C : Fun K Plane E) (D : MapField K Plane Plane E)
+    (DD : (Pi (z a : Vec Plane) -> Fun K Plane E)) (t : TwiceOn K Plane E Q C D DD) (oQ : IsNormOpen K Plane Q) (s u : Scalar)
     (m : Q ((timeLine K s) u))
-    : (Exists (c : Vec E) * HasSlopeAt K E (variedSecond K E (normedProduct K (fieldNormed K) (fieldNormed K)) DD (timeLine K s) (vpair K (fieldNormed K) (fieldNormed K) 0 1) (vpair K (fieldNormed K) (fieldNormed K) 0 1)) u c) :=
+    : (Exists (c : Vec E) * HasSlopeAt K E (variedSecond K E Plane DD (timeLine K s) (Point 0 1) (Point 0 1)) u c) :=
   (second_slope_exists
     t
     m
     (moving_time s u)
     (finite_like_product finite_like_field finite_like_field)
     oQ) ;
-Schema side_inside (Q : Sets (Vec (normedProduct K (fieldNormed K) (fieldNormed K)))) (s u : Scalar)
+Schema side_inside (Q : Sets (Vec Plane)) (s u : Scalar)
     (m : Q ((timeLine K s) u)) : Q ((parameterLine K u) s) :=
   (transport
     (z. Q z)
     (eq_sym
       (lines_meet s u))
     m) ;
-Schema side_slope_one (E : NormedSpace K) (Q : Sets (Vec (normedProduct K (fieldNormed K) (fieldNormed K))))
-    (C : Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (D : MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (DD : (Pi (z a : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))
-    (t : TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E Q C D DD) (s u : Scalar)
-    (m : Q ((timeLine K s) u))
-    : HasSlopeAt K E (variedPoint K E (normedProduct K (fieldNormed K) (fieldNormed K)) C (parameterLine K u)) s ((D ((timeLine K s) u)) (vpair K (fieldNormed K) (fieldNormed K) 1 0)) :=
+Schema side_slope_one (E : NormedSpace K) (Q : Sets (Vec Plane)) (C : Fun K Plane E) (D : MapField K Plane Plane E)
+    (DD : (Pi (z a : Vec Plane) -> Fun K Plane E)) (t : TwiceOn K Plane E Q C D DD) (s u : Scalar) (m : Q ((timeLine K s) u))
+    : HasSlopeAt K E (variedPoint K E Plane C (parameterLine K u)) s ((D ((timeLine K s) u)) (Point 1 0)) :=
   (transport
     (z. (HasSlopeAt K E
-        (variedPoint K E (normedProduct K (fieldNormed K) (fieldNormed K)) C (parameterLine K u))
+        (variedPoint K E Plane C (parameterLine K u))
         s
-        ((D z) (vpair K (fieldNormed K) (fieldNormed K) 1 0))))
+        ((D z) (Point 1 0))))
     (lines_meet s u)
     (point_slope
       t
       (side_inside m)
       moving_parameter)) ;
-Schema side_slope_two (E : NormedSpace K) (Q : Sets (Vec (normedProduct K (fieldNormed K) (fieldNormed K))))
-    (C : Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (D : MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (DD : (Pi (z a : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))
-    (t : TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E Q C D DD) (s u : Scalar)
-    (m : Q ((timeLine K s) u))
-    : HasSlopeAt K E (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (parameterLine K u) (vpair K (fieldNormed K) (fieldNormed K) 0 1)) s (((DD ((timeLine K s) u)) (vpair K (fieldNormed K) (fieldNormed K) 1 0)) (vpair K (fieldNormed K) (fieldNormed K) 0 1)) :=
+Schema side_slope_two (E : NormedSpace K) (Q : Sets (Vec Plane)) (C : Fun K Plane E) (D : MapField K Plane Plane E)
+    (DD : (Pi (z a : Vec Plane) -> Fun K Plane E)) (t : TwiceOn K Plane E Q C D DD) (s u : Scalar) (m : Q ((timeLine K s) u))
+    : HasSlopeAt K E (variedDirection K E Plane D (parameterLine K u) (Point 0 1)) s (((DD ((timeLine K s) u)) (Point 1 0)) (Point 0 1)) :=
   (transport
     (z. (HasSlopeAt K E
         (variedDirection K E
-          (normedProduct K (fieldNormed K) (fieldNormed K))
+          Plane
           D
-          (parameterLine K u)
-          (vpair K (fieldNormed K) (fieldNormed K) 0 1))
+          (parameterLine K u) (Point 0 1))
         s
-        (((DD z) (vpair K (fieldNormed K) (fieldNormed K) 1 0))
-          (vpair K (fieldNormed K) (fieldNormed K) 0 1))))
+        (((DD z) (Point 1 0)) (Point 0 1))))
     (lines_meet s u)
     (direction_slope
       t
@@ -149,19 +128,15 @@ Schema difference_continuous (E : NormedSpace K) (hE : FiniteLike K E) (X Y : Pa
             (slope_minus hE hx hy)))
         b))
     a) ;
-Schema ray_time_slope (E : NormedSpace K) (W : Sets (Vec E)) (A ex : Fun K (normedProduct K E E) E)
-    (p j v w : Vec E) (Q : Sets (Vec (normedProduct K (fieldNormed K) (fieldNormed K))))
-    (C : Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (D : MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (DD : (Pi (z a : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))
-    (t : TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E Q C D DD)
+Schema ray_time_slope (E : NormedSpace K) (W : Sets (Vec E)) (A ex : Fun K (normedProduct K E E) E) (p j v w : Vec E) (Q : Sets (Vec Plane))
+    (C : Fun K Plane E) (D : MapField K Plane Plane E) (DD : (Pi (z a : Vec Plane) -> Fun K Plane E)) (t : TwiceOn K Plane E Q C D DD)
     (qt : (Forall (s r : Scalar) (m : Q ((timeLine K s) r)) -> (ExpSet K E W A (p +_E s \Scaling_E j)) (r \Scaling_E (v +_E s \Scaling_E w))))
     (qf : (Forall (s r : Scalar) (m : (ExpSet K E W A (p +_E s \Scaling_E j)) (r \Scaling_E (v +_E s \Scaling_E w))) -> Q ((timeLine K s) r)))
-    (pe : (Forall (s : Scalar) -> Id (Path K E) (variedPoint K E (normedProduct K (fieldNormed K) (fieldNormed K)) C (timeLine K s)) (rayPath K E (fromPoint K E ex (p +_E s \Scaling_E j)) (v +_E s \Scaling_E w))))
+    (pe : (Forall (s : Scalar) -> Id (Path K E) (variedPoint K E Plane C (timeLine K s)) (rayPath K E (fromPoint K E ex (p +_E s \Scaling_E j)) (v +_E s \Scaling_E w))))
     (s u : Scalar) (m : Q ((timeLine K s) u))
-    : HasSlopeAt K E (rayPath K E (fromPoint K E ex (p +_E s \Scaling_E j)) (v +_E s \Scaling_E w)) u ((D ((timeLine K s) u)) (vpair K (fieldNormed K) (fieldNormed K) 0 1)) :=
+    : HasSlopeAt K E (rayPath K E (fromPoint K E ex (p +_E s \Scaling_E j)) (v +_E s \Scaling_E w)) u ((D ((timeLine K s) u)) (Point 0 1)) :=
   (transport
-    (z. HasSlopeAt K E z u ((D ((timeLine K s) u)) (vpair K (fieldNormed K) (fieldNormed K) 0 1)))
+    (z. HasSlopeAt K E z u ((D ((timeLine K s) u)) (Point 0 1)))
     (pe s)
     (time_slope_one t m)) ;
 Schema ray_difference_continuous (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (Vec E)) (o : IsNormOpen K E W)
@@ -214,6 +189,7 @@ End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) ;
 open normed_signs K ;
+open plane_signs K ;
 
 # for any space H of parameters: a line Z which C sends to a ray
 Schema line_on_ray (E : NormedSpace K) (fl : IsFlowSpace K E) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
@@ -253,15 +229,13 @@ Schema line_accelerates (E : NormedSpace K) (fl : IsFlowSpace K E) (W : Sets (Ve
         at A (vpair K E E ((rayPath K E e z) u) ((variedDirection K E H D Z a) u)) ;
 Schema variation_accelerates (E : NormedSpace K) (fl : IsFlowSpace K E) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
     (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (y : IsSpray K E W A) (ex : Fun K (normedProduct K E E) E) (i : IsExponential K E W A ex)
-    (p j v w : Vec E) (Q : Sets (Vec (normedProduct K (fieldNormed K) (fieldNormed K)))) (C : Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (D : MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (DD : (Pi (z a : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))
-    (t : TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E Q C D DD) (oQ : IsNormOpen K (normedProduct K (fieldNormed K) (fieldNormed K)) Q)
+    (p j v w : Vec E) (Q : Sets (Vec Plane)) (C : Fun K Plane E) (D : MapField K Plane Plane E) (DD : (Pi (z a : Vec Plane) -> Fun K Plane E))
+    (t : TwiceOn K Plane E Q C D DD) (oQ : IsNormOpen K Plane Q)
     (qt : (Forall (s r : Scalar) (m : Q ((timeLine K s) r)) -> (ExpSet K E W A (p +_E s \Scaling_E j)) (r \Scaling_E (v +_E s \Scaling_E w))))
     (qf : (Forall (s r : Scalar) (m : (ExpSet K E W A (p +_E s \Scaling_E j)) (r \Scaling_E (v +_E s \Scaling_E w))) -> Q ((timeLine K s) r)))
-    (pe : (Forall (s : Scalar) -> Id (Path K E) (variedPoint K E (normedProduct K (fieldNormed K) (fieldNormed K)) C (timeLine K s)) (rayPath K E (fromPoint K E ex (p +_E s \Scaling_E j)) (v +_E s \Scaling_E w))))
+    (pe : (Forall (s : Scalar) -> Id (Path K E) (variedPoint K E Plane C (timeLine K s)) (rayPath K E (fromPoint K E ex (p +_E s \Scaling_E j)) (v +_E s \Scaling_E w))))
     (s u : Scalar) (m : Q ((timeLine K s) u))
-    : ((DD ((timeLine K s) u)) (vpair K (fieldNormed K) (fieldNormed K) 0 1)) (vpair K (fieldNormed K) (fieldNormed K) 0 1) =_E A (vpair K E E (C ((timeLine K s) u)) ((D ((timeLine K s) u)) (vpair K (fieldNormed K) (fieldNormed K) 0 1))) :=
+    : ((DD ((timeLine K s) u)) (Point 0 1)) (Point 0 1) =_E A (vpair K E E (C ((timeLine K s) u)) ((D ((timeLine K s) u)) (Point 0 1))) :=
   (line_accelerates em fl o h y (i (p +_E s \Scaling_E j)) (finite_like_product finite_like_field finite_like_field) oQ t
     (fn (r : Scalar) => moving_time) (pe s)
     (fn (r : Scalar) (l : (ExpSet K E W A (p +_E s \Scaling_E j)) (r \Scaling_E (v +_E s \Scaling_E w))) =>
@@ -272,9 +246,10 @@ End ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
+open plane_signs K ;
 
-Schema time_line_parts (z : Vec (normedProduct K (fieldNormed K) (fieldNormed K)))
-    : Id (Vec (normedProduct K (fieldNormed K) (fieldNormed K))) ((timeLine K (fst z)) (snd z)) z :=
+Schema time_line_parts (z : Vec Plane)
+    : Id (Vec Plane) ((timeLine K (fst z)) (snd z)) z :=
   (eq_sym
     (pair_of_parts K (fieldNormed K) z)) ;
 
@@ -282,20 +257,19 @@ End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) ;
 open normed_signs K ;
+open plane_signs K ;
 
 Schema variation_accelerates_at (E : NormedSpace K) (fl : IsFlowSpace K E) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
     (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (y : IsSpray K E W A) (ex : Fun K (normedProduct K E E) E) (i : IsExponential K E W A ex)
-    (p j v w : Vec E) (Q : Sets (Vec (normedProduct K (fieldNormed K) (fieldNormed K)))) (C : Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (D : MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (DD : (Pi (z a : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))
-    (t : TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E Q C D DD) (oQ : IsNormOpen K (normedProduct K (fieldNormed K) (fieldNormed K)) Q)
+    (p j v w : Vec E) (Q : Sets (Vec Plane)) (C : Fun K Plane E) (D : MapField K Plane Plane E) (DD : (Pi (z a : Vec Plane) -> Fun K Plane E))
+    (t : TwiceOn K Plane E Q C D DD) (oQ : IsNormOpen K Plane Q)
     (qt : (Forall (s r : Scalar) (m : Q ((timeLine K s) r)) -> (ExpSet K E W A (p +_E s \Scaling_E j)) (r \Scaling_E (v +_E s \Scaling_E w))))
     (qf : (Forall (s r : Scalar) (m : (ExpSet K E W A (p +_E s \Scaling_E j)) (r \Scaling_E (v +_E s \Scaling_E w))) -> Q ((timeLine K s) r)))
-    (pe : (Forall (s : Scalar) -> Id (Path K E) (variedPoint K E (normedProduct K (fieldNormed K) (fieldNormed K)) C (timeLine K s)) (rayPath K E (fromPoint K E ex (p +_E s \Scaling_E j)) (v +_E s \Scaling_E w))))
-    (z : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) (m : Q z)
-    : ((DD z) (vpair K (fieldNormed K) (fieldNormed K) 0 1)) (vpair K (fieldNormed K) (fieldNormed K) 0 1) =_E A (vpair K E E (C z) ((D z) (vpair K (fieldNormed K) (fieldNormed K) 0 1))) :=
+    (pe : (Forall (s : Scalar) -> Id (Path K E) (variedPoint K E Plane C (timeLine K s)) (rayPath K E (fromPoint K E ex (p +_E s \Scaling_E j)) (v +_E s \Scaling_E w))))
+    (z : Vec Plane) (m : Q z)
+    : ((DD z) (Point 0 1)) (Point 0 1) =_E A (vpair K E E (C z) ((D z) (Point 0 1))) :=
   (transport
-    (z. ((DD z) (vpair K (fieldNormed K) (fieldNormed K) 0 1)) (vpair K (fieldNormed K) (fieldNormed K) 0 1) =_E A (vpair K E E (C z) ((D z) (vpair K (fieldNormed K) (fieldNormed K) 0 1))))
+    (z. ((DD z) (Point 0 1)) (Point 0 1) =_E A (vpair K E E (C z) ((D z) (Point 0 1))))
     (time_line_parts z)
     (variation_accelerates em fl o h y i t oQ qt qf pe
       (transport
@@ -354,6 +328,7 @@ End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) ;
 open normed_signs K ;
+open plane_signs K ;
 
 Schema ray_at_zero (E : NormedSpace K) (fl : IsFlowSpace K E) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
     (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (y : IsSpray K E W A) (ex : Fun K (normedProduct K E E) E) (i : IsExponential K E W A ex)
@@ -372,13 +347,11 @@ Schema ray_at_zero (E : NormedSpace K) (fl : IsFlowSpace K E) (W : Sets (Vec E))
   where complete := (fst (fst fl)) and hE := (snd (fst fl)) ;
 Schema start_values (E : NormedSpace K) (fl : IsFlowSpace K E) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
     (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (y : IsSpray K E W A) (ex : Fun K (normedProduct K E E) E) (i : IsExponential K E W A ex)
-    (p j v w : Vec E) (Q : Sets (Vec (normedProduct K (fieldNormed K) (fieldNormed K)))) (C : Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (D : MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (DD : (Pi (z a : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))
-    (t : TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E Q C D DD)
+    (p j v w : Vec E) (Q : Sets (Vec Plane)) (C : Fun K Plane E) (D : MapField K Plane Plane E) (DD : (Pi (z a : Vec Plane) -> Fun K Plane E))
+    (t : TwiceOn K Plane E Q C D DD)
     (qt : (Forall (s r : Scalar) (m : Q ((timeLine K s) r)) -> (ExpSet K E W A (p +_E s \Scaling_E j)) (r \Scaling_E (v +_E s \Scaling_E w))))
     (qf : (Forall (s r : Scalar) (m : (ExpSet K E W A (p +_E s \Scaling_E j)) (r \Scaling_E (v +_E s \Scaling_E w))) -> Q ((timeLine K s) r)))
-    (pe : (Forall (s : Scalar) -> Id (Path K E) (variedPoint K E (normedProduct K (fieldNormed K) (fieldNormed K)) C (timeLine K s)) (rayPath K E (fromPoint K E ex (p +_E s \Scaling_E j)) (v +_E s \Scaling_E w))))
+    (pe : (Forall (s : Scalar) -> Id (Path K E) (variedPoint K E Plane C (timeLine K s)) (rayPath K E (fromPoint K E ex (p +_E s \Scaling_E j)) (v +_E s \Scaling_E w))))
     (s : Scalar) (l : W (p +_E s \Scaling_E j)) : p +_E s \Scaling_E j =_E C ((timeLine K s) 0) :=
   calc p +_E s \Scaling_E j
     =_E (rayPath K E (fromPoint K E ex (p +_E s \Scaling_E j)) (v +_E s \Scaling_E w)) 0
@@ -414,23 +387,22 @@ End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) ;
 open normed_signs K ;
+open plane_signs K ;
 
 Schema variation_field_start (E : NormedSpace K) (fl : IsFlowSpace K E) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
     (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (y : IsSpray K E W A) (ex : Fun K (normedProduct K E E) E) (i : IsExponential K E W A ex)
-    (p j v w : Vec E) (Q : Sets (Vec (normedProduct K (fieldNormed K) (fieldNormed K)))) (C : Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (D : MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (DD : (Pi (z a : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))
-    (t : TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E Q C D DD)
+    (p j v w : Vec E) (Q : Sets (Vec Plane)) (C : Fun K Plane E) (D : MapField K Plane Plane E) (DD : (Pi (z a : Vec Plane) -> Fun K Plane E))
+    (t : TwiceOn K Plane E Q C D DD)
     (qt : (Forall (s r : Scalar) (m : Q ((timeLine K s) r)) -> (ExpSet K E W A (p +_E s \Scaling_E j)) (r \Scaling_E (v +_E s \Scaling_E w))))
     (qf : (Forall (s r : Scalar) (m : (ExpSet K E W A (p +_E s \Scaling_E j)) (r \Scaling_E (v +_E s \Scaling_E w))) -> Q ((timeLine K s) r)))
-    (pe : (Forall (s : Scalar) -> Id (Path K E) (variedPoint K E (normedProduct K (fieldNormed K) (fieldNormed K)) C (timeLine K s)) (rayPath K E (fromPoint K E ex (p +_E s \Scaling_E j)) (v +_E s \Scaling_E w))))
-    (l : W p) : (D ((timeLine K 0) 0)) (vpair K (fieldNormed K) (fieldNormed K) 1 0) =_E j :=
+    (pe : (Forall (s : Scalar) -> Id (Path K E) (variedPoint K E Plane C (timeLine K s)) (rayPath K E (fromPoint K E ex (p +_E s \Scaling_E j)) (v +_E s \Scaling_E w))))
+    (l : W p) : (D ((timeLine K 0) 0)) (Point 1 0) =_E j :=
   (side_values hE o l
     (fn (s : Scalar) (l' : W (p +_E s \Scaling_E j)) =>
       (calc p +_E s \Scaling_E j
         =_E C ((timeLine K s) 0)
             by start_values em fl o h y i t qt qf pe l'
-        =_E (variedPoint K E (normedProduct K (fieldNormed K) (fieldNormed K)) C (parameterLine K 0)) s
+        =_E (variedPoint K E Plane C (parameterLine K 0)) s
             by (eq_map
               (z. C z)
               (eq_sym
@@ -466,38 +438,34 @@ Schema ray_start_slope (E : NormedSpace K) (fl : IsFlowSpace K E) (W : Sets (Vec
   where complete := (fst (fst fl)) and hE := (snd (fst fl)) and B := (fst (snd fl)) and uc := (snd (snd fl)) ;
 Schema variation_velocity_start (E : NormedSpace K) (fl : IsFlowSpace K E) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
     (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (y : IsSpray K E W A) (ex : Fun K (normedProduct K E E) E) (i : IsExponential K E W A ex)
-    (p j v w : Vec E) (Q : Sets (Vec (normedProduct K (fieldNormed K) (fieldNormed K)))) (C : Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (D : MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (DD : (Pi (z a : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))
-    (t : TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E Q C D DD)
+    (p j v w : Vec E) (Q : Sets (Vec Plane)) (C : Fun K Plane E) (D : MapField K Plane Plane E) (DD : (Pi (z a : Vec Plane) -> Fun K Plane E))
+    (t : TwiceOn K Plane E Q C D DD)
     (qt : (Forall (s r : Scalar) (m : Q ((timeLine K s) r)) -> (ExpSet K E W A (p +_E s \Scaling_E j)) (r \Scaling_E (v +_E s \Scaling_E w))))
     (qf : (Forall (s r : Scalar) (m : (ExpSet K E W A (p +_E s \Scaling_E j)) (r \Scaling_E (v +_E s \Scaling_E w))) -> Q ((timeLine K s) r)))
-    (pe : (Forall (s : Scalar) -> Id (Path K E) (variedPoint K E (normedProduct K (fieldNormed K) (fieldNormed K)) C (timeLine K s)) (rayPath K E (fromPoint K E ex (p +_E s \Scaling_E j)) (v +_E s \Scaling_E w))))
+    (pe : (Forall (s : Scalar) -> Id (Path K E) (variedPoint K E Plane C (timeLine K s)) (rayPath K E (fromPoint K E ex (p +_E s \Scaling_E j)) (v +_E s \Scaling_E w))))
     (sx : IsSmooth K (normedProduct K E E) E (FlowSet K E W A) ex) (s : Scalar) (l : W (p +_E s \Scaling_E j))
-    : v +_E s \Scaling_E w =_E (D ((timeLine K s) 0)) (vpair K (fieldNormed K) (fieldNormed K) 0 1) :=
+    : v +_E s \Scaling_E w =_E (D ((timeLine K s) 0)) (Point 0 1) :=
   (slope_unique
     (ray_start_slope em fl o h y l (i (p +_E s \Scaling_E j)) (from_point_smooth em fl o h sx))
     (ray_time_slope t qt qf pe
       (((qf s) 0) (zero_multiple_in_set y l)))) ;
 Schema variation_mixed_start (E : NormedSpace K) (fl : IsFlowSpace K E) (W : Sets (Vec E)) (o : IsNormOpen K E W) (A : Fun K (normedProduct K E E) E)
     (h : IsSmooth K (normedProduct K E E) E (cylinder K E E W) A) (y : IsSpray K E W A) (ex : Fun K (normedProduct K E E) E) (i : IsExponential K E W A ex)
-    (p j v w : Vec E) (Q : Sets (Vec (normedProduct K (fieldNormed K) (fieldNormed K)))) (C : Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (D : MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (DD : (Pi (z a : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))
-    (t : TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E Q C D DD)
+    (p j v w : Vec E) (Q : Sets (Vec Plane)) (C : Fun K Plane E) (D : MapField K Plane Plane E) (DD : (Pi (z a : Vec Plane) -> Fun K Plane E))
+    (t : TwiceOn K Plane E Q C D DD)
     (qt : (Forall (s r : Scalar) (m : Q ((timeLine K s) r)) -> (ExpSet K E W A (p +_E s \Scaling_E j)) (r \Scaling_E (v +_E s \Scaling_E w))))
     (qf : (Forall (s r : Scalar) (m : (ExpSet K E W A (p +_E s \Scaling_E j)) (r \Scaling_E (v +_E s \Scaling_E w))) -> Q ((timeLine K s) r)))
-    (pe : (Forall (s : Scalar) -> Id (Path K E) (variedPoint K E (normedProduct K (fieldNormed K) (fieldNormed K)) C (timeLine K s)) (rayPath K E (fromPoint K E ex (p +_E s \Scaling_E j)) (v +_E s \Scaling_E w))))
+    (pe : (Forall (s : Scalar) -> Id (Path K E) (variedPoint K E Plane C (timeLine K s)) (rayPath K E (fromPoint K E ex (p +_E s \Scaling_E j)) (v +_E s \Scaling_E w))))
     (sx : IsSmooth K (normedProduct K E E) E (FlowSet K E W A) ex) (l : W p)
-    : ((DD ((timeLine K 0) 0)) (vpair K (fieldNormed K) (fieldNormed K) 1 0)) (vpair K (fieldNormed K) (fieldNormed K) 0 1) =_E w :=
+    : ((DD ((timeLine K 0) 0)) (Point 1 0)) (Point 0 1) =_E w :=
   (side_values hE o l
     (fn (s : Scalar) (l' : W (p +_E s \Scaling_E j)) =>
       (calc v +_E s \Scaling_E w
-        =_E (D ((timeLine K s) 0)) (vpair K (fieldNormed K) (fieldNormed K) 0 1)
+        =_E (D ((timeLine K s) 0)) (Point 0 1)
             by (variation_velocity_start em fl o h y i t qt qf pe sx l')
-        =_E (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (parameterLine K 0) (vpair K (fieldNormed K) (fieldNormed K) 0 1)) s
+        =_E (variedDirection K E Plane D (parameterLine K 0) (Point 0 1)) s
             by (eq_map
-              (z. (D z) (vpair K (fieldNormed K) (fieldNormed K) 0 1))
+              (z. (D z) (Point 0 1))
               (eq_sym
                 (lines_meet s 0)))))
     (side_slope_two t
@@ -538,12 +506,13 @@ Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (fl : IsF
   (t : (TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E (variationSet K E W (acceleration K E G) p j v w) (variationMap K E ex p j v w) D DD)) ;
 open normed_signs K ;
 open flow_parts fl ;
+open plane_signs K ;
 
 Schema exponential_variation
-    : GeodesicVariation K E G (normedProduct K (fieldNormed K) (fieldNormed K)) (vpair K (fieldNormed K) (fieldNormed K) 0 1) (variationSet K E W (acceleration K E G) p j v w) (variationMap K E ex p j v w) D DD :=
-  (fn (z : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) (m : (variationSet K E W (acceleration K E G) p j v w) z) =>
-    (calc ((DD z) (vpair K (fieldNormed K) (fieldNormed K) 0 1)) (vpair K (fieldNormed K) (fieldNormed K) 0 1)
-      =_E (acceleration K E G) (vpair K E E ((variationMap K E ex p j v w) z) ((D z) (vpair K (fieldNormed K) (fieldNormed K) 0 1)))
+    : GeodesicVariation K E G Plane (Point 0 1) (variationSet K E W (acceleration K E G) p j v w) (variationMap K E ex p j v w) D DD :=
+  (fn (z : Vec Plane) (m : (variationSet K E W (acceleration K E G) p j v w) z) =>
+    (calc ((DD z) (Point 0 1)) (Point 0 1)
+      =_E (acceleration K E G) (vpair K E E ((variationMap K E ex p j v w) z) ((D z) (Point 0 1)))
           by (variation_accelerates_at em fl o (acceleration_smooth (snd (snd hE)) o h) (acceleration_spray h) i t
             (variation_set_open
               (flow_set_open em complete hE B uc o
@@ -553,28 +522,27 @@ Schema exponential_variation
             (fn (s r : Scalar) (m : (ExpSet K E W (acceleration K E G) (p +_E s \Scaling_E j)) (r \Scaling_E (v +_E s \Scaling_E w))) =>
               at_time_from m)
             (fn (s : Scalar) => path_of_times) m)
-      =_E -_E ((G ((variationMap K E ex p j v w) z)) ((D z) (vpair K (fieldNormed K) (fieldNormed K) 0 1))) ((D z) (vpair K (fieldNormed K) (fieldNormed K) 0 1))
+      =_E -_E ((G ((variationMap K E ex p j v w) z)) ((D z) (Point 0 1))) ((D z) (Point 0 1))
           by acceleration_is)) ;
 
 End ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
+open plane_signs K ;
 
 # The covariant derivative of the field J = dC/ds along the curve t to C(0, t): the mixed second derivative of C plus G(C)(dC/dt, dC/ds), at the
 # parameters (0, t).
 # Example: C(s, t) = (t cos s, t sin s) in the plane with G = 0: J = (0, t), and the derivative is (0, 1).
 abbrevTerm variedDerivative (E : NormedSpace K) (G : ConnectionMap K E)
-    (C : Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (D : MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (DD : (Pi (z a : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))
+    (C : Fun K Plane E) (D : MapField K Plane Plane E) (DD : (Pi (z a : Vec Plane) -> Fun K Plane E))
     : Path K E :=
   (fn (r : Scalar) =>
-    (variedSecond K E (normedProduct K (fieldNormed K) (fieldNormed K)) DD (timeLine K 0) (vpair K (fieldNormed K) (fieldNormed K) 1 0) (vpair K (fieldNormed K) (fieldNormed K) 0 1)) r +_E (pathSymbol K E G (variedPoint K E (normedProduct K (fieldNormed K) (fieldNormed K)) C (timeLine K 0)) (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K 0) (vpair K (fieldNormed K) (fieldNormed K) 0 1)) (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K 0) (vpair K (fieldNormed K) (fieldNormed K) 1 0))) r) ;
+    (variedSecond K E Plane DD (timeLine K 0) (Point 1 0) (Point 0 1)) r +_E (pathSymbol K E G (variedPoint K E Plane C (timeLine K 0)) (variedDirection K E Plane D (timeLine K 0) (Point 0 1)) (variedDirection K E Plane D (timeLine K 0) (Point 1 0))) r) ;
 Schema variation_in_chart (E : NormedSpace K) (W : Sets (Vec E)) (A ex : Fun K (normedProduct K E E) E)
     (i : IsExponential K E W A ex) (p j v w : Vec E)
-    : MapsInto K (normedProduct K (fieldNormed K) (fieldNormed K)) E (variationSet K E W A p j v w) W (variationMap K E ex p j v w) :=
-  (fn (z : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) (m : (variationSet K E W A p j v w) z) =>
+    : MapsInto K Plane E (variationSet K E W A p j v w) W (variationMap K E ex p j v w) :=
+  (fn (z : Vec Plane) (m : (variationSet K E W A p j v w) z) =>
     exponential_in_chart K E W A ex i ((startOf K E p j v w) z) (variation_set_to m)) ;
 
 End ;
@@ -587,10 +555,11 @@ Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (fl : IsF
   (t : (TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E (variationSet K E W (acceleration K E G) p j v w) (variationMap K E ex p j v w) D DD)) ;
 open normed_signs K ;
 open flow_parts fl ;
+open plane_signs K ;
 
 Schema exponential_variation_field (GG : (Pi (x t u v : Vec E) -> Vec E)) (d : IsSymbolDerivative K E W G GG)
     (tf : IsTorsionFree K E W G) (m : (ExpSet K E W (acceleration K E G) p) v)
-    : IsJacobiField K E G GG (variedPoint K E (normedProduct K (fieldNormed K) (fieldNormed K)) (variationMap K E ex p j v w) (timeLine K 0)) (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K 0) (vpair K (fieldNormed K) (fieldNormed K) 0 1)) (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K 0) (vpair K (fieldNormed K) (fieldNormed K) 1 0)) (variedDerivative K E G (variationMap K E ex p j v w) D DD) 0 1 :=
+    : IsJacobiField K E G GG (variedPoint K E Plane (variationMap K E ex p j v w) (timeLine K 0)) (variedDirection K E Plane D (timeLine K 0) (Point 0 1)) (variedDirection K E Plane D (timeLine K 0) (Point 1 0)) (variedDerivative K E G (variationMap K E ex p j v w) D DD) 0 1 :=
   (geodesic_variation_jacobi em complete hE o h d tf
     (variation_set_open
       (flow_set_open em complete hE B uc o
@@ -605,6 +574,7 @@ End ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
+open plane_signs K ;
 
 Schema derivative_at_start (E : NormedSpace K) (G : ConnectionMap K E) (H : NormedSpace K) (C : Fun K H E)
     (D : MapField K H H E) (DD : (Pi (z a : Vec H) -> Fun K H E)) (Z : Path K H) (a b : Vec H) (r : Scalar)
@@ -620,12 +590,9 @@ Schema derivative_at_start (E : NormedSpace K) (G : ConnectionMap K E) (H : Norm
           by (eq_map2 (a. b. ((G a) b) j)
             (eq_sym e1)
             (eq_sym e2)))) ;
-Schema varied_derivative_at (E : NormedSpace K) (G : ConnectionMap K E)
-    (C : Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (D : MapField K (normedProduct K (fieldNormed K) (fieldNormed K)) (normedProduct K (fieldNormed K) (fieldNormed K)) E)
-    (DD : (Pi (z a : Vec (normedProduct K (fieldNormed K) (fieldNormed K))) -> Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))
-    (r : Scalar)
-    : (variedDerivative K E G C D DD) r =_E (variedSecond K E (normedProduct K (fieldNormed K) (fieldNormed K)) DD (timeLine K 0) (vpair K (fieldNormed K) (fieldNormed K) 1 0) (vpair K (fieldNormed K) (fieldNormed K) 0 1)) r +_E (pathSymbol K E G (variedPoint K E (normedProduct K (fieldNormed K) (fieldNormed K)) C (timeLine K 0)) (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K 0) (vpair K (fieldNormed K) (fieldNormed K) 0 1)) (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K 0) (vpair K (fieldNormed K) (fieldNormed K) 1 0))) r :=
+Schema varied_derivative_at (E : NormedSpace K) (G : ConnectionMap K E) (C : Fun K Plane E) (D : MapField K Plane Plane E)
+    (DD : (Pi (z a : Vec Plane) -> Fun K Plane E)) (r : Scalar)
+    : (variedDerivative K E G C D DD) r =_E (variedSecond K E Plane DD (timeLine K 0) (Point 1 0) (Point 0 1)) r +_E (pathSymbol K E G (variedPoint K E Plane C (timeLine K 0)) (variedDirection K E Plane D (timeLine K 0) (Point 0 1)) (variedDirection K E Plane D (timeLine K 0) (Point 1 0))) r :=
   refl ;
 
 End ;
@@ -637,6 +604,7 @@ Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (fl : IsF
   (DD : (Pi (z : (el (vecs (normedProduct K (fieldNormed K) (fieldNormed K))))) -> (Pi (a : (el (vecs (normedProduct K (fieldNormed K) (fieldNormed K))))) -> (Fun K (normedProduct K (fieldNormed K) (fieldNormed K)) E))))
   (t : (TwiceOn K (normedProduct K (fieldNormed K) (fieldNormed K)) E (variationSet K E W (acceleration K E G) p j v w) (variationMap K E ex p j v w) D DD)) ;
 open normed_signs K ;
+open plane_signs K ;
 let hE := (snd (fst fl)) ;
 
 Schema curve_starts (l : W p) : p =_E (variationMap K E ex p j v w) ((timeLine K 0) 0) :=
@@ -650,17 +618,17 @@ Schema curve_starts (l : W p) : p =_E (variationMap K E ex p j v w) ((timeLine K
             at_time_from m)
           (fn (s : Scalar) => path_of_times) (transport (z. W z) (line_at_start j p (refl 0)) l)) ;
 Schema velocity_starts (sx : IsSmooth K (normedProduct K E E) E (FlowSet K E W (acceleration K E G)) ex) (l : W p)
-    : v =_E (D ((timeLine K 0) 0)) (vpair K (fieldNormed K) (fieldNormed K) 0 1) :=
+    : v =_E (D ((timeLine K 0) 0)) (Point 0 1) :=
   calc v
     =_E v +_E 0 \Scaling_E w                                          by line_at_start refl
-    =_E (D ((timeLine K 0) 0)) (vpair K (fieldNormed K) (fieldNormed K) 0 1)
+    =_E (D ((timeLine K 0) 0)) (Point 0 1)
         by (variation_velocity_start em fl o (acceleration_smooth (snd (snd hE)) o h) (acceleration_spray h) i t
           (fn (s r : Scalar) (m : (variationSet K E W (acceleration K E G) p j v w) ((timeLine K s) r)) =>
             at_time_to m)
           (fn (s r : Scalar) (m : (ExpSet K E W (acceleration K E G) (p +_E s \Scaling_E j)) (r \Scaling_E (v +_E s \Scaling_E w))) =>
             at_time_from m)
           (fn (s : Scalar) => path_of_times) sx (transport (z. W z) (line_at_start j p (refl 0)) l)) ;
-Schema field_starts (l : W p) : (D ((timeLine K 0) 0)) (vpair K (fieldNormed K) (fieldNormed K) 1 0) =_E j :=
+Schema field_starts (l : W p) : (D ((timeLine K 0) 0)) (Point 1 0) =_E j :=
   (variation_field_start em fl o (acceleration_smooth (snd (snd hE)) o h) (acceleration_spray h) i t
     (fn (s r : Scalar) (m : (variationSet K E W (acceleration K E G) p j v w) ((timeLine K s) r)) =>
       at_time_to m)
@@ -668,7 +636,7 @@ Schema field_starts (l : W p) : (D ((timeLine K 0) 0)) (vpair K (fieldNormed K) 
       at_time_from m)
     (fn (s : Scalar) => path_of_times) l) ;
 Schema second_starts (sx : IsSmooth K (normedProduct K E E) E (FlowSet K E W (acceleration K E G)) ex) (l : W p)
-    : ((DD ((timeLine K 0) 0)) (vpair K (fieldNormed K) (fieldNormed K) 1 0)) (vpair K (fieldNormed K) (fieldNormed K) 0 1) =_E w :=
+    : ((DD ((timeLine K 0) 0)) (Point 1 0)) (Point 0 1) =_E w :=
   (variation_mixed_start em fl o (acceleration_smooth (snd (snd hE)) o h) (acceleration_spray h) i t
     (fn (s r : Scalar) (m : (variationSet K E W (acceleration K E G) p j v w) ((timeLine K s) r)) =>
       at_time_to m)
@@ -678,15 +646,15 @@ Schema second_starts (sx : IsSmooth K (normedProduct K E E) E (FlowSet K E W (ac
 # J(0) = j, and the covariant derivative of J at 0 is w + G(p)(v, j)
 Schema exponential_variation_start (sx : IsSmooth K (normedProduct K E E) E (FlowSet K E W (acceleration K E G)) ex)
     (l : W p)
-    : Both ((variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K 0) (vpair K (fieldNormed K) (fieldNormed K) 1 0)) 0 =_E j) ((variedDerivative K E G (variationMap K E ex p j v w) D DD) 0 =_E w +_E ((G p) v) j) :=
+    : Both ((variedDirection K E Plane D (timeLine K 0) (Point 1 0)) 0 =_E j) ((variedDerivative K E G (variationMap K E ex p j v w) D DD) 0 =_E w +_E ((G p) v) j) :=
   (both
-    (calc (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K 0) (vpair K (fieldNormed K) (fieldNormed K) 1 0)) 0
-      =_E (D ((timeLine K 0) 0)) (vpair K (fieldNormed K) (fieldNormed K) 1 0)
+    (calc (variedDirection K E Plane D (timeLine K 0) (Point 1 0)) 0
+      =_E (D ((timeLine K 0) 0)) (Point 1 0)
           by direction_at
       =_E j
           by field_starts em fl o h i t l)
     (calc (variedDerivative K E G (variationMap K E ex p j v w) D DD) 0
-      =_E (variedSecond K E (normedProduct K (fieldNormed K) (fieldNormed K)) DD (timeLine K 0) (vpair K (fieldNormed K) (fieldNormed K) 1 0) (vpair K (fieldNormed K) (fieldNormed K) 0 1)) 0 +_E (pathSymbol K E G (variedPoint K E (normedProduct K (fieldNormed K) (fieldNormed K)) (variationMap K E ex p j v w) (timeLine K 0)) (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K 0) (vpair K (fieldNormed K) (fieldNormed K) 0 1)) (variedDirection K E (normedProduct K (fieldNormed K) (fieldNormed K)) D (timeLine K 0) (vpair K (fieldNormed K) (fieldNormed K) 1 0))) 0
+      =_E (variedSecond K E Plane DD (timeLine K 0) (Point 1 0) (Point 0 1)) 0 +_E (pathSymbol K E G (variedPoint K E Plane (variationMap K E ex p j v w) (timeLine K 0)) (variedDirection K E Plane D (timeLine K 0) (Point 0 1)) (variedDirection K E Plane D (timeLine K 0) (Point 1 0))) 0
           by varied_derivative_at
       =_E w +_E ((G p) v) j
           by (derivative_at_start

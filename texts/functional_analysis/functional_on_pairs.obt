@@ -9,19 +9,20 @@
 #   plateaus_cut         the plateaus with the radius 0, 1, 2, ... cut off every bump
 use "mean_space.obt" ;
 use "columns_of_pairs.obt" ;
+use "../common/excluded_middle.obt" ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (I : (Pi (f : NumFun K (el (vecs E))) -> (rel (ring K)))) ;
+Section (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (I : (Pi (f : NumFun K (el (vecs E))) -> (rel (ring K)))) ;
 open normed_signs K ;
 let count n := (psum K (fn (i : Nat) => 1) n) ;
 Schema plateau_keeps (u : NumFun K (Vec E)) (R r : Scalar) (v : VanishesFrom K E u R) (h : R <= r) (x : Vec E) : plateau K E r x * u x = u x :=
   (or_elim (l. eq_trans (eq_map (z. z * u x) (plateau_one (fle_trans l h))) (calc 1 * u x = u x by algebra)) (l. eq_trans (eq_map (z. plateau K E r x * z) (v x l)) (eq_trans (calc plateau K E r x * 0 = 0 by algebra) (eq_sym (v x l)))) (fle_total (|x|_E) R)) ;
 Schema plateaus_cut : IsCutSequence K (Vec E) (fn (f : NumFun K (Vec E)) => IsBump K E f) I (fn (n : Nat) (x : Vec E) => plateau K E (count n) x) :=
   (both (both (fn (n : Nat) => plateau_is_bump (psum_nonneg (fn (i : Nat) => fst (fzero_lt_one K)))) (fn (n : Nat) (x : Vec E) => plateau_nonneg))
-    (both (fn (x : Vec E) => plateaus_tend em complete)
-      (fn (u : NumFun K (Vec E)) (b : IsBump K E u) => exists_elim (N. o. exists_elim (R. p. exists_elim (n. h. exists_intro (nadd n zero) (fn (x : Vec E) => plateau_keeps em complete I (snd (snd p)) (h zero))) (constant_sums_exceed em complete (fzero_lt_one K) R)) o) b))) ;
+    (both (fn (x : Vec E) => plateaus_tend excluded_middle complete)
+      (fn (u : NumFun K (Vec E)) (b : IsBump K E u) => exists_elim (N. o. exists_elim (R. p. exists_elim (n. h. exists_intro (nadd n zero) (fn (x : Vec E) => plateau_keeps complete I (snd (snd p)) (h zero))) (constant_sums_exceed excluded_middle complete (fzero_lt_one K) R)) o) b))) ;
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E F : NormedSpace K) (I : (Pi (f : NumFun K (el (vecs E))) -> (rel (ring K)))) (S : BumpIntegral K E I) (J : (Pi (f : NumFun K (el (vecs F))) -> (rel (ring K)))) (T : BumpIntegral K F J)
+Section (K : OrderedField) (complete : SupremumLaw K) (E F : NormedSpace K) (I : (Pi (f : NumFun K (el (vecs E))) -> (rel (ring K)))) (S : BumpIntegral K E I) (J : (Pi (f : NumFun K (el (vecs F))) -> (rel (ring K)))) (T : BumpIntegral K F J)
   (M : NormedSpace K) (R : (Pi (f : NumFun K (el (vecs F))) (x : el (vecs M)) -> prop)) (m : IsMeanSpace K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => IsBump K F f) J M R)
   (V : (Pi (f : NumFun K (el (vecs F))) -> el (vecs M))) (hV : (Forall (f : NumFun K (el (vecs F))) (i : IsIntegrable K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => IsBump K F f) J f) -> R f (V f))) ;
 open normed_signs K ;
@@ -32,21 +33,21 @@ let Double u := (iterated K (Vec E) (Vec F) I J u) ;
 # See the head of the file.
 # Example: u = 0: the vector 0 for each x.
 abbrevTerm column (u : NumFun K Pt) (x : Vec E) : Vec M := (V (slice K (Vec E) (Vec F) u x)) ;
-let col u x := (column em K complete E F I S J T M R m V hV u x) ;
+let col u x := (column K complete E F I S J T M R m V hV u x) ;
 Section (u : NumFun K (XYPairs (el (vecs E)) (el (vecs F)))) (bu : IsBump K (normedProduct K E F) u) ;
 Schema column_function (x : Vec E) : R (slice K (Vec E) (Vec F) u x) (col u x) :=
-  (hV (slice K (Vec E) (Vec F) u x) (exists_intro (J (slice K (Vec E) (Vec F) u x)) (integral_is_simple em complete T (bump_slice bu)))) ;
+  (hV (slice K (Vec E) (Vec F) u x) (exists_intro (J (slice K (Vec E) (Vec F) u x)) (integral_is_simple excluded_middle complete T (bump_slice bu)))) ;
 Schema size_is_bump : IsBump K (normedProduct K E F) (fn (p : Pt) => |u p|) :=
   (simple_abs K Pt (fn (f : NumFun K Pt) => IsBump K (normedProduct K E F) f) (fn (f : NumFun K Pt) => Double f) (bump_product S T) u bu) ;
 Schema column_size (x : Vec E) : |col u x|_M = (partialIntegral K (Vec E) (Vec F) J (fn (p : Pt) => |u p|)) x :=
-  (integral_determined em complete T
+  (integral_determined excluded_middle complete T
     (snd ((snd (snd m)) (slice K (Vec E) (Vec F) u x) (col u x) (column_function bu)))
-    (integral_is_simple em complete T (bump_slice (size_is_bump em complete S T m hV bu) x))) ;
+    (integral_is_simple excluded_middle complete T (bump_slice (size_is_bump complete S T m hV bu) x))) ;
 Schema column_slope_from (N Q : Scalar) (N0 : 0 <= N) (Q0 : 0 <= Q) (s : BumpSlope K (normedProduct K E F) u N) (v : VanishesFrom K (normedProduct K E F) u Q) (x z : Vec E) :
     |col u x -_M col u z|_M <= N * J (fn (y : Vec F) => plateau K F Q y) * |x -_E z|_E :=
-  (fle_trans (integral_is_monotone em complete T
-      (mean_space_difference em complete T m (column_function em complete S T m hV bu x) (column_function em complete S T m hV bu z))
-      (integral_is_multiple em complete T (N * |x -_E z|_E) (integral_is_simple em K complete (Vec F) BumpF J T (fn (y : Vec F) => plateau K F Q y) (plateau_is_bump Q0)))
+  (fle_trans (integral_is_monotone excluded_middle complete T
+      (mean_space_difference complete T m (column_function complete S T m hV bu x) (column_function complete S T m hV bu z))
+      (integral_is_multiple excluded_middle complete T (N * |x -_E z|_E) (integral_is_simple excluded_middle K complete (Vec F) BumpF J T (fn (y : Vec F) => plateau K F Q y) (plateau_is_bump Q0)))
       (fn (y : Vec F) => below_with_plateau plateau_within (fmul_nonneg N0 norm_nonneg) (slice_change s)
         (fn (i : Q <= |y|_F) => (calc |(slice K (Vec E) (Vec F) u x) y - (slice K (Vec E) (Vec F) u z) y| = |0 - (slice K (Vec E) (Vec F) u z) y| by ((slice_vanishes v x) y) i = |0 - 0| by ((slice_vanishes v z) y) i = |0| by algebra = 0 by fabs_zero))))
     (fle_of_eq (calc N * |x -_E z|_E * J (fn (y : Vec F) => plateau K F Q y) = N * J (fn (y : Vec F) => plateau K F Q y) * |x -_E z|_E by algebra))) ;
@@ -55,37 +56,36 @@ Schema columns_move_slowly : (Exists (N : Scalar) * Both (0 <= N) (Forall (x z :
       (fn (x z : Vec E) => column_slope_from bu (fst (fst p)) (snd (fst p)) (fst (snd p)) (snd (snd p))))) o) bu) ;
 End ;
 Schema column_sum (u v : NumFun K Pt) (bu : IsBump K (normedProduct K E F) u) (bv : IsBump K (normedProduct K E F) v) (bs : IsBump K (normedProduct K E F) (fn (p : Pt) => u p + v p)) (x : Vec E) : col (fn (p : Pt) => u p + v p) x =_M col u x +_M col v x :=
-  (mean_vector_unique em complete T m (column_function em complete S T m hV bs x)
+  (mean_vector_unique complete T m (column_function complete S T m hV bs x)
     ((fst (fst (snd m))) (slice K (Vec E) (Vec F) u x) (slice K (Vec E) (Vec F) v x) (col u x) (col v x) (column_function bu) (column_function bv))) ;
 Schema column_multiple (c : Scalar) (u : NumFun K Pt) (bu : IsBump K (normedProduct K E F) u) (bs : IsBump K (normedProduct K E F) (fn (p : Pt) => c * u p)) (x : Vec E) : col (fn (p : Pt) => c * u p) x =_M c \Scaling_M (col u x) :=
-  (mean_vector_unique em complete T m (column_function em complete S T m hV bs x)
+  (mean_vector_unique complete T m (column_function complete S T m hV bs x)
     ((snd (fst (snd m))) c (slice K (Vec E) (Vec F) u x) (col u x) (column_function bu))) ;
 Schema column_size_bump (u : NumFun K Pt) (bu : IsBump K (normedProduct K E F) u) : IsBump K E (fn (x : Vec E) => |col u x|_M) :=
-  (bump_same (partial_bump T (size_is_bump em complete S T m hV bu)) (fn (x : Vec E) => eq_sym (column_size em complete S T m hV bu x))) ;
+  (bump_same (partial_bump T (size_is_bump complete S T m hV bu)) (fn (x : Vec E) => eq_sym (column_size complete S T m hV bu x))) ;
 Schema column_sizes_sum (u : NumFun K Pt) (bu : IsBump K (normedProduct K E F) u) : I (fn (x : Vec E) => |col u x|_M) = Double (fn (p : Pt) => |u p|) :=
-  (integral_determined em complete S (integral_is_simple em K complete (Vec E) (fn (f : NumFun K (Vec E)) => IsBump K E f) I S (fn (x : Vec E) => |col u x|_M) (column_size_bump em complete S T m hV bu))
-    (integral_is_same em complete S (integral_is_simple em K complete (Vec E) (fn (f : NumFun K (Vec E)) => IsBump K E f) I S (partialIntegral K (Vec E) (Vec F) J (fn (p : Pt) => |u p|)) (partial_bump T (size_is_bump em complete S T m hV bu))) (fn (x : Vec E) => eq_sym (column_size em complete S T m hV bu x)))) ;
+  (integral_determined excluded_middle complete S (integral_is_simple excluded_middle K complete (Vec E) (fn (f : NumFun K (Vec E)) => IsBump K E f) I S (fn (x : Vec E) => |col u x|_M) (column_size_bump complete S T m hV bu))
+    (integral_is_same excluded_middle complete S (integral_is_simple excluded_middle K complete (Vec E) (fn (f : NumFun K (Vec E)) => IsBump K E f) I S (partialIntegral K (Vec E) (Vec F) J (fn (p : Pt) => |u p|)) (partial_bump T (size_is_bump complete S T m hV bu))) (fn (x : Vec E) => eq_sym (column_size complete S T m hV bu x)))) ;
 Schema column_of_sum (u v : NumFun K Pt) (bu : IsBump K (normedProduct K E F) u) (bv : IsBump K (normedProduct K E F) v) (x : Vec E) : col (fn (p : Pt) => u p + v p) x =_M col u x +_M col v x :=
-  (column_sum em complete S T m hV bu bv (fst (simple_sum K Pt (fn (f : NumFun K Pt) => IsBump K (normedProduct K E F) f) (fn (f : NumFun K Pt) => Double f) (bump_product S T) u bu v bv)) x) ;
+  (column_sum complete S T m hV bu bv (fst (simple_sum K Pt (fn (f : NumFun K Pt) => IsBump K (normedProduct K E F) f) (fn (f : NumFun K Pt) => Double f) (bump_product S T) u bu v bv)) x) ;
 Schema column_of_multiple (c : Scalar) (u : NumFun K Pt) (bu : IsBump K (normedProduct K E F) u) (x : Vec E) : col (fn (p : Pt) => c * u p) x =_M c \Scaling_M (col u x) :=
-  (column_multiple em complete S T m hV bu (fst (simple_multiple K Pt (fn (f : NumFun K Pt) => IsBump K (normedProduct K E F) f) (fn (f : NumFun K Pt) => Double f) (bump_product S T) c u bu)) x) ;
+  (column_multiple complete S T m hV bu (fst (simple_multiple K Pt (fn (f : NumFun K Pt) => IsBump K (normedProduct K E F) f) (fn (f : NumFun K Pt) => Double f) (bump_product S T) c u bu)) x) ;
 Schema mean_columns_map : IsColumnMap K E F M (fn (u : NumFun K Pt) (x : Vec E) => col u x) :=
-  (both (fn (u : NumFun K Pt) (bu : IsBump K (normedProduct K E F) u) => both (columns_move_slowly em complete S T m hV bu) (column_size_bump bu))
+  (both (fn (u : NumFun K Pt) (bu : IsBump K (normedProduct K E F) u) => both (columns_move_slowly complete S T m hV bu) (column_size_bump bu))
     (both (fn (u v : NumFun K Pt) (bu : IsBump K (normedProduct K E F) u) (bv : IsBump K (normedProduct K E F) v) (x : Vec E) => column_of_sum bu bv)
       (fn (c : Scalar) (u : NumFun K Pt) (bu : IsBump K (normedProduct K E F) u) (x : Vec E) => column_of_multiple bu))) ;
-Section (cc : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs E)))) (un : UniqueChoice Nat (rel (ring K))) (uc : UniqueChoice (el (vecs E)) (rel (ring K)))
-  (b : (Pi (i : Nat) -> el (vecs M))) (dense : IsDenseSequence K M b) (a : (Pi (x : el (vecs E)) -> Functional K M)) (C : (rel (ring K))) (C0 : fle K (rzero (ring K)) C)
+Section (b : (Pi (i : Nat) -> el (vecs M))) (dense : IsDenseSequence K M b) (a : (Pi (x : el (vecs E)) -> Functional K M)) (C : (rel (ring K))) (C0 : fle K (rzero (ring K)) C)
   (ha : (Forall (x : el (vecs E)) -> BoundedFunctional K M (a x) C)) (ma : (Forall (v : el (vecs M)) -> IsMeasurable K (el (vecs E)) (fn (f : NumFun K (el (vecs E))) => IsBump K E f) I (fn (x : el (vecs E)) => a x v))) ;
 # G u is the integral over x of a(x)[u(x, .)], for each bump u.
 # Example: a = 0 and G = 0. Counterexample: a = 0 and G = 1.
 abbrevFm IsPairFunctional (G : (Pi (u : NumFun K Pt) -> Scalar)) :=
-  (IsColumnIntegral em K complete E F M I S J T (fn (u : NumFun K Pt) (x : Vec E) => col u x) (mean_columns_map em K complete E F I S J T M R m V hV) cc un uc b dense a C C0 ha ma G) ;
-Schema pair_functional_exists (ug : UniqueChoice (NumFun K Pt) Scalar) : (Exists (G : (Pi (u : NumFun K Pt) -> Scalar)) * IsPairFunctional em K complete E F I S J T M R m V hV cc un uc b dense a C C0 ha ma G) :=
-  (column_integral_exists em complete S T (mean_columns_map em complete S T m hV) cc un uc dense C0 ha ma ug) ;
-Schema pair_functional_linear (G : (Pi (u : NumFun K Pt) -> Scalar)) (g : IsPairFunctional em K complete E F I S J T M R m V hV cc un uc b dense a C C0 ha ma G) : IsLinearOnSimple K Pt (fn (f : NumFun K Pt) => IsBump K (normedProduct K E F) f) (fn (f : NumFun K Pt) => Double f) G :=
-  (column_integral_linear em K complete E F M I S J T (fn (u : NumFun K Pt) (x : Vec E) => col u x) (mean_columns_map em complete S T m hV) cc un uc b dense a C C0 ha ma G g) ;
-Schema pair_functional_bounded (G : (Pi (u : NumFun K Pt) -> Scalar)) (g : IsPairFunctional em K complete E F I S J T M R m V hV cc un uc b dense a C C0 ha ma G) : IsMeanBounded K Pt (fn (f : NumFun K Pt) => IsBump K (normedProduct K E F) f) (fn (f : NumFun K Pt) => Double f) G C :=
-  (fn (u : NumFun K Pt) (bu : IsBump K (normedProduct K E F) u) => fle_trans (column_integral_below em K complete E F M I S J T (fn (u : NumFun K Pt) (x : Vec E) => col u x) (mean_columns_map em complete S T m hV) cc un uc b dense a C C0 ha ma G g u bu)
-    (fle_of_eq (eq_map (z. C * z) (column_sizes_sum em complete S T m hV bu)))) ;
+  (IsColumnIntegral K complete E F M I S J T (fn (u : NumFun K Pt) (x : Vec E) => col u x) (mean_columns_map K complete E F I S J T M R m V hV) b dense a C C0 ha ma G) ;
+Schema pair_functional_exists : (Exists (G : (Pi (u : NumFun K Pt) -> Scalar)) * IsPairFunctional K complete E F I S J T M R m V hV b dense a C C0 ha ma G) :=
+  (column_integral_exists complete S T (mean_columns_map complete S T m hV) dense C0 ha ma) ;
+Schema pair_functional_linear (G : (Pi (u : NumFun K Pt) -> Scalar)) (g : IsPairFunctional K complete E F I S J T M R m V hV b dense a C C0 ha ma G) : IsLinearOnSimple K Pt (fn (f : NumFun K Pt) => IsBump K (normedProduct K E F) f) (fn (f : NumFun K Pt) => Double f) G :=
+  (column_integral_linear K complete E F M I S J T (fn (u : NumFun K Pt) (x : Vec E) => col u x) (mean_columns_map complete S T m hV) b dense a C C0 ha ma G g) ;
+Schema pair_functional_bounded (G : (Pi (u : NumFun K Pt) -> Scalar)) (g : IsPairFunctional K complete E F I S J T M R m V hV b dense a C C0 ha ma G) : IsMeanBounded K Pt (fn (f : NumFun K Pt) => IsBump K (normedProduct K E F) f) (fn (f : NumFun K Pt) => Double f) G C :=
+  (fn (u : NumFun K Pt) (bu : IsBump K (normedProduct K E F) u) => fle_trans (column_integral_below K complete E F M I S J T (fn (u : NumFun K Pt) (x : Vec E) => col u x) (mean_columns_map complete S T m hV) b dense a C C0 ha ma G g u bu)
+    (fle_of_eq (eq_map (z. C * z) (column_sizes_sum complete S T m hV bu)))) ;
 End ;
 End ;

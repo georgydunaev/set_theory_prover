@@ -10,6 +10,7 @@
 # [WHY] The number a(t) = (4 pi t)^(1/2) is not computed. From a(m^2 t) = m a(t) (mass_scaled, gauss_later_times.obt) the slope of 1/a follows by that of a root.
 use "gauss_line_steps.obt" ;
 use "gauss_later_times.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -71,7 +72,7 @@ Schema near_root (t h : Scalar) (t0 : 0 < t) (l : |h| <= half * t) : (Exists (w 
   (exists_elim (m. hm. ((fn (m0 : 0 < m) => (exists_intro (inv m) (both
         (both (fst (finv_pos m0)) (root_of_ratio (finv_left (fpos_ne_zero t0)) (finv_left (fpos_ne_zero (near_time_positive t0 l))) (snd hm) (finv_left (fpos_ne_zero m0))))
         (eq_trans (eq_map (z. inv (a z)) (eq_sym (eq_trans (eq_map (z. z * t) (snd hm)) (eq_trans (calc (t + h) * inv t * t = (t + h) * (inv t * t) by algebra) (eq_trans (eq_map (z. (t + h) * z) (finv_left (fpos_ne_zero t0))) (calc (t + h) * 1 = t + h by algebra))))))
-          (eq_trans (eq_map (z. inv z) (mass_scaled complete i v ja m0 t0)) (eq_trans (inverse_of_product (fpos_ne_zero m0) (fpos_ne_zero (mass t t0))) (calc inv m * inv (a t) = inv (a t) * inv m by algebra)))))))
+          (eq_trans (eq_map (z. inv z) (mass_scaled complete i v ja m0 t0)) (eq_trans (finv_mul (fpos_ne_zero m0) (fpos_ne_zero (mass t t0))) (calc inv m * inv (a t) = inv (a t) * inv m by algebra)))))))
       (positive_from_square (fst hm) (flt_eq refl (eq_sym (snd hm)) (fmul_pos (near_time_positive t0 l) (finv_pos t0))))))
     (square_root_exists (mkCompleteOrderedField K complete) ((t + h) * inv t) (fmul_nonneg (fst (near_time_positive t0 l)) (fst (finv_pos t0))))) ;
 let Z t := (|t| * (inv t + inv t * inv t + inv t * (inv t * ((1 + 1) * inv t)))) ;

@@ -32,6 +32,7 @@ common/positive_cone | An order from the elements that are not negative
 common/complete_ordered_field_laws | Suprema and the law of completeness
 common/complete_ordered_field | Complete ordered fields
 common/ordered_field_estimates | Estimates in an ordered field
+common/number_steps | Steps of calculations with the numbers of an ordered field
 common/halving | Division by two and by three
 # Natural numbers, integers and rational numbers
 common/nat_addition | Sums of natural numbers
@@ -41,6 +42,10 @@ common/natural_successor | The successor of a natural number
 common/natural_number_examples | Examples for the natural numbers
 common/dependent_choice | Dependent choice, as a premise
 common/zorn | The lemma of Zorn, as a premise
+common/unique_choice_axiom | The axiom of unique choice
+common/countable_choice_axiom | The axiom of countable choice
+common/dependent_choice_axiom | The axiom of dependent choice
+common/zorn_axiom | The lemma of Zorn as an axiom
 common/choice_axioms | The principles of choice as axioms
 common/equality_axioms | The principles of equality as axioms
 numbers/naturals | The semiring of the natural numbers
@@ -416,6 +421,7 @@ functional_analysis/adjoint_between_spaces | The adjoint of an operator between 
 functional_analysis/adjoint_between_range | The range of the adjoint
 functional_analysis/adjoint_operator | The adjoint of an operator on a space
 functional_analysis/symmetric_norm | The norm of a symmetric operator
+functional_analysis/vector_steps | Steps of calculations with vectors and inner products
 functional_analysis/symmetric_form_bound | The norm of a symmetric map from its form
 # Spectrum
 functional_analysis/eigenvalue | Eigenvalues

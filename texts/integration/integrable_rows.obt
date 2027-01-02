@@ -82,8 +82,8 @@ let wideF n := (fn (y : Vec F) => plateau K F (count n) y) ;
 # Example: E = F = the line, n = 1: at (0, 0) the value 1, and at (3, 0) the value 0.
 abbrevTerm productCut (n : Nat) : NumFun K Pt := (fn (p : Pt) => plateau K E (count n) (fst p) * plateau K F (count n) (snd p)) ;
 let cutP := (fn (n : Nat) (p : Pt) => (productCut em K complete E F I S J T cc ccF cp cn all n) p) ;
-Schema wideE_bump (n : Nat) : BumpE (wideE n) := ((fst (fst (plateaus_cut em complete I))) n) ;
-Schema wideF_bump (n : Nat) : BumpF (wideF n) := ((fst (fst (plateaus_cut em complete J))) n) ;
+Schema wideE_bump (n : Nat) : BumpE (wideE n) := ((fst (fst (plateaus_cut complete I))) n) ;
+Schema wideF_bump (n : Nat) : BumpF (wideF n) := ((fst (fst (plateaus_cut complete J))) n) ;
 Schema product_cut_nonneg (n : Nat) (p : Pt) : 0 <= cutP n p := (fmul_nonneg plateau_nonneg plateau_nonneg) ;
 Schema product_cut_unit (n : Nat) (p : Pt) : cutP n p <= 1 := (product_in_unit plateau_nonneg plateau_le_one plateau_nonneg plateau_le_one) ;
 Schema product_cut_bump (n : Nat) : BumpP (cutP n) := (times_bump (wideE_bump em complete S T cc ccF cp cn all n) (wideF_bump em complete S T cc ccF cp cn all n)) ;
@@ -92,7 +92,7 @@ Schema product_cut_keeps (u : NumFun K Pt) (Q : Scalar) (v : VanishesFrom K (nor
     (or_elim (h. eq_trans (eq_map (z. z * u p) (plateau_one (fle_trans h l))) (calc 1 * u p = u p by algebra)) (h. eq_trans (eq_map (z. plateau K E (count n) (fst p) * z) (v p (first_below_pair (snd p) h))) (eq_trans (calc plateau K E (count n) (fst p) * 0 = 0 by algebra) (eq_sym (v p (first_below_pair (snd p) h))))) (fle_total (|fst p|_E) Q))
     (or_elim (h. eq_trans (eq_map (z. z * u p) (plateau_one (fle_trans h l))) (calc 1 * u p = u p by algebra)) (h. eq_trans (eq_map (z. plateau K F (count n) (snd p) * z) (v p (second_below_pair (fst p) h))) (eq_trans (calc plateau K F (count n) (snd p) * 0 = 0 by algebra) (eq_sym (v p (second_below_pair (fst p) h))))) (fle_total (|snd p|_F) Q))) ;
 Schema product_cut_tends (p : Pt) : TendsTo K (fn (n : Nat) => cutP n p) 1 :=
-  (transport (z. TendsTo K (fn (n : Nat) => cutP n p) z) (calc 1 * 1 = 1 by algebra) (tends_product ((fst (snd (plateaus_cut em complete I))) (fst p)) ((fst (snd (plateaus_cut em complete J))) (snd p)))) ;
+  (transport (z. TendsTo K (fn (n : Nat) => cutP n p) z) (calc 1 * 1 = 1 by algebra) (tends_product ((fst (snd (plateaus_cut complete I))) (fst p)) ((fst (snd (plateaus_cut complete J))) (snd p)))) ;
 Schema product_cuts : IsCutSequence K Pt BumpP Double cutP :=
   (both (both (fn (n : Nat) => product_cut_bump) (fn (n : Nat) (p : Pt) => product_cut_nonneg)) (both (fn (p : Pt) => product_cut_tends)
     (fn (u : NumFun K Pt) (bu : BumpP u) => exists_elim (N. o. exists_elim (Q. l. exists_elim (n. h. exists_intro (nadd n zero) (fn (p : Pt) => product_cut_keeps (snd (snd l)) (h zero))) (constant_sums_exceed em complete (fzero_lt_one K) Q)) o) bu))) ;

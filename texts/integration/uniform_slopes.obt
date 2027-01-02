@@ -8,12 +8,13 @@
 # - slopes_continuous: if z -> f(z, x) is continuous at a point for each x, then so is z -> c(z).
 use "slope_of_power_series.obt";
 use "../analysis/normed_limits.obt";
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
 let Fn := (NumFun K Scalar) ;
 Schema size_divided (q a A : Scalar) (q0 : 0 < q) (h : |q * a| <= |q| * A) : |a| <= A :=
-  (positive_cancel q0 (fle_eq (eq_trans fabs_mul (eq_map (z. z * |a|) (fabs_of_nonneg (fst q0)))) (eq_map (z. z * A) (fabs_of_nonneg (fst q0))) h)) ;
+  (fmul_le_cancel q0 (fle_eq (eq_trans fabs_mul (eq_map (z. z * |a|) (fabs_of_nonneg (fst q0)))) (eq_map (z. z * A) (fabs_of_nonneg (fst q0))) h)) ;
 Schema same_if_near (a b : Scalar) (h : (Forall (e : Scalar) (e0 : 0 < e) -> |a - b| <= e)) : a = b :=
   (zero_from_size (fle_with_room (fn (e : Scalar) (e0 : 0 < e) => fle_eq refl (calc e = 0 + e by algebra) (h e e0)))) ;
 Schema two_slopes_near (D x c c' e : Scalar) (x0 : 0 < x) (h : |D - x * c| <= |x| * (half * e)) (h' : |D - x * c'| <= |x| * (half * e)) : |c - c'| <= e :=

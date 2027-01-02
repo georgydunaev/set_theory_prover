@@ -54,7 +54,7 @@ Schema l2_space_hilbert (l : (L2Laws Z X L I rpart ipart)) (cn : (CountableChoic
   (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z))))
   (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : Fun) (v : (el G)) -> prop)) (s : (IsSpace G m B Q R))
   (q : (SpaceLaws Z G m B Q)) (cv : (CountableChoice (el G))) : (HilbertSpace (mkInnerProductSpace Z G m B Q q)) :=
-  (space_for_hilbert em Z Fun InL2 Same Sum Zero Neg Scale Inner (fst (snd l)) (snd (snd l)) G m B Q R s q cd cv complete
+  (space_for_hilbert Z Fun InL2 Same Sum Zero Neg Scale Inner (fst (snd l)) (snd (snd l)) G m B Q R s q complete
     (l2_complete_up_to em Z complete X L I w rpart ipart join p cc un uc pr cn)) ;
 End ;
 
@@ -93,8 +93,8 @@ Section (em : ExcludedMiddle) (Z : ComplexField) (complete : (SupremumLaw (cf_re
 open l2_signs Z X L I rpart ipart ;
 Schema l2_hilbert_exists (pr : (SimpleProducts (cf_reals Z) X L)) (T : prop) (h : (EqualityPremises T))
   (c : (L2Choices Z X L I rpart ipart T)) : (HasL2Hilbert Z X L I rpart ipart) :=
-  (hilbert_for_exists em T h Z Fun InL2 Same (fst l) Sum Zero Neg Scale Inner (fst (snd l)) (snd (snd l)) cd complete
-    (l2_complete_up_to em Z complete X L I w rpart ipart join p cc un uc pr cn) u1 u2)
+  (hilbert_for_exists T h Z Fun InL2 Same (fst l) Sum Zero Neg Scale Inner (fst (snd l)) (snd (snd l)) complete
+    (l2_complete_up_to em Z complete X L I w rpart ipart join p cc un uc pr cn))
   where cc := (fst (fst c)) and cn := (fst (snd (fst c))) and cd := (snd (snd (fst c)))
     and un := (fst (fst (snd c))) and uc := (snd (fst (snd c))) and u1 := (fst (snd (snd c))) and u2 := (snd (snd (snd c)))
     and l := (l2_laws em Z complete X L I w rpart ipart join p cc un uc pr) ;

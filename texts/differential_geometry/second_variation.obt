@@ -559,9 +559,9 @@ Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (H
   (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))
   (G : (ConnectionMap K E)) (lc : (LeviCivitaIn K E W g G)) ;
 open normed_signs K ;
+open plane_signs K ;
 
-Schema energy_slope_at
-    (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
+Schema energy_slope_at (uc : UniqueChoice Scalar (PairOf K Plane (fieldNormed K)))
     (p : (Pi (r u : Scalar) -> Vec H)) (ds dt : Vec H) (gr : IsGrid K H p ds dt) (y a b : Scalar) (ab : a <= b)
     (sg : SegmentIn K (fn (r u : Scalar) => Q ((p r) u)) y a b) (En : Path K (fieldNormed K))
     (e : EnergiesOf K H E C D g p dt y a b En) (e1 : Scalar) (h : HasSlopeAt K (fieldNormed K) En y e1)
@@ -584,8 +584,7 @@ Schema energy_slope_at
       ab
       tm)) ;
 Schema second_variation_straight (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsConnectionMap K E W G)
-    (dG : IsSymbolDerivative K E W G GG)
-    (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
+    (dG : IsSymbolDerivative K E W G GG) (uc : UniqueChoice Scalar (PairOf K Plane (fieldNormed K)))
     (p : (Pi (r u : Scalar) -> Vec H)) (ds dt : Vec H) (gr : IsGrid K H p ds dt) (s0 a b : Scalar) (ab : a <= b)
     (sg : SegmentIn K (fn (r u : Scalar) => Q ((p r) u)) s0 a b) (st : EndsStraight K H E G C D DD p ds s0 a b)
     (geo : IsGeodesicCurve K H E C D DD G p dt s0 a b) (En : Path K (fieldNormed K))
@@ -648,8 +647,7 @@ Schema second_variation_straight (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : Is
         s1))
     e) ;
 Schema second_variation (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsConnectionMap K E W G)
-    (dG : IsSymbolDerivative K E W G GG)
-    (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
+    (dG : IsSymbolDerivative K E W G GG) (uc : UniqueChoice Scalar (PairOf K Plane (fieldNormed K)))
     (p : (Pi (r u : Scalar) -> Vec H)) (ds dt : Vec H) (gr : IsGrid K H p ds dt) (s0 a b : Scalar) (ab : a <= b)
     (sg : SegmentIn K (fn (r u : Scalar) => Q ((p r) u)) s0 a b) (st : EndsStay K H E C p s0 a b)
     (geo : IsGeodesicCurve K H E C D DD G p dt s0 a b) (En : Path K (fieldNormed K))

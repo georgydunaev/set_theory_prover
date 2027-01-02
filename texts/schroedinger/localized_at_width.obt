@@ -13,6 +13,7 @@ use "uniform_kernel.obt" ;
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
 use "../integration/the_complex_numbers.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -37,7 +38,7 @@ abbrevFm IsErrorChoice (c R g e t e1 : Scalar) := (Both (Both (0 < t) (0 < e1)) 
 Schema error_choice (c R g e : Scalar) (e0 : 0 < e) (g0 : 0 <= g) (h : c * R = g * g) : (Exists (t e1 : Scalar) * IsErrorChoice K c R g e t e1) :=
   (exists_elim (d. o. (exists_elim (e1. o1. (exists_intro (inv d) (exists_intro e1 (both (both (finv_pos (fst o)) (fst o1))
       (fn (V Y : Scalar) (V0 : 0 < V) (y : Y <= (e1 * e1) * V) => (transport (z. (1 + inv d) * Y + z < ((g + e) * (g + e)) * V) (eq_sym (error_regrouped (inv d) V h))
-        (choice_below e0 g0 (finv_pos (fst o)) V0 o1 y (fle_trans (fle_of_eq (eq_map (z. z * (g * g)) (inverse_of_inverse (fst o)))) (snd (snd o)))))))))) (small_factor K (1 + inv d) (Small e) (fst (fadd_pos_right (fst (fzero_lt_one K)) (finv_pos (fst o)))) (quarter_share_positive e0))))
+        (choice_below e0 g0 (finv_pos (fst o)) V0 o1 y (fle_trans (fle_of_eq (eq_map (z. z * (g * g)) (finv_finv (fst o)))) (snd (snd o)))))))))) (small_factor K (1 + inv d) (Small e) (fst (fadd_pos_right (fst (fzero_lt_one K)) (finv_pos (fst o)))) (quarter_share_positive e0))))
     (small_factor K (g * g) (Small e) fsquare_nonneg (quarter_share_positive e0))) ;
 Schema slow_is_uniform (E : NormedSpace K) (f : NumFun K (Vec E)) (N : Scalar) (N0 : 0 <= N) (o : BumpSlope K E f N) : UniformlyContinuous K E (fieldNormed K) f :=
   (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (d. h. (exists_intro d (both (fst h) (fn (x y : Vec E) (a : |y -_E x|_E < d) =>

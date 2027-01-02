@@ -116,6 +116,6 @@ Section (K : OrderedField) (complete : SupremumLaw K) (I : (Pi (f : NumFun K (re
 let cc := (countable_choice (Pi (k : Nat) -> NumFun K (el (vecs (normedPower K n))))) ;
 open normed_signs K ;
 Schema cut_shape_exists : (Exists (G : Scalar) (chi : NumFun K (Vec (normedPower K n))) * IsCutShape K (normedPower K n) (powerIntegral K I n) (squaredLength K n) 1 G chi) :=
-  (exists_elim (c. o. (tent_is_cut_shape (power_integral (line_integral_laws excluded_middle complete v)) (power_translated excluded_middle complete v) (power_full_support excluded_middle complete v cc) (snd o) (fn (x : Vec (normedPower K n)) => (length_below_norm K n) x)))
+  (exists_elim (c. o. (tent_is_cut_shape (power_integral (line_integral_laws excluded_middle complete v)) (power_translated excluded_middle complete v) (power_full_support complete v) (snd o) (fn (x : Vec (normedPower K n)) => (length_below_norm K n) x)))
     (norm_within_length K n)) ;
 End ;

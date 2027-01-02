@@ -103,7 +103,7 @@ Schema mixed_curve_rests (near : AreNearAt E sup n nq i g g' S F F' h h' g0 g'0 
   (exists_elim (e1. o. exists_elim (d. k. exists_intro (fhalf Reals *_R d) (both (fhalf_of_pos (fst k)) (fn (p q : Real) (ap : a <=_R p) (pq : p <=_R q) (qb : q <=_R b) (u : flt Reals (fabs Reals (p -_R r)) (fhalf Reals *_R d)) (v : flt Reals (fabs Reals (q -_R r)) (fhalf Reals *_R d)) =>
         resting_step (time_gap_nonneg pq) (snd o) (curve_step_near sup h h' g0 g'0 c0 T (fst (fst o)) pq ((snd k) (q -_R p) (time_gap_nonneg pq) (gap_of_times Reals p q r d u v) (F' c p x))))))
       (near e1 (fst o))) (factor_found Reals B0 e (curve_bound_nonneg sup h h' g0 g'0 c0 T x) e0)) ;
-Schema curve_ends_same (a b : Real) (ab : a <=_R b) : G b = G a := (steady_curve excluded_middle Reals N sup G a b ab (fn (r : Real) (ar : a <=_R r) (rb : r <=_R b) (e : Real) (e0 : pos E e) => mixed_curve_rests c0 T x (extensions_near sup h h' g0 g'0 c0) r e0 a b)) ;
+Schema curve_ends_same (a b : Real) (ab : a <=_R b) : G b = G a := (steady_curve Reals N sup G a b ab (fn (r : Real) (ar : a <=_R r) (rb : r <=_R b) (e : Real) (e0 : pos E e) => mixed_curve_rests c0 T x (extensions_near sup h h' g0 g'0 c0) r e0 a b)) ;
 Schema curve_at_zero : G 0_R = F (c +_R c) T x :=
   (eq_trans (eq_map2 (r. y. F 0_R r y) (calc T -_R 0_R =_R T by algebra) (eq_sym (same_on_reals E sup n nq i g g' S F F' h h' g0 g'0 (c +_R c) (fadd_nonneg (fst c0) (fst c0)) x))) (eq_trans (eq_sym (law 0_R (c +_R c) T 0_R fle_refl (fadd_nonneg (fst c0) (fst c0)) x)) (eq_map2 (r. u. F r u x) (calc 0_R +_R (c +_R c) =_R c +_R c by algebra) (calc T +_R 0_R =_R T by algebra)))) ;
 Schema curve_at_end : G T = F' (c +_R c) T x :=

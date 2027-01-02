@@ -13,6 +13,7 @@ axiom      <- 'axiom' NAME ':' formula ';'
 theorem    <- 'theorem' NAME ':' formula 'proof' step+ 'qed' NAME ';' 'end' ';'
 step       <- NAME '=' rule ';'
 rule       <- 'axiom' NAME
+            / 'theorem' NAME
             / 'weakening' given given
             / 'frege' given given given
             / 'double_negation' given

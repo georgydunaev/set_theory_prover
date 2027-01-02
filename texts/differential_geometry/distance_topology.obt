@@ -1039,6 +1039,7 @@ End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) ;
 open normed_signs K ;
+open plane_signs K ;
 
 Schema distance_continuous (complete : SupremumLaw K) (E : NormedSpace K) (W : Sets (Vec E))
     (g : (Pi (x v w : Vec E) -> Scalar)) (m : IsMetric K E W g) (cm : ComparedOn K E W g)
@@ -1062,7 +1063,7 @@ Schema distance_continuous (complete : SupremumLaw K) (E : NormedSpace K) (W : S
 # ---- an open set of K^n ----
 Schema power_compared (complete : SupremumLaw K) (n : Nat)
     (un : UniqueChoice (PairOf K (normedPower K n) (normedPower K n)) (Vec (normedPower K n)))
-    (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
+    (uc : UniqueChoice Scalar (PairOf K Plane (fieldNormed K)))
     (uk : UniqueChoice Scalar Scalar) (W : Sets (Vec (normedPower K n))) (o : IsNormOpen K (normedPower K n) W)
     (g : (Pi (x v w : Vec (normedPower K n)) -> Scalar)) (m : IsMetric K (normedPower K n) W g)
     (pos : IsPositive K (normedPower K n) W g) : ComparedOn K (normedPower K n) W g :=
@@ -1071,7 +1072,7 @@ Schema power_compared (complete : SupremumLaw K) (n : Nat)
       (power_metric_bound em un o m pos ip))) ;
 Schema power_same_open_sets (complete : SupremumLaw K) (n : Nat)
     (un : UniqueChoice (PairOf K (normedPower K n) (normedPower K n)) (Vec (normedPower K n)))
-    (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
+    (uc : UniqueChoice Scalar (PairOf K Plane (fieldNormed K)))
     (uk : UniqueChoice Scalar Scalar) (W : Sets (Vec (normedPower K n))) (o : IsNormOpen K (normedPower K n) W)
     (g : (Pi (x v w : Vec (normedPower K n)) -> Scalar)) (m : IsMetric K (normedPower K n) W g)
     (pos : IsPositive K (normedPower K n) W g) (U : Sets (Vec (normedPower K n)))
@@ -1083,7 +1084,7 @@ Schema power_same_open_sets (complete : SupremumLaw K) (n : Nat)
     s) ;
 Schema power_distance_continuous (complete : SupremumLaw K) (n : Nat)
     (un : UniqueChoice (PairOf K (normedPower K n) (normedPower K n)) (Vec (normedPower K n)))
-    (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
+    (uc : UniqueChoice Scalar (PairOf K Plane (fieldNormed K)))
     (uk : UniqueChoice Scalar Scalar) (W : Sets (Vec (normedPower K n))) (o : IsNormOpen K (normedPower K n) W)
     (g : (Pi (x v w : Vec (normedPower K n)) -> Scalar)) (m : IsMetric K (normedPower K n) W g)
     (pos : IsPositive K (normedPower K n) W g) : DistanceContinuous K (normedPower K n) W g :=

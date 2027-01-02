@@ -22,11 +22,13 @@ That finitely many operations suffice is due to von Neumann, Bernays and G\"odel
 \NBGT{}: it is the complement of the domain of $\classof{\pair xy}{x\in y}\cap\classof{\pair xy}{x=y}$. But
 one must first build the second class from the basic operations. That the empty class is empty is \libthm{NBGT}{empty_is_empty}.
 
-\paragraph{Cantor and Burali-Forti} are not in the library. This does not say that \NBGT{} cannot prove them. A subclass of a set is a set by replacement.
+\paragraph{Cantor and Burali-Forti} are not in the library. This does not say that \NBGT{} cannot prove them. A subclass of a set $a$ is a set, because the universe of $a$ has with $a$ all subclasses of $a$ as members: \libthm{NBGT}{subclass_of_set_is_set}.
 
 \paragraph{Induction on $\omega$.} That $\omega\subseteq K$ for every inductive class $K$ is the axiom
 \sitelink{NBGT/axioms/omega_least.html}{\raw{omega_least}}. In the theorem on induction $K$ is a class, so it must be defined by a formula without
 quantifiers over classes.
+The library proves the axioms of Peano for $\omega$, with induction for a class $K$: \libthm{NBGT}{natural_induction}. To apply it, one needs $K$ as a term; that the members of a natural number are natural numbers
+(\libthm{NBGT}{omega_transitive}) is induction in the power class of $\omega$.
 
 \section{Ordinal arithmetic}
 

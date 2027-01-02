@@ -16,12 +16,13 @@ use "../functional_analysis/symmetric_form_bound.obt" ;
 use "pair_derivatives.obt" ;
 use "../analysis/cluster_sequence.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
 Schema step_gain (c m A q s h G : Scalar) (h0 : 0 < h) (A0 : 0 <= A) (q0 : 0 <= q) (s0 : 0 <= s) (lo : 1 - h * m <= c) (hi : c <= 1) (b : c * (A + h * q - h * s) <= A - h * G)
     : q + G <= m * A + s + h * (m * q) :=
-  (positive_cancel h0 (fle_of_sub (transport (z. 0 <= z)
+  (fmul_le_cancel h0 (fle_of_sub (transport (z. 0 <= z)
     (calc (A - h * G - c * (A + h * q - h * s)) + (c - (1 - h * m)) * (A + h * q) + (1 - c) * (h * s) = h * (m * A + s + h * (m * q)) - h * (q + G) by algebra)
     (fadd_nonneg (fadd_nonneg (fsub_nonneg b) (fmul_nonneg (fsub_nonneg lo) (fadd_nonneg A0 (fmul_nonneg (fst h0) q0)))) (fmul_nonneg (fsub_nonneg hi) (fmul_nonneg (fst h0) s0)))))) ;
 Schema gap_doubled (f u w : Scalar) (h : u + u <= f + w) : f - w <= f - u + (f - u) :=
@@ -35,11 +36,11 @@ Schema value_from_below (a b c : Scalar) (h : |a - b| <= c) : b - c <= a :=
 Schema step_back_size (h t : Scalar) (h0 : 0 <= h) (t0 : 0 <= t) : | -(h * t)| = h * t := (eq_trans (fabs_neg (h * t)) (fabs_of_nonneg (fmul_nonneg h0 t0))) ;
 # t a <= t b + 2 t u for t > 0
 Schema slopes_compared (k z w a b u : Scalar) (k0 : 0 < k) (h : |z - (w + k * a)| <= |k| * u) (l : |z - (w + k * b)| <= |k| * u) : a <= b + (u + u) :=
-  (positive_cancel k0 (fle_of_sub (transport (z. 0 <= z) (calc z - (w + k * a - k * u) + (w + k * b + k * u - z) = k * (b + (u + u)) - k * a by algebra)
+  (fmul_le_cancel k0 (fle_of_sub (transport (z. 0 <= z) (calc z - (w + k * a - k * u) + (w + k * b + k * u - z) = k * (b + (u + u)) - k * a by algebra)
     (fadd_nonneg (fsub_nonneg (value_from_below (transport (v. |z - (w + k * a)| <= v * u) (fabs_of_nonneg (fst k0)) h)))
       (fsub_nonneg (fle_trans (fle_of_eq (calc z = w + k * b + (z - (w + k * b)) by algebra)) (fle_add_both (fle_refl (w + k * b)) (fle_trans (fle_abs (z - (w + k * b))) (transport (v. |z - (w + k * b)| <= v * u) (fabs_of_nonneg (fst k0)) l))))))))) ;
 Schema bound_absorbed (t p C a : Scalar) (t0 : 0 < t) (h : t * p <= C * a) : p <= inv t * C * a :=
-  (positive_cancel t0 (fle_trans h (fle_of_eq (eq_sym (calc t * (inv t * C * a) = t * inv t * (C * a) by algebra = 1 * (C * a) by finv_right (fpos_ne_zero t0) = C * a by algebra))))) ;
+  (fmul_le_cancel t0 (fle_trans h (fle_of_eq (eq_sym (calc t * (inv t * C * a) = t * inv t * (C * a) by algebra = 1 * (C * a) by finv_right (fpos_ne_zero t0) = C * a by algebra))))) ;
 Schema gap_exchanged (a b w : Scalar) (h : b <= a - w) : w <= a - b :=
   (fle_of_sub (transport (z. 0 <= z) (calc a - w - b = a - b - w by algebra) (fsub_nonneg h))) ;
 Schema gained (q A w u v e : Scalar) (h : q + (A - w) <= 1 * A + u + v) (u1 : u <= half * e) (v1 : v <= half * e) : q <= w + e :=

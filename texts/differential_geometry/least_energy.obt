@@ -130,11 +130,12 @@ End ;
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (W : Sets (el (vecs E)))
     (g : (Pi (x v w : (el (vecs E))) -> (rel (ring K)))) ;
 open normed_signs K ;
+open plane_signs K ;
 
 # compare a curve of least energy with a curve of constant speed r that is not longer
 Schema least_energy_below (c c' : Path K E) (s : Path K (fieldNormed K)) (a b : Scalar) (ab : a < b) (h : IsCurve K E W g c c' s a b) (L : Scalar)
     (l : IsLength K s a b L) (En : Scalar) (e : IsEnergy K E g c c' a b En) (least : HasLeastEnergy K E W g c a b En)
-    (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
+    (uc : UniqueChoice Scalar (PairOf K Plane (fieldNormed K)))
     (c2 c2' : Path K E) (r : Scalar) (r0 : 0 <= r) (h2 : IsCurve K E W g c2 c2' (fn (u : Scalar) => r) a b) (x : c2 a =_E c a) (y : c2 b =_E c b)
     (low : r * (b - a) <= L)
     : Both (L = r * (b - a)) (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> s u = meanValue K L (b - a)) :=
@@ -163,7 +164,7 @@ Schema least_energy_below (c c' : Path K E) (s : Path K (fieldNormed K)) (a b : 
 # the same with a curve of constant speed whose length is the distance d
 Schema least_energy_compared (c c' : Path K E) (s : Path K (fieldNormed K)) (a b : Scalar) (ab : a < b) (h : IsCurve K E W g c c' s a b) (L : Scalar)
     (l : IsLength K s a b L) (En : Scalar) (e : IsEnergy K E g c c' a b En) (least : HasLeastEnergy K E W g c a b En)
-    (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
+    (uc : UniqueChoice Scalar (PairOf K Plane (fieldNormed K)))
     (d : Scalar) (d0 : 0 <= d) (di : RiemannianDistance K E W g (c a) (c b) d) (c2 c2' : Path K E)
     (h2 : IsCurve K E W g c2 c2' (fn (u : Scalar) => inv (b - a) * d) a b) (x : c2 a =_E c a) (y : c2 b =_E c b)
     : Both (RiemannianDistance K E W g (c a) (c b) L) (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> s u = meanValue K L (b - a)) :=
@@ -184,7 +185,7 @@ Schema least_energy_compared (c c' : Path K E) (s : Path K (fieldNormed K)) (a b
         (snd result))
   qed ;
 # the other direction: constant speed and the length of the distance
-Schema shortest_least_energy (m : IsMetric K E W g) (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
+Schema shortest_least_energy (m : IsMetric K E W g) (uc : UniqueChoice Scalar (PairOf K Plane (fieldNormed K)))
     (c c' : Path K E) (s : Path K (fieldNormed K)) (a b : Scalar) (ab : a < b) (h : IsCurve K E W g c c' s a b) (L : Scalar)
     (l : IsLength K s a b L) (En : Scalar) (e : IsEnergy K E g c c' a b En) (r : Scalar) (q : (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> s u = r))
     (di : RiemannianDistance K E W g (c a) (c b) L) : HasLeastEnergy K E W g c a b En :=
@@ -200,11 +201,11 @@ Schema shortest_least_energy (m : IsMetric K E W g) (uc : UniqueChoice Scalar (P
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) (fl : IsFlowSpace K E) (W : Sets (el (vecs E))) (G : ConnectionMap K E)
-  (g : (Pi (x v w : (el (vecs E))) -> (rel (ring K)))) (lc : LeviCivitaIn K E W g G) (pos : IsPositive K E W g) (xp : Fun K (normedProduct K E E) E)
-  (ec : IsExponentialChart K E W G xp) (all : (Forall (p : (el (vecs E))) (ip : (W p)) (v : (el (vecs E))) -> ((ExpSet K E W (acceleration K E G) p) v)))
-  (cm : ComparedOn K E W g) (bb : (Forall (p : (el (vecs E))) (ip : (W p)) -> (BoundedBelowNear K E W g p))) (cl : AlwaysClusters K E) ;
+  (g : (Pi (x v w : (el (vecs E))) -> (rel (ring K)))) (xp : Fun K (normedProduct K E E) E) (ec : IsExponentialChart K E W G xp)
+  (eg : HasEndlessGeodesics K E W G g) ;
 open normed_signs K ;
 open flow_parts fl ;
+open endless_parts eg ;
 let o := (fst (fst ec)) ;
 let k := (snd (fst ec)) ;
 let ie := (fst (snd ec)) ;
@@ -237,10 +238,10 @@ Schema geodesic_over (p : Vec E) (ip : W p) (q : Vec E) (v : Vec E) (d : Scalar)
     (a b r : Scalar) (r0 : 0 <= r) (one' : r * (b - a) = 1)
     : (Exists (c c' : Path K E) * Both (IsCurve K E W g c c' (fn (u : Scalar) => r * d) a b) (Both (c a =_E p) (c b =_E q))) :=
   (exists_elim
-    (V. z. (run_evenly (fst lc) (endless_unit_moves em fl lc pos ec all cm bb cl (fst z)) d0
-        (fn (u : Scalar) (i : 0 <= u) (j : u <= 1) => (endless_same_speed em fl lc pos ec all cm bb cl (fst z) (exponential_start em fl lc pos ec all cm bb cl ip) (snd z) dd i)) (exponential_start em fl lc pos ec all cm bb cl ip)
+    (V. z. (run_evenly (fst lc) (endless_unit_moves em fl ec eg (fst z)) d0
+        (fn (u : Scalar) (i : 0 <= u) (j : u <= 1) => (endless_same_speed em fl ec eg (fst z) (exponential_start em fl ec eg ip) (snd z) dd i)) (exponential_start em fl ec eg ip)
         (eq_trans (eq_map (z. (fromPoint K E xp p) z) (one_scaled v)) e) r0 one'))
-    (exponential_velocity em fl lc pos ec all cm bb cl ip v)) ;
+    (exponential_velocity em fl ec eg ip v)) ;
 Schema least_energy_with (c c' : Path K E) (s : Path K (fieldNormed K)) (a b : Scalar) (ab : a < b) (h : IsCurve K E W g c c' s a b) (L : Scalar)
     (l : IsLength K s a b L) (En : Scalar) (e : IsEnergy K E g c c' a b En) (least : HasLeastEnergy K E W g c a b En) (ia : W (c a))
     (v : Vec E) (d : Scalar) (d0 : 0 <= d) (dd : d * d = ((g (c a)) v) v) (y : (fromPoint K E xp (c a)) v =_E c b)
@@ -251,7 +252,7 @@ Schema least_energy_with (c c' : Path K E) (s : Path K (fieldNormed K)) (a b : S
         (c2'. y. (least_energy_compared em complete ab h l e least
             ((uc (fieldNormed K)) (normedProduct K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K))) d0 di (fst y) (fst (snd y)) (snd (snd y))))
         y1))
-    (geodesic_over em fl lc pos ec all cm bb cl ia d0 dd y (fst (finv_pos (fsub_pos ab))) (finv_left (fpos_ne_zero (fsub_pos ab))))) ;
+    (geodesic_over em fl ec eg ia d0 dd y (fst (finv_pos (fsub_pos ab))) (finv_left (fpos_ne_zero (fsub_pos ab))))) ;
 Schema curve_starts_inside (c c' : Path K E) (s : Path K (fieldNormed K)) (a b : Scalar) (ab : a <= b) (h : IsCurve K E W g c c' s a b) : W (c a) :=
   (((fst (fst h)) a) fle_refl) ab ;
 # Corollary 5.1.17. The length of c is the distance of its end points, and its speed is L / (b - a) at each time.
@@ -260,10 +261,10 @@ Schema least_energy_shortest (c c' : Path K E) (s : Path K (fieldNormed K)) (a b
     : Both (RiemannianDistance K E W g (c a) (c b) L) (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> s u = meanValue K L (b - a)) :=
   (exists_elim
     (v. x1. (exists_elim
-        (d. x. (least_energy_with em fl lc pos ec all cm bb cl ab h l e least (curve_starts_inside em fl lc pos ec all cm bb cl (fst ab) h)
-          (fst (fst x)) (snd (fst x)) (fst (snd x)) (fst (snd (snd x)))))
+        (d. x. (least_energy_with em fl ec eg ab h l e least (curve_starts_inside em fl ec eg (fst ab) h) (fst (fst x)) (snd (fst x)) (fst (snd x))
+          (fst (snd (snd x)))))
         x1))
-    (shortest_geodesic em fl lc pos ec all cm bb cl (curve_starts_inside em fl lc pos ec all cm bb cl (fst ab) h) (joined_by_curve_of (fst ab) h l))) ;
+    (shortest_geodesic em fl ec eg (curve_starts_inside em fl ec eg (fst ab) h) (joined_by_curve_of (fst ab) h l))) ;
 
 End ;
 
@@ -286,14 +287,11 @@ Schema power_least_energy (complete : SupremumLaw K) (n : Nat) (uc : AllUniqueCh
         (Forall (x : Both (RiemannianDistance K (normedPower K n) W g (c a) (c b) L) (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> s u = meanValue K L (b - a))) -> HasLeastEnergy K (normedPower K n) W g c a b En)) :=
   (both
     (fn (least : HasLeastEnergy K (normedPower K n) W g c a b En) =>
-      (least_energy_shortest em (power_flow_space complete uc) lc (fst (snd S))
-        (exponential_chart (fst (fst (fst S))) (snd (fst (fst S))) ie sx)
-        (fn (p : Vec (normedPower K n)) (ip : W p) (v : Vec (normedPower K n)) =>
-          exponential_from_complete em (power_flow_space complete uc) S ip)
-        (fst (snd (snd S)))
-        (fn (p : Vec (normedPower K n)) (ip : W p) =>
-          power_metric_bound em ((uc (normedProduct K (normedPower K n) (normedPower K n))) (normedPower K n)) (fst (fst (fst S))) (fst lc) (fst (snd S)) ip)
-        (clusters_power em complete) ab h l e least))
+      (least_energy_shortest em (power_flow_space complete uc) (exponential_chart (fst (fst (fst S))) (snd (fst (fst S))) ie sx)
+        (endless_geodesics_in lc (fst (snd S)) (fn (p : Vec (normedPower K n)) (ip : W p) (v : Vec (normedPower K n)) =>
+          exponential_from_complete em (power_flow_space complete uc) S ip) (fst (snd (snd S))) (fn (p : Vec (normedPower K n)) (ip : W p) =>
+          power_metric_bound em ((uc (normedProduct K (normedPower K n) (normedPower K n))) (normedPower K n)) (fst (fst (fst S))) (fst lc) (fst (snd S)) ip) (clusters_power em complete))
+        ab h l e least))
     (fn (x : Both (RiemannianDistance K (normedPower K n) W g (c a) (c b) L) (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> s u = meanValue K L (b - a))) =>
       (shortest_least_energy em complete (fst lc) ((uc (fieldNormed K)) (normedProduct K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K))) ab h l e (snd x) (fst x)))) ;
 

@@ -460,6 +460,7 @@ End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) ;
 open normed_signs K ;
+open plane_signs K ;
 
 Schema tested_direction (complete : SupremumLaw K) (E : NormedSpace K) (hE : FiniteLike K E) (T : Sets Scalar)
     (W : Sets (Vec E)) (c : Path K E) (c1 : MapField K (fieldNormed K) (fieldNormed K) E)
@@ -467,7 +468,7 @@ Schema tested_direction (complete : SupremumLaw K) (E : NormedSpace K) (hE : Fin
     (g : (Pi (x v w : Vec E) -> Scalar)) (G : ConnectionMap K E) (lc : LeviCivitaIn K E W g G)
     (hG : IsConnectionMap K E W G) (H : NormedSpace K) (hH : FiniteLike K H) (p : (Pi (r u : Scalar) -> Vec H))
     (ds dt : Vec H) (gr : IsGrid K H p ds dt) (sigma tau : Fun K H (fieldNormed K)) (r : ReadsGrid K H p sigma tau)
-    (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
+    (uc : UniqueChoice Scalar (PairOf K Plane (fieldNormed K)))
     (uk : UniqueChoice Scalar Scalar) (a b : Scalar) (ins : (Forall (t : Scalar) (i : a <= t) (j : t <= b) -> T t))
     (ab : a < b) (cr : IsCritical K H E W g p dt c a b) (w : Vec E) (t : Scalar) (i : a < t) (j : t < b)
     : ((g (c t)) w) ((accelerationOf K E G c c1 c2) t) = 0 :=
@@ -509,7 +510,7 @@ Schema no_acceleration (complete : SupremumLaw K) (E : NormedSpace K) (hE : Fini
     (g : (Pi (x v w : Vec E) -> Scalar)) (G : ConnectionMap K E) (lc : LeviCivitaIn K E W g G)
     (hG : IsConnectionMap K E W G) (H : NormedSpace K) (hH : FiniteLike K H) (p : (Pi (r u : Scalar) -> Vec H))
     (ds dt : Vec H) (gr : IsGrid K H p ds dt) (sigma tau : Fun K H (fieldNormed K)) (r : ReadsGrid K H p sigma tau)
-    (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
+    (uc : UniqueChoice Scalar (PairOf K Plane (fieldNormed K)))
     (uk : UniqueChoice Scalar Scalar) (a b : Scalar) (ins : (Forall (t : Scalar) (i : a <= t) (j : t <= b) -> T t))
     (ab : a < b) (cr : IsCritical K H E W g p dt c a b) (t : Scalar) (i : a < t) (j : t < b)
     : (accelerationOf K E G c c1 c2) t =_E 0_E :=
@@ -583,18 +584,17 @@ End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) ;
 open normed_signs K ;
+open plane_signs K ;
 
 Schema critical_is_geodesic (complete : SupremumLaw K) (E : NormedSpace K) (hE : FiniteLike K E) (T : Sets Scalar)
     (W : Sets (Vec E)) (c : Path K E) (c1 : MapField K (fieldNormed K) (fieldNormed K) E)
     (c2 : (Pi (x u : Scalar) -> Fun K (fieldNormed K) E)) (pa0 : IsPatch K (fieldNormed K) E T W c c1 c2)
     (g : (Pi (x v w : Vec E) -> Scalar)) (G : ConnectionMap K E) (lc : LeviCivitaIn K E W g G)
-    (hG : IsConnectionMap K E W G)
-    (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
+    (hG : IsConnectionMap K E W G) (uc : UniqueChoice Scalar (PairOf K Plane (fieldNormed K)))
     (uk : UniqueChoice Scalar Scalar) (a b : Scalar) (ins : (Forall (t : Scalar) (i : a <= t) (j : t <= b) -> T t))
     (ab : a < b)
-    (cr : IsCritical K (normedProduct K (fieldNormed K) (fieldNormed K)) E W g
-       (fn (r u : Scalar) => vpair K (fieldNormed K) (fieldNormed K) r u)
-       (vpair K (fieldNormed K) (fieldNormed K) 0 1) c a b)
+    (cr : IsCritical K Plane E W g
+       (fn (r u : Scalar) => vpair K (fieldNormed K) (fieldNormed K) r u) (Point 0 1) c a b)
     : IsGeodesic K E W (acceleration K E G) c (fn (t : Scalar) => (c1 t) 1) a b :=
   (geodesic_if_critical em complete hE pa0 lc hG
     (finite_like_product finite_like_field finite_like_field)

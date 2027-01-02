@@ -144,13 +144,22 @@ struct
                   | from (g :: gs) = compose (from gs) (K.weakening (imps gs p) g)
             in from hs end
           else let val t = project hs p in mp (K.weakening (K.concl t) h) t end
-    (* the theorem of a sequent, for the hypotheses hs2, which include its own *)
-    fun lift hs2 (Seq (h, p, th)) =
+    (* the theorem of a sequent, for the hypotheses hs2, which include its own.
+       [WHY] A new hypothesis in front costs one weakening. The general way, which uses each hypothesis once in all others, is taken
+       only from the first old hypothesis on; this saves a seventh of NBGT.nbgt. *)
+    fun lift hs2 (s as Seq (h, p, th)) =
       if hs2 = h then th
       else
-        let fun go [] t = t
-              | go (g :: rest) t = go rest (app hs2 g (imps rest p) t (project hs2 g))
-        in go h (weaken hs2 th) end
+        let
+          fun general () =
+            let fun go [] t = t
+                  | go (g :: rest) t = go rest (app hs2 g (imps rest p) t (project hs2 g))
+            in go h (weaken hs2 th) end
+        in
+          case hs2 of
+            g :: rest => if List.exists (fn q => q = g) h then general () else mp (K.weakening (imps rest p) g) (lift rest s)
+          | [] => general ()
+        end
     (* |- all x. (H => p)   gives   |- H => all x. p, if x is not free in H *)
     fun push [] x p = identity (all x p)
       | push (g :: gs) x p =

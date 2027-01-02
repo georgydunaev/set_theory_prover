@@ -116,7 +116,7 @@ Schema pair_growth : |pairAt b - pairAt a| <= (b - a) * C :=
   (fle_with_room K (|pairAt b - pairAt a|) ((b - a) * C) (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (n. N.
     (fle_trans K (|pairAt b - pairAt a|) ((b - a) * C + n * (b - a)) ((b - a) * C + e)
       (fle_eq K (|pairAt b - pairAt a|) (|pairAt b - pairAt a|) ((C + n) * b - (C + n) * a) ((b - a) * C + n * (b - a)) (refl (|pairAt b - pairAt a|)) (calc (C + n) * b - (C + n) * a = (b - a) * C + n * (b - a) by algebra)
-        (curve_growth excluded_middle K Line complete Curve (s. (C + n) * s) a b ab (pair_grows_locally K complete E (x. y. g x y) ig S S' W lS lS' sy c t c0 near slope a b a0 ab bt k w kS wS ck cw C bound n (fst N))))
+        (curve_growth K Line complete Curve (s. (C + n) * s) a b ab (pair_grows_locally K complete E (x. y. g x y) ig S S' W lS lS' sy c t c0 near slope a b a0 ab bt k w kS wS ck cw C bound n (fst N))))
       (fle_add_both K ((b - a) * C) ((b - a) * C) (n * (b - a)) e (fle_refl K ((b - a) * C)) (snd (snd N)))))
     (small_factor K (b - a) e (fsub_nonneg K a b ab) e0)))) ;
 End ;
@@ -142,7 +142,7 @@ Schema perturbation_slope (x : Vec E) (e : Scalar) (e0 : 0 < e) : (Exists (d : S
         (fn (h : Scalar) (h0 : 0 <= h) (l : h <= d) =>
           (near_less K E ((h - 0) * ((M + 1) * n)) (h * e) (fle_eq K (h * (n * (M + 1))) ((h - 0) * ((M + 1) * n)) (h * e) (h * e) (calc h * (n * (M + 1)) = (h - 0) * ((M + 1) * n) by algebra) (refl (h * e)) (fmul_le K (n * (M + 1)) e h h0 (snd (snd N))))
             ((P h) x -_E (S h) x) (h \Scaling_E V x)
-            (integral_difference_bound excluded_middle K E complete (duhamelCurve K E P V S h x) (fn (s : Scalar) => V x) ((M + 1) * n) 0 h h0 ((P h) x -_E (S h) x) (h \Scaling_E V x)
+            (integral_difference_bound K E complete (duhamelCurve K E P V S h x) (fn (s : Scalar) => V x) ((M + 1) * n) 0 h h0 ((P h) x -_E (S h) x) (h \Scaling_E V x)
               (duh h h0 (fle_trans K h d 1 l (snd (snd m))) x) (constant_integral K complete E (V x) h)
               (fn (s : Scalar) (s0 : 0 <= s) (sh : s <= h) => (integrand_near K complete E P S V lP bP cP cS lV M M0 bV duh x h s n s0 sh
                 ((snd i) s s0 (fle_trans K s d d1 (fle_trans K s h d sh l) (fle_trans K d d' d1 (fst (snd m)) (fst (snd m')))))

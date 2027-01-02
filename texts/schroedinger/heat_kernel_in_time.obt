@@ -13,6 +13,7 @@ use "gauss_time_steps.obt" ;
 use "square_moment.obt" ;
 use "../integration/later_measurable.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (E : NormedSpace K) ;
 open normed_signs K ;
@@ -107,7 +108,7 @@ Schema inverse_of_root (t : Scalar) (t0 : 0 < t) : inv (rt t) = rt t * inv t :=
     = (rt t * inv (rt t)) * (rt t * inv t) by algebra = 1 * (rt t * inv t) by finv_right (fpos_ne_zero r0) = rt t * inv t by algebra)) (root_positive complete i v ja ir n t0)) ;
 Schema inverse_mass_by_root (t : Scalar) (t0 : 0 < t) : inv (a t) = (rt t * inv t) * inv (a 1) :=
   (eq_trans (eq_map (z. inv z) (mass_by_root complete i v ja ir n t0))
-    (eq_trans (inverse_of_product (fpos_ne_zero (root_positive complete i v ja ir n t0)) (fpos_ne_zero (mass_is_positive complete i v ja fzero_lt_one)))
+    (eq_trans (finv_mul (fpos_ne_zero (root_positive complete i v ja ir n t0)) (fpos_ne_zero (mass_is_positive complete i v ja fzero_lt_one)))
       (eq_map (z. z * inv (a 1)) (inverse_of_root complete i v ja ir n t0)))) ;
 let level t := ((rt (|t|) * inv t) * inv (a 1)) ;
 Schema level_joint : IsJointLater K F (fn (t : Scalar) (y : X) => level t) :=

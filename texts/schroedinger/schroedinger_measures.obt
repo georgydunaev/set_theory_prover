@@ -51,13 +51,13 @@ Schema kernel_acts_on_measures (full : HasFullSupport K E J) (points : (Pi (j : 
     (Exists (S : (Pi (y : el V') -> el V)) * IsExtensionByKernel K E V m ev V' m' mu B delta J T k C S) :=
   (exists_elim (S. b. exists_intro S
       ((fn (e : IsExtendedBy K E J T V ev V' mu S) => both (both (both (both (snd (fst b)) (fst (snd b))) (both (snd (snd b)) e)) (fst (fst b)))
-        (both (fn (x y : Vec E) => eq_sym (kernel_determined excluded_middle complete cc un uc cn cv vl vl' sv sm h at_points q (fst (fst b)) x y))
+        (both (fn (x y : Vec E) => eq_sym (kernel_determined complete vl vl' sv sm h at_points q (fst (fst b)) x y))
           (fn (S' : (Pi (y : el V') -> el V)) (C' : Scalar) (w' : IsWeakExtension K E V m ev V' m' mu B delta J T C' S') (y : el V') =>
-            extension_only_one excluded_middle complete cc un uc cn cv vl vl' sv sm h w at_points zorn up' uf full
-              (extension_has_kernel excluded_middle complete cc un uc cn cv vl vl' sv sm h w at_points zorn up' uf (snd (fst b)) (fst (snd b)) (snd (snd b)) e)
-              (extension_has_kernel excluded_middle complete cc un uc cn cv vl vl' sv sm h w at_points zorn up' uf (fst (fst w')) (snd (fst w')) (fst (snd w')) (snd (snd w'))))))
-        (extended_from_kernel excluded_middle complete cc un uc cn cv vl vl' sv sm h w q (fst (fst b)) t)))
-    (map_of_kernel excluded_middle complete cc un uc cn cv vl vl' sv sm h q dense us)) where us := (unique_choice (el V') (el V)) and zorn := (zorn_lemma (GraphOn K (pairsOf K V' m'))) and up' := (unique_choice (SumPairs V' V') (rel (ring K))) and uf := (unique_choice (NumFun K (el (vecs E))) (rel (ring K))) ;
+            extension_only_one complete vl vl' sv sm h w at_points full
+              (extension_has_kernel complete vl vl' sv sm h w at_points (snd (fst b)) (fst (snd b)) (snd (snd b)) e)
+              (extension_has_kernel complete vl vl' sv sm h w at_points (fst (fst w')) (snd (fst w')) (fst (snd w')) (snd (snd w'))))))
+        (extended_from_kernel complete vl vl' sv sm h w q (fst (fst b)) t)))
+    (map_of_kernel complete vl vl' sv sm h q dense)) where us := (unique_choice (el V') (el V)) and zorn := (zorn_lemma (GraphOn K (pairsOf K V' m'))) and up' := (unique_choice (SumPairs V' V') (rel (ring K))) and uf := (unique_choice (NumFun K (el (vecs E))) (rel (ring K))) ;
 End ;
 
 Section (K : OrderedField) (complete : SupremumLaw K) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) (I : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (v : GivesLineValues K I)
@@ -118,7 +118,7 @@ Schema schroedinger_on_measures (t : Scalar) (t0 : 0 < t) (T : (Pi (f : NumFun K
   :
     (Exists (S' : (Pi (y : el W') -> el W)) * IsExtensionByKernel K F W mw ew W' mw' nu Bw delta Whole T (fn (x y : X) => entry t x y) (inv (dm t) * front t) S') :=
   (exists_elim (points. dense.
-      kernel_acts_on_measures complete wl wl' sw sn hw at_points simple (power_full_support excluded_middle complete v cp) dense
+      kernel_acts_on_measures complete wl wl' sw sn hw at_points simple (power_full_support complete v) dense
         (entries_bounded_kernel (entries_between_gaussians rows pk) (entries_continuous_at_times rows pk) (entries_composed_at_times rows im pk M0) t0 ti)
         (entries_give_operator (entries_between_gaussians rows pk) (entries_continuous_at_times rows pk) (entries_composed_at_times rows im pk M0) t0 ti))
     (power_dense excluded_middle complete r)) ;

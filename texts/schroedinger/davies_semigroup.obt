@@ -35,7 +35,7 @@ Schema slope_from_error (Y : TimeFamily Reals N) (x y : Vec) (C : Real) (C0 : 0_
 # Counterexample: T(t) x = e^t x.
 abbrevFm IsComplexSemigroup (T : TimeFamily Reals N) := Both (IsLinearLater E n nq T) (Both (IsSemigroup Reals N T) (Both (IsContraction Reals N T) (StronglyContinuous Reals N T))) ;
 Schema heat_is_complex (T : TimeFamily Reals N) (h : IsHeatLike E n nq T) : IsComplexSemigroup E n nq T :=
-  (both (both (fst h) (fn (t : Real) (t0 : 0_R <=_R t) => symmetric_operator_linear excluded_middle ((snd (snd (snd (snd h)))) t t0))) (both (fst (snd h)) (both (fst (snd (snd h))) (fst (snd (snd (snd h))))))) ;
+  (both (both (fst h) (fn (t : Real) (t0 : 0_R <=_R t) => symmetric_operator_linear ((snd (snd (snd (snd h)))) t t0))) (both (fst (snd h)) (both (fst (snd (snd h))) (fst (snd (snd (snd h))))))) ;
 Schema flow_is_complex (U : TimeFamily Reals N) (u : IsUnitaryFlow E n nq U) : IsComplexSemigroup E n nq U :=
   (both (both (fst (snd u)) (fn (t : Real) (t0 : 0_R <=_R t) => (fst u) t)) (both (group_semigroup (snd u)) (both (group_contraction (snd u)) (snd (snd (snd (snd (snd u)))))))) ;
 End ;

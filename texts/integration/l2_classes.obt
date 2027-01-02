@@ -113,9 +113,7 @@ Schema l2_form_exists (l : L2Laws Z X L I rpart ipart)
     (funScale Z X)
     (InnerIntegral Z X L I rpart ipart)
     (fst (snd l))
-    (snd (snd l))
-    u1
-    u2) ;
+    (snd (snd l))) ;
 # the space of the classes with this inner product
 # Example: X = the line with the integral of bumps, and Z = the complex numbers: the space L^2(R).
 abbrevTerm l2Space (l : L2Laws Z X L I rpart ipart)
@@ -203,9 +201,7 @@ Schema l2_space_exists (l : L2Laws Z X L I rpart ipart)
     (funScale Z X)
     (InnerIntegral Z X L I rpart ipart)
     (fst (snd l))
-    (snd (snd l))
-    u1
-    u2) ;
+    (snd (snd l))) ;
 
 End ;
 
