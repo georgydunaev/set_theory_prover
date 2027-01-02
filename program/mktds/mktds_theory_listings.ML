@@ -1,6 +1,6 @@
 (* program/mktds/mktds_theory_listings.ML: section 4.1 of S. Artemov, arXiv:2403.12272, for each class d of axioms that a program lists besides those of PA.
    Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_program_runs.ML.dev.md. *)
-use "mktds/mktds_consistency_tower.ML";
+use "mktds/mktds_arithmetic_formulas.ML";
 use "mktds/mktds_program_runs.ML";
 use "mktds/mktds_listed_provability.ML";
 use "mktds/mktds_listed_consistency.ML";
@@ -39,6 +39,13 @@ struct
     val out_ = included (vd, listed_theory vp, iffE1)
     val into_ = included (listed_theory vp, vd, iffE2)
     val carried = MKTDSSelectorProofs.larger_proves
+    val proofs_of_listing =                         (* all p d. if p lists d: d proves a set c <-> some w is a proof of c from the axioms that p lists *)
+      let
+        val sc = assume (set vc)
+        val th = allSetE (allInE MKTDSProgramRuns.proofs_of_listed_theory hp) sc
+        fun way w t = impI (proves t vc) (carried w (assume (proves t vc)))
+      in allIs [p, d] (impI (concl h) (allSetI c (by [th, way out_ vd, way into_ (listed_theory vp)]
+           (iff (proves vd vc) (#2 (MKTDSArithmeticFormulas.sides th)))))) end
     val listing_proves_consistency_scheme =         (* all p d. if p lists d: d proves its consistency scheme *)
       allIs [p, d] (impI (concl h) (carried into_ (allInE MKTDSListedProvability.listed_theory_proves_consistency_scheme hp)))
     val listing_does_not_prove_consistency =        (* all p d. if p lists d and d is consistent: d does not prove its consistency as one formula *)

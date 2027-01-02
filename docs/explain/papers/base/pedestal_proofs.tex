@@ -27,9 +27,9 @@ The elementary facts are in
 \item \pedestalthm{pairing}: unordered pairs of sets are sets, and \pedestalthm{pair_of_sets_is_set};
 \item \pedestalthm{pair_injective}, on which the uniqueness of codes rests, and \pedestalthm{not_in_itself}: $\forall x.\,x\notin x$.
 \end{itemize}
-The file \sourcefile{program/base/theories/sets.base}{program/base/theories/sets.base} adds the algebra of classes (intersection, union, complement, power class), found by a proof search whose results are replayed in the pedestal. The file
-\sourcefile{program/base/theories/relations.base}{program/base/theories/relations.base} adds products, relations and functions, for example that the product of two sets is a
-set (\pedestalthm{product_is_set}). Sets of functions, induction on $\omega$ and least classes are not among these theorems.
+The file \sourcefile{program/base/theories/sets.base}{program/base/theories/sets.base} adds the algebra of classes (intersection, union, complement, power class), found by a proof search whose results are replayed in the pedestal. The files
+\code{existence.base}, \code{products.base}, \code{relations.base} and \code{functions.base} beside it add products, relations and functions, for example that the product of two sets is a
+set (\pedestalthm{product_is_set}), and \code{numbers.base} proves the axioms of Peano for $\omega$, with induction (\pedestalthm{natural_induction}). Sets of functions are not among these theorems.
 The proof of \code{pairing} is not trivial, since \BASE{} has no axiom of pairing. For a set $a$ take a universe $u$ with $a\in u$. It contains $\emptyset$, $\{\emptyset\}$ and the pairs $\pair\emptyset a$, $\pair{\{\emptyset\}}a$. So for sets $a,b$ the class $f$ of the two pairs $\pair\emptyset a$, $\pair{\{\emptyset\}}b$ has these as members, and it maps the set
 $\{\emptyset,\{\emptyset\}\}$ onto $\{a,b\}$, which is a set by \code{replacement}. Here the injectivity of pairs is needed before it is known that pairs are sets; therefore the file proves it first for components whose unordered pairs are sets.
 

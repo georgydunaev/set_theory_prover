@@ -7,6 +7,7 @@
 use "shared/libs/000_use_all_libs.ML";
 use "shared/html/html_common.ML";
 use "shared/html/minimal_system_pages.ML";
+use "shared/html/class_abbreviations.ML";
 use "base/base_pedestal.ML";
 use "base/base_axioms_used.ML";
 use "base/base_deduction.ML";
@@ -98,9 +99,11 @@ local
     (List.map (definition "term")
        (ListPair.zip (List.map #name term_abbreviations, BasePrint.term_definitions_of term_abbreviations abbreviations)) @
      List.map (definition "formula")
-       (ListPair.zip (List.map #name abbreviations, BasePrint.definitions_of term_abbreviations abbreviations)) @
-     definition_entries (!BaseLibrary.new_terms) (!BaseLibrary.new_preds) @
-     definition_entries BaseInference.term_definitions (BaseInference.scheme_definitions @ BaseInference.definitions))
+       (ListPair.zip (List.map #name abbreviations, BasePrint.definitions_of term_abbreviations abbreviations)))
+  (* the definitions of the library by name: a definition and the theorems about it stand in one section *)
+  val library_definitions = ListPair.zip (List.map #name (!BaseLibrary.new_terms) @ List.map #name (!BaseLibrary.new_preds),
+                                          definition_entries (!BaseLibrary.new_terms) (!BaseLibrary.new_preds))
+  fun defined_as g = #2 (valOf (List.find (fn (h, _) => h = g) library_definitions))
   fun axiom_records folder badge table (name, p) num =
     {kind = "Axm", folder = folder, badge = ("badge-axiom", badge), num = num, name = name,
      fields = [("Meaning", html_escape (meaning table name)), ("Statement", formula_cell (BasePrint.formula p))],
@@ -116,16 +119,28 @@ local
                ("Checked", "The example was computed by the pedestal function " ^ shown ("BasePedestal." ^ name) ^
                            " when this page was generated.")],
      text = schema}) inference_rules)
-  val theorem_records = records_of 6 (List.concat (List.map (fn (file, show, theorems) => List.map (fn (name, th) => fn num =>
+  fun theorem_entries (file, show, theorems) = List.map (fn (name, th) => fn num =>
     {kind = "Thm", folder = "theorems", badge = ("badge-theorem", "Theorem"), num = num, name = name,
      fields = [("Statement", formula_cell (show th)),
                ("Pedestal check", "A value of the abstract type " ^ shown "BasePedestal.thm" ^
                                 ", built only by the pedestal's axioms and rules when this page was generated."),
                axioms_used (List.filter (fn n => List.exists (fn (m, _) => m = n) axioms) (BasePedestal.axioms_used th)),
                ("Proof", shown ("program/base/" ^ file))],
-     text = show th}) theorems)
-    (List.map (fn (file, theorems) => (file, library_theorem, theorems)) BaseFiles.written @
-     [(fn (file, theorems) => (file, inference_theorem, theorems)) BaseFiles.computed])))
+     text = show th}) theorems
+  val theorem_sections = parts_of_section 6
+    (List.map (fn {file, title, defined, theorems} => (title, List.map defined_as defined @ theorem_entries (file, library_theorem, theorems)))
+       BaseFiles.written @
+     [("A coded first-order logic",
+       definition_entries BaseInference.term_definitions (BaseInference.scheme_definitions @ BaseInference.definitions) @
+       theorem_entries (#1 BaseFiles.computed, inference_theorem, #2 BaseFiles.computed))])
+  val comments =
+    List.concat (List.map (fn {file, ...} => comments_of ["theorem", "define", "predicate"] ("base/" ^ file)) BaseFiles.written) @
+    List.map (fn (n, m) => (n, [as_sentence m]))
+      (ClassAbbreviations.meanings @ logic_meaning @ axiom_meaning @ List.map (fn (n, m, _, _, _) => (n, m)) inference_rules @ List.map (fn (n, _, m) => (n, m)) primitives)
+  (* [WHY] The coded logic has an abbreviation with the name of a primitive, forall, and a comment is found by the name. *)
+  fun remarks name =
+    if List.exists (fn {name = n, ...} => n = name) BaseInference.term_definitions then [] else
+    case List.find (fn (n, _) => n = name) comments of SOME (_, said) => said | NONE => []
 
   val about =
     htP (nameBASE ^ " is a minimal proof checker for Morse-Kelley class theory with global choice and the axiom of " ^
@@ -151,12 +166,12 @@ local
           constants = ["V", "falsum"], brackets = {class = "class_term", pair = "upair", single = "singleton", image = "image"}}
     end
 in
-  val _ = publish_labelled signs BaseTheorems.discouraged
+  val _ = publish_with (with_sections signs BaseTheorems.discouraged 6 remarks)
     {system = nameBASE, generator = "set_theory_prover/program/base/site/BASE_html_generator.ML",
      source = "program/base/", source_text = NONE,
      subtitle = "Morse-Kelley class theory with the axiom of Tarski", about = about,
      articles = ["syntax", "rules", "model"], citations = [],   (* the pedestal keeps no proofs *)
      sections = [("Inference rules", rule_records), ("Language", symbol_records), ("Abbreviations", definition_records),
                  ("Axioms of logic", logic_records), ("Axioms of MK with Tarski's axiom", theory_records),
-                 ("Theorems", theorem_records)]}
+                 ("Theorems", [])] @ theorem_sections}
 end;

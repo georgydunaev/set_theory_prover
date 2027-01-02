@@ -526,7 +526,6 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("StateRelations", "definitions/def_state_relations.html", "StateRelations(S): the relations on the class S of states", "\\mathrm{StateRelations}"),
   ("ProgramLabels", "definitions/def_program_labels.html", "ProgramLabels(S): the labels of the nodes of programs", "\\mathrm{ProgramLabels}"),
   ("LabelBranches", "definitions/def_label_branches.html", "LabelBranches(l): the branches below a node with label l", "\\mathrm{LabelBranches}"),
-  ("ProgramSignature", "definitions/def_program_signature.html", "ProgramSignature(S): the labels of programs with their branches", "\\mathrm{ProgramSignature}"),
   ("Programs", "definitions/def_programs.html", "Programs(S): the programs on the states S, as trees", "\\mathrm{Programs}"),
   ("StepProgram", "definitions/def_step_program.html", "StepProgram(r): the program that makes one step of the relation r", "\\mathrm{StepProgram}"),
   ("SequenceProgram", "definitions/def_sequence_program.html", "SequenceProgram(c, d): first c, then d", "\\mathrm{SequenceProgram}"),
@@ -1660,7 +1659,7 @@ fun outline_tree_html (nodes : outline_node list) : string =
       in htSpanA ([htAttr "id" d] @ (if Option.isSome st then [htAttr "title" d] else [])) (number_cell (#number r) ^ #html r) end
     fun node st (n as OlSection {title, expanded, mark, children}) =
           let val st' = outline_scope st mark in
-            details "ol-sec" expanded (html_escape title ^ " (" ^ Int.toString (outline_count n) ^ ")" ^
+            details "ol-sec" expanded (html_escape title ^ (case outline_count n of 0 => "" | k => " (" ^ Int.toString k ^ ")") ^
                                        (case mark of Structure s => "   structure " ^ html_escape s | Signature => "   signature" | Unmarked => ""))
               (String.concat (List.map (node st') children))
           end

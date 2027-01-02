@@ -20,7 +20,7 @@ proof
     take x; assume o;
     show by in_set (thm_successor_cardinal_in_on [x] (in_set o));
   qed;
-  show by values_of_pairs [Next, SuccCard(x)] (refl [Next]) t;
+  show by andE2 (andE2 (map_on [Next, ON, x => SuccCard(x)] (refl [Next]) t));
 qed;
 
 lemma lem_iterated_successor_cardinals : isAlephSequence(Alephs) /\ (forall b. b in ON --> (Alephs)(b) in ON)

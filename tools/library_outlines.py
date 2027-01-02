@@ -15,6 +15,7 @@ minute after `tools/libraries.py check mktds` has passed, else about 15 minutes.
 import contextlib
 import html
 import io
+import itertools
 import os
 import re
 import subprocess
@@ -40,6 +41,7 @@ CORE = "mktd3_types.obt"           # the rules of MKTD3
 DECLARATION = "TypeDeclaration"
 PARTS = ("Rule", "Empty", "Remark")   # rows of library_rows.ML that are lines of the TypeDeclaration above them
 REST = "Further files"
+FAMILY = 4                          # so many rows of one family make a closed section
 SML = "program/mktds"              # the "folder of texts" of the library over MKTDS
 URL = re.compile(r"https://[^\s<>]*[^\s<>.,;:)]")
 USE = re.compile(r'^(?:use|model) "([^"]+)"', re.M)
@@ -378,7 +380,9 @@ class MktdsOutline(Outlines):
         self.rows, self.own = {}, set()
         self.sources_shown = {}     # .mktds file -> its lines as HTML
         library, = self.libraries
-        explained = dict(line.split(" | ", 1) for line in DEFINITION_COMMENTS.read_text(encoding="utf-8").splitlines() if line and not line.startswith("#"))
+        lines = [line for line in DEFINITION_COMMENTS.read_text(encoding="utf-8").splitlines() if line and not line.startswith("#")]
+        self.families = [line[2:].split(" | ", 1) for line in lines if line.startswith("@ ")]
+        explained = dict(line.split(" | ", 1) for line in lines if not line.startswith("@ "))
         for path in sorted((REPO / SML).glob("mktds_*.mktds")):     # a .mktds file says itself what its definitions mean
             explained.update(re.findall(r'^definition (\w+)[^"\n]*"([^"]*)"', path.read_text(encoding="utf-8"), re.M))
         for line in rows:
@@ -522,9 +526,26 @@ class MktdsOutline(Outlines):
         return f"  {statement}\n" if size < 3000 or not rest else (
             f'<details class="ol-long"><summary title="Show the statement">  {first} … <span class="ol-dots">({size:,} characters)</span></summary>{rest}</details>')
 
+    def family(self, entry):
+        """The number of the family of a row: definitions that a program makes alike, one for each sign or rule. None: it has none."""
+        kind, name = entry[:2]
+        return next((i for i, (pattern, _) in enumerate(self.families) if re.fullmatch(pattern, name)), None) if kind == "Def" else None
+
     def section(self, library, number, name, title):
+        """[WHY] A family of several rows that stand together is a closed section: almost half of all definitions, which few readers want one by one."""
         out = [self.said(line) for line in library.comments.get(name, [])]
-        for i, (kind, row, notes, statement) in enumerate(self.rows[name], 1):
+        number_of_row = itertools.count(1)
+        for family, rows in itertools.groupby(self.rows[name], self.family):
+            rows = list(rows)
+            shown = self.rows_shown(number, number_of_row, name, rows)
+            out += shown if family is None or len(rows) < FAMILY else [
+                f'<details class="ol-sec"><summary class="ol-head">{len(rows)} definitions: {html.escape(self.families[family][1])}</summary>{"".join(shown)}</details>']
+        return (f'<details class="ol-sec" open><summary class="ol-head">{number}. {html.escape(title)} ({len(self.rows[name])})</summary>' +
+                "".join(out) + "</details>")
+
+    def rows_shown(self, number, number_of_row, name, rows):
+        out = []
+        for (kind, row, notes, statement), i in zip(rows, number_of_row):      # rows first: at their end zip takes no number
             source = self.address_of_source(name, row, kind)
             dots = f'data-page="yes" href="{source}" title="The program that makes the proof"'
             if name in self.sources_shown:
@@ -537,8 +558,7 @@ class MktdsOutline(Outlines):
                        f"{self.folded(statement_lines.lines(self.statement(statement)))}" +
                        (f'<span class="ol-proof">Proof. <a class="ol-dots" {dots}>(...)</a> QED.</span>\n'
                         if kind == "Thm" else "") + "</span>")
-        return (f'<details class="ol-sec" open><summary class="ol-head">{number}. {html.escape(title)} ({len(self.rows[name])})</summary>' +
-                "".join(out) + "</details>")
+        return out
 
 
 def mktds_rows():

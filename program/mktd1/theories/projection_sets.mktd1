@@ -1,6 +1,7 @@
 theory MKTD1A;
 use "mktd1/theories/kuratowski_injectivity.mktd1";
 use "mktd1/theories/dunaev_pair_parts.mktd1";
+use "mktd1/theories/unordered_pair_members.mktd1";
 # Sethood of tagged projections and of both kinds of pairs; relational value at a proper class.
 section "Sethood of projections";
 
@@ -9,10 +10,6 @@ proof
   have um : forall C B z. C in B --> z in C --> z in Union(B) proof
     take C B z; assume cb zc;
     show by bwd (elem def_unary_union [B] [z]) (andI (in_set zc) (exI [C] (andI cb zc)));
-  qed;
-  have ss : forall t. t set --> t in {t} proof
-    take t; assume st;
-    show by bwd (elem def_singleton [t] [t]) (andI st (refl [t]));
   qed;
   take s L; assume h;
   have sub : forall x. x in pr(s)(L) --> x in Union(Union(Union(Union(L)))) proof
@@ -25,9 +22,9 @@ proof
     have tIn : {{{{x}}}, s} in L by rewrite [unfold def_tagged_element [x, s]] (andE2 p);
     have m3 : {{{x}}} in {{{{x}}}, s} by lem_upair_member_left [{{{x}}}, s] s3;
     have u1 : {{{x}}} in Union(L) by um [{{{{x}}}, s}, L, {{{x}}}] tIn m3;
-    have u2 : {{x}} in Union(Union(L)) by um [{{{x}}}, Union(L), {{x}}] u1 (ss [{{x}}] s2);
-    have u3 : {x} in Union(Union(Union(L))) by um [{{x}}, Union(Union(L)), {x}] u2 (ss [{x}] s1);
-    show by um [{x}, Union(Union(Union(L))), x] u3 (ss [x] sx);
+    have u2 : {{x}} in Union(Union(L)) by um [{{{x}}}, Union(L), {{x}}] u1 (lem_own_singleton [{{x}}] s2);
+    have u3 : {x} in Union(Union(Union(L))) by um [{{x}}, Union(Union(L)), {x}] u2 (lem_own_singleton [{x}] s1);
+    show by um [{x}, Union(Union(Union(L))), x] u3 (lem_own_singleton [x] sx);
   qed;
   note b1 = lem_union_set_from_tarski [L] h;
   note b2 = lem_union_set_from_tarski [Union(L)] b1;
