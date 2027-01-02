@@ -156,7 +156,8 @@ class TestSmlToObt(unittest.TestCase):
                 commas += bare[i] == "," and depth == 1
                 i += 1
             symbols[m[1]] = commas + 1
-        for name in {"isSet", "Subclass", "pair", *re.findall(r"definition (\w+)", bare)}:
+        system = re.findall(r'\("(\w+)", \[', (ROOT / "program/mktds/mktds_pedestal.ML").read_text())
+        for name in {*system, *re.findall(r"definition (\w+)", bare)}:
             symbols.pop(name, None)
         given = "theory MKTDS;\n"
         for name, n in sorted(symbols.items()):
