@@ -16,9 +16,12 @@ and the unfolding of defined constants in a type theory. The proofs are on paper
 
 For first-order theories the subject is classical: extensions by definitions are treated in \cite[Section 4.6]{Shoenfield67}. Here the definitions may also bind variables, and the axioms may be schemas in which the new symbols occur. In a sentence, $\varphi(x)$ says that the formula $\varphi$ holds of $x$.
 
+\begin{definition}[Theory]\label{def:theory}
 A \emph{language} $L$ has the expressions built from names, $\bot$, $\to$, $\forall$, $\in$, $=$, and possibly class terms $\{x\mid\varphi\}$, with any
 further function and predicate symbols. Axioms may contain \emph{metavariables} $F$ with arguments, as do the two axioms of comprehension, \code{comprehension\_elim} $\forall x\,(x\in\{y\mid F(y)\}\to F(x))$ and \code{comprehension\_intro} $\forall_S x\,(F(x)\to x\in\{y\mid F(y)\})$. Together they give \code{comprehension}: $\forall x\,(x\in\{y\mid F(y)\}\leftrightarrow\ab{isSet}(x)\wedge F(x))$. The theory $T=(L,A)$ proves the formulas without metavariables that are derivable by \textsc{mp} and \textsc{gen} from the instances
-$\alpha\theta$, where $\alpha\in A$ or $\alpha$ is an axiom of logic with equality, and $\theta$ puts terms of $L$ for the names and formulas of $L$ for the metavariables. If $L$ has class terms, we assume that $A$ contains the two axioms of comprehension and \code{extensionality}. Examples are \NBG{} (no class terms, and in a finite axiomatisation no metavariables in $A$) and \MK{} with class terms.
+$\alpha\theta$, where $\alpha\in A$ or $\alpha$ is an axiom of logic with equality, and $\theta$ puts terms of $L$ for the names and formulas of $L$ for the metavariables. If $L$ has class terms, we assume that $A$ contains the two axioms of comprehension and \code{extensionality}. 
+\end{definition}
+Examples are \NBG{} (no class terms, and in a finite axiomatisation no metavariables in $A$) and \MK{} with class terms.
 
 In an extension of $L$ the axioms with metavariables get \emph{new instances}: a defined symbol may be used in comprehension at once.
 
@@ -42,11 +45,13 @@ $\iota x.F(x)=\{z\mid\exists!x.F(x)\wedge\exists x\,(F(x)\wedge z\in x)\}$.
 \end{enumerate}
 \end{example}
 
-\paragraph{Unfolding.} For an expression $e$ of $L+s$ without metavariables define $e^*$ by recursion: the operation commutes with all symbols of $L$ and all binders, and
+\begin{definition}[Unfolding]\label{def:unfold}
+For an expression $e$ of $L+s$ without metavariables define $e^*$ by recursion: the operation commutes with all symbols of $L$ and all binders, and
 \[
 s(\vec t;\vec\psi)^*=\delta(\vec t^{\,*};\vec\psi^*),
 \]
 that is, $\delta$ with $t_i^*$ for $v_i$ and $\psi_j^*$ for $F_j$. Substitution never captures a variable: bound variables of $\delta$ are renamed.
+\end{definition}
 
 \begin{lemma}\label{lem:unfold}
 \begin{enumerate}[nosep]
@@ -142,8 +147,10 @@ The binder $\iota$ of the example in Section~\ref{sec:direct} is this class with
 
 \section{Definitions in type theory}\label{sec:types}
 
+\begin{definition}[Definitions in a signature]\label{def:sig}
 In a type theory with dependent products a definition is a constant $d:A$ with a body $b$, and $d\equiv b$ is part of conversion. Let $\Sigma$ be a signature and $d_1:A_1:=b_1,\dots,d_n:A_n:=b_n$ a list of definitions such that $A_i$ and $b_i$ are closed, contain of the $d$'s only $d_1,\dots,d_{i-1}$, and $\Sigma,d_1,\dots,d_{i-1}\proves b_i:A_i$.
 Let $e^*$ be $e$ with all $d_i$ unfolded, beginning with $d_n$. This is a finite process, as the bodies are acyclic.
+\end{definition}
 
 \begin{theorem}[Unfolding in type theory]
 Let $\Sigma'=\Sigma,d_1,\dots,d_n$. If $\Gamma\proves_{\Sigma'}e:B$ by the rules of $\Pi$-types, sorts with subsumption, $\ab{Id}$, constants of $\Sigma$, and conversion by $\beta$ and unfolding of the $d_i$, then $\Gamma^*\proves_\Sigma e^*:B^*$. So if $B$ is a proposition of $\Sigma$ with a proof in $\Sigma'$, it has a proof in $\Sigma$.
