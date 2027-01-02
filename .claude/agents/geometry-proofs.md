@@ -59,8 +59,8 @@ line in the head of the file and in `docs/reference/formalised.tsv`. The rules o
   numbers (`open plane_signs K ;`, `texts/analysis/normed_product.obt`).
 - Sections that still have many premises: `great_subspheres`, `angle_sum`, `shortest_is_geodesic`, `critical_curves`, `broken_critical`, `geodesic_variation`,
   `pushed_curve`. Many of them belong to one patch of parameters (`IsPatch`, `IsGrid`, `ReadsGrid`).
-- Theorems that take the Christoffel symbols G of a metric as a premise need it no longer: `manifold_has_connection` (`hopf_rinow_on_manifold.obt`) gives them.
-  Done for Theorem 5.3.2, not yet for 5.4.4.
+- Theorems that take the Christoffel symbols G of a metric as a premise need it no longer: `manifold_has_connection` (`hopf_rinow_on_manifold.obt`) gives
+  them. Done for Theorems 5.3.2 and 5.4.4.
 - The longest proofs: `index_on_grid` in `index_form.obt` and `broken_first_variation` in `broken_variation.obt`.
 - Small lemmas proved more than once in `functional_analysis`, `integration` and `schroedinger`: a number below four or two others,
   the inverse is decreasing, four quarters.
