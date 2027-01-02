@@ -232,7 +232,6 @@ integration/bounded_functionals | Local densities of a functional bounded in the
 integration/bounded_density | The dual of L^1
 integration/positive_functional | The positive part of a linear functional
 integration/density_of_functional | The theorem of Radon and Nikodym for functionals
-integration/cut_densities | A density that is locally square-integrable
 integration/sign_function | The sign of a measurable function
 integration/mean_limit | Limits in the mean without measurability
 integration/kernel_rows | The integrals of the rows of a kernel, from products of bumps
@@ -786,18 +785,13 @@ functional_analysis/operator_of_kernel | A bounded measurable kernel gives an op
 functional_analysis/kernel_unique | The kernel of an operator from L^1 is unique
 functional_analysis/complex_operator_kernel | The kernel of a complex operator from L^1 to the bounded functions
 functional_analysis/columns_of_pairs | One functional from the columns of functions of two variables
-functional_analysis/square_functional_on_pairs | Functionals on L^2 and functions of two variables
-functional_analysis/square_rows | A square-integrable function from its integrals with a list
-functional_analysis/square_kernel | An operator from L^2 to the bounded functions has a kernel
-functional_analysis/measurable_slices | Rows of a measurable function are measurable
-functional_analysis/operator_of_square_kernel | A kernel with square-integrable rows gives an operator from L^2 to the bounded functions
-functional_analysis/square_kernel_unique | The kernel of an operator from L^2 is unique
-functional_analysis/complex_square_kernel | The kernel of an operator from L^2 of complex functions
+functional_analysis/measurable_slices | Rows of an integrable or measurable function
 functional_analysis/power_columns | The columns u(x, .) of a function in L^P
 functional_analysis/power_rows | A row of a kernel tested with bounded functions of L^P
 functional_analysis/power_row_total | The bound in L^Q of a row of a kernel
 functional_analysis/power_kernel | Operators from L^P to L^infinity have kernels, for every P > 1
 functional_analysis/power_kernel_converse | Kernels with rows in L^Q give operators from L^P, and are unique
+functional_analysis/square_kernel | Operators from L^2 to the bounded functions and their kernels: the case P = 2
 functional_analysis/complex_power_rows | The inequality of Hölder for complex functions, and its converse
 functional_analysis/complex_power_kernel | Kernels of complex operators from L^P to L^infinity
 functional_analysis/young_for_kernels | The inequality of Young for integral operators

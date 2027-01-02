@@ -6,7 +6,7 @@
 #   column_sizes_below         for a bump 0 <= v <= B that vanishes from the radius r, the integral of |v_x| is at most s W + c B^(P - 1) (integral of v)
 #   column_functional_continuous   so G is absolutely continuous, if |G u| is at most C times the integral of |u_x|
 #
-# [WHY] For P = 2, square_functional_on_pairs.obt bounds (G u)^2 by the integral of u^2. That gives no bound for other P, but absolute continuity (density_of_functional.obt) needs less:
+# [WHY] For P = 2, (G u)^2 is bounded by the integral of u^2. That gives no bound for other P, but absolute continuity (density_of_functional.obt) needs less:
 # |v_x|^P <= B^(P - 1) (integral of v_x), and t^(1/P) <= s + c t for each s > 0 and a number c that depends on s.
 use "power_space_dense.obt" ;
 use "columns_of_pairs.obt" ;

@@ -1,9 +1,11 @@
 # texts/functional_analysis/measurable_slices.obt
-# For a measurable function k on a product E x F of normed spaces, the function y -> k(x, y) is measurable for almost every x.
+# For an integrable function u on a product E x F of normed spaces, the function y -> u(x, y) is integrable for almost every x (slices_integrable, theorem of Fubini).
+# For a measurable function k on E x F, the function y -> k(x, y) is measurable for almost every x (slices_measurable).
 #
-# Idea: k_n = k cut to the size g_n, where g_n = n times a plateau of radius n, is integrable, so almost every row of k_n is integrable (slices_integrable, theorem of Fubini).
+# Idea: k_n = k cut to the size g_n, where g_n = n times a plateau of radius n, is integrable, so almost every row of k_n is integrable.
 # One null set is enough for all n, and k_n(x, y) = k(x, y) for all large n.
-use "square_kernel.obt" ;
+use "functional_on_pairs.obt" ;
+use "../integration/rows_from_tests.obt" ;
 
 Section (K : OrderedField) (E : NormedSpace K) ;
 open normed_signs K ;
@@ -13,6 +15,19 @@ abbrevTerm heightUnder (n : Nat) (q : Vec E) : Scalar := (psum K (fn (i : Nat) =
 # The function k_n of the head of the file.
 # Example: k = 0: 0.
 abbrevTerm cutUnder (k : NumFun K (Vec E)) (n : Nat) (q : Vec E) : Scalar := (clip K (heightUnder K E n q) (k q)) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E F : NormedSpace K) (I : (Pi (f : NumFun K (el (vecs E))) -> (rel (ring K)))) (S : BumpIntegral K E I) (J : (Pi (f : NumFun K (el (vecs F))) -> (rel (ring K)))) (T : BumpIntegral K F J)
+  (cc : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs E)))) (all : (Forall (A : (LargeType 0)) -> UniqueChoice A (rel (ring K)))) ;
+open normed_signs K ;
+let Pt := (XYPairs (Vec E) (Vec F)) ;
+let BumpE := (fn (f : NumFun K (Vec E)) => IsBump K E f) ;
+let BumpF := (fn (f : NumFun K (Vec F)) => IsBump K F f) ;
+let BumpP := (fn (f : NumFun K Pt) => IsBump K (normedProduct K E F) f) ;
+let Double := (fn (f : NumFun K Pt) => iterated K (Vec E) (Vec F) I J f) ;
+Schema slices_integrable (u : NumFun K Pt) (i : IsIntegrable K Pt BumpP Double u) : HoldsAlmost K (Vec E) BumpE I (fn (x : Vec E) => IsIntegrable K (Vec F) BumpF J (fn (y : Vec F) => u (xyPair (Vec E) (Vec F) x y))) :=
+  (exists_elim (Q. q. exists_elim (h. o. exists_elim (N. n. null_subset (fst n) (fn (x : Vec E) (z : Not (IsIntegrable K (Vec F) BumpF J (fn (y : Vec F) => u (xyPair (Vec E) (Vec F) x y)))) => by_contradiction em (d. z (exists_intro (h x) ((snd n) x d))))) (snd o))
+    (finite_of_integral em complete S T (bump_slices T) (bumps_are_a_class (normedProduct K E F)) (all (Vec E)) q)) i) ;
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) ;

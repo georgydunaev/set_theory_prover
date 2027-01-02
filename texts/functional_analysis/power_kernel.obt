@@ -9,7 +9,7 @@
 # Steps: the theorem of Dunford and Pettis gives functionals a(x) with (A f)(x) = a(x)[f]; power_columns.obt makes one absolutely continuous functional of them;
 # its density (../integration/density_of_functional.obt) is k; the rows of k are tested with countably many bumps (../integration/rows_from_tests.obt), and that suffices (power_row_total.obt).
 use "power_row_total.obt" ;
-use "square_kernel.obt" ;
+use "measurable_slices.obt" ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (X : (Pi (t : rel (ring K)) -> rel (ring K))) (ex : IsRealExponential K X)
   (pw : (Pi (x a : rel (ring K)) -> rel (ring K))) (p : IsPowerFunction K X pw) (a b : rel (ring K)) (a0 : flt K (rzero (ring K)) a) (b0 : flt K (rzero (ring K)) b) (e1 : Id (rel (ring K)) (radd (ring K) a b) (rone (ring K)))
