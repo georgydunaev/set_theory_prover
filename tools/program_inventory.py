@@ -460,6 +460,7 @@ ROLES = {
     "mktd2/site/MKTD2_html_generator.ML": ("generator", "MKTD2 pages"),
     "obt/site/library_rows.ML": ("generator", "the rows of the theory files of texts/ in the notation of MKTD3, for tools/library_outlines.py"),
     "obt/site/mktd3_pages.ML": ("generator", "the MKTD3 pages: the notation of MKTD3 for obt/site/type_theory_pages.ML"),
+    "shared/html/class_abbreviations.ML": ("generator", "what the abbreviations of NBGT and BASE say, for the comments of their outlines"),
     "shared/html/defining_axioms.ML": ("generator", "the axioms that define a symbol, for the comment under its row in an outline and for its page"),
     "shared/html/sign_links.ML": ("generator", "which entry each sign of a formula of NBGT, BASE and MKTDS leads to"),
     "shared/html/marked_signs.ML": ("generator", "a printed formula whose signs carry their ASCII form and the entry that explains them"),
