@@ -5,6 +5,7 @@
 #
 # How to read the names (pw x a = x^a: real_powers.obt; the integral is any integral I on the functions of a type Y, as in ../integration/integral_laws.obt):
 #   lowestBound n x y     the smallest of the numbers meanBound a b x y t for the first n + 1 numbers t of a dense sequence
+#   HasConjugatePowers a b P Q    pw is the power function, 1/P + 1/Q = 1, a = 1/P and b = 1/Q
 # Proved:
 # - weighted_product_integrable: f^a g^b is integrable;
 # - holder_inequality: the inequality above;
@@ -71,18 +72,45 @@ Schema holder_inequality (H : Scalar) (jh : Has (fn (x : Y) => pw (f x) a * pw (
   (fle_of_all_room (fn (e : Scalar) (e0 : 0 < e) => exists_elim (n. h. fle_trans (integral_is_monotone excluded_middle complete w jh (bound_has_integral complete ex p a0 b0 e1 w f0 g0 jf jg (listedNumber K n)) (fn (x : Y) => mean_bound_above ex p a0 b0 e1 (listedNumber K n) (f0 x) (g0 x))) h)
     (mean_bound_near ex p a0 b0 e1 complete (integral_is_nonneg excluded_middle complete w jf f0) (integral_is_nonneg excluded_middle complete w jg g0) e0))) ;
 End ;
-Section (P Q : Scalar) (P0 : 0 < P) (Q0 : 0 < Q) (pa : P * a = 1) (qb : Q * b = 1) ;
+End ;
+
+Section (K : OrderedField) (X : (Pi (t : rel (ring K)) -> rel (ring K))) (pw : (Pi (x a : rel (ring K)) -> rel (ring K))) ;
+open normed_signs K ;
+# pw x a is the power x^a, and P and Q are conjugate exponents: 1/P + 1/Q = 1, with a = 1/P and b = 1/Q, all positive.
+# Example: a = b = 1/2 and P = Q = 2. Counterexample: P = 1, as then b = 0.
+# [WHY] One premise in place of nine: all theorems on L^P have these.
+abbrevFm HasConjugatePowers (a b P Q : Scalar) := (Both (Both (IsRealExponential K X) (IsPowerFunction K X pw)) (Both (Both (Both (0 < a) (0 < b)) (a + b = 1)) (Both (Both (0 < P) (0 < Q)) (Both (P * a = 1) (Q * b = 1))))) ;
+Schema conjugates_exchanged (a b P Q : Scalar) (h : HasConjugatePowers K X pw a b P Q) : HasConjugatePowers K X pw b a Q P :=
+  (both (fst h) (both (both (both (snd (fst (fst (snd h)))) (fst (fst (fst (snd h))))) (eq_trans (calc b + a = a + b by algebra) (snd (fst (snd h)))))
+    (both (both (snd (fst (snd (snd h)))) (fst (fst (snd (snd h))))) (both (snd (snd (snd (snd h)))) (fst (snd (snd (snd h)))))))) ;
+End ;
+
+# The parts of a proof pq of HasConjugatePowers K X pw a b P Q.
+Notation conjugate_powers (pq : (HasConjugatePowers K X pw a b P Q)) ;
+let ex := (fst (fst pq)) ;
+let p := (snd (fst pq)) ;
+let a0 := (fst (fst (fst (snd pq)))) ;
+let b0 := (snd (fst (fst (snd pq)))) ;
+let e1 := (snd (fst (snd pq))) ;
+let P0 := (fst (fst (snd (snd pq)))) ;
+let Q0 := (snd (fst (snd (snd pq)))) ;
+let pa := (fst (snd (snd (snd pq)))) ;
+let qb := (snd (snd (snd (snd pq)))) ;
+End ;
+
+Section (K : OrderedField) (complete : SupremumLaw K) (X : (Pi (t : rel (ring K)) -> rel (ring K))) (pw : (Pi (x a : rel (ring K)) -> rel (ring K))) (a b P Q : rel (ring K)) (pq : HasConjugatePowers K X pw a b P Q) ;
+open normed_signs K ;
+open conjugate_powers pq ;
 Schema power_undone (x : Scalar) (x0 : 0 <= x) : pw (pw x P) a = x := (eq_trans (power_of_power ex p x0 P0 a0) (eq_trans (eq_map (z. pw x z) pa) (power_one ex p x0))) ;
 Schema second_power_undone (x : Scalar) (x0 : 0 <= x) : pw (pw x Q) b = x := (eq_trans (power_of_power ex p x0 Q0 b0) (eq_trans (eq_map (z. pw x z) qb) (power_one ex p x0))) ;
 Section (Y : Large) (L : (Pi (f : NumFun K Y) -> prop)) (I : (Pi (f : NumFun K Y) -> Scalar)) (w : IsSimpleIntegral K Y L I) (u v : NumFun K Y) (u0 : (Forall (x : Y) -> 0 <= u x)) (v0 : (Forall (x : Y) -> 0 <= v x)) (A B : Scalar)
   (ju : IntegralIs K Y L I (fn (x : Y) => pw (u x) P) A) (jv : IntegralIs K Y L I (fn (x : Y) => pw (v x) Q) B) ;
 # The usual form, with P = 1/a and Q = 1/b.
 Schema product_of_powers_integrable : IsIntegrable K Y L I (fn (x : Y) => u x * v x) :=
-  (exists_elim (H. h. exists_intro H (integral_is_same excluded_middle complete w h (fn (x : Y) => eq_map2 (y. z. y * z) (power_undone complete ex p a0 b0 e1 P0 Q0 pa qb (u0 x)) (second_power_undone complete ex p a0 b0 e1 P0 Q0 pa qb (v0 x)))))
+  (exists_elim (H. h. exists_intro H (integral_is_same excluded_middle complete w h (fn (x : Y) => eq_map2 (y. z. y * z) (power_undone complete pq (u0 x)) (second_power_undone complete pq (v0 x)))))
     (weighted_product_integrable complete ex p a0 b0 e1 w (fn (x : Y) => real_power_nonneg ex p (u0 x) P0) (fn (x : Y) => real_power_nonneg ex p (v0 x) Q0) ju jv)) ;
 Schema holder_usual (H : Scalar) (h : IntegralIs K Y L I (fn (x : Y) => u x * v x) H) : H <= pw A a * pw B b :=
   (holder_inequality complete ex p a0 b0 e1 w (fn (x : Y) => real_power_nonneg ex p (u0 x) P0) (fn (x : Y) => real_power_nonneg ex p (v0 x) Q0) ju jv
-    (integral_is_same excluded_middle complete w h (fn (x : Y) => eq_sym (eq_map2 (y. z. y * z) (power_undone complete ex p a0 b0 e1 P0 Q0 pa qb (u0 x)) (second_power_undone complete ex p a0 b0 e1 P0 Q0 pa qb (v0 x)))))) ;
-End ;
+    (integral_is_same excluded_middle complete w h (fn (x : Y) => eq_sym (eq_map2 (y. z. y * z) (power_undone complete pq (u0 x)) (second_power_undone complete pq (v0 x)))))) ;
 End ;
 End ;
