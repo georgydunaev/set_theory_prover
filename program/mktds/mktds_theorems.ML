@@ -54,8 +54,6 @@ use "mktds/mktds_truth_program.ML";
 use "mktds/mktds_number_functions.ML";
 use "mktds/mktds_natural_numerals.ML";
 use "mktds/mktds_added_axioms.ML";
-use "mktds/mktds_set_provability.ML";
-use "mktds/mktds_set_consistency.ML";
 use "mktds/mktds_added_axiom.ML";
 use "mktds/mktds_operator_with_axiom.ML";
 use "mktds/mktds_arithmetic_extensions.ML";
@@ -290,12 +288,6 @@ struct
             MKTDSInnerSchemes.strong_selector_is_primitive_recursive),
            ("deduction_theorem_for_classes", "a theory with a class z of axioms proves c exactly if the theory proves k --> c for a conjunction k of members of z",
             MKTDSAddedAxioms.deduction_theorem),
-           ("proofs_of_set_theory", "set_theory, which is ZF with numbers, proves c exactly if some w is a proof of c from its axioms",
-            MKTDSSetProvability.proofs_of_set_theory),
-           ("set_theory_proves_consistency_scheme", "set_theory proves for each number n that 'n is no proof of falsity in set_theory' is provable in set_theory",
-            MKTDSSetProvability.set_theory_proves_consistency_scheme),
-           ("set_theory_does_not_prove_consistency", "if set_theory is consistent, it does not prove the one formula 'falsity is not provable in set_theory'",
-            MKTDSSetConsistency.set_theory_does_not_prove_consistency),
            ("runs_compute", "if w is a run of the program p for the input x with the result y, then p gives y for x", MKTDSProgramRuns.runs_compute),
            ("computations_have_runs", "if the program p gives y for a tree x, then y is a tree and some tree is a run that shows it", MKTDSProgramRuns.computations_have_runs),
            ("proofs_of_listed_theory", "PA with the axioms that a program p lists proves c exactly if some w is a proof of c from these axioms",
@@ -463,6 +455,8 @@ struct
             MKTDSTowerProgram.union_proves_consistency_scheme),
            ("union_does_not_prove_consistency", "the union does not prove its consistency as one formula",
             MKTDSTowerProgram.union_does_not_prove_consistency),
+           ("proofs_of_listing", "a theory d that a program lists proves c exactly if some w is a proof of c from the axioms that it lists",
+            MKTDSTheoryListings.proofs_of_listing),
            ("listing_proves_consistency_scheme", "each class d of axioms that a program lists, besides those of PA, proves its consistency scheme",
             MKTDSTheoryListings.listing_proves_consistency_scheme),
            ("listing_does_not_prove_consistency", "and it does not prove its consistency as one formula, if it is consistent",
@@ -471,6 +465,10 @@ struct
             MKTDSTrueNumberDecision.numbers_proved_true_are_true),
            ("numbers_proved_untrue_are_untrue", "and if PA proves that it is none, it is none", MKTDSTrueNumberDecision.numbers_proved_untrue_are_untrue),
            ("set_theory_has_listing", "some program lists the axioms of set_theory", MKTDSSetTheoryProgram.set_theory_has_listing),
+           ("set_theory_proves_consistency_scheme", "set_theory proves for each number n that 'n is no proof of falsity in set_theory' is provable in set_theory",
+            MKTDSSetTheoryProgram.set_theory_proves_consistency_scheme),
+           ("set_theory_does_not_prove_consistency", "if set_theory is consistent, it does not prove the one formula 'falsity is not provable in set_theory'",
+            MKTDSSetTheoryProgram.set_theory_does_not_prove_consistency),
            ("set_theory_extensions_have_listings", "for each program p, some program lists the axioms of set_theory and the results of p",
             MKTDSSetTheoryProgram.set_theory_extensions_have_listings),
            ("set_theory_extensions_prove_consistency_scheme", "set_theory with the axioms that p lists proves its consistency scheme",
