@@ -181,7 +181,7 @@ If $B$ is a proposition for each $a$, or a type variable for which one is put, a
 \subsection*{2. Validity of classical logic and proof irrelevance}
 A proposition $P$ has the value $\{\emptyset\}$ if $\sem P^{\mathrm{tr}}$ holds and $\emptyset$ otherwise, and an element of $P$ can only be $\emptyset$. So two proofs of $P$ have the same value,
 which is \code{pst\_proof\_irrelevance}. A rule whose conclusion is a proof of $P$ holds as soon as $\sem P^{\mathrm{tr}}$ holds. The truth of $\neg\neg P\to P$ and of
-$((P\to Q)\to P)\to P$ for all $P,Q\in\{\emptyset,\{\emptyset\}\}$ is a tautology of the classical logic of MKTD1A; these are \code{pst\_dneg\_elim} and \code{pst\_peirce}. \code{False} has the value $\emptyset$:
+$((P\to Q)\to P)\to P$ for all $P,Q\in\{\emptyset,\{\emptyset\}\}$ is a tautology of the classical logic of MKTD1A; the former is \code{pst\_dneg\_elim}, and the latter follows from it. \code{False} has the value $\emptyset$:
 \code{false\_elim} has a premise without elements, and \code{false\_intro} one that is false, because $\Pi P{:}\Prop.\,P$ fails at $P=\emptyset$.
 
 $\Id_A(t,u)$ is true iff the values are equal. So $\refl\,t$ is $\emptyset$ in a true proposition, and in $\mathsf{transport}(A,P,x,y,e,p)$ the values of $x$ and $y$ are equal,

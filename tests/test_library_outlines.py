@@ -142,7 +142,7 @@ class LibraryOutlines(unittest.TestCase):
 
     def test_the_list_of_the_libraries_can_be_read(self):
         found = library_outlines.libraries(library_outlines.SPEC.read_text(encoding="utf-8"), library_outlines.TEXTS)
-        self.assertEqual([library.folder for library in found], ["Analysis", "FunctionalAnalysis", "DifferentialGeometry", "Thesis", "SelectorProofs"])
+        self.assertEqual([library.folder for library in found], ["Analysis", "FunctionalAnalysis", "DifferentialGeometry", "Thesis", "SelectorProofs", "ConstructibleSets"])
 
 
 if __name__ == "__main__":

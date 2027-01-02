@@ -1,10 +1,11 @@
-The outlines of the libraries: theories that are built on MKTD3 in texts/, or on MKTDS in program/mktds/, and that are no systems of their own. Read by tools/library_outlines.py.
-"@ FOLDER | Title | folders of texts/" starts a library: FOLDER is its folder on the site. The lines up to the first heading are the comment at the
+The outlines of the libraries: theories that are built on MKTD3 or ZFCT in texts/, or on MKTDS in program/mktds/, and that are no systems of their own. Read by tools/library_outlines.py.
+"@ FOLDER | Title | folders of texts/" starts a library: FOLDER is its folder on the site. A fourth field names the system below it, if that is not MKTD3. The lines up to the first heading are the comment at the
 beginning of its outline; an address in them becomes a link. Below it the page shows the lines "use" for the files of other libraries, taken from the theory files. "# Title" is a chapter, and "FOLDER/FILE | Title" the section of one theory file.
 A chapter has the files in an order in which each stands after those it uses, as far as the subject allows. A new theory file needs a line here
 in the chapter of its subject, not at the end of the last one (tests/test_library_chapters.py); until it has one, it stands in a last chapter of its library under its own name.
 Lines below the line of a file, without "|", are the comment of its section. (A theory file of texts/ has its own comment, and needs none.)
 The third field program/mktds stands for the libraries that program/mktds/mktds_all.ML loads after the system itself: FOLDER/FILE is then a file of program/.
+"~ FOLDER/FILE" names a file that has no section, because a program writes it as a copy of another one.
 
 @ Analysis | Analysis | common numbers topology analysis integration
 A library over MKTD3: algebra, the construction of the real numbers, topology, and analysis in normed spaces. The other libraries are built on it.
@@ -1043,6 +1044,10 @@ differential_geometry/ricci | The Ricci and scalar curvature in a chart
 differential_geometry/orthonormal_basis | Orthonormal bases
 differential_geometry/flat_metric | Flat metrics
 differential_geometry/riemannian_chart | Names for the premises in a chart
+# Metrics, connections and curvature on a whole manifold
+differential_geometry/manifold_metric | A metric on a manifold, and the steps from chart to chart
+differential_geometry/connection_exists | The connection exists, in all charts at once
+differential_geometry/curvature_on_manifold | Curvature and covariant derivative on a manifold
 # Jacobi fields
 differential_geometry/linear_pair | Linear systems for a pair of paths
 differential_geometry/jacobi_fields | Jacobi fields along a geodesic
@@ -1912,3 +1917,58 @@ mktds/mktds_coded_mktds | The axioms of MKTDS as a coded theory
 coded_theory(g, d) has the axioms and rules of MKTDS for the language with the signs in g, and the definitions in d.
 mktds/mktds_own_consistency | MKTDS seen from inside
 coded_mktds is MKTDS with the definitions that its axioms use. extended_mktds has besides the definitions that the formula "x is no proof of falsity in coded_mktds" needs. own_consistency_instances has this formula for each tree x.
+
+@ ConstructibleSets | Constructible sets and the continuum hypothesis | continuum_hypothesis | ZFCT
+A library over ZFCT: the class L of the constructible sets satisfies the axioms of ZFC and the continuum hypothesis, proved from the axioms of ZF. So ZFC with CH has no contradiction if ZF has none.
+The proof on paper: https://obeliskproofassistant.github.io/papers/zfct/ch_consistent.pdf
+The results are in the first chapter; every other chapter is a step to them. The language has no terms for sets: each set is a variable with a formula about it.
+The files named X_in_l repeat the lemmas of X with each quantifier restricted to L. A program writes them (tools/proofs_in_l.py), and they have no rows here.
+# Results
+continuum_hypothesis/axioms_in_l | L satisfies the axioms of ZF
+continuum_hypothesis/model | L satisfies the axiom of choice and CH
+continuum_hypothesis/model_with_tarski | L satisfies the axiom of Tarski, if it holds
+continuum_hypothesis/cantor | The theorem of Cantor: the two cases of CH exclude each other
+# Sets and functions
+continuum_hypothesis/sets | Pairs, unions and images as sets that exist
+continuum_hypothesis/recursion | Recursion along a well-founded relation
+continuum_hypothesis/injections | Injections from an order
+# The hierarchy of constructible sets
+continuum_hypothesis/operations | The operations that make new sets
+continuum_hypothesis/levels | The levels of the hierarchy
+continuum_hypothesis/constructible | The class L
+continuum_hypothesis/limit | A limit level
+continuum_hypothesis/order | A definable order of L
+# What holds if every set is constructible
+continuum_hypothesis/choice_from_l | The axiom of choice
+continuum_hypothesis/collapse | The collapse of a set
+continuum_hypothesis/hull | Countable sets closed under witnesses
+continuum_hypothesis/countable | The first limit level is countable
+continuum_hypothesis/continuum | The continuum hypothesis
+continuum_hypothesis/condensation | Condensation
+continuum_hypothesis/universe | Universes
+# The axioms in an inner model
+continuum_hypothesis/relativisation | Formulas restricted to a class
+continuum_hypothesis/relativisation_check | Check of the restricted formulas
+continuum_hypothesis/absoluteness | Formulas that mean the same in a transitive class
+continuum_hypothesis/inner_model | The axioms of ZF without separation in a transitive, almost universal class
+# Separation, replacement and the axiom of Tarski in L
+continuum_hypothesis/separation | Separation for definable formulas
+continuum_hypothesis/definability | Which formulas are definable over L
+continuum_hypothesis/relative | The formulas of the hierarchy restricted to a class
+continuum_hypothesis/relative_check | Check of these formulas
+continuum_hypothesis/tarski_in_l | The steps for the axiom of Tarski in L
+continuum_hypothesis/tarski_check | Check of the restricted axiom of Tarski
+~ continuum_hypothesis/sets_in_l
+~ continuum_hypothesis/operations_in_l
+~ continuum_hypothesis/levels_in_l
+~ continuum_hypothesis/constructible_in_l
+~ continuum_hypothesis/limit_in_l
+~ continuum_hypothesis/recursion_in_l
+~ continuum_hypothesis/order_in_l
+~ continuum_hypothesis/choice_from_l_in_l
+~ continuum_hypothesis/injections_in_l
+~ continuum_hypothesis/countable_in_l
+~ continuum_hypothesis/hull_in_l
+~ continuum_hypothesis/collapse_in_l
+~ continuum_hypothesis/continuum_in_l
+~ continuum_hypothesis/condensation_in_l

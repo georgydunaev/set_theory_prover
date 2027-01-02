@@ -45,11 +45,12 @@ An assignment $\rho$ gives a number to each level variable and a set to each oth
 \sem{\ab{And}\,P\,Q}_\rho & \sem P_\rho\cap\sem Q_\rho & \sem{\ab{Unit}} & 1 \\
 \sem{\ab{Prod}\,A\,B}_\rho & \sem A_\rho\times\sem B_\rho & \sem{\ab{Acc}\,A\,R\,x}_\rho & 1\text{ if }\sem x_\rho\in W\text{, else }0 \\
 \sem{\ab{Eq}\,A\,a\,b}_\rho & 1\text{ if }\sem a_\rho=\sem b_\rho\text{, else }0 & \sem{\ab{Nonempty}\,A}_\rho & 1\text{ if }\sem A_\rho\ne\emptyset\text{, else }0 \\
+\sem{\ab{Or}\,P\,Q}_\rho & \sem P_\rho\cup\sem Q_\rho & \sem{\ab{Subtype}\,A\,P}_\rho & \{(a,\emptyset)\mid a\in\sem A_\rho,\ \sem{P\,x}_{\rho[x\mapsto a]}=1\} \\
 \multicolumn{4}{l}{\sem{\ab{Exists}\,A\,P}_\rho\;=\;1\text{ if }\sem{P\,x}_{\rho[x\mapsto a]}=1\text{ for some }a\in\sem A_\rho\text{, else }0}
 \end{array}
 \]
 Here $W\subseteq\sem A_\rho$ is the accessible part of $R$: the least set that contains $a$ whenever it contains all $b\in\sem A_\rho$ with $\sem{R\,x\,y}_{\rho[x\mapsto b,y\mapsto a]}=1$.
-Every proof is $\emptyset$. A pair is the pair of the values, \three{}{$p.1$ and $p.2$ are the two parts of the pair $p$, }$\ab{Prod.rec}\,C\,m\,(a,b)$ is $m(a,b)$, $\ab{And.rec}\,C\,m\,h$ is $m(\emptyset,\emptyset)$, and $\ab{Unit.rec}\,C\,m\,x$ is $\sem m_\rho$.\three{ $\ab{Acc.rec}\,C\,m\,h$ for $h:\ab{Acc}\,x$ is $F(\sem x_\rho)$, where $F$ is defined on $W$ by recursion along $R$: $F(a)$ is
+Every proof is $\emptyset$. A pair is the pair of the values, also in $\ab{Subtype}$, \three{}{$p.1$ and $p.2$ are the two parts of the pair $p$, }$\ab{Prod.rec}\,C\,m\,(a,b)$ is $m(a,b)$, $\ab{And.rec}\,C\,m\,h$ is $m(\emptyset,\emptyset)$, and $\ab{Unit.rec}\,C\,m\,x$ is $\sem m_\rho$.\three{ $\ab{Acc.rec}\,C\,m\,h$ for $h:\ab{Acc}\,x$ is $F(\sem x_\rho)$, where $F$ is defined on $W$ by recursion along $R$: $F(a)$ is
 the value of $m$ at $a$, at $\emptyset$, and at the function that sends $b$ and a proof of $R\,b\,a$ to $F(b)$.}{} $\ab{Eq.rec}\,C\,m\,h$ is $\sem m_\rho$; $\ab{Nat.rec}$ is defined by recursion on $\omega$; $\ab{Quot.mk}\,a$ is $[\sem a_\rho]$, and
 $\ab{Quot.lift}\,f\,h$ sends $[a]$ to $f(a)$; $\ab{Classical.choice}\,h$ for $h:\ab{Nonempty}\,A$ is $\gamma(\sem A_\rho)$.
 \end{definition}
@@ -70,6 +71,8 @@ $V_{\kappa_m}\subseteq V_{\kappa_n}$ for $m\le n$. Introduction, elimination, $\
 \item $\ab{False}$: the premise $h:\ab{False}$ has no value.
 \item $\ab{Eq}$: if $h\in\sem{\ab{Eq}\,A\,a\,b}$, then $a$ and $b$ have the same value and $h=\emptyset$, so $C\,a\,(\ab{refl}\,a)$ and $C\,b\,h$ are the same set.
 \item $\ab{And}$: $\sem P\cap\sem Q$ is in $2$, and it is $1$ iff both are.
+\item $\ab{Or}$: $\sem P\cup\sem Q$ is in $2$, and it is $1$ iff one of the two is. Then one of the premises shows that $C$ is $1$.
+\item $\ab{Subtype}$: as for $\ab{Prod}$ below. The set has pairs of an $a\in\sem A$ and $\emptyset$, so it is in $V_{\kappa_0}$ if $\sem A\in2$, and in $V_{\kappa_n}$ if $\sem A$ is.
 \item $\ab{Unit}$, $\ab{Prod}$: $1\in V_{\kappa_0}$, and $V_\kappa$ is closed under products. The set $1$ has one element, and a pair is determined by its parts, so the equations hold\three{}{, also $\eta$}.
 \item $\ab{Acc}$: introduction says that $W$ contains $a$ when it contains every $b$ with $R\,b\,a$. \three{Elimination and the equation are the definition of $F$, which has a value in $C$ at every $a\in W$ by induction on $W$.}{Elimination into $\ab{Prop}$ is induction on $W$.}
 \item $\ab{Exists}$, $\ab{Nonempty}$: from $e$ there is an $a\in\sem A$ (with a proof of $P\,a$), and the premise on $c$ shows that $C$ is $1$.

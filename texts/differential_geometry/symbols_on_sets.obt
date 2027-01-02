@@ -5,7 +5,7 @@
 #   connection_same, levi_civita_same, symbol_derivative_same    the properties pass to symbols with the same values on W
 #   connection_on_part, symbol_derivative_on_part                and to a smaller set
 #
-# With these, connection_on_manifold.obt makes one family of symbols for all charts of a manifold.
+# With these, connection_exists.obt makes one family of symbols for all charts of a manifold.
 use "chart_curvature.obt";
 
 Section (K : OrderedField) (E : NormedSpace K) (W : Sets (el (vecs E))) ;
@@ -24,47 +24,43 @@ open normed_signs K ;
 Schema symbols_unique (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x u w : Vec E) -> Scalar)) (G G2 : ConnectionMap K E)
     (lc : LeviCivitaIn K E W g G) (lc2 : LeviCivitaIn K E W g G2) : SameSymbolsOn K E W G G2 :=
   (fn (x : Vec E) (i : W x) (u v : Vec E) =>
-    (levi_civita_unique (Vec E) (Vec E) Group (p. q. e. fdouble_cancel K p q e) (a. b. ((g x) a) b)
+    (levi_civita_unique (p. q. e. fdouble_cancel K p q e) (a. b. ((g x) a) b)
       (a. b. e. (((((snd (snd (fst lc))) x) i) a) b) e)
-      (k. a. b. (metricChangeOf K E g G x a b) k)
-      (k. a. ((G x) k) a)
       (k. a. ((((fst (snd lc)) x) i) k) a)
-      (k. a. b. (eq_map Scalar Scalar (z. ((g x) (((G x) k) a)) b + z) (((g x) a) (((G x) k) b)) (((g x) (((G x) k) b)) a)
-        (metric_symmetric K E W g (fst lc) x i a (((G x) k) b))))
-      (k. a. ((G2 x) k) a)
+      (k. a. b. (eq_map (z. ((g x) (((G x) k) a)) b + z)
+        (metric_symmetric (fst lc) i a (((G x) k) b))))
       (k. a. ((((fst (snd lc2)) x) i) k) a)
-      (k. a. b. (eq_trans Scalar ((metricChangeOf K E g G x a b) k) ((metricChangeOf K E g G2 x a b) k)
-        (((g x) (((G2 x) k) a)) b + ((g x) (((G2 x) k) b)) a)
-        (map_derivative_unique K E (fieldNormed K) (fn (y : Vec E) => ((g y) a) b) x (metricChangeOf K E g G x a b) (metricChangeOf K E g G2 x a b)
+      (k. a. b. (eq_trans
+        (map_derivative_unique
           ((((((snd (snd lc)) x) i) a) b)) ((((((snd (snd lc2)) x) i) a) b)) k)
-        (eq_map Scalar Scalar (z. ((g x) (((G2 x) k) a)) b + z) (((g x) a) (((G2 x) k) b)) (((g x) (((G2 x) k) b)) a)
-          (metric_symmetric K E W g (fst lc) x i a (((G2 x) k) b)))))
+        (eq_map (z. ((g x) (((G2 x) k) a)) b + z)
+          (metric_symmetric (fst lc) i a (((G2 x) k) b)))))
       u v)) ;
 Schema symbol_derivative_unique (E : NormedSpace K) (W : Sets (Vec E)) (G : ConnectionMap K E) (GG HH : (Pi (x t u v : Vec E) -> Vec E))
     (d : IsSymbolDerivative K E W G GG) (d2 : IsSymbolDerivative K E W G HH) (x : Vec E) (i : W x) (t u v : Vec E)
     : (((GG x) t) u) v =_E (((HH x) t) u) v :=
   (map_derivative_unique K E E (symbolValue K E G u v) x ((symbolField K E GG u v) x) ((symbolField K E HH u v) x)
-    (symbol_change K E W G GG d x i u v) (symbol_change K E W G HH d2 x i u v) t) ;
+    (symbol_change d i) (symbol_change d2 i) t) ;
 
 Schema connection_same (E : NormedSpace K) (W : Sets (Vec E)) (o : IsNormOpen K E W) (G H : ConnectionMap K E) (k : IsConnectionMap K E W G)
     (e : SameSymbolsOn K E W G H) : IsConnectionMap K E W H :=
   (both
     (both
-      (fn (v x : Vec E) (i : W x) => (equal_map_linear K E E ((G x) v) ((H x) v) (fn (w : Vec E) => (((e x) i) v) w) ((((fst (fst k)) v) x) i)))
+      (fn (v x : Vec E) (i : W x) => (equal_map_linear (fn (w : Vec E) => (((e x) i) v) w) ((((fst (fst k)) v) x) i)))
       (fn (w x : Vec E) (i : W x) =>
-        (equal_map_linear K E E ((ofDirection K E G w) x) ((ofDirection K E H w) x) (fn (v : Vec E) => (((e x) i) v) w) ((((snd (fst k)) w) x) i))))
+        (equal_map_linear (fn (v : Vec E) => (((e x) i) v) w) ((((snd (fst k)) w) x) i))))
     (fn (v w : Vec E) =>
-      (smooth_same K E E W o (symbolValue K E G v w) (symbolValue K E H v w) (fn (x : Vec E) (i : W x) => (((e x) i) v) w) (((snd k) v) w)))) ;
+      (smooth_same o (fn (x : Vec E) (i : W x) => (((e x) i) v) w) (((snd k) v) w)))) ;
 Schema levi_civita_same (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x u w : Vec E) -> Scalar)) (G H : ConnectionMap K E)
     (lc : LeviCivitaIn K E W g G) (e : SameSymbolsOn K E W G H) : LeviCivitaIn K E W g H :=
   (both (fst lc)
     (both
       (fn (x : Vec E) (i : W x) (u v : Vec E) =>
-        (eq_trans (Vec E) (((H x) u) v) (((G x) u) v) (((H x) v) u) (eq_sym (Vec E) (((G x) u) v) (((H x) u) v) ((((e x) i) u) v))
-          (eq_trans (Vec E) (((G x) u) v) (((G x) v) u) (((H x) v) u) (((((fst (snd lc)) x) i) u) v) ((((e x) i) v) u))))
+        (eq_trans (eq_sym ((((e x) i) u) v))
+          (eq_trans (((((fst (snd lc)) x) i) u) v) ((((e x) i) v) u))))
       (fn (x : Vec E) (i : W x) (v w : Vec E) =>
-        (derivative_equal_map K E (fieldNormed K) (fn (y : Vec E) => ((g y) v) w) x (metricChangeOf K E g G x v w) (metricChangeOf K E g H x v w)
-          (fn (u : Vec E) => (eq_map2 (Vec E) (Vec E) Scalar (p. q. ((g x) p) w + ((g x) v) q) (((G x) u) v) (((H x) u) v) (((G x) u) w) (((H x) u) w)
+        (derivative_equal_map
+          (fn (u : Vec E) => (eq_map2 (p. q. ((g x) p) w + ((g x) v) q)
             ((((e x) i) u) v) ((((e x) i) u) w)))
           (((((snd (snd lc)) x) i) v) w))))) ;
 Schema symbol_derivative_same (E : NormedSpace K) (W : Sets (Vec E)) (o : IsNormOpen K E W) (G : ConnectionMap K E) (GG HH : (Pi (x t u v : Vec E) -> Vec E))
@@ -73,14 +69,14 @@ Schema symbol_derivative_same (E : NormedSpace K) (W : Sets (Vec E)) (o : IsNorm
   (both
     (fn (u v x : Vec E) (i : W x) =>
       (both
-        (derivative_equal_map K E E (symbolValue K E G u v) x ((symbolField K E GG u v) x) ((symbolField K E HH u v) x)
+        (derivative_equal_map
           (fn (t : Vec E) => ((((e x) i) t) u) v) (fst (((((fst d) u) v) x) i)))
-        (exists_elim (C. b. (exists_intro (C. Both (0 < C) (BoundedBy K E E ((symbolField K E HH u v) x) C)) C
+        (exists_elim (C. b. (exists_intro C
             (both (fst b)
-              (fn (t : Vec E) => (transport (Vec E) (z. |z|_E <= C * |t|_E) ((((GG x) t) u) v) ((((HH x) t) u) v) ((((((e x) i) t) u) v)) ((snd b) t))))))
+              (fn (t : Vec E) => (transport (z. |z|_E <= C * |t|_E) ((((((e x) i) t) u) v)) ((snd b) t))))))
           (snd (((((fst d) u) v) x) i)))))
     (fn (t u v : Vec E) =>
-      (smooth_same K E E W o (symbolSecond K E GG t u v) (symbolSecond K E HH t u v) (fn (x : Vec E) (i : W x) => ((((e x) i) t) u) v) ((((snd d) t) u) v)))) ;
+      (smooth_same o (fn (x : Vec E) (i : W x) => ((((e x) i) t) u) v) ((((snd d) t) u) v)))) ;
 
 Schema connection_on_part (E : NormedSpace K) (Q W : Sets (Vec E)) (s : Within (Vec E) Q W) (G : ConnectionMap K E) (k : IsConnectionMap K E W G)
     : IsConnectionMap K E Q G :=
@@ -88,20 +84,20 @@ Schema connection_on_part (E : NormedSpace K) (Q W : Sets (Vec E)) (s : Within (
     (both
       (fn (v x : Vec E) (i : Q x) => (((fst (fst k)) v) x) ((s x) i))
       (fn (w x : Vec E) (i : Q x) => (((snd (fst k)) w) x) ((s x) i)))
-    (fn (v w : Vec E) => (smooth_restrict K E E Q W s (symbolValue K E G v w) (((snd k) v) w)))) ;
+    (fn (v w : Vec E) => (smooth_restrict s (((snd k) v) w)))) ;
 Schema symbol_derivative_on_part (E : NormedSpace K) (Q W : Sets (Vec E)) (s : Within (Vec E) Q W) (G : ConnectionMap K E)
     (GG : (Pi (x t u v : Vec E) -> Vec E)) (d : IsSymbolDerivative K E W G GG) : IsSymbolDerivative K E Q G GG :=
   (both
     (fn (u v x : Vec E) (i : Q x) => ((((fst d) u) v) x) ((s x) i))
-    (fn (t u v : Vec E) => (smooth_restrict K E E Q W s (symbolSecond K E GG t u v) ((((snd d) t) u) v)))) ;
+    (fn (t u v : Vec E) => (smooth_restrict s ((((snd d) t) u) v)))) ;
 Schema twice_on_part (E F : NormedSpace K) (Q W : Sets (Vec E)) (s : Within (Vec E) Q W) (f : Fun K E F) (D : MapField K E E F)
     (DD : (Pi (x u : Vec E) -> Fun K E F)) (t : TwiceOn K E F W f D DD) : TwiceOn K E F Q f D DD :=
-  (both (smooth_restrict K E F Q W s f (fst t))
+  (both (smooth_restrict s (fst t))
     (both
-      (both (field_restrict K E F Q W s f D (fst (fst (snd t))))
-        (fn (v : Vec E) => (smooth_restrict K E F Q W s (along K E E F D v) ((snd (fst (snd t))) v))))
+      (both (field_restrict s (fst (fst (snd t))))
+        (fn (v : Vec E) => (smooth_restrict s ((snd (fst (snd t))) v))))
       (both
-        (fn (v : Vec E) => (field_restrict K E F Q W s (along K E E F D v) (inDirection K E F DD v) ((fst (snd (snd t))) v)))
-        (fn (u v : Vec E) => (smooth_restrict K E F Q W s (secondValue K E F DD u v) (((snd (snd (snd t))) u) v)))))) ;
+        (fn (v : Vec E) => (field_restrict s ((fst (snd (snd t))) v)))
+        (fn (u v : Vec E) => (smooth_restrict s (((snd (snd (snd t))) u) v)))))) ;
 
 End ;

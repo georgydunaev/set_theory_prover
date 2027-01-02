@@ -448,7 +448,6 @@ def get_base_context():
         "choice": Pi("_", TClass(), TClass()),
         "false_elim": Pi("P", TProp(), Pi("_", Const("False"), Var("P"))),
         "pst_dneg_elim": Pi("P", TProp(), Pi("_", Impl(Impl(Var("P"), Const("False")), Const("False")), Var("P"))),
-        "pst_peirce": Pi("P", TProp(), Pi("Q", TProp(), Pi("_", Impl(Impl(Var("P"), Var("Q")), Var("P")), Var("P")))),
         "pst_empty_no_elements": Pi("z", TClass(), Pi("_", In(Var("z"), Const("EmptySet")), Const("False"))),
         "pst_peano_zero_not_succ": Pi("n", TNat(), Pi("h", Id(TNat(), Succ(Var("n")), NatLit(0)), Const("False"))),
         "pst_peano_succ_inj": Pi("n", TNat(), Pi("m", TNat(), Pi("h", Id(TNat(), Succ(Var("n")), Succ(Var("m"))), Id(TNat(), Var("n"), Var("m"))))),
@@ -661,7 +660,9 @@ class TestVerifiedTheorems(unittest.TestCase):
             # 12. A12
             (12, "thm_a12",
              Pi("A", TProp(), Pi("B", TProp(), Impl(Impl(Impl(Var("A"), Var("B")), Var("A")), Var("A")))),
-             Lam("A", TProp(), Lam("B", TProp(), Lam("h", Impl(Impl(Var("A"), Var("B")), Var("A")), App(App(App(Const("pst_peirce"), Var("A")), Var("B")), Var("h")))))),
+             Lam("A", TProp(), Lam("B", TProp(), Lam("h", Impl(Impl(Var("A"), Var("B")), Var("A")), 
+                App(App(Const("pst_dneg_elim"), Var("A")), Lam("n", Impl(Var("A"), Const("False")), App(Var("n"), App(Var("h"), Lam("a", Var("A"),
+                    App(App(Const("false_elim"), Var("B")), App(Var("n"), Var("a")))))))))))),
 
             # 13. Identity
             (13, "thm_identity",

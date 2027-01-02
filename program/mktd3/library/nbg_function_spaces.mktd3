@@ -24,11 +24,12 @@ formula isClassSurj(A, B, F) = isClassMap(A, B, F) /\ isSurjectiveRel(F, B);
 formula isClassBij(A, B, F) = isClassMap(A, B, F) /\ isInjectiveRel(F) /\ isSurjectiveRel(F, B);
 
 # Identity Map Pair Introduction.
-theorem proofIdMapPairIntro (A x_0 : Class) (hSetXX : isSet([x_0, x_0])) (hXinA : x_0 in A) : [x_0, x_0] in IdentityMap(A) =
+theorem proofIdMapPairIntro (A x_0 : Class) (hXinA : x_0 in A) : [x_0, x_0] in IdentityMap(A) =
   let
     val wit : exists (x : Class). x in A /\ [x_0, x_0] = [x, x] =
       pack(x_0, pair(hXinA, refl([x_0, x_0])), exists (x : Class). x in A /\ [x_0, x_0] = [x, x])
-    val setAndWit : isSet([x_0, x_0]) /\ exists (x : Class). x in A /\ [x_0, x_0] = [x, x] = pair(hSetXX, wit)
+    val setAndWit : isSet([x_0, x_0]) /\ exists (x : Class). x in A /\ [x_0, x_0] = [x, x] = 
+      pair(proofPairSet[x_0, x_0] (heredity(x_0, A) hXinA) (heredity(x_0, A) hXinA), wit)
   in
     snd(compr(p. exists (x : Class). x in A /\ p = [x, x], [x_0, x_0])) setAndWit
   end;
@@ -63,30 +64,26 @@ theorem proofIdMapInjective (A x1 x2 y : Class) (hConj : [x1, y] in IdentityMap(
   trans(snd(proofIdMapPairElim[A, x1, y] fst(hConj)), sym(snd(proofIdMapPairElim[A, x2, y] snd(hConj))));
 
 # Identity Map is Total on A.
-theorem proofIdMapTotal (A : Class) (hSetDiag : forall (z : Class). z in A -> isSet([z, z])) (x : Class) (hXinA : x in A) :
+theorem proofIdMapTotal (A : Class) (x : Class) (hXinA : x in A) :
   exists (y : Class). y in A /\ [x, y] in IdentityMap(A) =
   pack(
     x,
-    pair(hXinA, proofIdMapPairIntro[A, x] (hSetDiag[x] hXinA) hXinA),
+    pair(hXinA, proofIdMapPairIntro[A, x] hXinA),
     exists (y : Class). y in A /\ [x, y] in IdentityMap(A));
 
 # Identity Map is Surjective onto A.
-theorem proofIdMapSurjective (A : Class) (hSetDiag : forall (z : Class). z in A -> isSet([z, z])) (y : Class) (hYinA : y in A) :
+theorem proofIdMapSurjective (A : Class) (y : Class) (hYinA : y in A) :
   exists (x : Class). [x, y] in IdentityMap(A) =
-  pack(y, proofIdMapPairIntro[A, y] (hSetDiag[y] hYinA) hYinA, exists (x : Class). [x, y] in IdentityMap(A));
+  pack(y, proofIdMapPairIntro[A, y] hYinA, exists (x : Class). [x, y] in IdentityMap(A));
 
 # Identity Map is a Class Map.
-theorem proofIdMapIsClassMap (A : Class) (hSetDiag : forall (z : Class). z in A -> isSet([z, z])) :
-  isClassMap(A, A, IdentityMap(A)) = pair(proofIdMapRelBetween[A], pair(proofIdMapSingleValued[A], proofIdMapTotal[A] hSetDiag));
+theorem proofIdMapIsClassMap (A : Class) :
+  isClassMap(A, A, IdentityMap(A)) = pair(proofIdMapRelBetween[A], pair(proofIdMapSingleValued[A], proofIdMapTotal[A]));
 
 # Identity Map is a Bijective Class Map.
-theorem proofIdMapIsClassBij (A : Class) (hSetDiag : forall (z : Class). z in A -> isSet([z, z])) :
+theorem proofIdMapIsClassBij (A : Class) :
   isClassBij(A, A, IdentityMap(A)) =
-  pair(proofIdMapIsClassMap[A] hSetDiag, pair(proofIdMapInjective[A], proofIdMapSurjective[A] hSetDiag));
-
-# Function Application Pointwise Uniqueness.
-theorem proofMapApplyEq (F x y1 y2 : Class) (hSV : isSingleValued(F)) (h1 : [x, y1] in F) (h2 : [x, y2] in F) : y1 = y2 =
-  hSV[x, y1, y2] pair(h1, h2);
+  pair(proofIdMapIsClassMap[A], pair(proofIdMapInjective[A], proofIdMapSurjective[A]));
 
 # Composition Preserves Relational Endpoints.
 theorem proofCompRelBetween (A B C F G : Class) (hRelF : isRelBetween(A, B, F)) (hRelG : isRelBetween(B, C, G)) (u_0 w_0 : Class)
@@ -102,23 +99,23 @@ theorem proofCompSingleValued (F G : Class) (hSVF : isSingleValued(F)) (hSVG : i
   (proofSingleValuedComp[F, G] hSVF hSVG)[x, y1_wit, y2_wit, z1, z2] fst(hY1) snd(hY1) fst(hY2) snd(hY2);
 
 # Composition Preserves Totality.
-theorem proofCompTotal (A B C F G : Class) (hSetComp : forall (u w v : Class). [u, v] in F -> [v, w] in G -> isSet([u, w]))
+theorem proofCompTotal (A B C F G : Class)
     (hTotF : isTotalOn(A, B, F)) (hTotG : isTotalOn(B, C, G)) (x : Class) (hXinA : x in A) :
   exists (z0 : Class). z0 in C /\ [x, z0] in Composition(G, F) =
   unpack hTotF[x] hXinA as (y_wit, hY) in_let
   unpack hTotG[y_wit] fst(hY) as (z_wit, hZ) in_let
   let
     val inComp : [x, z_wit] in Composition(G, F) =
-      proofCompPairIntro[F, G, x, y_wit, z_wit] (hSetComp[x, z_wit, y_wit] snd(hY) snd(hZ)) snd(hY) snd(hZ)
+      proofCompPairIntro[F, G, x, y_wit, z_wit] snd(hY) snd(hZ)
   in
     pack(z_wit, pair(fst(hZ), inComp), exists (z0 : Class). z0 in C /\ [x, z0] in Composition(G, F))
   end;
 
 # Composition of Class Maps is a Class Map.
-theorem proofCompIsClassMap (A B C F G : Class) (hSetComp : forall (u w v : Class). [u, v] in F -> [v, w] in G -> isSet([u, w]))
+theorem proofCompIsClassMap (A B C F G : Class)
     (hMapF : isClassMap(A, B, F)) (hMapG : isClassMap(B, C, G)) : isClassMap(A, C, Composition(G, F)) =
   let
-    val totComp : isTotalOn(A, C, Composition(G, F)) = proofCompTotal[A, B, C, F, G] hSetComp snd(snd(hMapF)) snd(snd(hMapG))
+    val totComp : isTotalOn(A, C, Composition(G, F)) = proofCompTotal[A, B, C, F, G] snd(snd(hMapF)) snd(snd(hMapG))
   in
     pair(
       proofCompRelBetween[A, B, C, F, G] fst(hMapF) fst(hMapG),
@@ -133,14 +130,14 @@ theorem proofCompPreservesInj (F G : Class) (hInjF : isInjectiveRel(F)) (hInjG :
   (proofInjectiveComp[F, G] hInjF hInjG)[x1, x2, y1_wit, y2_wit, z] fst(hY1) snd(hY1) fst(hY2) snd(hY2);
 
 # Composition Preserves Surjectivity.
-theorem proofCompPreservesSurj (B C F G : Class) (hSetComp : forall (u w v : Class). [u, v] in F -> [v, w] in G -> isSet([u, w]))
+theorem proofCompPreservesSurj (B C F G : Class)
     (hRelG : isRelBetween(B, C, G)) (hSurjF : isSurjectiveRel(F, B)) (hSurjG : isSurjectiveRel(G, C)) (z : Class) (hZinC : z in C) :
   exists (x0 : Class). [x0, z] in Composition(G, F) =
   unpack hSurjG[z] hZinC as (y_wit, hY) in_let
   unpack hSurjF[y_wit] fst(hRelG[y_wit, z] hY) as (x_wit, hX) in_let
   let
     val inComp : [x_wit, z] in Composition(G, F) =
-      proofCompPairIntro[F, G, x_wit, y_wit, z] (hSetComp[x_wit, z, y_wit] hX hY) hX hY
+      proofCompPairIntro[F, G, x_wit, y_wit, z] hX hY
   in
     pack(x_wit, inComp, exists (x0 : Class). [x0, z] in Composition(G, F))
   end;
@@ -172,11 +169,11 @@ theorem proofCompRightInverseElim (F u_0 v_0 : Class) (hInComp : [u_0, v_0] in C
   hSV[w_wit, u_0, v_0] pair(proofConversePairElim[F, u_0, w_wit] fst(hW), snd(hW));
 
 # Left Inverse Cancellation Introduction.
-theorem proofCompLeftInverseIntro (F x y : Class) (hSetXX : isSet([x, x])) (hSetYX : isSet([y, x])) (hXYinF : [x, y] in F) :
+theorem proofCompLeftInverseIntro (F x y : Class) (hXYinF : [x, y] in F) :
   [x, x] in Composition(Converse(F), F) =
-  proofCompPairIntro[F, Converse(F), x, y, x] hSetXX hXYinF (proofConverseIntro[F, y, x] hSetYX hXYinF);
+  proofCompPairIntro[F, Converse(F), x, y, x] hXYinF (proofConverseIntro[F, y, x] hXYinF);
 
 # Right Inverse Cancellation Introduction.
-theorem proofCompRightInverseIntro (F x y : Class) (hSetYY : isSet([y, y])) (hSetYX : isSet([y, x])) (hXYinF : [x, y] in F) :
+theorem proofCompRightInverseIntro (F x y : Class) (hXYinF : [x, y] in F) :
   [y, y] in Composition(F, Converse(F)) =
-  proofCompPairIntro[Converse(F), F, y, x, y] hSetYY (proofConverseIntro[F, y, x] hSetYX hXYinF) hXYinF;
+  proofCompPairIntro[Converse(F), F, y, x, y] (proofConverseIntro[F, y, x] hXYinF) hXYinF;

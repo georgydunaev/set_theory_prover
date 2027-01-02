@@ -18,6 +18,7 @@
 # The algebra alone, for abstract groups of fields, is in second_fundamental_form.obt and gauss_formula.obt.
 # Premises: excluded middle and the supremum law (for the symmetry of the third derivatives of f), and that the spaces are like spaces of finite dimension.
 use "geodesic_variation.obt";
+use "manifold_metric.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -67,14 +68,6 @@ Schema metric_rule (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (Vec E)) 
           (((fst (metric_linear_right K E W g (fst lc) (c t) i (V t))) b) (((G (c t)) x) (U t))))))) ;
 
 # ---- a piece of a submanifold ----
-
-# f is a smooth map from the open set Q of the parameters in H to the open set W of E, with the first derivative D and the second derivative DD. It
-# parametrises a piece of a submanifold.
-# Example: f(x) = (cos x, sin x) from R to R^2, the unit circle.
-# Counterexample: f(x) = (x, |x|) with Q = R.
-abbrevFm IsPatch (H E : NormedSpace K) (Q : Sets (Vec H)) (W : Sets (Vec E)) (f : Fun K H E) (D : MapField K H H E)
-    (DD : (Pi (x u : Vec H) -> Fun K H E)) :=
-  Both (Both (IsNormOpen K H Q) (IsNormOpen K E W)) (Both (MapsInto K H E Q W f) (TwiceOn K H E Q f D DD)) ;
 
 # The induced metric of the submanifold in the coordinates of H (Definition 4.2.1): x, v, w to g(D x v, D x w) at the point f(x).
 # Example: f(x) = (cos x, sin x) with the scalar product: v w. For f(x) = (2 cos x, 2 sin x) it is 4 v w.

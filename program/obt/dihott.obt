@@ -45,13 +45,6 @@ Type Leq
     # No rule here: that any two proofs of (Leq s t) are equal is the axiom leq_isProp.
 End ;
 
-# any two elements of A are equal
-Const isProp (i : Level) (A : (U i)) |- (isProp A) : (U i) ;
-  Computation
-    (i : Level) (A : (U i))
-      |- (isProp A) =COMP= (Pi (x : A) -> (Pi (y : A) -> (Id A x y))) : (U i) ;
-End ;
-
 Axm leq_isProp (s : I) (t : I) : (isProp (Leq s t)) ;
 Axm leq_refl (t : I) : (Leq t t) ;
 Axm leq_trans (r : I) (s : I) (t : I) (p : (Leq r s)) (q : (Leq s t)) : (Leq r t) ;
@@ -274,10 +267,6 @@ Schema decision_yes (P : (U 0)) (p : P) (d : (Sum P (Pi (p : P) -> Empty))) : (I
 
 Schema decision_no (P : (U 0)) (n : (Pi (p : P) -> Empty)) (d : (Sum P (Pi (p : P) -> Empty))) : (Id Nat (decision P d) (suc zero))
   := (ind_Sum (d. (Id Nat (decision P d) (suc zero))) (p. (ind_Empty (z. (Id Nat zero (suc zero))) (n p))) (m. (refl (suc zero))) d) ;
-
-Thm zero_not_one : (Pi (p : (Id Nat zero (suc zero))) -> Empty)
-  := (fn (p : (Id Nat zero (suc zero))) =>
-       ((transport 0 1 Nat (n. (ind_Nat (m. (U 0)) Unit (m. h. Empty) n)) zero (suc zero) p) star)) ;
 
 # If every proposition is true or false, "t is not after i0" is decided for every t. The decision is a function from I to
 # Nat with the value 0 at i0 and 1 at i1, but Nat is discrete. The axiom of choice implies excluded middle (Diaconescu).
