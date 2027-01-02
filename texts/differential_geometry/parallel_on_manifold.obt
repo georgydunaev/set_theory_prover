@@ -8,7 +8,7 @@
 #   seenIn i u              gamma(u) lies in the domain of the chart c(i)
 #   ChangesAlong L          for charts i and j around gamma(u), L i j u is the derivative at gamma(u) of the change from c(i) to c(j)
 #   asFamily X u            the coordinates X(u)(i) as a family over the charts around gamma(u), so that IsTangent can speak of it
-#   StartsAt v X            X(a) has the coordinates of v
+#   HasCoordinatesOf u v w  w(i) is the coordinate vector of v in the chart c(i), for each chart around gamma(u)
 #
 # [WHY] parallel_across_charts.obt speaks only of the readings of a curve in charts. Here the readings come from the manifold: the changes of charts exist
 # (changes_along_exist), and that they compose is the chain rule (changes_compose).

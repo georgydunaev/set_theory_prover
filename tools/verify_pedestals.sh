@@ -387,6 +387,7 @@ FAST_TESTS="
   test_check_changes
   test_book_citations
   test_formula_names
+  test_head_comments
   test_linked_comments
   test_rule_comments
   test_program_layout

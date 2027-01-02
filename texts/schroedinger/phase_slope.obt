@@ -3,7 +3,8 @@
 # with an error of order h^2 and |i a f|^2 <= s <f, V f>. From chapter 6 of the author's thesis on Schroedinger operators (Davies' conjugated operator, #19).
 #
 #   wave_error_size          |e^(iu) - 1 - i u|^2 <= 2 N^2 u^4
-#   drift_class              the class c of i a f exists, |W_h y - y - h c|^2 <= 2 (N s)^2 h^4 |z|^2, where y is the class of f and z that of V f
+#   drift_in                 i a f is square-integrable, so it has a class c
+#   drift_gap_square         |W_h y - y - h c|^2 <= 2 (N s)^2 h^4 |z|^2, where y is the class of f and z that of V f
 #   drift_square_below       |c|^2 <= s Re <y, z>
 # For the second derivative of these waves: waves_twice.obt.
 use "waves_twice.obt" ;

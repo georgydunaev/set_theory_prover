@@ -5,7 +5,7 @@
 # How to read the names:
 #   S                    the semigroup e^(-tH), which grows at most like e^(Mt); dm(t) = e^(-Mt)
 #   RaisedBy E H M       the operator H + M >= 0; its semigroup is dm(t) S(t) (timesNumbers)
-#   ComplexTimes A T     there is a unitary group U = e^(itA), and z = s + i t -> T(s) U(-t) = e^(-zA) is holomorphic for s > 0 (HasComplexTimes)
+#   HasComplexTimes      there is a unitary group U = e^(itA), and z = s + i t -> T(s) U(-t) = e^(-zA) is holomorphic for s > 0
 # Proved:
 # - complex_times_exist: for each self-adjoint A >= 0 with a dense domain and its semigroup T;
 # - raised_complex_times: for A = H + M, where H is self-adjoint and bounded below by -M;

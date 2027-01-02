@@ -10,8 +10,8 @@
 #   heatSteps                                              the heat semigroups along the r axes; their product familyProduct is e^(-t H), H = minus the Laplacian
 #   gaussMass, heatClass                                   the integral of a Gauss function, and the class of the heat kernel at 0
 #
-# [WHY] Constants with laws that are proved, as in ../integration/the_complex_numbers.obt: l2_constants_exist.obt proves for each r that there are such things, so
-# nothing is assumed. Each block takes the constants before it.
+# [WHY] Constants with laws that are proved, as in ../integration/the_complex_numbers.obt: l2_constants_exist.obt proves for each r that there are such things, from
+# excluded middle, the axioms of choice and the principles of equality, so they assume no more than these. Each block takes the constants before it.
 use "../integration/the_complex_numbers.obt" ;
 use "heat_rows.obt" ;
 use "heat_average.obt" ;

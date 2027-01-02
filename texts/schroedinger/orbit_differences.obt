@@ -4,7 +4,7 @@
 # Proved:
 # - orbit_alternating: all of them are >= 0 for l(t) = <w, S(t) w> and t >= 0;
 # - moved_orbit_alternating: so l is alternating if for each y > 0 there is a w with l(a + y) = <w, S(a) w> for a >= 0;
-# - decayed_orbit_alternating: the same for d(t) <w, T(t) w> with |T(t) x| <= |x|/d(t), d(t) = e^(-Mt);
+# - row_values_alternating: the same for d(t) <w, T(t) w> with |T(t) x| <= |x|/d(t), d(t) = e^(-Mt);
 # - mean_alternating: a mean over z of alternating functions l(z) is alternating.
 #
 # [WHY] The second difference of <w, S(t) w> is <w', S(t) w'> with w' = w - S(h) w. So steps by two need only the cases m = 0 and m = 1, and no powers of 1 - S(h).

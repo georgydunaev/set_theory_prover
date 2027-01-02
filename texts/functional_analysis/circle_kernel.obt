@@ -7,7 +7,7 @@
 #   fejerSum n t                     waveSum 0 t + ... + waveSum (n - 1) t: n times the kernel of Fejer
 # Proved:
 # - cosine_wave_step, sine_wave_step: the wave of n + 1 from the waves of n; cosine_wave_difference: cos(n (t - u)) = cos(n t) cos(n u) + sin(n t) sin(n u);
-# - circle_cosine_wave, circle_sine_wave: the waves are continuous on the circle (circle_continuous.obt);
+# - circle_waves_continuous: the waves are continuous on the circle (circle_continuous.obt);
 # - wave_sum_closed: (1 - cos t) waveSum n t = cos(n t) - cos((n + 1) t);
 # - fejer_closed: (1 - cos t) fejerSum n t = 1 - cos(n t); fejer_nonneg: 0 <= fejerSum n t.
 #

@@ -3,7 +3,7 @@
 #
 # How to read the names (cubeSum T d k h and cubeSize d k as in largest_means.obt; f and g are functions on X):
 #   IsNegligible d g       the means of g over the cubes with sides k tend to 0 for large k, uniformly in x
-#   IsForgotten d S        for each bounded f the function f - f S is negligible: large means do not see the map S
+#   S is forgotten         for each bounded f the function f - f S is negligible: large means do not see the map S
 # Proved:
 # - cube_sum_of_sum, cube_sum_of_multiple, cube_sum_bounded, cube_sum_commutes;
 # - direction_forgotten: T(j) is forgotten by the means for d maps if j < d;

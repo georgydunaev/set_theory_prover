@@ -6,7 +6,7 @@
 #   copyChain s b k    the derivative number k of F(s x + b), which is s^k humpChain k (s x + b)
 #   HasWideParts       each interval [-r, r] is contained in one of the sets S j
 # Proved:
-# - hump_chain_slope: humpChain is a chain of derivatives;
+# - chain_step: humpChain is a chain of derivatives;
 # - copy_element: each function F(s x - b) with s >= 1 is a test function;
 # - test_function_near: for a bump f that is 0 for |x| >= R, and e > 0, there is a test function g that is 0 for |x| >= R + 1 with |g - f| <= e everywhere.
 #

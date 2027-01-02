@@ -5,8 +5,7 @@
 # The countably many f are the simple functions u(j) of a dense list, and the products q(n) u(j) cut to the size N q(n), for a cut sequence q(n) (bounded_functionals.obt).
 #   tested_with_bounded    the same for q(n) h, for each bounded h of L^P
 #   cut_power_below        the integral of q(n) |g_n|^Q is at most C^Q, for g_n = g cut to the size n
-#   power_row_total        the first statement
-#   power_row_functional   the second one
+# The first statement itself is power_row_total in power_row_total.obt.
 #
 # [WHY] At first only the integrals of q(n) g are known to exist, not those of |q(n) g|^Q.
 # So the functions q(n) u(j) must have a common bound N when they come near to q(n) h. Then g is tested with h = (sign of g) |g_n|^(Q - 1).

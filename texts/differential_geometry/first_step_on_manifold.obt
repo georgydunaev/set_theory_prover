@@ -2,13 +2,13 @@
 #
 # How to read the names:
 #   ReachedIn K V Q x y t   chains of pieces lead from x to y whose lengths come as near to t as one likes, or are less than t
-#   exp_p                   the exponential map of the chart a at the place p of the point x
+#   exp p                   the exponential map of the chart a at the place p of the point x
 #
 # Main statements:
 #   first_step_on_manifold    if d is the distance of x and q on M and m is small, a geodesic of the length m leads from x to a point y with the distance d - m from q
 #
 # The proof is the one in a chart (first_step.obt): each nearly shortest chain from x to q is cut at the length m; the first part lies in one chart, so its end is
-# exp_p(u) with |u| <= m; a cluster point of these u is the step. The point q need not lie in the chart.
+# exp p (u) with |u| <= m; a cluster point of these u is the step. The point q need not lie in the chart.
 # Premises: excluded middle, the supremum law, unique choice, that two proofs of a proposition are equal, and that E is complete, like a space of finite dimension,
 # and has cluster points.
 use "local_distance.obt";

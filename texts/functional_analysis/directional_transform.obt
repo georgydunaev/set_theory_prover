@@ -9,7 +9,7 @@
 #   waveState C S (x, y)     the function L C x + L S y
 # Proved:
 # - line_transform_size: (1 + |t|)^n |(L F x)(t)| <= B p N x, if F is steady on U;
-# - transform_family: the functions L C x + L S y for all x and y contain their partial derivatives, so they lie in V;
+# - wave_family: the functions L C x + L S y for all x and y contain their partial derivatives; wave_element: so they lie in V;
 # - cosine_transform_in, sine_transform_in: there are maps of V for C and for S; transform_in_steady: they are steady.
 #
 # [WHY] The derivative of L C x in the direction i is - L S (f x), and that of L S y is L C (f y). So the pairs (x, y) are the states, and the cosine and the sine

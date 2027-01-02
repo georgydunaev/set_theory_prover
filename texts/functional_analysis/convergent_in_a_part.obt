@@ -7,7 +7,7 @@
 # How to read the names:
 #   zeroPart n            the x with L c x = 0 for all c in Q n
 #   memberSize n x        |L (c n) x| / |L (c n) (u (k n))|, for chosen c n in Q n and numbers k n
-#   IsLargestSize q       q x is the supremum of the numbers memberSize n x
+#   q                     q x is the supremum of the numbers memberSize n x (sizes_supremum_function)
 # Proved:
 # - null_sequence_in_part: if u tends to 0 in the topology of union_of_spaces.obt, then all u k are in one part.
 #

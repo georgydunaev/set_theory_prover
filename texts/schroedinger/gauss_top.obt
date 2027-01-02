@@ -1,8 +1,10 @@
 # texts/schroedinger/gauss_top.obt
 # A positive maximum of u e^(-p) with p(x, t) = (m + k t) Q(x) + C t, where Q(x) = |x|^2: from chapter 2 of the author's thesis on Schroedinger operators (#19).
 #
-#   top_past_slope     at such a maximum with the value U = u(x, t) >= 0 the derivative of u in t is at least U (k Q(x) + C)
-#   top_side_slope     and the second derivative in the direction a is at most U (2 A q + 8 A^2 b^2), where A = m + k t and Q(x + h a) = Q(x) + h b + h^2 q
+# At such a maximum let u >= 0 be the value, h >= 0 a small step, and p the phase.
+#   past_near_top      if v is the value at the time t - h, where the phase is p - h c, then v - u <= -h u c + 4 h^2 u c^2
+#   sides_near_top     if v and w are the values at x + h a and x - h a, where the phases are p + h B + h^2 N and p - h B + h^2 N, then
+#                      v + w - 2 u <= h^2 u (2 N + 8 B^2) + 8 h^3 u N^2
 #
 # Letters: d(s) = e^(-s) for s >= 0 (IsDecay).
 use "gauss_growth.obt";

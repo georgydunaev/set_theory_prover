@@ -4,8 +4,8 @@
 #   rising_primitive     a primitive of a function u with 0 <= u <= k does not fall
 #   bump_primitive       a bump has a primitive in the sense of IsCurvePrimitive, with the line value as its growth
 #   curve_below_bump     if V <= f and f is a bump, then the curve integral of V is at most I f
-#   raised_cuts          V <= (V raised by n) * plateau, and these bumps tend to V
-#   curve_is_line_integral   the statement
+#   raised_curve_above, raised_cuts_tend   V <= (V raised by n) * plateau, and these bumps tend to V
+#   both_integrals_equal     the statement
 #
 # [WHY] Dominated convergence for bumps above V gives "curve integral <= Lebesgue integral", and the same for -V gives "=". So no continuous function has to be approximated uniformly.
 use "integral_over_times.obt";

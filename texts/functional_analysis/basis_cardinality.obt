@@ -9,7 +9,7 @@
 #   reachedFirst A B a      the union of the levels; reachedSecond A B a: the partners in B of its vectors
 #   IsPartMatching A B Q    a one-to-one relation between a part of A and a part of B that keeps partners
 # Proved:
-# - parts_are_bases: the vectors of A and of B that are reached from a are bases of the same subspace;
+# - first_part_basis, second_part_basis: the vectors of A and of B that are reached from a are bases of the same subspace;
 # - bases_match: some Q is a matching of A and B;
 # - all_bases_match: if some bases of the closed subspaces M and N have a matching (HaveEqualBases, equal_bases.obt), then any two bases of M and N have one.
 #

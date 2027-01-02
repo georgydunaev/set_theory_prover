@@ -7,9 +7,9 @@
 #   realPart, imagPart, joinParts   the real part, the imaginary part, and the number with two given parts
 #   lineIntegral                    the integral of a continuous function that is 0 outside an interval
 #
-# [WHY] The axiomatic method: the numbers are constants with a few laws, each of them proved about a model (AdmissibleConst, AdmissibleAxiom), so nothing is
-# assumed. With definitions in their place the type checker would write the model out at each comparison, and the theorems on L^2 would take more than its
-# 100000 steps. The general theorems of texts/functional_analysis hold for real and for complex spaces; they keep (Z : ComplexField) as a premise.
+# [WHY] The axiomatic method: the numbers are constants with a few laws, each of them proved about a model (AdmissibleConst, AdmissibleAxiom). They
+# assume no more than the models do: excluded middle, the axioms of choice and the principles of equality. With definitions in their place the type checker
+# would write the model out at each comparison, and the theorems on L^2 would take more than its 100000 steps. The general theorems of texts/functional_analysis hold for real and for complex spaces; they keep (Z : ComplexField) as a premise.
 use "../functional_analysis/complex_parts.obt" ;
 use "line_integral.obt" ;
 use "../numbers/the_real_numbers.obt" ;

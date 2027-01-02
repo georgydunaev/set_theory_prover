@@ -8,7 +8,7 @@
 #   IsBoundedMeasurable f m  the same, and |f| <= m
 # Proved:
 # - borel_measurable_for_all: each Borel function is measurable for all these integrals;
-# - bounded_measurable_sum, _multiple, _product, _limit: the bounded measurable functions are closed under these operations;
+# - bounded_measurable_sum, bounded_measurable_multiple, bounded_measurable_product, bounded_measurable_limit: the bounded measurable functions are closed under these operations;
 # - bounded_square_integrable: they are square-integrable for each of the integrals;
 # - bounded_limit_near: if |F(n)| <= m and F(n) tends to f at each point, then F(n) tends to f in the mean square, for each of the integrals.
 #

@@ -1,7 +1,7 @@
 # A curve near p is at least as long as the change of its distance from p: Bär, Differential Geometry, the estimate in Corollary 5.1.7, in a chart.
 #
 #   IsLandingAt p v q      there is a geodesic c on an open interval around [0, 1] with c(0) = p and c'(0) = v, and q = c(1)
-#   RadialData             (in words) C is a curve in the tangent space at p, r(t) > 0 the norm of C(t), q(t) = exp_p(C(t)) the curve in the manifold, q'(t) = L(C'(t))
+# The setting:            C is a curve in the tangent space at p, r(t) > 0 the norm of C(t), q(t) = exp_p(C(t)) the curve in the manifold, q'(t) = L(C'(t))
 #                          its velocity with L the derivative of exp_p at C(t), and s(t) >= 0 its speed; l has the slope s, so l(b) - l(a) is the length from a to b
 #
 # Main statements:

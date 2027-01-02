@@ -8,7 +8,7 @@
 # - curve_slope_from_errors: a curve F with |F(q) - F(p) - (q - p) u(p)| <= D (q - p)^2 and a steady u is a primitive of u, also for curves of vectors;
 # - value_norm: |Phi g x| <= m |x| for |g| <= m;
 # - bell_curve_integral: p -> Phi(pointValue H s p) x is a primitive of p -> Phi(bellAt s p) x;
-# - side_values_tend: H(s(n) t) tends to h, 0 or -h, as t > 0, t = 0 or t < 0, if s(n) grows without bound and h is the quarter turn.
+# - right_values_tend, middle_values_tend, left_values_tend: H(s(n) t) tends to h, 0 or -h, as t > 0, t = 0 or t < 0, if s(n) grows without bound and h is the quarter turn.
 #
 # [WHY] The notes use the residue theorem and Fubini for the spectral integral. With the arctangent the integral over p is a difference of two functions of A, so neither is needed.
 use "resolvent_kernels.obt" ;
