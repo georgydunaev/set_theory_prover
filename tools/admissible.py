@@ -111,12 +111,14 @@ def proved(text):
 
 
 def lines(text):
-    """{a name that `and` or `with` gives in an admissible constant: its line}, for the pages that link to it."""
+    """{a name that `and` or `with` gives in an admissible constant, or the theorem that it exists: its line}, for the pages that link to it."""
     bare, found = blank(text), {}
     for m in BEGIN.finditer(bare):
         end = bare.find(";", m.end())
-        for name in re.finditer(r"^[ \t]*(?:and|with)\s+([A-Za-z0-9_']+)\s*:(?!=)", bare[:end if end >= 0 else None][m.end():], re.M):
-            found[name[1]] = bare.count("\n", 0, m.end() + name.start(1)) + 1
+        for name in re.finditer(r"^[ \t]*(and|with)\s+([A-Za-z0-9_']+)\s*:(?!=)", bare[:end if end >= 0 else None][m.end():], re.M):
+            found[name[2]] = bare.count("\n", 0, m.end() + name.start(2)) + 1
+            if name[1] == "with":
+                found[name[2] + "_exists"] = found[name[2]]
     return found
 
 

@@ -7,7 +7,7 @@ import unittest
 
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO_DIR)
-from tools import admissible, theory_files  # noqa: E402
+from tools import admissible, theory_files, view_obt  # noqa: E402
 from tools.theory_check import obt_verdicts  # noqa: E402
 
 TYPES = os.path.join(REPO_DIR, "program/mktd3/theories/mktd3_types.obt")
@@ -83,6 +83,10 @@ class Admissible(unittest.TestCase):
                       "AdmissibleConst c : A and d with l : B := t ;"):
             with self.assertRaises(admissible.AdmissibleError, msg=wrong):
                 admissible.proved(wrong)
+
+    def test_the_pages_know_the_lines_of_the_names(self):
+        text = 'model "x.obt";\nAdmissibleConst c : A := t ;\nAdmissibleAxiom a : C := q ;\nAdmissibleConst d : A\n  with l : P := p ;\n'
+        self.assertEqual(view_obt.declarations(text), {"c": 2, "a": 3, "d": 4, "l": 5, "l_exists": 5})
 
 
 if __name__ == "__main__":
