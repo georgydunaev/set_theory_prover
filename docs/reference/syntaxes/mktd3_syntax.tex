@@ -3,35 +3,10 @@
 % docs/reference/rules/mktd3_rules.tex and semantic models in docs/reference/models/mktd3_model.tex).
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\modellink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\sourcefile}[2]{\code{#2}}
-
-\newtheorem{definition}{Definition}
-\newtheorem{remark}{Remark}
-\newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\LargeType}[1]{\mathsf{LargeType}_{#1}}
-\newcommand{\Small}[1]{\mathsf{SmallType}_{#1}}
-\newcommand{\Prop}{\modellink{MKTD3/symbols/prop-sort.html}{\mathsf{Prop}}}
-\newcommand{\Set}{\modellink{MKTD3/symbols/SetSort.html}{\mathsf{Set}}}
-\newcommand{\Class}{\modellink{MKTD3/symbols/class-type.html}{\mathsf{Class}}}
-\newcommand{\Nat}{\modellink{MKTD3/symbols/Nat.html}{\mathsf{Nat}}}
-\newcommand{\Id}{\mathsf{Id}}
-\newcommand{\refl}{\mathsf{refl}}
-\newcommand{\fst}{\mathsf{fst}}
-\newcommand{\snd}{\mathsf{snd}}
-\newcommand{\natrec}{\mathsf{natrec}}
+\input{../article_preamble.tex}
+\input{../mktd3_symbols.tex}
 
 \title{Syntax of MKTD3}
-\author{Obelisk project (set\_theory\_prover)}
-\providecommand{\modelcommit}{(unknown)}
-\providecommand{\modeldate}{\today}
-\date{Describes the code at commit \code{\modelcommit}, \modeldate}
 
 \begin{document}
 \sloppy
@@ -218,8 +193,7 @@ Two surface languages, which are not trusted, are translated into \code{Dependen
 Neither surface grammar belongs to the trusted pedestal syntax; only elaborated
 \code{DependentSyntax.Term} trees are accepted by the checker.
 
-\paragraph{Sources.} Pure type systems are described in \cite{Barendregt92}, the impredicative sort of propositions in \cite{CoquandHuet88}, identity types in \cite{MartinLof75} and W-types in \cite{MartinLof82}.
+\paragraph{Sources.} \sourcesDependentTypes
 
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}

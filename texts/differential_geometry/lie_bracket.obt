@@ -18,7 +18,8 @@
 #   bracket_in_other_chart  the same for a change of charts, so the bracket does not depend on the chart
 #
 # [WHY] The laws with second derivatives use the theorem of Schwarz, so they have its premises: excluded middle and the law of the supremum.
-use "field_derivative.obt";
+use "../analysis/field_derivative.obt";
+use "christoffel_law.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;

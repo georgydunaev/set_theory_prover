@@ -3,24 +3,9 @@
 % Syntax: docs/reference/syntaxes/zfct_syntax.tex; axioms: docs/reference/rules/zfct_axioms.tex.
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\ab}[1]{\mathrm{#1}}
-\newtheorem{definition}{Definition}
-\newtheorem{lemma}{Lemma}
-\newtheorem{theorem}{Theorem}
-\newtheorem{remark}{Remark}
+\input{../article_preamble.tex}
 
 \title{Models of ZFCT}
-\author{Obelisk project (set\_theory\_prover)}
-\providecommand{\modelcommit}{(unknown)}
-\providecommand{\modeldate}{\today}
-\date{Commit \code{\modelcommit}, \modeldate}
 
 \begin{document}
 \sloppy
@@ -70,10 +55,8 @@ terms.
 
 Work in ZFC and assume a strongly inaccessible cardinal $\kappa$ such that for every $\alpha<\kappa$ there is a
 strongly inaccessible $\lambda$ with $\alpha<\lambda<\kappa$. Inaccessible cardinals are uncountable here. Let
-$M=V_\kappa$ and $E$ be membership. We use that $V_\kappa$ is transitive, that it contains every subset of each of its
-elements, and that $b\in V_\kappa$ iff $|b|<\kappa$, for every $b\subseteq V_\kappa$. The last holds because
-$|V_\kappa|=\kappa$, the ranks of fewer than $\kappa$ elements are bounded below the regular $\kappa$, and every element
-of $V_\kappa$ has cardinality below the strong limit $\kappa$.
+$M=V_\kappa$ and $E$ be membership. By \classmodel{} [C], \classref{Lemma}{1}, $V_\kappa$ is transitive, contains every subset
+of each of its elements, and $b\in V_\kappa$ iff $|b|<\kappa$, for every $b\subseteq V_\kappa$.
 
 \begin{lemma}[Absoluteness]\label{lem:abs}
 For elements of $V_\kappa$, each of the abbreviations $\ab{Subset}$, $\ab{isEmpty}$, $\ab{isPair}$, $\ab{isOPair}$,
@@ -110,10 +93,7 @@ power set in $V_\kappa$ also.
 $b=\{y_x\mid x\in a\}\subseteq V_\kappa$ has at most $|a|<\kappa$ elements, so $b\in V_\kappa$.
 \item \emph{choice}: a choice set for $a$ exists by the axiom of choice; its part inside $\bigcup a$ is a subset of
 $\bigcup a\in V_\kappa$ and is also a choice set.
-\item \emph{tarski}: let $x\in V_\kappa$, and let $\lambda<\kappa$ be strongly inaccessible and above the rank of $x$.
-Then $x\in V_\lambda\in V_\kappa$, and $u=V_\lambda$ is a universe: it contains $\omega$, is transitive, and
-contains the subsets and the power set of each of its elements and the pair of any two of them. It is tight: for
-$b\subseteq V_\lambda$, $b\in V_\lambda$ iff $|b|<\lambda=|V_\lambda|$ iff there is no injection of $V_\lambda$ into $b$.
+\item \emph{tarski}: by \classref{Theorem}{4}, $x\in V_\kappa$ is an element of a universe $V_\lambda\in V_\kappa$.
 \qedhere
 \end{itemize}
 \end{proof}
@@ -136,8 +116,7 @@ below $\kappa$ are unbounded in $\kappa$.
 One direction is Theorem~\ref{thm:model}. For the other, let $\alpha<\kappa$. By \emph{tarski} in $V_\kappa$ there is
 $u\in V_\kappa$ with $\alpha\in u$ such that $\ab{isUniverse}(u)$ holds in $V_\kappa$, hence is true, as
 Lemma~\ref{lem:abs} uses only that $\kappa$ is inaccessible. The universes are the sets $V_\lambda$ for strongly
-inaccessible $\lambda$
-(\sitelink{papers/math/cardinal_arithmetic.pdf}{\emph{Cardinal Arithmetic}}, last section). So $u=V_\lambda$ with
+inaccessible $\lambda$ (\classref{Theorem}{4}). So $u=V_\lambda$ with
 $\alpha<\lambda<\kappa$.
 \end{proof}
 
@@ -154,8 +133,7 @@ ZFCT (\sitelink{papers/nbgt/nbgt_and_zfct.pdf}{\emph{NBGT and ZFCT}}).
 model, \code{Set} is $M$, a formula is its truth value, and the proofs are not interpreted. The checker shows that its
 theorems follow from its rules; that the rules hold in $V_\kappa$ is the content of this document.
 \end{remark}
-\paragraph{Sources.} Textbooks on set theory are \cite{Jech,Kunen80}; Tarski's axiom is from \cite{Tarski38}. That the stages $V_\kappa$ at inaccessible cardinals are models of set theory goes back to Zermelo \cite{Zermelo30}.
+\paragraph{Sources.} \sourcesZFC{} \sourcesStages
 
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}

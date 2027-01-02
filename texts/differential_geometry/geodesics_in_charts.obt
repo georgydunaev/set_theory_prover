@@ -15,26 +15,6 @@ use "smooth_bounds.obt";
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
-Schema slope_through (H : NormedSpace K) (g : Fun K E H) (Z : Path K E) (u : Scalar) (L : Fun K E H)
-    (d : IsDerivative K E H g (Z u) L) (b : Bounded K E H L) (z : Vec E) (h : HasSlopeAt K E Z u z)
-    : HasSlopeAt K H (pathThrough K E H g Z) u (L z) :=
-  (both
-    (IsLinear K (fieldNormed K) H (multiples K H (L z)))
-    (SmallRemainder K (fieldNormed K) H (pathThrough K E H g Z) u (multiples K H (L z)))
-    (multiples_linear K H (L z))
-    (small_remainder_same K (fieldNormed K) H (pathThrough K E H g Z) u
-      (mapAfter K (fieldNormed K) E H L (multiples K E z))
-      (multiples K H (L z))
-      (t. ((snd (fst d)) t) z)
-      (snd
-        (map_derivative_chain K (fieldNormed K) E H g Z u L (multiples K E z) d h b
-          (bounded_on_field K E (multiples K E z) (multiples_linear K E z)))))) ;
-
-# DD is the derivative of the maps D x on W: for each v, the map x to D x v has the derivative u to DD x u v. If D = Dh, then DD = DDh.
-# Example: E = R, D x v = x v and DD x u v = u v, for h(x) = x^2/2.
-# Counterexample: D x v = |x| v on W = R.
-abbrevFm SecondDerivative (W : Sets (Vec E)) (D : MapField K E E E) (DD : ConnectionMap K E) :=
-  (Forall (v : Vec E) -> IsDerivativeField K E E W (along K E E E D v) (ofDirection K E DD v)) ;
 Schema value_on_first (D : MapField K E E E) (DD : ConnectionMap K E) (x v : Vec E)
     (d : IsDerivative K E E (along K E E E D v) x ((ofDirection K E DD v) x)) (N : Fun K (normedProduct K E E) E)
     (n : IsDerivative K (normedProduct K E E) E (evaluated K E E E D) (vpair K E E x v) N)
@@ -327,20 +307,3 @@ Schema christoffel_change (T : Sets Scalar) (c c' : Path K E) (s : SmoothIn K E 
 
 End ;
 
-Section (K : OrderedField) ;
-open normed_signs K ;
-
-# (kap f)' = kap f' for a function f with numbers as values.
-Schema scaled_slope_at (kap : Scalar) (f : Path K (fieldNormed K)) (t a : Scalar)
-    (h : HasSlopeAt K (fieldNormed K) f t a)
-    : HasSlopeAt K (fieldNormed K) (fn (r : Scalar) => kap * f r) t (kap * a) :=
-  (slope_through K (fieldNormed K) (fieldNormed K) (multiplyBy K (fieldNormed K) kap) f t
-    (multiplyBy K (fieldNormed K) kap)
-    (map_derivative_linear K (fieldNormed K) (fieldNormed K) (multiplyBy K (fieldNormed K) kap)
-      (homothety_linear K (fieldNormed K) kap)
-      (f t))
-    (homothety_bounded K (fieldNormed K) kap)
-    a
-    h) ;
-
-End ;

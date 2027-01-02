@@ -12,9 +12,6 @@
 # Compared with the notes: the coordinates are vectors of the tangent space at p; no orthonormal basis is chosen. R is the curvature in the normal coordinates.
 # Premises: excluded middle, the supremum law, unique choice, and that E is complete and like a space of finite dimension.
 use "normal_metric.obt";
-use "exponential_variation.obt";
-use "submanifold_geodesics.obt";
-use "christoffel_exists.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;

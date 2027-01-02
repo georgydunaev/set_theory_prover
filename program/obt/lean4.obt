@@ -3,10 +3,11 @@
 # Check:  ./obelisk compile program/obt/lean4.obt     Show:  ./obelisk view program/obt/lean4.obt
 #
 # The rules are those of docs/reference/rules/lean4_rules.tex, with the same names. Lean has one rule
-# scheme for all inductive types; this file has its instances False, And, Eq, Exists, Nonempty, Unit, Prod, Acc and Nat.
+# scheme for all inductive types; this file has its instances False, And, Or, Eq, Exists, Nonempty, Unit, Prod,
+# Subtype, Acc and Nat.
 # In Lean two proofs of a proposition are equal by computing. An equation of a theory file rewrites
 # a symbol, so it cannot say that; here the rule proof_irrel gives a proof of their equality.
-# LEAN3 (lean3.obt) differs in And, Prod, Prod_rec, Acc_rec and Quot; the other blocks are the same in both files.
+# LEAN3 (lean3.obt) differs in And, Prod, Prod_rec, Subtype, Acc_rec and Quot; the other blocks are the same in both files.
 
 
 # ==== universes ====
@@ -106,6 +107,23 @@ Type And (P : (Sort 0)) (Q : (Sort 0))
     # proof_irrel.
 End ;
 
+# P or Q. It is eliminated only into propositions: a proof does not give out which of the two holds.
+Type Or (P : (Sort 0)) (Q : (Sort 0))
+  Formation
+    (Or P Q) : (Sort 0) ;
+  Introduction
+    (p : P) |- (Or_inl P Q p) : (Or P Q) ;
+    (q : Q) |- (Or_inr P Q q) : (Or P Q) ;
+  Elimination
+    (C : (Sort 0)) (f(p : P) : C) (g(q : Q) : C) (h : (Or P Q)) |- (Or_elim f g h) : C ;
+  Computation
+    # No rule: the Elimination rule gives a proof of a proposition, and any two of its proofs are equal by
+    # proof_irrel.
+  Uniqueness
+    # No rule: a proof and the one rebuilt from its parts prove the same proposition, so they are equal by
+    # proof_irrel.
+End ;
+
 # The second computation needs no refl: every proof of (Eq A a a) will do, because all are equal.
 # The file states it for a C that does not depend on the proof; in Lean this is not needed.
 Type Eq (u : Level) (A : (Sort u))
@@ -200,6 +218,22 @@ Const Prod_rec (u : Level) (v : Level) (A : (Sort (succ u))) (B : (Sort (succ v)
     (u : Level) (v : Level) (A : (Sort (succ u))) (B : (Sort (succ v)))
     (w : Level) (C(p : (Prod A B)) : (Sort w)) (m(a : A) (b : B) : (C (Prod_mk A B a b))) (p : (Prod A B))
       |- (Prod_rec C m p) =COMP= (m (Prod_fst p) (Prod_snd p)) : (C p) ;
+End ;
+
+# the x of A with (P x): an element is such an x with the proof, a structure as Prod is
+Type Subtype (u : Level) (A : (Sort u)) (P(x : A) : (Sort 0))
+  Formation
+    (Subtype A P) : (Sort (max 1 u)) ;
+  Introduction
+    (a : A) (h : (P a)) |- (Subtype_mk P a h) : (Subtype A P) ;
+  Elimination
+    (p : (Subtype A P)) |- (Subtype_val p) : A ;
+    (p : (Subtype A P)) |- (Subtype_property p) : (P (Subtype_val p)) ;
+  Computation
+    # (Subtype_property (Subtype_mk P a h)) needs no rule: it is equal to h by proof_irrel.
+    (a : A) (h : (P a)) |- (Subtype_val (Subtype_mk P a h)) =COMP= a : A ;
+  Uniqueness
+    (p : (Subtype A P)) |- (Subtype_mk P (Subtype_val p) (Subtype_property p)) =COMP= p : (Subtype A P) ;
 End ;
 
 # an element of (C y) for every y with (R y x)
@@ -361,3 +395,84 @@ Thm Prod_unique :
   (Pi (A : (Sort 1)) -> (Pi (B : (Sort 1)) -> (Pi (p : (Prod A B)) ->
     (Eq (Prod A B) (Prod_mk A B (Prod_fst p) (Prod_snd p)) p))))
   := (fn (A : (Sort 1)) => (fn (B : (Sort 1)) => (fn (p : (Prod A B)) => (refl p)))) ;
+
+# ==== equality and numbers ====
+
+Schema eq_trans (u : Level) (A : (Sort u)) (a : A) (b : A) (c : A) (h : (Eq A a b)) (k : (Eq A b c)) : (Eq A a c)
+  := (Eq_rec (y. e. (Eq A a y)) h k) ;
+
+Schema congr_arg (u : Level) (v : Level) (A : (Sort u)) (B : (Sort v)) (f : (Pi (x : A) -> B)) (a : A) (b : A) (h : (Eq A a b))
+  : (Eq B (f a) (f b))
+  := (Eq_rec (y. e. (Eq B (f a) (f y))) (refl (f a)) h) ;
+
+# an element of A is one of every type that is equal to A
+Schema cast (u : Level) (A : (Sort u)) (B : (Sort u)) (h : (Eq (Sort u) A B)) (a : A) : B
+  := (Eq_rec (X. e. X) a h) ;
+
+Schema Nat_succ_inj (m : Nat) (n : Nat) (h : (Eq Nat (Nat_succ m) (Nat_succ n))) : (Eq Nat m n)
+  := (congr_arg 1 1 Nat Nat (fn (k : Nat) => (Nat_rec (k. Nat) Nat_zero (k. r. k) k)) (Nat_succ m) (Nat_succ n) h) ;
+
+# The family that is true at Nat_zero and False at each successor takes such an equation to False.
+Schema Nat_zero_ne_succ (n : Nat) (h : (Eq Nat Nat_zero (Nat_succ n))) : False
+  := (cast 0 (Eq Nat Nat_zero Nat_zero) False
+       (congr_arg 1 1 Nat (Sort 0) (fn (k : Nat) => (Nat_rec (k. (Sort 0)) (Eq Nat Nat_zero Nat_zero) (k. r. False) k)) Nat_zero (Nat_succ n) h)
+       (refl Nat_zero)) ;
+
+# ==== function extensionality, from quotients ====
+
+# Functions with equal values are one element q of a quotient of the functions, by Quot_sound. The value at x respects the
+# relation, so q has a value at every x, and the function that gives these values is f and also g, by computing.
+Schema funext (u : Level) (v : Level) (A : (Sort u)) (B(x : A) : (Sort v)) (f : (Pi (x : A) -> (B x))) (g : (Pi (x : A) -> (B x)))
+    (h : (Pi (x : A) -> (Eq (B x) (f x) (g x))))
+  : (Eq (Pi (x : A) -> (B x)) f g)
+  := (Eq_rec (q. e. (Eq (Pi (x : A) -> (B x)) f (fn (x : A) => (Quot_lift (k. (k x)) (k. l. r. (r x)) q)))) (refl f)
+       (Quot_sound (imax u v) (Pi (x : A) -> (B x)) (k. l. (Pi (x : A) -> (Eq (B x) (k x) (l x)))) f g h)) ;
+
+# ==== choice and excluded middle ====
+
+# the axiom of choice for a property: what exists has a name. It is the definition of the library of Lean.
+abbrevTerm choose (u : Level) (A : (Sort u)) (P(x : A) : (Sort 0)) (e : (Exists A P)) : A
+  := (Subtype_val (choice (Exists_elim (x. h. (Nonempty_intro (Subtype_mk (x. (P x)) x h))) e))) ;
+
+Schema choose_spec (u : Level) (A : (Sort u)) (P(x : A) : (Sort 0)) (e : (Exists A P)) : (P (choose u A (x. (P x)) e))
+  := (Subtype_property (choice (Exists_elim (x. h. (Nonempty_intro (Subtype_mk (x. (P x)) x h))) e))) ;
+
+# For two properties that hold of the same elements the same one is chosen: they are equal by funext and propext.
+Schema choose_same (u : Level) (A : (Sort u)) (P(x : A) : (Sort 0)) (Q(x : A) : (Sort 0))
+    (f(x : A) (p : (P x)) : (Q x)) (g(x : A) (q : (Q x)) : (P x)) (e : (Exists A P)) (d : (Exists A Q))
+  : (Eq A (choose u A (x. (P x)) e) (choose u A (x. (Q x)) d))
+  := ((Eq_rec (R. h. (Pi (d : (Exists A (x. (R x)))) -> (Eq A (choose u A (x. (P x)) e) (choose u A (x. (R x)) d))))
+         (fn (d : (Exists A (x. (P x)))) =>
+           (Eq_rec (d. h. (Eq A (choose u A (x. (P x)) e) (choose u A (x. (P x)) d))) (refl (choose u A (x. (P x)) e))
+             (proof_irrel (Exists A (x. (P x))) e d)))
+         (funext u 1 A (x. (Sort 0)) (fn (x : A) => (P x)) (fn (x : A) => (Q x))
+           (fn (x : A) => (propext (P x) (Q x) (fn (p : (P x)) => (f x p)) (fn (q : (Q x)) => (g x q)))))) d) ;
+
+# A number k with "k is n, or P holds", chosen for a given n. It is n, or P holds. If P holds, the property is the same for every n.
+abbrevTerm near (P : (Sort 0)) (n : Nat) : Nat
+  := (choose 1 Nat (k. (Or (Eq Nat k n) P)) (Exists_intro (k. (Or (Eq Nat k n) P)) n (Or_inl (Eq Nat n n) P (refl n)))) ;
+
+Schema near_spec (P : (Sort 0)) (n : Nat) : (Or (Eq Nat (near P n) n) P)
+  := (choose_spec 1 Nat (k. (Or (Eq Nat k n) P)) (Exists_intro (k. (Or (Eq Nat k n) P)) n (Or_inl (Eq Nat n n) P (refl n)))) ;
+
+Schema near_same (P : (Sort 0)) (h : P) (m : Nat) (n : Nat) : (Eq Nat (near P m) (near P n))
+  := (choose_same 1 Nat (k. (Or (Eq Nat k m) P)) (k. (Or (Eq Nat k n) P))
+       (k. p. (Or_inr (Eq Nat k n) P h)) (k. p. (Or_inr (Eq Nat k m) P h))
+       (Exists_intro (k. (Or (Eq Nat k m) P)) m (Or_inl (Eq Nat m m) P (refl m)))
+       (Exists_intro (k. (Or (Eq Nat k n) P)) n (Or_inl (Eq Nat n n) P (refl n)))) ;
+
+# Excluded middle (Diaconescu): choose for 0 and for 1. Either P holds, or the chosen numbers are 0 and 1; then P would make them equal.
+Schema em (P : (Sort 0)) : (Or P (Pi (h : P) -> False))
+  := (Or_elim
+       (a. (Or_elim
+         (b. (Or_inr P (Pi (h : P) -> False) (fn (h : P) =>
+           (Nat_zero_ne_succ Nat_zero
+             (eq_trans 1 Nat Nat_zero (near P Nat_zero) (Nat_succ Nat_zero) (Eq_rec (y. e. (Eq Nat y (near P Nat_zero))) (refl (near P Nat_zero)) a)
+               (eq_trans 1 Nat (near P Nat_zero) (near P (Nat_succ Nat_zero)) (Nat_succ Nat_zero) (near_same P h Nat_zero (Nat_succ Nat_zero)) b))))))
+         (h. (Or_inl P (Pi (h : P) -> False) h))
+         (near_spec P (Nat_succ Nat_zero))))
+       (h. (Or_inl P (Pi (h : P) -> False) h))
+       (near_spec P Nat_zero)) ;
+
+Schema by_contradiction (P : (Sort 0)) (h : (Pi (n : (Pi (p : P) -> False)) -> False)) : P
+  := (Or_elim (p. p) (n. (False_rec P (h n))) (em P)) ;

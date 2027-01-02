@@ -1,5 +1,5 @@
 theory MKTD3;
-use "normal_functions.mktd3";
+use "ordinal_arithmetic.mktd3";
 
 section "Order types, and a set has as many members as its cardinality";
 
@@ -151,7 +151,7 @@ term theorem thm_collapse_injective :
 abbrevFm collapse_of (I z y : Class) := (And (In y I) (Id Class z (collapse I y)));
 
 term theorem thm_order_type :
-  (Pi (I x : Class) (_ : (In x ON)) (_ : (Subclass I x)) -> (And (CardLessEq I (collapse I x)) (CardLessEq (collapse I x) I)))
+  (Pi (I x : Class) (_ : (In x ON)) (_ : (Subclass I x)) -> (SameSize I (collapse I x)))
   := (fn (I x : Class) (ox : (In x ON)) (s : (Subclass I x)) =>
        ((thm_card_less_eq_by_operation I (collapse I x) (fn (y : Class) => (collapse I y))
            (fn (y : Class) (hy : (In y I)) => (thm_collapse_monotone I x y ox hy (ms_restrict I x y s hy)))
@@ -169,7 +169,7 @@ abbrevTerm value_image (f K : Class) : Class := (Kappa (fn (z : Class) => (Exist
 
 # An injective f makes K and its image equally large.
 term theorem thm_value_image_same_size :
-  (Pi (f K B : Class) (_ : (injects f K B)) -> (And (Subclass (value_image f K) B) (And (CardLessEq K (value_image f K)) (CardLessEq (value_image f K) K))))
+  (Pi (f K B : Class) (_ : (injects f K B)) -> (And (Subclass (value_image f K) B) (SameSize K (value_image f K))))
   := (fn (f K B : Class) (hf : (injects f K B)) =>
        ((typed (Subclass (value_image f K) B)
            (fn (z : Class) (hz : (In z (value_image f K))) =>
@@ -192,8 +192,8 @@ term theorem thm_cardinality_card_less_eq_set :
   := (fn (K : Class) (hs : (isSet K)) =>
        (thm_card_less_eq_gives_operation K (Cardinality K) (snd (thm_set_card_less_eq_own_cardinality K hs)) (CardLessEq (Cardinality K) K)
          (fn (f : Class) (hf : (injects f K (Cardinality K))) =>
-           ((fn (oc : (In (Cardinality K) ON)) (im : (And (Subclass (value_image f K) (Cardinality K)) (And (CardLessEq K (value_image f K)) (CardLessEq (value_image f K) K)))) =>
-              ((fn (ot : (And (CardLessEq (value_image f K) (collapse (value_image f K) (Cardinality K))) (CardLessEq (collapse (value_image f K) (Cardinality K)) (value_image f K)))) =>
+           ((fn (oc : (In (Cardinality K) ON)) (im : (And (Subclass (value_image f K) (Cardinality K)) (SameSize K (value_image f K)))) =>
+              ((fn (ot : (SameSize (value_image f K) (collapse (value_image f K) (Cardinality K)))) =>
                  (thm_card_less_eq_transitive (Cardinality K) (collapse (value_image f K) (Cardinality K)) K
                    (thm_subclass_implies_card_less_eq (Cardinality K) (collapse (value_image f K) (Cardinality K))
                      (thm_cardinality_below_ordinal_bound K (collapse (value_image f K) (Cardinality K)) (thm_collapse_is_ordinal (value_image f K) (Cardinality K) oc)

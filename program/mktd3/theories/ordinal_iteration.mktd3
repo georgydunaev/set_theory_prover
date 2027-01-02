@@ -19,6 +19,14 @@ abbrevFm closed_under_step (C : Class) (S : (Pi (_ : Class) (_ : Class) -> Class
 abbrevFm iterable (C A : Class) (S : (Pi (_ : Class) (_ : Class) -> Class)) :=
   (And (closed_under_unions C) (And (In A C) (closed_under_step C S)));
 
+term theorem thm_ordinals_closed_under_unions :
+  (closed_under_unions ON)
+  := (fn (a k : Class) (ha : (In a ON)) (sk : (isSet k)) (s : (Subclass k ON)) =>
+       (typed (In (BinUnion a (Union k)) ON)
+         ((thm_binary_union_set a (Union k) (fst ha) (axm_union_set k sk)),
+           (thm_union_of_two_ordinals a (Union k) (snd ha)
+             (thm_big_union_of_ordinals k (fn (y : Class) (hy : (In y k)) => (snd (thm_subset_member k ON s y hy))))))));
+
 # z is S c y for a pair (c, y) of f.
 abbrevFm applied_pair (S : (Pi (_ : Class) (_ : Class) -> Class)) (f z c y : Class) := (And (In (DOPair c y) f) (Id Class z (S c y)));
 abbrevFm applied_at (S : (Pi (_ : Class) (_ : Class) -> Class)) (f z c : Class) := (Exists Class (fn (y : Class) => (applied_pair S f z c y)));
@@ -324,6 +332,46 @@ term theorem thm_iteration_limit :
                (thm_subset_member (OrdIter A S c) (OrdIter A S b)
                  (thm_iteration_monotone C A S b c H ob (thm_ordinal_member_in_on b c (snd ob) (fst hc)) (thm_trans_member_subset b c (fst (snd ob)) (fst hc)))
                  x (snd hc)))))));
+
+# A larger start and a larger step give larger values. The sum, the product and the power grow in their left argument by this.
+term theorem thm_iteration_contained_in_iteration :
+  (Pi (A D : Class) (S T : (Pi (_ : Class) (_ : Class) -> Class)) (_ : (iterable ON A S)) (_ : (iterable ON D T)) (_ : (Subclass A D))
+      (_ : (Pi (c x y : Class) (_ : (In c ON)) (_ : (In x ON)) (_ : (In y ON)) (_ : (Subclass x y)) -> (Subclass (S c x) (T c y))))
+      (b : Class) (_ : (In b ON)) ->
+    (Subclass (OrdIter A S b) (OrdIter D T b)))
+  := (fn (A D : Class) (S T : (Pi (_ : Class) (_ : Class) -> Class)) (HS : (iterable ON A S)) (HT : (iterable ON D T)) (start : (Subclass A D))
+         (step : (Pi (c x y : Class) (_ : (In c ON)) (_ : (In x ON)) (_ : (In y ON)) (_ : (Subclass x y)) -> (Subclass (S c x) (T c y)))) =>
+       (thm_transfinite_induction (fn (b : Class) => (Subclass (OrdIter A S b) (OrdIter D T b)))
+         (fn (b : Class) (hb : (In b ON)) (ih : (Pi (c : Class) (_ : (In c b)) -> (Subclass (OrdIter A S c) (OrdIter D T c)))) =>
+           (typed (Subclass (OrdIter A S b) (OrdIter D T b))
+             (fn (x : Class) (hx : (In x (OrdIter A S b))) =>
+               (or_elim (In x A) (Exists Class (fn (c : Class) => (below_iterated A S b x c)))
+                 ((fst (thm_iteration_member ON A S b HS hb x)) hx) (In x (OrdIter D T b))
+                 (fn (l : (In x A)) => (ms_restrict D (OrdIter D T b) x (thm_iteration_start_subset ON D T b HT hb) (ms_restrict A D x start l)))
+                 (fn (r : (Exists Class (fn (c : Class) => (below_iterated A S b x c)))) =>
+                   (r (In x (OrdIter D T b))
+                     (fn (c : Class) (hc : (below_iterated A S b x c)) =>
+                       ((fn (oc : (In c ON)) =>
+                          (ms_restrict (T c (OrdIter D T c)) (OrdIter D T b) x (thm_iteration_below_subset ON D T b c HT hb (fst hc))
+                            (ms_restrict (S c (OrdIter A S c)) (T c (OrdIter D T c)) x
+                              (step c (OrdIter A S c) (OrdIter D T c) oc (thm_iteration_in_class ON A S c HS oc) (thm_iteration_in_class ON D T c HT oc) (ih c (fst hc)))
+                              (snd hc))))
+                         (on_below b c hb (fst hc))))))))))));
+
+# The values at the natural numbers stay in a class K that has the start and is closed under the step.
+term theorem thm_iteration_at_naturals_in_class :
+  (Pi (C A K : Class) (S : (Pi (_ : Class) (_ : Class) -> Class)) (_ : (iterable C A S)) (_ : (Pi (n : Class) (_ : (In n omega)) -> (Subclass (OrdIter A S n) (S n (OrdIter A S n)))))
+      (_ : (In A K)) (_ : (Pi (n x : Class) (_ : (In n omega)) (_ : (In x K)) -> (In (S n x) K)))
+      (n : Class) (_ : (In n omega)) ->
+    (In (OrdIter A S n) K))
+  := (fn (C A K : Class) (S : (Pi (_ : Class) (_ : Class) -> Class)) (H : (iterable C A S)) (grows : (Pi (n : Class) (_ : (In n omega)) -> (Subclass (OrdIter A S n) (S n (OrdIter A S n)))))
+         (start : (In A K)) (step : (Pi (n x : Class) (_ : (In n omega)) (_ : (In x K)) -> (In (S n x) K))) =>
+       (thm_omega_induction (fn (n : Class) => (In (OrdIter A S n) K))
+         (ms_member_from_eq A K (OrdIter A S EmptySet) (thm_iteration_zero C A S H) start)
+         (fn (n : Class) (hn : (In n omega)) (ih : (In (OrdIter A S n) K)) =>
+           (ms_member_from_eq (S n (OrdIter A S n)) K (OrdIter A S (Succ n))
+             (thm_iteration_successor C A S n H (on_below omega n thm_omega_in_on hn) (grows n hn))
+             (step n (OrdIter A S n) hn ih)))));
 
 subsection "An iteration of an iteration";
 # [WHY] The sum, the product and the power are iterations, so h below is each of a + x, a . x and a ^ x; the

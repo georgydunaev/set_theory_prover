@@ -5,8 +5,8 @@
 #
 # value_between in divided_curves.obt has the Lipschitz functions; here continuity is enough.
 # Premises: excluded middle and the supremum law.
-use "../analysis/mean_value.obt";
-use "../analysis/cluster_points.obt";
+use "approximate_solution.obt";
+use "mean_value.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;

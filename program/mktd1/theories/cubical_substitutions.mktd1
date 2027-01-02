@@ -199,7 +199,7 @@ lemma lem_size_parts : forall n. n in CubeSizes --> n in omega /\ set0 in n /\ s
 proof
   take n; assume h;
   note p = andE2 (fwd (elem def_cube_sizes [] [n]) h);
-  have o : set0 in set1 by rewrite [eqSym thm_set1_singleton] (bwd (elem def_singleton [set0] [set0]) (andI (in_set (andE1 lem_numerals_in_omega)) (refl [set0])));
+  have o : set0 in set1 by andE1 lem_numeral_members;
   show by andI (andE1 p) (lem_omega_member_transitive [set0, set1, n] (andE1 p) (andE2 p) o) (andE2 p);
 qed;
 
@@ -391,7 +391,7 @@ qed;
 lemma lem_set2_size : set2 in CubeSizes
 proof
   note z = lem_numerals_in_omega;
-  have b : set1 in set2 by rewrite [eqSym thm_set2_pair] (lem_upair_member_right [set0, set1] (in_set (andE2 z)));
+  have b : set1 in set2 by andE3 lem_numeral_members;
   show by bwd (elem def_cube_sizes [] [set2]) (andI (in_set (andE3 z)) (andI (andE3 z) b));
 qed;
 

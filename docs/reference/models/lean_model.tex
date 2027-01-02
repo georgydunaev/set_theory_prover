@@ -2,31 +2,11 @@
 % A set model of the rules of program/obt/lean3.obt and lean4.obt.
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,array}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\ab}[1]{\mathsf{#1}}
-\newcommand{\sem}[1]{[\![#1]\!]}
-\newtheorem{definition}{Definition}
-\newtheorem{lemma}[definition]{Lemma}
-\newtheorem{proposition}[definition]{Proposition}
-\newtheorem{theorem}[definition]{Theorem}
-\theoremstyle{remark}
-\newtheorem{remark}[definition]{Remark}
-
-% \leanversion is 3 or 4 (lean3_KIND.tex, lean4_KIND.tex): one text, and \three{for LEAN3}{for LEAN4} where they differ.
-\ifnum\leanversion=3 \newcommand{\three}[2]{#1}\else\newcommand{\three}[2]{#2}\fi
-\newcommand{\LEAN}{LEAN\leanversion}
+\input{../article_preamble.tex}
+\renewcommand{\ab}[1]{\mathsf{#1}}
+\input{../lean_symbols.tex}
 
 \title{Models of \LEAN{}}
-\author{Obelisk project (set\_theory\_prover)}
-\providecommand{\modelcommit}{(unknown)}
-\providecommand{\modeldate}{\today}
-\date{Commit \code{\modelcommit}, \modeldate}
 
 \begin{document}
 \sloppy
@@ -42,35 +22,7 @@ Rules: \sitelink{rules/lean\leanversion_rules.pdf}{\emph{Rules of \LEAN{}}}.
 \sitelink{rules/lean\leanversion_rules.pdf}{\LEAN{} rules (PDF)} \quad
 \sitelink{catmodels/lean\leanversion_categorical_semantics.pdf}{\LEAN{} categorical semantics (PDF)}
 
-\section{Sets for types}
-
-Work in ZFC and assume strongly inaccessible cardinals $\kappa_0<\kappa_1<\kappa_2<\cdots$, all uncountable. Put
-$0=\emptyset$, $1=\{\emptyset\}$, $2=\{0,1\}$. A type is interpreted by a set, its elements by the elements of the set.
-
-A function is not coded by its graph, because the functions into propositions must form a set in $2$. The following
-coding is due to Aczel \cite{Aczel99}.
-
-\begin{definition}
-For a set $A$ and sets $b(a)$, $a\in A$, let
-\[
- \ab{lam}(A,b)=\{(a,y)\mid a\in A,\ y\in b(a)\},\qquad \ab{app}(f,a)=\{y\mid (a,y)\in f\}.
-\]
-For sets $B(a)$, $a\in A$, let $\ab\Pi(A,B)$ be the set of all $\ab{lam}(A,b)$ with $b(a)\in B(a)$ for every $a\in A$.
-\end{definition}
-
-\begin{lemma}\label{lem:pi}
-\begin{enumerate}[nosep]
-\item $\ab{app}(\ab{lam}(A,b),a)=b(a)$ for $a\in A$. If $f\in\ab\Pi(A,B)$, then $\ab{app}(f,a)\in B(a)$ for $a\in A$, and
-$\ab{lam}(A,a\mapsto\ab{app}(f,a))=f$.
-\item If every $B(a)$ is in $2$, then $\ab\Pi(A,B)$ is in $2$, and it is $1$ iff every $B(a)$ is $1$.
-\item If $\kappa$ is strongly inaccessible, $A\in V_\kappa$ and every $B(a)\in V_\kappa$, then $\ab\Pi(A,B)\in V_\kappa$.
-\end{enumerate}
-\end{lemma}
-\begin{proof}
-(1) is immediate from the definitions. (2) If some $B(a)=0$, there is no $b$, and the set is $0$. Otherwise every $B(a)=1$, the only
-$b$ has $b(a)=\emptyset$ for all $a$, and $\ab{lam}(A,b)=\emptyset$; so the set is $1$. (3) $|A|<\kappa$ and $\kappa$ is regular, so there
-is $\beta<\kappa$ with $A\in V_\beta$ and $B(a)\in V_\beta$ for all $a\in A$. Each $\ab{lam}(A,b)$ is a subset of $A\times V_\beta$, so $\ab\Pi(A,B)\subseteq\mathcal P(A\times V_\beta)\in V_\kappa$.
-\end{proof}
+\input{sets_for_types.tex}
 
 \section{The interpretation}
 
@@ -93,17 +45,17 @@ An assignment $\rho$ gives a number to each level variable and a set to each oth
 \sem{\ab{And}\,P\,Q}_\rho & \sem P_\rho\cap\sem Q_\rho & \sem{\ab{Unit}} & 1 \\
 \sem{\ab{Prod}\,A\,B}_\rho & \sem A_\rho\times\sem B_\rho & \sem{\ab{Acc}\,A\,R\,x}_\rho & 1\text{ if }\sem x_\rho\in W\text{, else }0 \\
 \sem{\ab{Eq}\,A\,a\,b}_\rho & 1\text{ if }\sem a_\rho=\sem b_\rho\text{, else }0 & \sem{\ab{Nonempty}\,A}_\rho & 1\text{ if }\sem A_\rho\ne\emptyset\text{, else }0 \\
+\sem{\ab{Or}\,P\,Q}_\rho & \sem P_\rho\cup\sem Q_\rho & \sem{\ab{Subtype}\,A\,P}_\rho & \{(a,\emptyset)\mid a\in\sem A_\rho,\ \sem{P\,x}_{\rho[x\mapsto a]}=1\} \\
 \multicolumn{4}{l}{\sem{\ab{Exists}\,A\,P}_\rho\;=\;1\text{ if }\sem{P\,x}_{\rho[x\mapsto a]}=1\text{ for some }a\in\sem A_\rho\text{, else }0}
 \end{array}
 \]
 Here $W\subseteq\sem A_\rho$ is the accessible part of $R$: the least set that contains $a$ whenever it contains all $b\in\sem A_\rho$ with $\sem{R\,x\,y}_{\rho[x\mapsto b,y\mapsto a]}=1$.
-Every proof is $\emptyset$. A pair is the pair of the values, \three{}{$p.1$ and $p.2$ are the two parts of the pair $p$, }$\ab{Prod.rec}\,C\,m\,(a,b)$ is $m(a,b)$, $\ab{And.rec}\,C\,m\,h$ is $m(\emptyset,\emptyset)$, and $\ab{Unit.rec}\,C\,m\,x$ is $\sem m_\rho$.\three{ $\ab{Acc.rec}\,C\,m\,h$ for $h:\ab{Acc}\,x$ is $F(\sem x_\rho)$, where $F$ is defined on $W$ by recursion along $R$: $F(a)$ is
+Every proof is $\emptyset$. A pair is the pair of the values, also in $\ab{Subtype}$, \three{}{$p.1$ and $p.2$ are the two parts of the pair $p$, }$\ab{Prod.rec}\,C\,m\,(a,b)$ is $m(a,b)$, $\ab{And.rec}\,C\,m\,h$ is $m(\emptyset,\emptyset)$, and $\ab{Unit.rec}\,C\,m\,x$ is $\sem m_\rho$.\three{ $\ab{Acc.rec}\,C\,m\,h$ for $h:\ab{Acc}\,x$ is $F(\sem x_\rho)$, where $F$ is defined on $W$ by recursion along $R$: $F(a)$ is
 the value of $m$ at $a$, at $\emptyset$, and at the function that sends $b$ and a proof of $R\,b\,a$ to $F(b)$.}{} $\ab{Eq.rec}\,C\,m\,h$ is $\sem m_\rho$; $\ab{Nat.rec}$ is defined by recursion on $\omega$; $\ab{Quot.mk}\,a$ is $[\sem a_\rho]$, and
 $\ab{Quot.lift}\,f\,h$ sends $[a]$ to $f(a)$; $\ab{Classical.choice}\,h$ for $h:\ab{Nonempty}\,A$ is $\gamma(\sem A_\rho)$.
 \end{definition}
 
-The type $A$ in the last clause is not written in the term; it is an implicit argument, as in Lean, and the interpretation uses it. An assignment \emph{satisfies} a context
-$x_1{:}A_1,\dots,x_n{:}A_n$ if $\rho(x_k)\in\sem{A_k}_\rho$ for all $k$.
+The type $A$ in the last clause is not written in the term; it is an implicit argument, as in Lean, and the interpretation uses it. \satisfiescontext{}
 
 \begin{theorem}[Soundness]\label{thm:sound}
 Let $\rho$ satisfy the context. If $t:A$ is derived with the rules of the theory file and proof irrelevance, then $\sem t_\rho\in\sem A_\rho$. If $t\equiv u:A$ is derived, then
@@ -119,6 +71,8 @@ $V_{\kappa_m}\subseteq V_{\kappa_n}$ for $m\le n$. Introduction, elimination, $\
 \item $\ab{False}$: the premise $h:\ab{False}$ has no value.
 \item $\ab{Eq}$: if $h\in\sem{\ab{Eq}\,A\,a\,b}$, then $a$ and $b$ have the same value and $h=\emptyset$, so $C\,a\,(\ab{refl}\,a)$ and $C\,b\,h$ are the same set.
 \item $\ab{And}$: $\sem P\cap\sem Q$ is in $2$, and it is $1$ iff both are.
+\item $\ab{Or}$: $\sem P\cup\sem Q$ is in $2$, and it is $1$ iff one of the two is. Then one of the premises shows that $C$ is $1$.
+\item $\ab{Subtype}$: as for $\ab{Prod}$ below. The set has pairs of an $a\in\sem A$ and $\emptyset$, so it is in $V_{\kappa_0}$ if $\sem A\in2$, and in $V_{\kappa_n}$ if $\sem A$ is.
 \item $\ab{Unit}$, $\ab{Prod}$: $1\in V_{\kappa_0}$, and $V_\kappa$ is closed under products. The set $1$ has one element, and a pair is determined by its parts, so the equations hold\three{}{, also $\eta$}.
 \item $\ab{Acc}$: introduction says that $W$ contains $a$ when it contains every $b$ with $R\,b\,a$. \three{Elimination and the equation are the definition of $F$, which has a value in $C$ at every $a\in W$ by induction on $W$.}{Elimination into $\ab{Prop}$ is induction on $W$.}
 \item $\ab{Exists}$, $\ab{Nonempty}$: from $e$ there is an $a\in\sem A$ (with a proof of $P\,a$), and the premise on $c$ shows that $C$ is $1$.
@@ -134,16 +88,14 @@ $\sem A\neq\emptyset$ and $\gamma(\sem A)\in\sem A$. \qedhere
 The rules of the theory file, with proof irrelevance, do not derive a term of type $\ab{False}$ in the empty context, if ZFCT is consistent.
 \end{theorem}
 \begin{proof}
-By Theorem~\ref{thm:sound} such a term would be an element of $\emptyset$. ZFCT proves that there is a strongly inaccessible cardinal above every ordinal
-(\sitelink{rules/zfct_axioms.pdf}{\emph{Axioms of ZFCT}}, last remark), so it also proves that a sequence $\kappa_0<\kappa_1<\cdots$ of them exists.
+\consistencyfromsoundness
 \end{proof}
 
 \begin{remark}[How strong \LEAN{} is]
 A derivation uses finitely many universes, so finitely many inaccessible cardinals suffice for it. Carneiro interprets all inductive types of Lean, and shows conversely
 that Lean proves the consistency of ZFC with $n$ inaccessible cardinals, for every number $n$.
 \end{remark}
-\paragraph{Sources.} \three{The type theory of Lean 3 is described in \cite{Carneiro19}.}{Lean 4 is described in \cite{MouraUllrich21}; its type theory in \cite{Carneiro26} and, for Lean 3, in \cite{Carneiro19}.}
+\paragraph{Sources.} \sourcesLean
 
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}

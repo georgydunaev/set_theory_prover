@@ -17,7 +17,7 @@ Every section of the site has at most these parts: Mathematics, ZFCT, NBGT, MKTD
 - Mathematics names theories, such as MK or NBG, and no system of Obelisk.
 - What a pedestal has checked, and how a system states a theorem, is in a document of that system. It cites the mathematical document for the proof.
 - A word that means different things in two systems has an entry in the glossary of each.
-- The outline, the entries and the JSON file of Mathematics (site `mathematics/`) are generated from `docs/explain/papers/math/*.tex` by `tools/math_entries.py`; the PDF lane publishes them. Every definition and theorem environment there is one entry.
+- The outline, the entries and the JSON file of Mathematics (site `mathematics/`) are generated from `docs/explain/papers/math/*.tex` by `tools/math_entries.py`; the PDF lane publishes them. Every definition and theorem environment there is one entry. So a definition or an axiom belongs into an environment, not into the text around it. Definitions and axioms that several papers need are in `class_theory.tex`. The theorems of the systems below a statement come from `docs/reference/formalised_statements.tsv`.
 - Mathematics has a part only where there is mathematical content: not in Syntaxes, Rules and Tutorials.
 
 ## Mathematical texts
@@ -193,6 +193,9 @@ MKTDS and Selector proofs have two roles more, connective and quoted name; there
 
 A definition of Selector proofs has its comment in `docs/reference/selector_proofs_comments.txt`. A statement of this library that is longer than a
 line is broken at its connectives (`tools/statement_lines.py`), and a copied one is one line again.
+
+The outlines of the systems that have only a theory file (`program/obt/`) take their sections of theorems from its headings `# ==== title ====`, and the
+comment above a theorem or a definition of the file stands in its entry. So a heading names a subject, and a comment says something to a reader of the outline.
 
 The rules of a type are one entry of the kind `TypeDeclaration`, in its place among the other entries, and each rule has a full name,
 such as `Sum.intro.1` (Morty, 2026-12-30; decision `systems/type-declarations`). No outline repeats them elsewhere.

@@ -2,31 +2,11 @@
 % The rules of LEAN3 and LEAN4, and their names in the theory file program/obt/lean3.obt and lean4.obt (compared by tests/test_obt.py).
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,array}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\ab}[1]{\mathsf{#1}}
-\newcommand{\sem}[1]{[\![#1]\!]}
-\newtheorem{definition}{Definition}
-\newtheorem{lemma}[definition]{Lemma}
-\newtheorem{proposition}[definition]{Proposition}
-\newtheorem{theorem}[definition]{Theorem}
-\theoremstyle{remark}
-\newtheorem{remark}[definition]{Remark}
-
-% \leanversion is 3 or 4 (lean3_KIND.tex, lean4_KIND.tex): one text, and \three{for LEAN3}{for LEAN4} where they differ.
-\ifnum\leanversion=3 \newcommand{\three}[2]{#1}\else\newcommand{\three}[2]{#2}\fi
-\newcommand{\LEAN}{LEAN\leanversion}
+\input{../article_preamble.tex}
+\renewcommand{\ab}[1]{\mathsf{#1}}
+\input{../lean_symbols.tex}
 
 \title{Rules of \LEAN{}}
-\author{Obelisk project (set\_theory\_prover)}
-\providecommand{\modelcommit}{(unknown)}
-\providecommand{\modeldate}{\today}
-\date{Commit \code{\modelcommit}, \modeldate}
 
 \input{rule_names.tex}
 
@@ -99,11 +79,13 @@ type & constructors & eliminator & $C$ in \\
 \midrule
 \code{False} $:\ab{Prop}$ & none & $\ab{False.rec}$ & every universe \\
 \code{And} $P\,Q:\ab{Prop}$ & $\ab{intro}:P\to Q\to P\land Q$ & $\ab{And.rec}$ & every universe \\
+\code{Or} $P\,Q:\ab{Prop}$ & $\ab{inl}:P\to P\lor Q$, \ $\ab{inr}:Q\to P\lor Q$ & $\ab{Or.elim}$ & $\ab{Prop}$ \\
 \code{Eq} $A\,a\,b:\ab{Prop}$ & $\ab{refl}:a=_A a$ & $\ab{Eq.rec}$ & every universe \\
 \code{Exists} $A\,P:\ab{Prop}$ & $\ab{intro}:\Pi a{:}A.\,P\,a\to\exists x{:}A.\,P\,x$ & $\ab{Exists.elim}$ & $\ab{Prop}$ \\
 \code{Nonempty} $A:\ab{Prop}$ & $\ab{intro}:A\to\ab{Nonempty}\,A$ & $\ab{Nonempty.elim}$ & $\ab{Prop}$ \\
 \code{Unit} $:\ab{Sort}\,1$ & $\ab{unit}:\ab{Unit}$ & $\ab{Unit.rec}$ & every universe \\
 \code{Prod} $A\,B:\ab{Sort}\,(\max(u,v)+1)$ & $\ab{mk}:A\to B\to A\times B$ & $\ab{Prod.rec}$ & every universe \\
+\code{Subtype} $A\,P:\ab{Sort}\,(\max(1,u))$ & $\ab{mk}:\Pi a{:}A.\,P\,a\to\{x{:}A\mid P\,x\}$ & \three{$\ab{Subtype.rec}$}{$\ab{val}$, $\ab{property}$} & \three{every universe}{} \\
 \code{Acc} $A\,R\,x:\ab{Prop}$ & $\ab{intro}:(\Pi y{:}A.\,R\,y\,x\to\ab{Acc}\,y)\to\ab{Acc}\,x$ & $\ab{Acc.rec}$ & \three{every universe}{$\ab{Prop}$} \\
 \code{Nat} $:\ab{Sort}\,1$ & $\ab{zero}:\ab{Nat}$, \ $\ab{succ}:\ab{Nat}\to\ab{Nat}$ & $\ab{Nat.rec}$ & every universe \\
 \bottomrule
@@ -112,12 +94,12 @@ type & constructors & eliminator & $C$ in \\
 \begin{gather*}
 \ab{Nat.rec}\,C\,z\,s\,\ab{zero}\equiv z\qquad \ab{Nat.rec}\,C\,z\,s\,(\ab{succ}\,n)\equiv s\,n\,(\ab{Nat.rec}\,C\,z\,s\,n)\\
 \ab{Eq.rec}\,C\,m\,h\equiv m\quad\text{for every }h:a=_A a\qquad \ab{Unit.rec}\,C\,m\,\ab{unit}\equiv m\\
-\three{\ab{And.rec}\,C\,m\,(\ab{intro}\,p\,q)\equiv m\,p\,q\qquad \ab{Prod.rec}\,C\,m\,(\ab{mk}\,a\,b)\equiv m\,a\,b\\
+\three{\ab{And.rec}\,C\,m\,(\ab{intro}\,p\,q)\equiv m\,p\,q\qquad \ab{Prod.rec}\,C\,m\,(\ab{mk}\,a\,b)\equiv m\,a\,b\qquad \ab{Subtype.rec}\,C\,m\,(\ab{mk}\,a\,h)\equiv m\,a\,h\\
 \ab{Acc.rec}\,C\,m\,(\ab{intro}\,h)\equiv m\,x\,h\,(\lambda y.\,\lambda r.\,\ab{Acc.rec}\,C\,m\,(h\,y\,r))}{\ab{And.rec}\,C\,m\,h\equiv m\,h.1\,h.2\qquad \ab{Prod.rec}\,C\,m\,p\equiv m\,p.1\,p.2}
 \end{gather*}
 Here $A:\ab{Sort}\,(u+1)$ and $B:\ab{Sort}\,(v+1)$ in $\ab{Prod}\,A\,B$, and $R:A\to A\to\ab{Prop}$ in $\ab{Acc}\,A\,R$. The file writes $\ab{Below}\,A\,R\,C\,x$ for $\Pi y{:}A.\,R\,y\,x\to C\,y$, and $\ab{Acc\_below}\,A\,R\,x$ for the case $C\,y=\ab{Acc}\,y$.
 In the equation of $\ab{Eq.rec}$, $h$ need not be $\ab{refl}$, because it is equal to $\ab{refl}\,a$ by proof irrelevance. The file states it for $h=\ab{refl}\,a$ in general, and for
-every $h$ when $C$ does not depend on the proof. $\ab{Exists.elim}$ and $\ab{Nonempty.elim}$ need no equation in Lean, where two proofs are always equal, and have none in the file\three{}{; the same holds for $\ab{Acc.rec}$}.
+every $h$ when $C$ does not depend on the proof. $\ab{Or.elim}$, $\ab{Exists.elim}$ and $\ab{Nonempty.elim}$ need no equation in Lean, where two proofs are always equal, and have none in the file\three{}{; the same holds for $\ab{Acc.rec}$}.
 
 \three{\paragraph{Accessibility.} $\ab{Acc}\,x$ says that there is no infinite descent from $x$ along $R$. For $a:\ab{Acc}\,x$, proof irrelevance gives $a\equiv\ab{intro}\,(\ab{inv}\,a)$, so by the
 last equation $\ab{Acc.rec}\,C\,m\,a$ unfolds without end, also when $a$ is a variable. The program unfolds only when $a$ computes to a term $\ab{intro}\,h$, so its test of equality is not
@@ -129,7 +111,7 @@ of the file, but the two sides are not equal by definition. The same holds for t
 \[
   \ab{mk}\,p.1\,p.2\equiv p\quad\text{for }p:A\times B\qquad\qquad x\equiv y\quad\text{for }x,y:\ab{Unit}.
 \]
-The file has the rule for pairs. It cannot state the rule for $\ab{Unit}$, which has no symbol to rewrite; there $\ab{unit}=x$ is the theorem \code{Unit\_unique}.}
+The file has the rule for pairs and for \code{Subtype}. It cannot state the rule for $\ab{Unit}$, which has no symbol to rewrite; there $\ab{unit}=x$ is the theorem \code{Unit\_unique}.}
 
 \section{Quotients}
 
@@ -151,12 +133,12 @@ proposition, also when $A$ is one, so proof irrelevance does not apply to its el
  \ab{Quot.sound} &: \Pi x\,y{:}A.\,R\,x\,y\to\ab{Quot.mk}\,x=\ab{Quot.mk}\,y \\
  \ab{Classical.choice} &: \ab{Nonempty}\,A\to A \qquad\text{for }A:\ab{Sort}\,u
 \end{align*}
-The file writes $P\leftrightarrow Q$ as the two functions $P\to Q$ and $Q\to P$. The library of Lean derives from these axioms function extensionality (from quotients) and the law of excluded
-middle (R.~Diaconescu's argument, which uses all three).
+The file writes $P\leftrightarrow Q$ as the two functions $P\to Q$ and $Q\to P$. As in the library of Lean, the file derives from these axioms function extensionality (\code{funext}, from quotients) and the law of excluded
+middle (\code{em}, by R.~Diaconescu's argument, which uses all three).
 
 \section{What the file leaves out}
 
-The file leaves out definitional proof irrelevance, as said above; the general scheme of inductive types\three{}{; $\eta$ for $\ab{Unit}$ and for structures other than $\ab{And}$ and $\ab{Prod}$}; and $\ab{let}$. It
+The file leaves out definitional proof irrelevance, as said above; the general scheme of inductive types\three{}{; $\eta$ for $\ab{Unit}$ and for structures other than $\ab{And}$, $\ab{Prod}$ and $\ab{Subtype}$}; and $\ab{let}$. It
 compares levels with variables by the equations of \code{max} and \code{imax} only, so $\max(u,v)$ and $\max(v,u)$ are not the same there. Levels without variables
 always compute to a number.
 \three{}{\section{Comparison}\label{sec:compare}
@@ -200,10 +182,9 @@ inaccessible cardinals. It is not published in a journal or at a conference, its
 has a model in sets; we did not build it. None of these is a proof about the kernel of Lean itself, a program in \texttt{C++}.
 }
 
-\paragraph{Sources.} \three{The type theory of Lean 3 is described in \cite{Carneiro19}.}{Lean 4 is described in \cite{MouraUllrich21}; its type theory in \cite{Carneiro26} and, for Lean 3, in \cite{Carneiro19}.}
+\paragraph{Sources.} \sourcesLean
 
 \rulenames{lean\leanversion}{LEAN\leanversion}
 
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}

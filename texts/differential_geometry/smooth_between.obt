@@ -16,8 +16,8 @@
 #
 # [WHY] A smooth atlas is a family of charts for which the identity of M is smooth, from the family to itself. This is the condition of the
 # notes that all y o x^-1 are smooth, and that the x(U and U') are open. So one theorem on compositions also covers changes of charts.
-use "../analysis/smooth_coordinates.obt";
-use "chart_topology.obt";
+use "../analysis/curve_slopes.obt";
+use "chart_maps.obt";
 
 # ---- one map in one pair of charts ----
 
@@ -96,8 +96,6 @@ Schema part_sent_open (E F : NormedSpace K) (W : Sets (Vec E)) (o : IsNormOpen K
               ((o a) (fst w))))
           ((((c a) (fst w)) e) (fst i))))
       ((o' (h a)) (snd w)))) ;
-Schema smooth_continuous_on (E F : NormedSpace K) (W : Sets (Vec E)) (h : Fun K E F) (c : IsSmooth K E F W h)
-    : ContinuousOn K E F W h := c zero ;
 
 End ;
 

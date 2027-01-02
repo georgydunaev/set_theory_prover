@@ -4080,7 +4080,6 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_state_relations", named_definition "Relations on states" (PedestalDefinitions.lookup_cert "def_state_relations")),
   ("def_program_labels", named_definition "Labels of programs" (PedestalDefinitions.lookup_cert "def_program_labels")),
   ("def_label_branches", named_definition "Branches of a label" (PedestalDefinitions.lookup_cert "def_label_branches")),
-  ("def_program_signature", named_definition "Signature of programs" (PedestalDefinitions.lookup_cert "def_program_signature")),
   ("def_programs", named_definition "Programs" (PedestalDefinitions.lookup_cert "def_programs")),
   ("def_step_program", named_definition "Atomic step" (PedestalDefinitions.lookup_cert "def_step_program")),
   ("def_sequence_program", named_definition "Sequence of two programs" (PedestalDefinitions.lookup_cert "def_sequence_program")),

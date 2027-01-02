@@ -20,7 +20,6 @@
 # That f has values on the surface, and that it is a hypersurface (OneNormal), are premises here.
 # Premises: excluded middle and the supremum law.
 use "submanifold_geodesics.obt";
-use "flat_metric.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;
