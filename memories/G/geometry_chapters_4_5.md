@@ -6,7 +6,7 @@ here may stand in a file beside the one given.
 | Numbers | File |
 |---|---|
 | 3.1.12 | `taylor_second.obt`, `normal_metric.obt`, for coordinates in which the lines through 0 are geodesics (`RaysAreGeodesics`); `normal_rays.obt`: the exponential map of a metric on an open set of K^n gives such coordinates |
-| 4.4.22 | `joined_spaces.obt` for the spheres and the hyperbolic spaces (with `turn_functions.obt`, `intermediate_value.obt`). For mixed signatures the lemma of the notes is false: `not_joined.obt`, and in R^3 `sum_form.obt` |
+| 4.4.22 | `joined_spaces.obt` for the spheres and the hyperbolic spaces (with `turn_functions.obt`, `texts/analysis/intermediate_value.obt`). For mixed signatures the lemma of the notes is false: `not_joined.obt`, and in R^3 `sum_form.obt` |
 | 4.4.23 | `isometry_linear.obt`, `sphere_isometries.obt`, for the spheres and the hyperbolic spaces; an isometry is there a map onto the surface that keeps geodesics and their speed; `riemannian_isometry.obt`: a map that is smooth near the surface and keeps the products of tangent vectors does this (4.4.17), so 4.4.23 holds for it; `mixed_isometries.obt`: all signatures with two orthogonal points, by phi(-x) = -phi(x) |
 | 4.1.3, 4.1.9, 4.1.18, 4.4.4 | `level_sets.obt`, `level_normal.obt` (`quadric_exists` gives the premises of the `quadric_*` theorems) |
 | 4.2.7, 4.2.9 to 4.2.11, 4.2.14 | `submanifold.obt` |
@@ -22,7 +22,7 @@ here may stand in a file beside the one given.
 | 4.5.6, 4.5.9, 4.5.10 | `trigonometry.obt` and the files beside it, each curvature in one formula |
 | 5.1.1, 5.1.3, 5.1.16 | `curve_length.obt` |
 | 5.1.6 | `gauss_lemma.obt` |
-| the estimate inside 5.1.7 | `increasing.obt`, `radial_length.obt` |
+| the estimate inside 5.1.7 | `texts/analysis/increasing.obt`, `radial_length.obt` |
 | 5.1.7 with its best constant, 5.1.10 to 5.1.12, in a chart | `ray_lands.obt`, `root_growth.obt`, `smoothed_radius.obt`, `short_geodesics.obt` |
 | 5.1.8, in a chart in K^n | `metric_lower_bound.obt`, `riemannian_distance.obt`, without the exponential map |
 | 5.1.8, on a manifold with several charts in K^n | `chart_ball.obt`, `curve_in_chart.obt`, `manifold_distance.obt`: a curve of M is a chain of curves in charts (`ManifoldPiece`) |
@@ -64,7 +64,7 @@ here may stand in a file beside the one given.
   the surrounding manifold), with the induced metric `inducedForm f D g`. No submanifold charts are needed.
 - Integrals: `texts/analysis/integral.obt` (Lipschitz functions only), `integral_schwarz.obt`, and `chain_distance.obt`
   (distance from lengths of chains, for any relation "piece").
-- Derivative under the integral: `parameter_integral.obt`. `IsGrid p ds dt`, a map from pairs (s, t) into a space H, avoids
+- Derivative under the integral: `texts/analysis/parameter_integral.obt`. `IsGrid p ds dt`, a map from pairs (s, t) into a space H, avoids
   slow conversions of pairs.
 - Slow in `./obelisk compile`: `radial_length.obt` took 10 minutes, `critical_curves.obt` 9 before it was split, the files
   about level sets 4 to 5, mostly loading.
