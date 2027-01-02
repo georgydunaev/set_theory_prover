@@ -29,14 +29,14 @@ let moves := (power_translated excluded_middle (cf_reals Z) complete J v r) ;
 let laws := (power_l2_laws excluded_middle Z complete rpart ipart join p J v r (countable_choice (Pi (n : Nat) -> (NumFun (cf_reals Z) X))) (unique_choice Nat (rel (ring (cf_reals Z)))) (unique_choice X (rel (ring (cf_reals Z))))) ;
 let ax := (fn (j : Nat) => (gadd (vecs F) (axis (cf_reals Z) r j) (axis (cf_reals Z) r j))) ;
 
-Schema l2_choices : (L2Choices Z X Bump Whole rpart ipart TruePadding) :=
+Schema l2_choices : (L2Choices Z X Bump Whole rpart ipart) :=
   (both _ _ (both _ _ (countable_choice _) (both _ _ (countable_choice _) (countable_choice _)))
     (both _ _ (both _ _ (unique_choice _ _) (unique_choice _ _)) (both _ _ (unique_choice _ _) (unique_choice _ _)))) ;
 Schema l2_with_laws : (Exists (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z X)) (v : (el G)) -> prop)) *
     (And (s : (IsL2Space Z X Bump Whole rpart ipart G m B Q R)) * (And (q : (SpaceLaws Z G m B Q)) * (HilbertSpace (mkInnerProductSpace Z G m B Q q))))) :=
   (exists_elim (G. a. (exists_elim (m. b. (exists_elim (B. c. (exists_elim (Q. e. (exists_elim (R. k. (exists_elim (q. hE.
     (exists_intro _ G (exists_intro _ m (exists_intro _ B (exists_intro _ Q (exists_intro _ R (pair _ (fst k) (pair _ q hE)))))))) (snd k))) e)) c)) b)) a))
-    (power_l2_hilbert excluded_middle Z complete rpart ipart join p J v r TruePadding equality_principles (l2_choices r))) ;
+    (power_l2_hilbert excluded_middle Z complete rpart ipart join p J v r (l2_choices r))) ;
 
 Section (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z X)) (v : (el G)) -> prop))
   (s : (IsL2Space Z X Bump Whole rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q)) ;

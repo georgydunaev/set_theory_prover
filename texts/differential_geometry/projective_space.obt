@@ -23,7 +23,7 @@ use "projective_frames.obt";
 use "../analysis/norm_basis.obt";
 use "countable_charts.obt";
 use "../functional_analysis/classes.obt";
-use "../common/equality_premises.obt" ;
+use "../common/equality_axioms.obt" ;
 
 # ---- charts that make a manifold ----
 
@@ -319,7 +319,7 @@ open normed_signs K ;
 Schema lines_through_zero (basis : CountableBasis (normSpace K E))
   (s : (Exists (m : (Pi (n : Nat) -> LinearForm K F fs E sE)) * FormsSeparate K F fs E sE m))
   (uc : UniqueChoice (FormPoints K F fs E sE G sG (LinesOf K F fs G sG) (linesThroughZero K F fs G sG) fr hE hG) (Vec E)) :
-    LinesFormManifold K F fs E sE G sG (LinesOf K F fs G sG) (linesThroughZero K F fs G sG) fr hE hG hF (snd (snd equality_premises)) :=
+    LinesFormManifold K F fs E sE G sG (LinesOf K F fs G sG) (linesThroughZero K F fs G sG) fr hE hG hF (snd (snd equality_principles)) :=
   (exists_elim (m. sep. (lines_form_manifold basis sep uc)) s) ;
 
 End ;
@@ -333,7 +333,7 @@ let own := (ownModule K F fs) ;
 # Example: F the real numbers and E the plane: the projective plane.
 abbrevFm ProjectiveIsManifold := (LinesFormManifold K F fs E sE (normedProduct K E F) (pairModule K F fs E sE F own)
   (LinesOf K F fs (normedProduct K E F) (pairModule K F fs E sE F own)) (linesThroughZero K F fs (normedProduct K E F) (pairModule K F fs E sE F own))
-  (planeFrame K F fs E sE hE) hE (finite_like_product K E F hE hF) hF (snd (snd equality_premises))) ;
+  (planeFrame K F fs E sE hE) hE (finite_like_product K E F hE hF) hF (snd (snd equality_principles))) ;
 # The coordinates of the lines can be chosen: unique choice for the pairs of a chart and a line in its domain, with values in E.
 # Example: E = F^n in projective_space_over.
 abbrevFm LineCoordinates := UniqueChoice (FormPoints K F fs E sE (normedProduct K E F) (pairModule K F fs E sE F own)

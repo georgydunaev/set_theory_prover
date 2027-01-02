@@ -14,7 +14,7 @@
 # representative has to be chosen. Used for the space L^2, whose vectors are classes of functions (class_space.obt).
 # [WHY] S is a predicate and not a type of its own, so that the maps are maps on D and need no proofs as arguments.
 use "../numbers/predicates.obt";
-use "../common/equality_premises.obt" ;
+use "../common/equality_axioms.obt" ;
 
 # E is an equivalence relation on the elements of D with S: E x x, E x y gives E y x, and E x y with E y z gives E x z.
 # Example: D the functions from R to R, S x for all of them, E f g for "f(0) = g(0)".
@@ -61,7 +61,7 @@ Section (D : (LargeType 0)) (S : (Predicate D)) (E : (Pi (x : D) -> (Predicate D
 
 # The class of x as a predicate on D: it holds for the y with S y and E x y. It is written behind the true proposition T, see predicates.obt.
 # Example: D the integers, E x y for "x - y is even": the class of 1 holds for the odd numbers.
-abbrevTerm classPredicate (x : D) : Predicate D := padded EmptyIsSet D (fn (y : D) => Both (S y) ((E x) y)) ;
+abbrevTerm classPredicate (x : D) : Predicate D := padded TruePadding D (fn (y : D) => Both (S y) ((E x) y)) ;
 
 # The predicate P is the class of some x with S x.
 # Example: D the integers, E x y for "x - y is even": "y is odd", behind T.
@@ -94,17 +94,17 @@ End ;
 
 Schema in_class_intro (D : (LargeType 0)) (S : (Predicate D))
   (E : (Pi (x : D) -> (Predicate D))) (x : D) (y : D) (b : (S y)) (e : ((E x) y)) : ((classPredicate D S E x) y) :=
-  (padded_intro EmptyIsSet equality_premises (Both (S y) ((E x) y)) (both (S y) ((E x) y) b e)) ;
+  (padded_intro TruePadding equality_principles (Both (S y) ((E x) y)) (both (S y) ((E x) y) b e)) ;
 Schema classes_equal (D : (LargeType 0)) (S : (Predicate D))
   (E : (Pi (x : D) -> (Predicate D))) (p : (ClassesOf D S E)) (q : (ClassesOf D S E))
   (e : (Id (Predicate D) (fst p) (fst q))) : (Id (ClassesOf D S E) p q) :=
-  (with_proofs_equal (snd (snd equality_premises)) (Predicate D) (P. (IsClass D S E P)) p q e) ;
+  (with_proofs_equal (snd (snd equality_principles)) (Predicate D) (P. (IsClass D S E P)) p q e) ;
 Schema class_predicates (D : (LargeType 0)) (S : (Predicate D))
   (E : (Pi (x : D) -> (Predicate D))) (v : (IsEquivalenceOn D S E)) (x : D) (a : (S x)) (y : D) (b : (S y))
   (e : ((E x) y)) : (Id (Predicate D) (classPredicate D S E x) (classPredicate D S E y)) :=
-  (predicates_equal EmptyIsSet equality_premises D (classPredicate D S E x) (classPredicate D S E y)
-     (padded_is_padded EmptyIsSet equality_premises D (fn (y : D) => (Both (S y) ((E x) y))))
-     (padded_is_padded EmptyIsSet equality_premises D (fn (y' : D) => (Both (S y') ((E y) y'))))
+  (predicates_equal TruePadding equality_principles D (classPredicate D S E x) (classPredicate D S E y)
+     (padded_is_padded TruePadding equality_principles D (fn (y : D) => (Both (S y) ((E x) y))))
+     (padded_is_padded TruePadding equality_principles D (fn (y' : D) => (Both (S y') ((E y) y'))))
      (z. s.
         (in_class_intro D S E y z (fst (snd s))
            (((((((((snd (snd v)) y) x) z) b) a) (fst (snd s))) ((((((fst (snd v)) x) y) a) b) e)) (snd (snd s)))))
@@ -143,12 +143,12 @@ Section (D : (LargeType 0)) (S : (Predicate D)) (E : (Pi (x : D) -> (Predicate D
 # The elements related to f x for some x in P, among those with S. If P is the class of x, this is the class of f x.
 # Example: D the integers, E x y for "x - y is even", f(x) = x + 1 and P the odd numbers: the even numbers.
 abbrevTerm unaryPredicate (f : (Pi (x : D) -> D)) (P : Predicate D) : Predicate D :=
-  padded EmptyIsSet D (fn (z : D) => Both (S z) (Exists (x : D) * Both (P x) ((E (f x)) z))) ;
+  padded TruePadding D (fn (z : D) => Both (S z) (Exists (x : D) * Both (P x) ((E (f x)) z))) ;
 
 # The elements related to f x y for some x in P and y in Q, among those with S.
 # Example: D the integers, E x y for "x - y is even", f the addition, P and Q both the odd numbers: the even numbers.
 abbrevTerm binaryPredicate (f : (Pi (x y : D) -> D)) (P Q : Predicate D) : Predicate D :=
-  padded EmptyIsSet D (fn (z : D) => Both (S z) (Exists (x y : D) * Both (Both (P x) (Q y)) ((E ((f x) y)) z))) ;
+  padded TruePadding D (fn (z : D) => Both (S z) (Exists (x y : D) * Both (Both (P x) (Q y)) ((E ((f x) y)) z))) ;
 
 End ;
 
@@ -156,10 +156,10 @@ Schema unary_class (D : (LargeType 0)) (S : (Predicate D))
   (E : (Pi (x : D) -> (Predicate D))) (v : (IsEquivalenceOn D S E)) (f : (Pi (x : D) -> D)) (r : (IsUnaryOn D S E f))
   (x : D) (a : (S x)) :
   (Id (Predicate D) (unaryPredicate D S E f (classPredicate D S E x)) (classPredicate D S E (f x))) :=
-  (predicates_equal EmptyIsSet equality_premises D (unaryPredicate D S E f (classPredicate D S E x)) (classPredicate D S E (f x))
-     (padded_is_padded EmptyIsSet equality_premises D
+  (predicates_equal TruePadding equality_principles D (unaryPredicate D S E f (classPredicate D S E x)) (classPredicate D S E (f x))
+     (padded_is_padded TruePadding equality_principles D
         (fn (z : D) => (Both (S z) (Exists (x' : D) * (Both ((classPredicate D S E x) x') ((E (f x')) z))))))
-     (padded_is_padded EmptyIsSet equality_premises D (fn (y : D) => (Both (S y) ((E (f x)) y))))
+     (padded_is_padded TruePadding equality_principles D (fn (y : D) => (Both (S y) ((E (f x)) y))))
      (z. s.
         (exists_elim
            (x'. k.
@@ -168,7 +168,7 @@ Schema unary_class (D : (LargeType 0)) (S : (Predicate D))
                       (fst (snd s))) ((((((snd r) x) x') a) (fst (snd (fst k)))) (snd (snd (fst k))))) (snd k))))
            (snd (snd s))))
      (z. s.
-        (padded_intro EmptyIsSet equality_premises
+        (padded_intro TruePadding equality_principles
            ((fn (z : D) => (Both (S z) (Exists (x' : D) * (Both ((classPredicate D S E x) x') ((E (f x')) z))))) z)
            (both (S z) (Exists (x' : D) * (Both ((classPredicate D S E x) x') ((E (f x')) z))) (fst (snd s))
               (exists_intro (x'. (Both ((classPredicate D S E x) x') ((E (f x')) z))) x
@@ -179,16 +179,16 @@ Schema binary_class (D : (LargeType 0)) (S : (Predicate D))
   (r : (IsBinaryOn D S E f)) (x : D) (a : (S x)) (y : D) (b : (S y)) :
   (Id (Predicate D) (binaryPredicate D S E f (classPredicate D S E x) (classPredicate D S E y))
      (classPredicate D S E ((f x) y))) :=
-  (predicates_equal EmptyIsSet equality_premises D (binaryPredicate D S E f (classPredicate D S E x) (classPredicate D S E y))
+  (predicates_equal TruePadding equality_principles D (binaryPredicate D S E f (classPredicate D S E x) (classPredicate D S E y))
      (classPredicate D S E ((f x) y))
-     (padded_is_padded EmptyIsSet equality_premises D
+     (padded_is_padded TruePadding equality_principles D
         (fn (z : D) =>
            (Both (S z)
               (Exists (x' : D) *
                  (Exists (y' : D) *
                     (Both (Both ((classPredicate D S E x) x') ((classPredicate D S E y) y'))
                        ((E ((f x') y')) z)))))))
-     (padded_is_padded EmptyIsSet equality_premises D (fn (y' : D) => (Both (S y') ((E ((f x) y)) y'))))
+     (padded_is_padded TruePadding equality_principles D (fn (y' : D) => (Both (S y') ((E ((f x) y)) y'))))
      (z. s.
         (exists_elim
            (x'. l.
@@ -200,7 +200,7 @@ Schema binary_class (D : (LargeType 0)) (S : (Predicate D))
                            (((((((((((snd r) x) x') y) y') a) (fst (snd (fst (fst k))))) b) (fst (snd (snd (fst k)))))
                                (snd (snd (fst (fst k))))) (snd (snd (snd (fst k)))))) (snd k)))) l)) (snd (snd s))))
      (z. s.
-        (padded_intro EmptyIsSet equality_premises
+        (padded_intro TruePadding equality_principles
            ((fn (z : D) =>
                (Both (S z)
                   (Exists (x' : D) *
