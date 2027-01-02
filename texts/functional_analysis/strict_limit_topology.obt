@@ -51,7 +51,7 @@ Schema limit_sum_on_part (n : Nat) (s : SizeOn K V m) (g : IsFiniteSum K V m (Li
   (part_bounded_finite_sum vl (chain_subspace vl ch) ((fst (snd ch)) n) (fn (x : el V) (a : (A n) x) => a)
     (fn (i : LimitSize K V m I P A) => (snd (snd i)) n) g) ;
 Schema small_by_bound (a b C d e : Scalar) (C0 : 0 <= C) (h : |a| <= C * b) (l : b < d) (k : C * d <= half * e) (e0 : 0 < e) : a < e :=
-  (fle_lt_trans (fle_trans fle_abs (fle_trans h (fle_trans (fmul_le C0 (fst l)) k))) (fhalf_less e0)) ;
+  (fle_lt_trans (fle_trans fle_abs (fle_trans h (fle_trans (fmul_le C0 (fst l)) k))) (fhalf_lt_self e0)) ;
 # an open set of V contains a ball of A n around each of its points in A n
 Schema limit_trace_within (n : Nat) (W : Sets (el V)) (o : IsOpenHere W) (c : el V) (a : (A n) c) (w : W c) : HasPartBall K V m I P A n W c :=
   (exists_elim (q. g. exists_elim (e. j. exists_elim (s. g'. exists_elim (C. b. exists_elim (d. k.
@@ -109,7 +109,7 @@ Schema room_for_multiple (r e d : Scalar) (e0 : 0 < e) (d0 : 0 < d) : r < (inv e
 Schema gauge_bounded_at (n : Nat) (s : SizeOn K V m) (hs : IsPartSize K V m (A n) s) (e : Scalar) (e0 : 0 < e)
   (b : (Forall (x : el V) (a : (A n) x) (l : s (x -_V 0_V) < e) -> U x))
   (x : el V) (a : (A n) x) : g x <= inv e * s x :=
-  (fle_with_room (fn (d : Scalar) (d0 : 0 < d) =>
+  (fle_of_all_room (fn (d : Scalar) (d0 : 0 < d) =>
     proof
       let t := (inv e * s x + d)
       have s0 : 0 <= s x by part_size_nonneg vl (chain_subspace vl ch) hs a

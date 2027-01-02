@@ -16,7 +16,7 @@ use "../common/unique_choice_axiom.obt" ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 Schema gap_from_lower (t s d m : Scalar) (h : |t - s| <= d) (l : s - d <= m) (u : m <= t) : |m - t| <= d + d :=
-  (fle_trans (fle_of_eq (abs_swap m t)) (fle_trans (fle_of_eq (fabs_of_nonneg (fsub_nonneg u))) (calc t - m = (t - s) + (s - d) + (d - m) by algebra <= d + m + (d - m) by fle_add_both (fle_add_both (fle_trans fle_abs h) l) fle_refl = d + d by algebra))) ;
+  (fle_trans (fle_of_eq (fabs_sub_comm m t)) (fle_trans (fle_of_eq (fabs_of_nonneg (fsub_nonneg u))) (calc t - m = (t - s) + (s - d) + (d - m) by algebra <= d + m + (d - m) by fle_add_both (fle_add_both (fle_trans fle_abs h) l) fle_refl = d + d by algebra))) ;
 Schema twice_share (C d g : Scalar) (h : d <= g) (C0 : 0 <= C) : C * d + C * d <= g * (C + C) := (calc C * d + C * d = d * (C + C) by algebra <= g * (C + C) by fmul_le_right (fadd_nonneg C0 C0) h) ;
 End ;
 

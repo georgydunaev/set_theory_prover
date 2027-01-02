@@ -65,8 +65,8 @@ Schema between_up (u k s : Scalar) (i : u <= k) (j : k <= s) : Both (|k - s| <= 
   qed ;
 Schema between_down (u k s : Scalar) (i : s <= k) (j : k <= u) : Both (|k - s| <= |u - s|) (|u - k| <= |u - s|) :=
   (both
-    (fle_eq abs_swap abs_swap (snd (between_up i j)))
-    (fle_eq abs_swap abs_swap (fst (between_up i j)))) ;
+    (fle_eq fabs_sub_comm fabs_sub_comm (snd (between_up i j)))
+    (fle_eq fabs_sub_comm fabs_sub_comm (fst (between_up i j)))) ;
 Schema held_near (a b : Scalar) (ab : a <= b) (s : Scalar) (i : a <= s) (j : s <= b) (u : Scalar)
     : Both (|heldTime K a b u - s| <= |u - s|) (|u - heldTime K a b u| <= |u - s|) :=
   (or_elim
@@ -162,7 +162,7 @@ Schema speed_between_times (A : Path K E) (a b N : Scalar) (h : SpeedBelow K E A
         (eq_map (z. N * z)
           (eq_trans
             (eq_sym (fabs_of_nonneg (fsub_nonneg l)))
-            (abs_swap s k)))
+            (fabs_sub_comm s k)))
         ((((h k) s) i') l j)))
     (fle_total s k)) ;
 Schema error_of_slope (c c' : Path K E) (a b C : Scalar) (C0 : 0 <= C)
@@ -447,7 +447,7 @@ Schema rooted_step (R : Scalar) (f w q l : Path K (fieldNormed K)) (sg : Scalar)
         (slope_turned (calc s - t = -(t - s) by algebra) qt)
         (slope_turned (calc s - t = -(t - s) by algebra) lt)
         (transport (z. (sg + d) * (sg + d) * z <= w s * d)
-          (eq_trans (abs_swap t s) (fabs_of_nonneg (fsub_nonneg j)))
+          (eq_trans (fabs_sub_comm t s) (fabs_of_nonneg (fsub_nonneg j)))
           n)))) ;
 Schema rooted_within (R : Scalar) (f w q l : Path K (fieldNormed K)) (sg : Scalar) (sg0 : 0 <= sg) (s : Scalar)
     (ro : (Forall (t : Scalar) -> Both (0 <= w t) (w t * w t = q t))) (w0 : 0 < w s) (r : Scalar)

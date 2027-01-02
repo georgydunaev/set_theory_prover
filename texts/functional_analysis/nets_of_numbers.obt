@@ -46,7 +46,7 @@ Schema size_from_difference (u v : Scalar) : |v| <= |u| + |u - v| :=
 # two numbers that are nearer than each e > 0 are equal
 Schema equal_from_distance (x y : Scalar) (h : (Forall (e : Scalar) (e0 : 0 < e) -> |x - y| <= e)) : x = y :=
   (group_sub_zero (additive (ring K)) x y (fabs_definite K (x - y) (fle_antisym K (|x - y|) 0
-    (fle_with_room K (|x - y|) 0 (fn (d : Scalar) (d0 : 0 < d) => fle_eq K (|x - y|) (|x - y|) d (0 + d) (refl (|x - y|)) (calc d = 0 + d by algebra)
+    (fle_of_all_room K (|x - y|) 0 (fn (d : Scalar) (d0 : 0 < d) => fle_eq K (|x - y|) (|x - y|) d (0 + d) (refl (|x - y|)) (calc d = 0 + d by algebra)
     ((h d) d0)))
     (fabs_nonneg K (x - y))))) ;
 End ;
@@ -84,14 +84,14 @@ Schema cauchy_numbers_converge (complete : SupremumLaw K) (h : NumbersCauchy K D
     ((h 1) (fzero_lt_one K))) ;
 Section (s : rel (ring K)) (l : NumbersTendTo K D le z s) ;
 Schema limit_keeps_bound (y u e : Scalar) (h : AfterSome D le (fn (b : D) => |u| * |y - z b| <= e)) : |u| * |y - s| <= e :=
-  (fle_with_room K (|u| * |y - s|) e (fn (d : Scalar) (d0 : 0 < d) => exists_elim (t. j. exists_elim (b. i.
+  (fle_of_all_room K (|u| * |y - s|) e (fn (d : Scalar) (d0 : 0 < d) => exists_elim (t. j. exists_elim (b. i.
       (calc |u| * |y - s| <= |u| * (|y - z b| + |z b - s|) by fmul_le K (|y - s|) (|y - z b| + |z b - s|) (|u|) (fabs_nonneg K u) (distance_between K y (z b) s)
         = |u| * |y - z b| + |u| * |z b - s| by algebra <= e + d by fle_add_both K (|u| * |y - z b|) e (|u| * |z b - s|) d (fst i)
           (fle_trans K (|u| * |z b - s|) (|u| * t) d (fmul_le K (|z b - s|) t (|u|) (fabs_nonneg K u) (fst (snd i))) (snd j))))
       (common_index K D le dir z (fn (b : D) => |u| * |y - z b| <= e) (fn (b : D) => |z b - s| < t) h ((l t) (fst j))))
     (short_enough K (|u|) (fabs_nonneg K u) d d0))) ;
 Schema limit_keeps_distance (y e : Scalar) (h : AfterSome D le (fn (b : D) => |y - z b| <= e)) : |y - s| <= e :=
-  (fle_with_room K (|y - s|) e (fn (d : Scalar) (d0 : 0 < d) => exists_elim (b. i.
+  (fle_of_all_room K (|y - s|) e (fn (d : Scalar) (d0 : 0 < d) => exists_elim (b. i.
       fle_trans K (|y - s|) (|y - z b| + |z b - s|) (e + d) (distance_between K y (z b) s) (fle_add_both K (|y - z b|) e (|z b - s|) d (fst i) (fst (snd i))))
     (common_index K D le dir z (fn (b : D) => |y - z b| <= e) (fn (b : D) => |z b - s| < d) h ((l d) d0)))) ;
 Schema number_limit_difference (z' : (Pi (a : D) -> Scalar)) (s' : Scalar) (l' : NumbersTendTo K D le z' s') : NumbersTendTo K D le (fn (b : D) => z b - z' b)

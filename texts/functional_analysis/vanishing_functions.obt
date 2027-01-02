@@ -31,7 +31,7 @@ abbrevFm IsVanishingFunction (Z : (Pi (x : Vec F) -> prop)) (f : Func) :=
 Schema continuous_from_near (f : Func) (h : (Forall (a : Vec F) (e : Scalar) (e0 : 0 < e) ->
   (Exists (d : Scalar) * Both (0 < d) (Forall (y : Vec F) (l : |y -_F a|_F < d) -> |f y - f a| <= e)))) : IsContinuousMap K F Line f :=
   (fn (a : Vec F) (e : Scalar) (e0 : 0 < e) => exists_elim (d. k. norm_within_intro (fst k)
-    (fn (y : Vec F) (l : |y -_F a|_F < d) => fle_lt_trans ((snd k) y l) (fhalf_less e0))) (h a (half * e) (fhalf_of_pos e0))) ;
+    (fn (y : Vec F) (l : |y -_F a|_F < d) => fle_lt_trans ((snd k) y l) (fhalf_lt_self e0))) (h a (half * e) (fhalf_of_pos e0))) ;
 Schema near_from_continuous (f : Func) (h : IsContinuousMap K F Line f) (a : Vec F) (e : Scalar) (e0 : 0 < e) :
   (Exists (d : Scalar) * Both (0 < d) (Forall (y : Vec F) (l : |y -_F a|_F < d) -> |f y - f a| <= e)) :=
   (exists_elim (d. k. exists_intro d (both (fst k) (fn (y : Vec F) (l : |y -_F a|_F < d) => fst ((snd k) y l)))) (h a e e0)) ;
@@ -88,7 +88,7 @@ Schema size_after_step (x y e : Scalar) (h : |x - y| <= e) : |x| <= |y| + e :=
   (calc |x| <= |x - y| + |y| by size_by_way cl cf sf <= e + |y| by fle_add h = |y| + e by algebra) ;
 Schema large_values_in_ball (c : Scalar) (c0 : 0 < c) : (Exists (r : Scalar) * (Forall (x : Vec F) (l : c <= |f x|) -> |x|_F <= r)) :=
   (exists_elim (r. h. exists_intro r (fn (x : Vec F) (l : c <= |f x|) =>
-    or_elim (i. (false_elim (flt_not_le (fhalf_less c0) (fle_trans l (h x i))))) (i. fst i) (fle_or_lt r (|x|_F)))) (sf (half * c) (fhalf_of_pos c0))) ;
+    or_elim (i. (false_elim (flt_not_le (fhalf_lt_self c0) (fle_trans l (h x i))))) (i. fst i) (fle_or_lt r (|x|_F)))) (sf (half * c) (fhalf_of_pos c0))) ;
 Schema larger_value (b : Scalar) (n : Not (Forall (t : Vec F) -> |f t| <= b)) : (Exists (x : Vec F) * b < |f x|) :=
   (or_elim (y. y)
     (k. (false_elim (n (fn (t : Vec F) => fle_of_not_lt (fn (l : b < |f t|) => k (exists_intro t l)))))) (excluded_middle (Exists (x : Vec F) * b < |f x|))) ;
@@ -114,7 +114,7 @@ Schema not_unbounded : False :=
     obtain (y : Vec F) where hy by ca e (fst he) d (fst hd)
     have b : |f y| <= M by size_after_step cl cf sf ((snd hd) y (snd hy))
     have c : 1 <= half * 1 by (calc 1 <= |f y| * e by fst (fst hy) <= M * e by fmul_le_right (fst (fst he)) b <= half * 1 by snd he)
-    show False by flt_not_le (fhalf_less fzero_lt_one) c
+    show False by flt_not_le (fhalf_lt_self fzero_lt_one) c
   qed ;
 End ;
 # See the head of the file.
@@ -141,7 +141,7 @@ Schema top_clusters : (Exists (a : Vec F) * ClustersAt K F Near1 a) :=
     (both (fn (e : Scalar) (e0 : 0 < e) => value_near_size cl cf sf h r0 e0) (fn (e : Scalar) (e0 : 0 < e) (x : Vec F) (i : (Near1 e) x) => k x (snd i))))))
       (large_values_in_ball cl cf sf (fhalf_of_pos r0))) ;
 Schema positive_size_attained : (Exists (t : Vec F) * |f t| = r) :=
-  (exists_elim (a. ca. exists_intro a (fle_antisym ((fst (snd h)) a) (fle_with_room (fn (e : Scalar) (e0 : 0 < e) =>
+  (exists_elim (a. ca. exists_intro a (fle_antisym ((fst (snd h)) a) (fle_of_all_room (fn (e : Scalar) (e0 : 0 < e) =>
     proof
       let q := (half * e)
       have q0 : 0 < q by fhalf_of_pos e0

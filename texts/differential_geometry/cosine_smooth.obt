@@ -46,7 +46,7 @@ Schema start_both (Co Si : (Pi (x : Scalar) -> Scalar)) (cs : IsCosineSine K Co 
     : Both (|Si h - h| <= M * (h * h)) (|Co h - 1| <= M * (h * h)) :=
   (or_elim
     (i. start_after n l i)
-    (i. start_before cs n l (negative_time i))
+    (i. start_before cs n l (fneg_nonneg i))
     (fle_total 0 h)) ;
 Schema two_errors (x y : Scalar) (hx : |x| <= 1) (hy : |y| <= 1) (a b e : Scalar) (ha : |a| <= e) (hb : |b| <= e)
     : |x * a + y * b| <= e + e :=

@@ -32,7 +32,7 @@ Schema steps_apart (h e : Scalar) (h0 : 0 < h) (a : IsNear K E (h * e) ((T h) x)
 # the slope at 0 has one value
 Schema slope0_one_value (a : HasSlope0 K E T x y) (b : HasSlope0 K E T x z) : z =_E y :=
   (near_equal K E z y (fn (e : Scalar) (e0 : 0 < e) => (transport Scalar (r. IsNear K E r z y) (half * e + half * e) e (fhalf_sum K e)
-    (exists_elim (d1. p. (exists_elim (d2. q. (exists_elim (d. m. (steps_apart K E T x y z d (half * e) (fst m) ((snd p) d (fst (fst m)) (fst (snd m))) ((snd q) d (fst (fst m)) (snd (snd m))))) (positive_below_both K d1 d2 (fst p) (fst q)))) (b (half * e) (fhalf_of_pos K e e0)))) (a (half * e) (fhalf_of_pos K e e0)))))) ;
+    (exists_elim (d1. p. (exists_elim (d2. q. (exists_elim (d. m. (steps_apart K E T x y z d (half * e) (fst m) ((snd p) d (fst (fst m)) (fst (snd m))) ((snd q) d (fst (fst m)) (snd (snd m))))) (fsmaller_of_two K d1 d2 (fst p) (fst q)))) (b (half * e) (fhalf_of_pos K e e0)))) (a (half * e) (fhalf_of_pos K e e0)))))) ;
 End ;
 
 Section (E : InnerProductSpace) ;

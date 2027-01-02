@@ -241,7 +241,7 @@ Schema step_right (u G : Path K E) (h : IsCurvePrimitive K E u G 0 b) (r : Scala
             ((snd i) r (r + q) r0 (fle_add_nonneg K r q q0) j (close_to_itself K E r d (fst i))
               (transport Scalar (z. z < d) q (|r + q - r|)
                 (eq_trans Scalar q (|q|) (|r + q - r|) (eq_sym Scalar (|q|) q (fabs_of_nonneg K q q0)) (eq_map Scalar Scalar (z. |z|) q (r + q - r) (calc q = r + q - r by algebra)))
-                (fle_lt_trans K q (half * d) d k (fhalf_less K d (fst i))))))))))
+                (fle_lt_trans K q (half * d) d k (fhalf_lt_self K d (fst i))))))))))
     (h r r0 rb e e0)) ;
 
 Schema first_step (G : Path K E) (o : G 0 =_E 0_E) (q : Scalar) : G (0 + q) -_E G 0 =_E G q :=

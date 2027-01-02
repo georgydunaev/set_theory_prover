@@ -323,8 +323,8 @@ open normed_signs K ;
 Schema short_step (a b e : Scalar) (ab : a < b) (e0 : 0 < e) : (Exists (h : Scalar) * Both (0 < h) (Both (h <= e) (h < b - a))) :=
   (exists_elim (c. x. (exists_intro (half * c)
         (both (fhalf_of_pos (fst x))
-          (both (fle_trans (fst (fhalf_less (fst x))) (fst (snd x)))
-            (flt_le_trans (fhalf_less (fst x)) (snd (snd x)))))))
+          (both (fle_trans (fst (fhalf_lt_self (fst x))) (fst (snd x)))
+            (flt_le_trans (fhalf_lt_self (fst x)) (snd (snd x)))))))
     (smaller_above e0 (fsub_pos ab))) ;
 Schema tame_ends_zero (f : Path K (fieldNormed K)) (a b : Scalar) (ab : a < b) (h : IsTameFunction K f a b)
     (z : (Forall (t : Scalar) (i : a < t) (j : t < b) -> f t = 0)) : Both (f a = 0) (f b = 0) :=

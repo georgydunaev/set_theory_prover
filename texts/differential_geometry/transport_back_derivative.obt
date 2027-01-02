@@ -183,7 +183,7 @@ Schema quarter_half (x : Scalar) (h : x <= half * half) : x <= half :=
     (fle_eq refl ring_one_right
       (fmul_le (fst (fhalf_pos K))
         (fle_eq K (half * 1) half 1 1 ring_one_right refl
-          (fst (fhalf_less (fzero_lt_one K))))))) ;
+          (fst (fhalf_lt_self (fzero_lt_one K))))))) ;
 
 End ;
 

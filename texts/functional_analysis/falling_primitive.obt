@@ -67,7 +67,7 @@ Schema growth_to_the_end (a : Scalar) (ab : a <= b) : |F b - F a| <= M :=
       (fst (finv_pos (one_and_more_pos (fneg_nonneg (fle_trans ab b0))))))
     = M * inv (1 - b) by algebra <= M by tail_inverse_small complete h c p b0) ;
 Schema left_value_bound : |F b| <= M :=
-  (fle_with_room (fn (e : Scalar) (e0 : 0 < e) => exists_elim (r. i.
+  (fle_of_all_room (fn (e : Scalar) (e0 : 0 < e) => exists_elim (r. i.
       (calc |F b| = |F b - F (-(max r (-b))) + F (-(max r (-b)))| by algebra
         <= |F b - F (-(max r (-b)))| + |F (-(max r (-b)))| by fabs_triangle
         <= M + e by fle_add_both (growth_to_the_end complete h c p b0 (fneg_le_swap fle_max_right))

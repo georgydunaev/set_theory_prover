@@ -41,7 +41,7 @@ Schema kernel_values_measurable (v : Vec M) : IsMeasurable K (Vec E) BumpE I (A 
 Schema kernel_values_bounded (v : Vec M) : HoldsAlmost K (Vec E) BumpE I (fn (x : Vec E) => |A v x| <= C * |v|_M) :=
   (exists_elim (f. r. null_subset (h f v r) (fn (x : Vec E) (z : Not (|A v x| <= C * |v|_M)) (a : Row f x (A v x)) => z (exists_elim (H. b. fle_trans (snd b)
       (integral_is_monotone excluded_middle complete T (fst b) (integral_is_multiple excluded_middle complete T C (snd ((snd (snd m)) f v r)))
-        (fn (y : Vec F) => product_abs_below (kb (xyPair (Vec E) (Vec F) x y)) fle_refl))) (integral_is_abs excluded_middle complete T a)))) ((snd (fst m)) v)) ;
+        (fn (y : Vec F) => fabs_mul_le (kb (xyPair (Vec E) (Vec F) x y)) fle_refl))) (integral_is_abs excluded_middle complete T a)))) ((snd (fst m)) v)) ;
 Schema kernel_gives_operator : IsOperatorToBounded K M (Vec E) BumpE I A C :=
   (both (fn (v : Vec M) => kernel_values_measurable mk C0 kb h) (both (both (fn (v z : Vec M) => row_values_added K complete E F I S J T M R k A h (snd (fst m)) (fst (fst (snd m))) v z) (fn (c : Scalar) (v : Vec M) => row_values_scaled K complete E F I S J T M R k A h (snd (fst m)) (snd (fst (snd m))) c v)) (fn (v : Vec M) => kernel_values_bounded mk C0 kb h))) ;
 End ;

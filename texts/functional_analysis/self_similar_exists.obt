@@ -35,7 +35,7 @@ Schema no_gap_left (e : Scalar) (x : Scalar) (h : |x - 0| <= e) : |x| <= 0 + e :
   (transport Scalar (z. z <= 0 + e) (|x - 0|) (|x|) (calc |x - 0| = |x| by algebra)
   (transport Scalar (z. |x - 0| <= z) e (0 + e) (calc e = 0 + e by algebra) h)) ;
 Schema equal_with_room (x y : Scalar) (h : (Forall (e : Scalar) (e0 : 0 < e) -> |x - y| <= 0 + e)) : x = y :=
-  (equal_from_no_gap K x y 0 (transport Scalar (z. |x - y| <= z) 0 (0 * 0) (calc 0 = 0 * 0 by algebra) (fle_with_room K (|x - y|) 0 h))) ;
+  (equal_from_no_gap K x y 0 (transport Scalar (z. |x - y| <= z) 0 (0 * 0) (calc 0 = 0 * 0 by algebra) (fle_of_all_room K (|x - y|) 0 h))) ;
 # two equal numbers near x and y
 Schema near_through_equal (x y a b e : Scalar) (h : |x - a| <= half * e) (k : |y - b| <= half * e) (i : a = b) : |x - y| <= 0 + e :=
   (calc |x - y| = |x - a + (-(y - a))| by algebra <= |x - a| + | -(y - a)| by fabs_triangle K (x - a) (-(y - a)) = |x - a| + |y - a| by fabs_neg K
@@ -43,9 +43,9 @@ Schema near_through_equal (x y a b e : Scalar) (h : |x - a| <= half * e) (k : |y
     <= half * e + half * e by fle_add_both K (|x - a|) (half * e) (|y - b|) (half * e) h k = e by fhalf_sum K e = 0 + e by algebra) ;
 Schema near_humps_unit (F : RealMap) (n : IsNearHumps K F) (x : Scalar) : Both (0 <= F x) (F x <= 1) :=
   (both (0 <= F x) (F x <= 1)
-    (fle_with_room K 0 (F x) (fn (e : Scalar) (e0 : 0 < e) => exists_elim
+    (fle_of_all_room K 0 (F x) (fn (e : Scalar) (e0 : 0 < e) => exists_elim
       (G. i. fle_trans K 0 (G x) (F x + e) (fst ((fst (fst i)) x)) (fabs_sub_other K (F x) (G x) e ((snd i) x))) (n e e0)))
-    (fle_with_room K (F x) 1 (fn (e : Scalar) (e0 : 0 < e) => exists_elim
+    (fle_of_all_room K (F x) 1 (fn (e : Scalar) (e0 : 0 < e) => exists_elim
       (G. i. fle_trans K (F x) (G x + e) (1 + e) (fabs_sub_upper K (F x) (G x) e ((snd i) x)) (fle_add K (G x) 1 e (snd ((fst (fst i)) x)))) (n e e0)))) ;
 Schema near_humps_far (F : RealMap) (n : IsNearHumps K F) (x : Scalar) (l : 1 <= x) : F x = 0 :=
   (equal_with_room K (F x) 0 (fn (e : Scalar) (e0 : 0 < e) => exists_elim
@@ -63,7 +63,7 @@ Schema near_humps_total (F : RealMap) (n : IsNearHumps K F) (x : Scalar) (l : 0 
       <= half * e + half * e by fle_add_both K (|F x - G x|) (half * e) (|F (x + (-1)) - G (x + (-1))|) (half * e) ((snd i) x)
         ((snd i) (x + (-1))) = e by fhalf_sum K e = 0 + e by algebra)) (n (half * e) (fhalf_of_pos K e e0)))) ;
 Schema near_humps_lipschitz (F : RealMap) (n : IsNearHumps K F) (p q : Scalar) : |F p - F q| <= Four * |p - q| :=
-  (fle_with_room K (|F p - F q|) (Four * |p - q|) (fn (e : Scalar) (e0 : 0 < e) => exists_elim
+  (fle_of_all_room K (|F p - F q|) (Four * |p - q|) (fn (e : Scalar) (e0 : 0 < e) => exists_elim
     (G. i. (calc |F p - F q| = |F p - G p + (G q - F q) + (G p - G q)| by algebra <= |F p - G p + (G q - F q)| + |G p - G q| by fabs_triangle K
       (F p - G p + (G q - F q)) (G p - G q)
       <= half * e + half * e + Four * |p - q| by fle_add_both K (|F p - G p + (G q - F q)|) (half * e + half * e) (|G p - G q|) (Four * |p - q|)
@@ -141,7 +141,7 @@ Schema reached_later (N k : Nat) : (Forall (F : RealMap) (r : (reachedIn K (nadd
     (k. h. (fn (F : RealMap) (r : (reachedIn K (succ (nadd N k))) F) => h F ((reached_before K complete (nadd N k)) F r))) k) ;
 Schema limit_bound (w : Scalar) (n : Nat) (y : Scalar) (u : (Pi (k : Nat) -> Scalar)) (l : HasLimit K Line u w)
   (h : (Forall (k : Nat) -> |u (nadd n k) - y| <= halfPower K n)) : |w - y| <= halfPower K n :=
-  (fle_with_room K (|w - y|) (halfPower K n) (fn (e : Scalar) (e0 : 0 < e) => exists_elim
+  (fle_of_all_room K (|w - y|) (halfPower K n) (fn (e : Scalar) (e0 : 0 < e) => exists_elim
     (N. i. (calc |w - y| = |u (nadd N n) - y + (w - u (nadd N n))| by algebra
     <= |u (nadd N n) - y| + |w - u (nadd N n)| by fabs_triangle K (u (nadd N n) - y) (w - u (nadd N n))
     <= halfPower K n + e by fle_add_both K (|u (nadd N n) - y|) (halfPower K n) (|w - u (nadd N n)|) e

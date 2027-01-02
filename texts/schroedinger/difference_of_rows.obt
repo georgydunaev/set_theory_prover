@@ -38,8 +38,7 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 Schema fle_of_square_factors (r : Scalar) (r0 : 0 <= r) : half * r * (half * r) <= r * r :=
-  (fmul_le_both (fmul_nonneg (fst (fhalf_pos K)) r0) (half_below r0) (fmul_nonneg (fst (fhalf_pos K)) r0) (half_below r0)) ;
-Schema part_removed_below (a b : Scalar) (b0 : 0 <= b) : a - b <= a := (fle_of_sub (transport (z. 0 <= z) (calc b = a - (a - b) by algebra) b0)) ;
+  (fmul_le_both (fmul_nonneg (fst (fhalf_pos K)) r0) (fhalf_le_self r0) (fmul_nonneg (fst (fhalf_pos K)) r0) (fhalf_le_self r0)) ;
 End ;
 Section (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (ig : InnerProductOfNorm K E (x. y. g x y)) (S S' : TimeFamily K E) (W : Fun K E E) (lS : FamilyLinear K E S) (lS' : FamilyLinear K E S')
   (gS : IsSemigroup K E S) (gS' : IsSemigroup K E S') (cS : StronglyContinuous K E S) (cS' : StronglyContinuous K E S') (M : (rel (ring K))) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : (IsDecay K M d)) (M0 : (fle K (rzero (ring K)) M))
@@ -73,9 +72,9 @@ Schema step_collected (r C : Scalar) (r0 : 0 < r) : r * r * (B * (two * inv r) *
 Schema rows_difference_step (r : Scalar) (r0 : 0 < r) (l : r * r <= half * t) :
     |g (u (half * r * (half * r))) (v (t - half * r * (half * r))) - g (u (r * r)) (v (t - r * r))| <= r * (two * B * (M * G)) :=
   (fle_trans (fle_of_eq abs_swap_change)
-    (fle_trans (growth_between gS gS' cS cS' i M0 bS bS' sy' c0 t0 near slope ou ov (fmul_pos (fmul_pos fhalf_pos r0) (fmul_pos fhalf_pos r0)) (quarter_below gS gS' cS cS' i M0 bS bS' sy' c0 t0 near slope ou ov kv sW bW B0 G0 ord small r0) (fle_lt_trans l (half_strictly_below t0))
+    (fle_trans (growth_between gS gS' cS cS' i M0 bS bS' sy' c0 t0 near slope ou ov (fmul_pos (fmul_pos fhalf_pos r0) (fmul_pos fhalf_pos r0)) (quarter_below gS gS' cS cS' i M0 bS bS' sy' c0 t0 near slope ou ov kv sW bW B0 G0 ord small r0) (fle_lt_trans l (fhalf_lt_self t0))
         (fn (s : Scalar) (a : half * r * (half * r) <= s) (b : s <= r * r) => (potential_slope_between gS gS' cS cS' i M0 bS bS' sy' c0 t0 near slope ou ov kv sW bW B0 G0 ord small r0 l a b)))
-      (fle_trans (fmul_le_right (fmul_nonneg (fmul_nonneg B0 (fmul_nonneg (one_and_one_nonneg K) (fst (finv_pos r0)))) (fmul_nonneg M0 G0)) (part_removed_below (r * r) (fst (fmul_pos (fmul_pos (fhalf_pos K) r0) (fmul_pos (fhalf_pos K) r0)))))
+      (fle_trans (fmul_le_right (fmul_nonneg (fmul_nonneg B0 (fmul_nonneg (two_nonneg K) (fst (finv_pos r0)))) (fmul_nonneg M0 G0)) (fsub_le_self (r * r) (fst (fmul_pos (fmul_pos (fhalf_pos K) r0) (fmul_pos (fhalf_pos K) r0)))))
         (fle_of_eq (step_collected gS gS' cS cS' i M0 bS bS' sy' c0 t0 near slope ou ov kv sW bW B0 G0 ord small (M * G) r0))))) ;
 End ;
 End ;

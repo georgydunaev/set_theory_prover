@@ -70,7 +70,7 @@ Schema moved_estimate (T S : Operator E) (s : Complex) (m : Real) (k : HasLowerB
 
 Schema limit_estimate (T S : Operator E) (c : IsLimitOfMoved E T S) (s : Complex) (m : Real) (k : HasLowerBound E (shiftOf E S s) m) (x : Vec)
     : m *_R sqnorm x <=_R sqnorm ((shiftOf E T s) x) +_R sqnorm ((shiftOf E T s) x) :=
-  fle_with_room Reals (m *_R sqnorm x) (sqnorm ((shiftOf E T s) x) +_R sqnorm ((shiftOf E T s) x)) (fn (d : Real) (d0 : pos E d) =>
+  fle_of_all_room Reals (m *_R sqnorm x) (sqnorm ((shiftOf E T s) x) +_R sqnorm ((shiftOf E T s) x)) (fn (d : Real) (d0 : pos E d) =>
     transport Real (z. m *_R sqnorm x <=_R sqnorm ((shiftOf E T s) x) +_R sqnorm ((shiftOf E T s) x) +_R z) (fhalf Reals *_R d +_R fhalf Reals *_R d) d (fhalf_sum Reals d)
       (exists_elim (U. a. exists_elim (W. b. moved_estimate E T S s m k x (fhalf Reals *_R d) U W (fst b) (snd b)) a) (c x (fhalf Reals *_R d) (fhalf_of_pos Reals d d0)))) ;
 End ;

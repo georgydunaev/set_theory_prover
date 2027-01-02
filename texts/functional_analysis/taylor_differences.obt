@@ -154,7 +154,7 @@ Schema power_differences_step (n : Nat) (C S R : Scalar) (C0 : 0 <= C) (q : MapH
         ((small_larger Y r (long_step_bound complete Y r0 (fle_trans l1 (snd (snd j))) (fst t) (snd t) n C0) v n) (dif h q)
           (long_step complete r0 (fle_trans l1 (snd (snd j))) (fst t) (snd t) (fn (u : Vec E) (lu : |u|_E <= |h|_E) => ((snd i) r r0 (fle_trans l1 (fst (snd j))) (v +_E u) (fle_trans (norm_triangle v u) (fle_add_both lv (fle_trans lu l))))))))
         (step_count_near complete (norm_nonneg h) r0))))))
-      (common_radius (fst i) o))) f))
+      (fsmaller_of_two (fst i) o))) f))
     (fle_or_lt (|h|_E) 0)) ;
 End ;
 

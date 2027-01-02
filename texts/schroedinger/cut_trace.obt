@@ -45,7 +45,7 @@ let A := (fn (v : (el G)) => (C ((S h) v))) ;
 let Pt x := (kernelOf Z X G B kk t x x) ;
 let given v := (fn (x : X) => (B ((kk h) x) v)) ;
 Schema given_class (v : (el G)) : (Both (InL2 (given v)) (R (given v) ((S h) v))) :=
-  (exists_elim (f. i. snd (kg h (half_time_positive t0) v f (fst i) (snd i))) ((fst (fst s)) v)) ;
+  (exists_elim (f. i. snd (kg h (fhalf_of_pos t0) v f (fst i) (snd i))) ((fst (fst s)) v)) ;
 Schema row_product (v : (el G)) (x : X) : (Id (rel (cf_ring Z)) (((mulReal Z X b) (given v)) x) (B (row x) v)) :=
   (eq_sym (real_moves_left Space (b x) ((kk h) x) v)) ;
 let lhs v := ((mulReal Z X b) (given v)) ;

@@ -21,7 +21,7 @@ Schema after_half (k : Scalar) : k - half * k = half * k := (eq_trans
 Schema middle_distance (x k : Scalar) (x0 : 0 <= x) (l : x <= k) : |x - half * k| <= half * k :=
   (fabs_le
     (calc x - half * k <= k - half * k by fle_add l = half * k by after_half em complete)
-    (calc -(x - half * k) = half * k - x by algebra <= half * k by less_nonneg x0)) ;
+    (calc -(x - half * k) = half * k - x by algebra <= half * k by fsub_le_self x0)) ;
 Schema rising_from_flat (x y m d : Scalar) (h : |y - d * m| <= d * m) : 0 <= y :=
   (calc 0 = d * m - d * m by algebra <= d * m - (-(y - d * m)) by fle_add_both fle_refl
      (fle_neg (fle_trans fneg_le_abs h)) = y by algebra) ;
@@ -126,7 +126,7 @@ let Bump := (fn (f : NumFun K Scalar) => (IsBump K (fieldNormed K) f)) ;
 let laws := (line_integral_laws em K complete I v) ;
 let P t := (plateau K (fieldNormed K) R t) ;
 let count n := (psum K (fn (i : Nat) => 1) n) ;
-Schema wide_enough : -(R + 1) <= R + 1 := (around_zero (fadd_nonneg R0 (fst (fzero_lt_one K)))) ;
+Schema wide_enough : -(R + 1) <= R + 1 := (fneg_le_self (fadd_nonneg R0 (fst (fzero_lt_one K)))) ;
 Schema plateau_multiple_integral : IntegralIs K Scalar Bump I (fn (t : Scalar) => B * P t) (B * I (fn (t : Scalar) => P t)) :=
   (integral_is_multiple em complete laws B (integral_is_simple em K complete Scalar Bump I laws (fn (t : Scalar) => P t) (plateau_is_bump Line R0))) ;
 Section (V : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (b : (Forall (t : (rel (ring K))) -> |V t| <= B)) (z : VanishesFrom K (fieldNormed K) V R) (c : IsContinuousMap K (fieldNormed K) (fieldNormed K) V) ;

@@ -46,7 +46,7 @@ Schema falling_below_first (X : Large) (s : (Pi (n : Nat) -> NumFun K X)) (z : F
 Schema part_from_near (o v : Scalar) (h : |v - o| <= half * o) : half * o <= v :=
   proof
     have l : o - v <= half * o by (calc o - v = -(v - o) by algebra <= | -(v - o)| by fle_abs <= |v - o| by fle_of_eq (fabs_neg (v - o)) <= half * o by h)
-    show half * o <= v by fle_trans (fle_of_eq (calc half * o = (half * o + half * o) - half * o by algebra = o - half * o by fhalf_sum)) (fsub_exchange l)
+    show half * o <= v by fle_trans (fle_of_eq (calc half * o = (half * o + half * o) - half * o by algebra = o - half * o by fhalf_sum)) (fsub_le_swap l)
   qed ;
 Schema half_from_near (v : Scalar) (h : |v - 1| <= half) : half <= v := (fle_trans (fle_of_eq (calc half = half * 1 by algebra)) (part_from_near (fle_trans h (fle_of_eq (calc half = half * 1 by algebra))))) ;
 End ;
@@ -138,7 +138,7 @@ Schema middle_value_on (c v z : Scalar) (l : |z - v| <= half * (v - c)) : c + ha
   proof
     have e : c + half * (v - c) = v - half * (v - c) by (calc c + half * (v - c) = c + (half * (v - c) + half * (v - c)) - half * (v - c) by algebra = c + (v - c) - half * (v - c) by fhalf_sum = v - half * (v - c) by algebra)
     have q : v - z <= half * (v - c) by (calc v - z = -(z - v) by algebra <= | -(z - v)| by fle_abs <= |z - v| by fle_of_eq (fabs_neg (z - v)) <= half * (v - c) by l)
-    show c + half * (v - c) <= z by fle_trans (fle_of_eq e) (fsub_exchange q)
+    show c + half * (v - c) <= z by fle_trans (fle_of_eq e) (fsub_le_swap q)
   qed ;
 Schema small_bump_at (g : NumFun K X) (cg : IsContinuousAtAll K X d g) (c : Scalar) (a : X) (l : c < g a) (r : Scalar) (h : Both (0 < r) (Forall (z : X) (n : (d a) z <= r) -> |g z - g a| <= half * (g a - c)))
   (e : (Pi (n : Nat) -> NumFun K X)) (b : (Forall (n : Nat) -> L (e n))) (N : Nat) (q : half <= (e N) a)

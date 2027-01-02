@@ -36,7 +36,7 @@ let OnBumps := (Pi (f : NumFun K (Vec E)) -> Scalar) ;
 let peak n := (spotAt K E (fnat K (succ n)) a) ;
 Schema mark_at_point : mark a = 1 := ((fst (im a)) refl) ;
 Schema peak_at_point (n : Nat) : (peak n) a = 1 :=
-  (spot_one (fnat_succ_pos K n) (calc fnat K (succ n) * |a -_E a|_E = fnat K (succ n) * 0 by self_distance = 0 by algebra <= 1 by fst (fzero_lt_one K))) ;
+  (spot_one (fnat_succ_pos K n) (calc fnat K (succ n) * |a -_E a|_E = fnat K (succ n) * 0 by norm_sub_itself = 0 by algebra <= 1 by fst (fzero_lt_one K))) ;
 Schema peak_within_one (n : Nat) (x : Vec E) : |(peak n) x| <= 1 := (fle_trans (fle_of_eq (fabs_of_nonneg plateau_nonneg)) (plateau_le_one 1 (fnat K (succ n) \Scaling_E (x +_E (-_E a))))) ;
 Schema peaks_end (x : Vec E) (o : Not (x =_E a)) : TendsTo K (fn (n : Nat) => (peak n) x) 0 :=
   (tends_eventually (eventually_map (n. l. spots_end K E (fn (i : Nat) => a) n zero x (|x -_E a|_E) (fle_trans (fle_of_eq (eq_sym (eq_trans (eq_map (z. |z|) (calc freciprocal K n - 0 = freciprocal K n by algebra)) (fabs_of_nonneg (fst (freciprocal_pos K n)))))) l) fle_refl)

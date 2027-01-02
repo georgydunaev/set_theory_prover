@@ -124,7 +124,7 @@ Schema operator_limit_near (T : OperatorSequence K E F) (S : Fun K E F) (h : IsP
     (N : Nat) (i : (Forall (k l : Nat) -> OperatorsNear K E F e (T (nadd N k)) (T (nadd N l)))) (k : Nat)
     : OperatorsNear K E F e (T (nadd N k)) S :=
   (fn (x : Vec E) =>
-    (fle_with_room K (|(T (nadd N k)) x -_F S x|_F) (e * |x|_E)
+    (fle_of_all_room K (|(T (nadd N k)) x -_F S x|_F) (e * |x|_E)
       (fn (d : Scalar) (p : 0 < d) =>
         (eventually_true
           (IsNear K F (e * |x|_E + d) ((T (nadd N k)) x) (S x))

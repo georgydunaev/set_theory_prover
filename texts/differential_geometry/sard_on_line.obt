@@ -211,7 +211,7 @@ Schema flat_up_to_null (F : (Pi (x : Scalar) -> Scalar)) (R : (Pi (x : Scalar) -
   (fn (y : Scalar) => IsValueOn K F R c y) :=
   (exists_elim (n. l. (((halved_cells_null em complete v C0 flat n) c) h0) l)
     (powered_small em K complete half (both (fst (fhalf_pos K))
-      (fsub_pos (flt_eq (calc half * 1 = half by algebra) refl (fhalf_less (fzero_lt_one K))))) (snd c) (fst h0) d d0)) ;
+      (fsub_pos (flt_eq (calc half * 1 = half by algebra) refl (fhalf_lt_self (fzero_lt_one K))))) (snd c) (fst h0) d d0)) ;
 End ;
 
 Section (K : OrderedField) ;
@@ -243,7 +243,7 @@ Schema near_from_right (x r u : Scalar) (i : x <= u) (j : u <= x + half * r) (r0
   (fle_lt_trans (fle_trans
     (fle_of_eq (fabs_of_nonneg (fsub_nonneg i)))
       (le_from j (calc half * r + (-(u - x)) = x + half * r + (-u) by algebra)))
-    (fhalf_less r0)) ;
+    (fhalf_lt_self r0)) ;
 Schema flat_from_velocity (f : Fun K Line Line) (A : Path K Line) (x d M : Scalar) (d0 : 0 <= d) (h : HasVelocity K Line f A x (x + d) M) (e : A x = 0)
   : FlatFrom K f d M x :=
   (fn (u : Scalar) (j : x <= u) (k : u + (-x) <= d) => velocity_gap e

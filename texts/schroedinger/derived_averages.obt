@@ -55,7 +55,7 @@ Schema average_keeps_uniform (D0 : 0 <= D) (f v : NumFun K (Vec F)) (c : Uniform
   (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (a. ha. (exists_elim (d. hd. (exists_intro d (both (fst hd) (fn (x y : Vec F) (l : |y -_F x|_F < d) =>
       (fle_lt_trans (fle_trans (integral_size_below complete S (difference_of_averages G0 G1 kb h y x) (majorant_multiple complete S moves G0 G1 (D * a))
           (fn (z : Vec F) => (kernel_times_bounded complete S moves G0 G1 (kb z) (fst ((snd hd) (x +_F z) (y +_F z) (flt_eq (norm_eq (calc y -_F x =_F (y +_F z) -_F (x +_F z) by algebra)) refl l))))))
-          (fle_eq (calc a * D = D * a by algebra) refl (snd (snd ha)))) (fhalf_less e0))))))
+          (fle_eq (calc a * D = D * a by algebra) refl (snd (snd ha)))) (fhalf_lt_self e0))))))
       (c a (fst ha))))
     (small_factor K D (half * e) D0 (fhalf_of_pos e0)))) ;
 End ;

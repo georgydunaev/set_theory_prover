@@ -47,7 +47,7 @@ Schema three_gap_parts (x y z : Scalar) : |x + y + z| <= |x| + |y| + |z| := (fle
 Schema sum_gap (C e v w u p q o : Scalar) (h : |v - p| <= C * e) (k : |w - q| <= C * e) (m : |u - o| <= C * e) (l : |p + q - o| <= C * (e + e + e)) : |v + w - u| <= C * six * e :=
   (calc |v + w - u| = |((v - p) + (w - q) + (o - u)) + (p + q - o)| by algebra <= |(v - p) + (w - q) + (o - u)| + |p + q - o| by fabs_triangle
     <= |v - p| + |w - q| + |o - u| + |p + q - o| by fle_add_both three_gap_parts fle_refl
-    <= C * e + C * e + C * e + C * (e + e + e) by fle_add_both (fle_add_both (fle_add_both h k) (fle_trans (fle_of_eq abs_swap) m)) l = C * six * e by algebra) ;
+    <= C * e + C * e + C * e + C * (e + e + e) by fle_add_both (fle_add_both (fle_add_both h k) (fle_trans (fle_of_eq fabs_sub_comm) m)) l = C * six * e by algebra) ;
 # The bound S(c, f) in the comparison of c f with the multiples r(n) b(i).
 # Example: c = 2 and |f| = 3: 2 + 4 + 1 = 7.
 abbrevTerm sizeOf (E : NormedSpace K) (c : Scalar) (f : Vec E) : Scalar := (|c| + (|f|_E + 1) + 1) ;
@@ -66,7 +66,7 @@ Schema scaled_parts (q : Scalar) (x y : Vec E) : q \Scaling_E x -_E y =_E ((q - 
       (transport (z. q \Scaling_E x -_E y =_E ((q x -_E c x) +_E z) +_E (c f -_E y)) (eq_sym r) (calc q \Scaling_E x -_E y =_E ((q x -_E c x) +_E (c x -_E c f)) +_E (c f -_E y) by algebra)))
   qed ;
 Schema first_gap_part (q : Scalar) (x : Vec E) (e : Scalar) (e0 : 0 <= e) (l : |c - q| <= e) (m : |x|_E <= |f|_E + 1) : |(q - c) x|_E <= e * (|f|_E + 1) :=
-  (calc |(q - c) x|_E = |q - c| * |x|_E by norm_scaled <= e * |x|_E by fmul_le_right norm_nonneg (fle_trans (fle_of_eq abs_swap) l) <= e * (|f|_E + 1) by fmul_le e0 m) ;
+  (calc |(q - c) x|_E = |q - c| * |x|_E by norm_scaled <= e * |x|_E by fmul_le_right norm_nonneg (fle_trans (fle_of_eq fabs_sub_comm) l) <= e * (|f|_E + 1) by fmul_le e0 m) ;
 Schema second_gap_part (x : Vec E) (e : Scalar) (h : |f -_E x|_E <= e) : |c (x -_E f)|_E <= |c| * e :=
   (calc |c (x -_E f)|_E = |c| * |x -_E f|_E by norm_scaled <= |c| * e by fmul_le fabs_nonneg (fle_trans (fle_of_eq norm_sub_flip) h)) ;
 Schema multiple_of_sample_near (q : Scalar) (x y : Vec E) (e : Scalar) (e0 : 0 <= e) (h : |f -_E x|_E <= e) (k : |c f -_E y|_E <= e) (l : |c - q| <= e) (m : |x|_E <= |f|_E + 1) : |q \Scaling_E x -_E y|_E <= sizeOf K E c f * e :=
@@ -80,7 +80,7 @@ Schema multiple_of_sample_gap (C e c q v u p o m N : Scalar) (h : |v - p| <= C *
   (calc |c * v - u| = |(c * (v - p) + (c - q) * p + (o - u)) + (q * p - o)| by algebra <= |c * (v - p) + (c - q) * p + (o - u)| + |q * p - o| by fabs_triangle
     <= |c * (v - p)| + |(c - q) * p| + |o - u| + |q * p - o| by fle_add_both three_gap_parts fle_refl
     <= |c| * (C * e) + e * (C * m) + C * e + C * (N * e) by fle_add_both (fle_add_both (fle_add_both (fle_trans (fle_of_eq (fabs_mul c (v - p))) (fmul_le fabs_nonneg h))
-      (fle_trans (fle_of_eq (fabs_mul (c - q) p)) (fle_trans (fmul_le_right fabs_nonneg l) (fmul_le e0 j)))) (fle_trans (fle_of_eq abs_swap) k)) i
+      (fle_trans (fle_of_eq (fabs_mul (c - q) p)) (fle_trans (fmul_le_right fabs_nonneg l) (fmul_le e0 j)))) (fle_trans (fle_of_eq fabs_sub_comm) k)) i
     = C * ((|c| + m + 1) + N) * e by algebra = C * (N + N) * e by eq_sym t) ;
 End ;
 
@@ -89,7 +89,7 @@ Section (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (b : (
 open normed_signs K ;
 Schema zero_by_small_errors (x N : Scalar) (N0 : 0 <= N) (h : (Forall (e : Scalar) (e0 : 0 < e) (e1 : e <= 1) -> |x| <= N * e)) : x = 0 :=
   (small_is_zero excluded_middle N0 (fn (e : Scalar) (e0 : 0 < e) => or_elim (l. h e e0 l) (l. fle_trans (h 1 fzero_lt_one fle_refl) (fmul_le N0 (fst l))) (fle_or_lt e 1))) ;
-Schema step_below_sample (p q t : Scalar) (h : |p - q| <= t) : p - t <= q := (fsub_exchange (fle_trans fle_abs h)) ;
+Schema step_below_sample (p q t : Scalar) (h : |p - q| <= t) : p - t <= q := (fsub_le_swap (fle_trans fle_abs h)) ;
 Section (s : (Pi (i : Nat) -> rel (ring K))) (a : AreLinearSamples K E b r C s) ;
 Schema way_over (f : Vec E) (i j : Nat) : |b i -_E b j|_E <= |f -_E b i|_E + |f -_E b j|_E :=
   (fle_trans (norm_by_steps (b i) f (b j)) (fle_add_both (fle_of_eq norm_sub_flip) fle_refl)) ;

@@ -98,7 +98,7 @@ Schema mixed_kernel (k l : NumFun K Pt) (hk : IsKer A k) (hl : IsKer B l) : IsKe
 Schema combination_measurable (k l : NumFun K Pt) (mk : IsMeasurable K Pt BumpP Double k) (ml : IsMeasurable K Pt BumpP Double l) : IsMeasurable K Pt BumpP Double (fn (p : Pt) => r * k p + s * l p) :=
   (measurable_sum excluded_middle complete (bump_product S T) cp (all Nat) (all Pt) (measurable_multiple excluded_middle complete (bump_product S T) cp (all Nat) (all Pt) r mk) (measurable_multiple excluded_middle complete (bump_product S T) cp (all Nat) (all Pt) s ml)) ;
 Schema combination_size (k l : NumFun K Pt) (kb : (Forall (p : Pt) -> |k p| <= C)) (lb : (Forall (p : Pt) -> |l p| <= C)) (p : Pt) : |r * k p + s * l p| <= |r| * C + |s| * C :=
-  (fle_trans fabs_triangle (fle_add_both (product_abs_below K r (k p) (|r|) C fle_refl (kb p)) (product_abs_below K s (l p) (|s|) C fle_refl (lb p)))) ;
+  (fle_trans fabs_triangle (fle_add_both (fabs_mul_le K r (k p) (|r|) C fle_refl (kb p)) (fabs_mul_le K s (l p) (|s|) C fle_refl (lb p)))) ;
 Schema mixed_kernel_bound (h : HasSquareBound K complete E F I S J T M R m b dense A B C C0 oA oB) (k l : NumFun K Pt) (mk : IsMeasurable K Pt BumpP Double k) (kb : (Forall (p : Pt) -> |k p| <= C)) (ml : IsMeasurable K Pt BumpP Double l) (lb : (Forall (p : Pt) -> |l p| <= C)) (hk : IsKer A k) (hl : IsKer B l) :
     HoldsAlmost K Pt BumpP Double (fn (p : Pt) => |r * k p + s * l p| <= half * ((r * r + s * s) + C * C)) :=
   (kernel_essential_bound K complete E F I S J T M R m b dense Mix (fn (p : Pt) => r * k p + s * l p) (|r| * C + |s| * C) (half * ((r * r + s * s) + C * C)) (fmul_nonneg (fst (fhalf_pos K)) (fadd_nonneg (fadd_nonneg fsquare_nonneg fsquare_nonneg) fsquare_nonneg))

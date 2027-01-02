@@ -59,14 +59,13 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 let part m := (inv (1 + m) * m) ;
-Schema larger_than_one (m : Scalar) (m0 : 0 < m) : 0 < 1 + m := (fadd_pos_right K 1 m (fst (fzero_lt_one K)) m0) ;
-Schema part_positive (m : Scalar) (m0 : 0 < m) : 0 < part m := (fmul_pos K (inv (1 + m)) m (finv_pos K (1 + m) (larger_than_one K m m0)) m0) ;
-Schema inverse_undone (m : Scalar) (m0 : 0 < m) : inv (1 + m) * (1 + m) = 1 := (finv_left K (1 + m) (fpos_ne_zero K (1 + m) (larger_than_one K m m0))) ;
+Schema part_positive (m : Scalar) (m0 : 0 < m) : 0 < part m := (fmul_pos K (inv (1 + m)) m (finv_pos K (1 + m) (one_plus_pos K m m0)) m0) ;
+Schema inverse_undone (m : Scalar) (m0 : 0 < m) : inv (1 + m) * (1 + m) = 1 := (finv_left K (1 + m) (fpos_ne_zero K (1 + m) (one_plus_pos K m m0))) ;
 Schema part_below_one (m : Scalar) (m0 : 0 < m) : part m <= 1 :=
-  (transport Scalar (z. part m <= z) (inv (1 + m) * (1 + m)) 1 (inverse_undone K m m0) (fmul_le K m (1 + m) (inv (1 + m)) (fst (finv_pos K (1 + m) (larger_than_one K m m0))) (transport Scalar (z. m <= z) (m + 1) (1 + m) (calc m + 1 = 1 + m by algebra) (fle_add_nonneg K m 1 (fst (fzero_lt_one K)))))) ;
+  (transport Scalar (z. part m <= z) (inv (1 + m) * (1 + m)) 1 (inverse_undone K m m0) (fmul_le K m (1 + m) (inv (1 + m)) (fst (finv_pos K (1 + m) (one_plus_pos K m m0))) (transport Scalar (z. m <= z) (m + 1) (1 + m) (calc m + 1 = 1 + m by algebra) (fle_add_nonneg K m 1 (fst (fzero_lt_one K)))))) ;
 Schema own_part_below (m : Scalar) (m0 : 0 < m) : part m <= m :=
   (transport Scalar (z. part m <= z) (1 * m) m (rone_left (ring K) m) (fmul_le_right K (inv (1 + m)) 1 m (fst m0)
-    (fle_eq K (inv (1 + m) * 1) (inv (1 + m)) (inv (1 + m) * (1 + m)) 1 (ring_one_right (ring K) (inv (1 + m))) (inverse_undone K m m0) (fmul_le K 1 (1 + m) (inv (1 + m)) (fst (finv_pos K (1 + m) (larger_than_one K m m0))) (fle_add_nonneg K 1 m (fst m0)))))) ;
+    (fle_eq K (inv (1 + m) * 1) (inv (1 + m)) (inv (1 + m) * (1 + m)) 1 (ring_one_right (ring K) (inv (1 + m))) (inverse_undone K m m0) (fmul_le K 1 (1 + m) (inv (1 + m)) (fst (finv_pos K (1 + m) (one_plus_pos K m m0))) (fle_add_nonneg K 1 m (fst m0)))))) ;
 Schema own_part_square (m : Scalar) (m0 : 0 < m) : part m * part m <= m :=
   (transport Scalar (z. part m * part m <= z) (1 * m) m (rone_left (ring K) m) (fmul_le_both K (part m) 1 (part m) m (fst (part_positive K m m0)) (part_below_one K m m0) (fst (part_positive K m m0)) (own_part_below K m m0))) ;
 # x and y are norms, a and b their squares
@@ -110,7 +109,7 @@ Schema vector_difference_moved (a b c : (Vec N)) : (a +_N (-_N b)) -_N c =_N (a 
 Schema shift_moved (v : Scalar) (x : V) : (shiftOf E T (creal E (l - v))) x =_N A x -_N v \Scaling_N x :=
   (eq_trans V ((shiftOf E T (creal E (l - v))) x) ((l \Scaling_N x +_N (-_N (v \Scaling_N x))) -_N T x) (A x -_N v \Scaling_N x)
     (eq_map V V (y. y -_N T x) ((l + (-(v))) \Scaling_N x) (l \Scaling_N x +_N (-_N (v \Scaling_N x))) (eq_trans V ((l + (-(v))) \Scaling_N x) (l \Scaling_N x +_N (-(v)) \Scaling_N x) (l \Scaling_N x +_N (-_N (v \Scaling_N x))) (add_scaled (RealField E) N l (-(v)) x)
-      (eq_map V V (y. l \Scaling_N x +_N y) ((-(v)) \Scaling_N x) (-_N (v \Scaling_N x)) (minus_scaled (RealField E) N v x))))
+      (eq_map V V (y. l \Scaling_N x +_N y) ((-(v)) \Scaling_N x) (-_N (v \Scaling_N x)) (neg_scaled (RealField E) N v x))))
     (vector_difference_moved E h n nq T lT c0 bT sT l (l \Scaling_N x) (v \Scaling_N x) (T x))) ;
 Schema shift_symmetric : IsAdjoint E A A := (transport (el (Cx E)) (z. IsAdjoint E A (shiftOf E T z)) (cbar E (creal E l)) (creal E l) (cbar_real E l) (shift_adjoint E T T sT (creal E l))) ;
 Section (d : (rel (ring (RealField E)))) (J : Operator E) (i : LinearInverse E (shiftOf E T (creal E l)) d J) ;

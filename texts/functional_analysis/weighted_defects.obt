@@ -248,7 +248,7 @@ Schema values_not_dense (c : Real) (c0 : 0_R <=_R c) (n : IsBoundedTotal E X L I
     obtain (y : Vec) where p by q (V k) x (fst x1)
     have l : 1_R <=_R fhalf Reals *_R 1_R by fle_trans (value_far_from_unit j c0 n hk u (fst p)) (fle_trans (fmul_le c0 (snd p))
       (fle_trans (fle_of_eq (rmul_comm c x)) (snd (snd x1))))
-    show False by flt_not_le (fhalf_less fzero_lt_one) l
+    show False by flt_not_le (fhalf_lt_self fzero_lt_one) l
   qed ;
 # See the head of the file.
 Schema defect_from_bounded_total (hs : HilbertSpace E)

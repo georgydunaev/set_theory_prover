@@ -47,7 +47,7 @@ Schema maps_equal_by_testing (A B : Fun K E E) (l : IsLinear K E E A) (m : IsLin
         have r0 : 0 < r by fquotient_pos K C (half * e) C0 (fhalf_of_pos K e e0)
         obtain (u : Vec E) where i : U u and g : IsNear K E r u x by (dense x) r r0
         have both_halves : C * r + C * r = e by
-          eq_trans Scalar (C * r + C * r) (half * e + half * e) e (eq_map Scalar Scalar (z. z + z) (C * r) (half * e) (fmul_quotient K C (half * e) C0)) (fhalf_sum K e)
+          eq_trans Scalar (C * r + C * r) (half * e + half * e) e (eq_map Scalar Scalar (z. z + z) (C * r) (half * e) (fmul_finv_cancel K C (half * e) C0)) (fhalf_sum K e)
         have right : IsNear K E (C * r) (A u) (B x) by
           near_replaced K E (C * r) (B u) (A u) (B x) (B x) (eq_sym (Vec E) (A u) (B u) (h u i)) (refl (B x)) (near_through K E B m C (fst C0) b r u x g)
         show IsNear K E e (A x) (B x) by

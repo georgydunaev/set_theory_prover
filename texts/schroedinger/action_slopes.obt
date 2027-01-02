@@ -46,7 +46,7 @@ Schema steps_opposite (s t : Scalar) : -_F (scaled F (s + t) a) =_F -_F (scaled 
 Schema zero_step_opposite : -_F (scaled F 0 a) =_F 0_F := (eq_trans (eq_map (z. -_F z) (zero_scaled a)) (calc -_F 0_F =_F 0_F by algebra)) ;
 Schema along_vector_continuous : StronglyContinuous K E U :=
   (fn (x : Vec E) (e : Scalar) (e0 : 0 < e) => (exists_elim (r. hr. (exists_elim (n. hn. (exists_intro n (both (fst hn) (fn (h : Scalar) (h0 : 0 <= h) (l : h <= n) =>
-    (fst ((snd hr) (-_F (scaled F h a)) (fle_lt_trans (fle_trans (fle_of_eq (eq_trans norm_neg (eq_trans (norm_scaled h a) (eq_map (z. z * |a|_F) (fabs_of_nonneg h0))))) (fle_trans (fmul_le_right (norm_nonneg a) l) (snd (snd hn)))) (fhalf_less (fst hr)))))))))
+    (fst ((snd hr) (-_F (scaled F h a)) (fle_lt_trans (fle_trans (fle_of_eq (eq_trans norm_neg (eq_trans (norm_scaled h a) (eq_map (z. z * |a|_F) (fabs_of_nonneg h0))))) (fle_trans (fmul_le_right (norm_nonneg a) l) (snd (snd hn)))) (fhalf_lt_self (fst hr)))))))))
     (small_factor K (|a|_F) (half * r) norm_nonneg (fhalf_of_pos (fst hr))))) (near x e e0))) ;
 Schema along_vector_start (x : Vec E) : (U 0) x =_E x := (eq_trans (eq_map (z. (V z) x) (zero_step_opposite complete ig act lV near a)) ((fst (fst act)) x)) ;
 Schema along_vector_adds (s t : Scalar) (x : Vec E) : (U (s + t)) x =_E (U s) ((U t) x) := (eq_trans (eq_map (z. (V z) x) (steps_opposite complete ig act lV near a s t)) ((snd (fst act)) (-_F (scaled F s a)) (-_F (scaled F t a)) x)) ;

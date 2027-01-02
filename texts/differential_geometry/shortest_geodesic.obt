@@ -275,8 +275,8 @@ Schema small_radius (R c : Scalar) (R0 : 0 < R) (c0 : 0 < c) : (Exists (m : Scal
   (exists_elim
     (e. x. (exists_intro (half * e)
         (both (fhalf_of_pos (fst x))
-          (both (flt_le_trans (fhalf_less (fst x)) (fst (snd x)))
-            (fle_trans (fst (fhalf_less (fst x))) (snd (snd x)))))))
+          (both (flt_le_trans (fhalf_lt_self (fst x)) (fst (snd x)))
+            (fle_trans (fst (fhalf_lt_self (fst x))) (snd (snd x)))))))
     (smaller_above R0 c0)) ;
 # for each point there is a small step, and the unit ray along it
 Schema step_ray (p : Vec E) (ip : W p) (q : Vec E) (d : Scalar) (d0 : 0 < d) (di : RiemannianDistance K E W g p q d)

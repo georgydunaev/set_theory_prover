@@ -34,7 +34,7 @@ Schema three_multiples_bound (x y z d A B C : Scalar) (a : |x| <= A * d) (b : |y
   (calc |x + y + z| <= |x + y| + |z| by fabs_triangle <= |x| + |y| + |z| by fle_add fabs_triangle
     <= A * d + B * d + C * d by fle_add_both (fle_add_both a b) c = (A + B + C) * d by algebra) ;
 Schema bell_factor_below (x r : Scalar) : |x * bell r| <= |x| :=
-  (calc |x * bell r| <= |x| * 1 by abs_product_below fle_refl bell_size = |x| by algebra) ;
+  (calc |x * bell r| <= |x| * 1 by fabs_mul_le fle_refl bell_size = |x| by algebra) ;
 # ---- the tangent ----
 Schema arctangent_tangent_split (Hq Hp mq mp b z t : Scalar) (e : b * (mp * mp + 1) = 1)
   : Hq - z - (Hp - t) = Hq - Hp - (mq - mp) * b + (mq - mp - (z - t) * (1 + mp * mp)) * b + 0 :=
@@ -45,7 +45,7 @@ Schema squares_of_steps (M y d : Scalar) (M0 : 0 <= M) (h : |y| <= M * |d|) : y 
     = M * M * (|d| * |d|) by algebra = M * M * (d * d) by fabs_square) ;
 Schema zero_size_times (d : Scalar) : |0| <= 0 * d := (fle_eq (eq_sym fabs_zero) (calc 0 = 0 * d by algebra) (fle_refl 0)) ;
 Schema factor_below_one (x b y : Scalar) (b1 : |b| <= 1) (k : |x| <= y) : |x * b| <= y :=
-  (calc |x * b| <= y * 1 by abs_product_below k b1 = y by algebra) ;
+  (calc |x * b| <= y * 1 by fabs_mul_le k b1 = y by algebra) ;
 Schema square_error_moved (X y d M : Scalar) (M0 : 0 <= M) (l : |y| <= M * |d|) (g : |X| <= Four * (y * y)) : |X| <= Four * (M * M) * (d * d) :=
   (calc |X| <= Four * (y * y) by g <= Four * (M * M * (d * d)) by fmul_le four_positive (squares_of_steps M0 l)
     = Four * (M * M) * (d * d) by algebra) ;
@@ -85,7 +85,7 @@ Schema inverse_split (Hq Hp Kq Kp p q u v b c : Scalar) (z : v - u + (q - p) * (
 Schema step_of_inverse (p q u v : Scalar) (z : v - u + (q - p) * (u * v) = 0) (a : |u| <= 1) (b : |v| <= 1) : |v - u| <= 1 * |q - p| :=
   (calc |v - u| = |v - u + (q - p) * (u * v) - u * v * (q - p)| by algebra = |0 - u * v * (q - p)| by z at v - u + (q - p) * (u * v)
     = | -(u * v * (q - p))| by algebra = |u * v * (q - p)| by fabs_neg at | -(u * v * (q - p))| = |u * v| * |q - p| by fabs_mul
-    <= 1 * 1 * |q - p| by fmul_le_right fabs_nonneg (abs_product_below a b) = 1 * |q - p| by algebra) ;
+    <= 1 * 1 * |q - p| by fmul_le_right fabs_nonneg (fabs_mul_le a b) = 1 * |q - p| by algebra) ;
 Schema unit_factor (x d : Scalar) (a : |x| <= 1 * 1 * 1 * 1) : |x * (d * d)| <= 1 * (d * d) :=
   (calc |x * (d * d)| = |x| * |d * d| by fabs_mul = |x| * (d * d) by fabs_of_nonneg fsquare_nonneg at |d * d|
     <= 1 * 1 * 1 * 1 * (d * d) by fmul_le_right fsquare_nonneg a = 1 * (d * d) by algebra) ;
@@ -96,7 +96,7 @@ Schema inverse_error_size (Hq Hp Kq Kp p q u v b c : Scalar) (z : v - u + (q - p
   (split_in_three_bound
     (inverse_split z t) g
     (square_error_moved (fst (fzero_lt_one K)) (step_of_inverse z hu hv) k)
-    (unit_factor (q - p) (abs_product_below (abs_product_below (abs_product_below hu hu) hv) hc))) ;
+    (unit_factor (q - p) (fabs_mul_le (fabs_mul_le (fabs_mul_le hu hu) hv) hc))) ;
 Schema inverse_in_unit (p : Scalar) (a : 1 <= p) : Both (inv p * p = 1) (|inv p| <= 1) :=
   ((fn (p0 : 0 < p) => both (finv_left (fpos_ne_zero p0))
     (fle_eq (eq_sym (fabs_of_nonneg (fst (finv_pos p0)))) refl (inverse_at_most_unit a)))

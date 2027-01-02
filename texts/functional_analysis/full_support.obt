@@ -28,7 +28,7 @@ abbrevFm IsAverageBelow (k : (Pi (x y : Vec E) -> Scalar)) (c : Scalar) := (Fora
 Schema unit_bump_near (a : Vec E) (r : Scalar) (r0 : 0 < r) : (Exists (u : NumFun K (Vec E)) * Both (Both (IsBump K E u) (Forall (x : Vec E) -> 0 <= u x)) (Both (u a = 1) (Forall (x : Vec E) (l : r <= |x -_E a|_E) -> u x = 0))) :=
   proof
     have c0 : 0 < (1 + 1) * inv r by fmul_pos ftwo_pos (finv_pos r0)
-    have at_a : ((1 + 1) * inv r) * |a -_E a|_E <= 1 by (calc ((1 + 1) * inv r) * |a -_E a|_E = ((1 + 1) * inv r) * 0 by self_distance = 0 by algebra <= 1 by fst (fzero_lt_one K))
+    have at_a : ((1 + 1) * inv r) * |a -_E a|_E <= 1 by (calc ((1 + 1) * inv r) * |a -_E a|_E = ((1 + 1) * inv r) * 0 by norm_sub_itself = 0 by algebra <= 1 by fst (fzero_lt_one K))
     have far : (Forall (x : Vec E) (l : r <= |x -_E a|_E) -> 1 + 1 <= ((1 + 1) * inv r) * |x -_E a|_E)
       by (fn (x : Vec E) (l : r <= |x -_E a|_E) => (calc 1 + 1 = (1 + 1) * 1 by algebra = (1 + 1) * (inv r * r) by eq_sym (finv_left (fpos_ne_zero r0)) = ((1 + 1) * inv r) * r by algebra <= ((1 + 1) * inv r) * |x -_E a|_E by fmul_le (fst c0) l))
     show (Exists (u : NumFun K (Vec E)) * Both (Both (IsBump K E u) (Forall (x : Vec E) -> 0 <= u x)) (Both (u a = 1) (Forall (x : Vec E) (l : r <= |x -_E a|_E) -> u x = 0)))
@@ -45,7 +45,7 @@ Schema middle_bound (c v z : Scalar) (l : |z - v| < half * (v - c)) : c + half *
   proof
     have e : c + half * (v - c) = v - half * (v - c) by (calc c + half * (v - c) = c + (half * (v - c) + half * (v - c)) - half * (v - c) by algebra = c + (v - c) - half * (v - c) by fhalf_sum = v - half * (v - c) by algebra)
     have d : v - z <= half * (v - c) by (calc v - z = -(z - v) by algebra <= | -(z - v)| by fle_abs <= |z - v| by fle_of_eq (fabs_neg (z - v)) <= half * (v - c) by fst l)
-    show c + half * (v - c) <= z by fle_trans (fle_of_eq e) (fsub_exchange d)
+    show c + half * (v - c) <= z by fle_trans (fle_of_eq e) (fsub_le_swap d)
   qed ;
 Schema bump_above (g : NumFun K (Vec E)) (cg : IsContinuousMap K E (fieldNormed K) g) (c : Scalar) (a : Vec E) (l : c < g a)
   : (Exists (u : NumFun K (Vec E)) * Both (Both (IsBump K E u) (Forall (x : Vec E) -> 0 <= u x)) (Both (0 < J u) (Forall (x : Vec E) -> Or (u x = 0) (c + half * (g a - c) <= g x)))) :=

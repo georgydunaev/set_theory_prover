@@ -52,7 +52,7 @@ Schema value_within_one (L : SizeOn K V m) (l : IsLinearFunctional K V (c. x. m 
       (fle_eq K (L (-_V x)) (-L x) 1 1 (group_hom_neg V Group (x. L x) (x. y. (((fst l) x) y)) x) (refl 1)
         ((near (-_V x)) (fle_eq K (q x) (q (-_V x)) (half * e) (half * e) (eq_sym Scalar (q (-_V x)) (q x) (seminorm_minus K V m vl q s x)) (refl (half * e)) k)))))
     (fn (y : el V) (k : q y <= half * e) => ((b y) ((h y) (fle_lt_trans K (q (y -_V 0_V)) (half * e) e
-      (fle_eq K (q y) (q (y -_V 0_V)) (half * e) (half * e) (eq_map (el V) Scalar (z. q z) y (y -_V 0_V) (calc y =_V y -_V 0_V by algebra)) (refl (half * e)) k) (fhalf_less K e e0)))))) ;
+      (fle_eq K (q y) (q (y -_V 0_V)) (half * e) (half * e) (eq_map (el V) Scalar (z. q z) y (y -_V 0_V) (calc y =_V y -_V 0_V by algebra)) (refl (half * e)) k) (fhalf_lt_self K e e0)))))) ;
 Schema below_sum_from (L q : SizeOn K V m) (g : IsFiniteSum K V m I p q) (C : Scalar) (C0 : 0 <= C) (b : (Forall (x : el V) -> |L x| <= C * q x)) : IsBelowSum K V m I p L :=
   (exists_intro (q. Both (IsFiniteSum K V m I p q) (Exists (C : Scalar) * Both (0 <= C) (IsBelowMultiple K V m I p L q C))) q
     (both (IsFiniteSum K V m I p q) (Exists (C : Scalar) * Both (0 <= C) (IsBelowMultiple K V m I p L q C)) g
@@ -150,7 +150,7 @@ Schema open_moves (A : Sets (el V)) (o : (familyOpens K V m I p) A) (a v : el V)
       (flt_eq K (q (m t v)) (q (a +_V m t v -_V a)) e e (eq_map (el V) Scalar (z. q z) (m t v) (a +_V m t v -_V a) (calc m t v =_V a +_V m t v -_V a by algebra)) (refl e)
         (fle_lt_trans K (q (m t v)) (half * e) e
           (fle_eq K (q v * t) (q (m t v)) (half * e) (half * e) (calc q v * t = t * q v by algebra = |t| * q v by sym fabs_of_nonneg K t (fst (fst k)) = q (m t v) by sym ((snd (finite_sum_seminorm K V m vl I p f q (fst i))) t) v) (refl (half * e)) (snd k))
-          (fhalf_less K e (fst j))))))))
+          (fhalf_lt_self K e (fst j))))))))
     (short_enough K (q v) (seminorm_nonneg K V m vl q (finite_sum_seminorm K V m vl I p f q (fst i)) v) (half * e) (fhalf_of_pos K e (fst j))))) (snd i))) ((o a) h)) ;
 # if L <= c on the open set A and L v > 0 for some v, then L < c on A
 Schema below_strictly (L : SizeOn K V m) (l : IsLinearFunctional K V (c. x. m c x) L) (A : Sets (el V)) (o : (familyOpens K V m I p) A) (c : Scalar) (b : (Forall (a : el V) (h : A a) -> L a <= c)) (v : el V) (v0 : 0 < L v) (a : el V) (h : A a) : L a < c :=

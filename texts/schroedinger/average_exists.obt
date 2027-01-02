@@ -37,7 +37,6 @@ End ;
 Section (R : CommutativeRing) ;
 open ring_signs R ;
 Schema factor_taken_out (q a b : F) : q * a + q * b = q * (a + b) := (calc q * a + q * b = q * (a + b) by algebra) ;
-Schema factor_past (c q a : F) : c * (q * a) = q * (c * a) := (calc c * (q * a) = q * (c * a) by algebra) ;
 End ;
 
 Schema only_one (A : type) (S : (Pi (a : A) -> prop)) (ex : (Exists (a : A) * (S a))) (one : (Forall (a : A) -> (Forall (b : A) -> (Forall (h : (S a)) -> (Forall (k : (S b)) -> (Id A a b)))))) : (Exists (a : A) * (Both (S a) (Forall (b : A) -> (Forall (k : (S b)) -> (Id A b a))))) :=
@@ -126,7 +125,7 @@ Schema value_multiple (f k : Vec) (c a : Complex) (ha : Value f k a) : Value f (
     (complex_integral_multiple excluded_middle (field_of E) (fst hE) X L I w rpart ipart join p c (fn (x : X) => complex (q x) *_C inner ((W x) f) k) a ha)
     (fn (x : X) => complex (q x) *_C inner ((W x) f) (c k))
     (fn (x : X) => (eq_trans Complex (c *_C (complex (q x) *_C inner ((W x) f) k)) (complex (q x) *_C (c *_C inner ((W x) f) k)) (complex (q x) *_C inner ((W x) f) (c k))
-      (factor_past (cf_ring (field_of E)) c (complex (q x)) (inner ((W x) f) k))
+      (ring_mul_left_comm (cf_ring (field_of E)) c (complex (q x)) (inner ((W x) f) k))
       (eq_map Complex Complex (z. complex (q x) *_C z) (c *_C inner ((W x) f) k) (inner ((W x) f) (c k)) (eq_sym Complex (inner ((W x) f) (c k)) (c *_C inner ((W x) f) k) (ip_scale_right E c ((W x) f) k)))))) ;
 Schema value_real_below (f k : Vec) (a : Complex) (ha : Value f k a) : rpart a <=_R n f *_R n k :=
   (integral_is_monotone excluded_middle Reals (fst hE) X L I w (fn (x : X) => rpart (complex (q x) *_C inner ((W x) f) k)) (rpart a) (fst ha) (fn (x : X) => (n f *_R n k) *_R q x) (n f *_R n k)

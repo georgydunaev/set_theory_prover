@@ -145,9 +145,9 @@ Schema short_chains_read (a : I) (p : Vec E) (w : (codomainOf (c a)) p) :
   (Exists (z' : Vec E) * Both (AtPlace K M E I (i. c i) a y z') (JoinedByCurve K E (codomainOf (c a)) (g a) p z' L)))) :=
   (exists_elim (C. w1. (exists_elim (R0. b.
       (chains_from_centre em irr atl gm complete cl sep
-        (dominates_from_bound (fst (fst b)) (snd b)) (fhalf_less (snd (fst b)))
+        (dominates_from_bound (fst (fst b)) (snd b)) (fhalf_lt_self (snd (fst b)))
         (fst (fsuccessor_pos (fst (fst b))))
-        (fn (z : Vec E) (l : |z -_E p|_E <= half * R0) => (fst ((snd b) z (fle_lt_trans l (fhalf_less (snd (fst b))))))) hE
+        (fn (z : Vec E) (l : |z -_E p|_E <= half * R0) => (fst ((snd b) z (fle_lt_trans l (fhalf_lt_self (snd (fst b))))))) hE
           (fhalf_of_pos (snd (fst b))))) w1)) (low a p w)) ;
 
 End ;

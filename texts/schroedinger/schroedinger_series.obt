@@ -25,7 +25,6 @@ Schema coupled_above (o c x k : Scalar) (c1 : |c| <= 1) (l : |x| <= k) : o + c *
 Schema coupled_below (o c x k : Scalar) (c1 : |c| <= 1) (l : |x| <= k) : o <= o + c * x + k :=
   (fle_eq (calc o + c * x + (-(c * x)) = o by algebra) refl (fle_add_both (fle_refl (o + c * x))
     (fle_trans (fle_abs (-(c * x))) (fle_eq (eq_sym (fabs_neg K (c * x))) (refl k) (coupling_small c1 l))))) ;
-Schema one_small : |1| <= 1 := (fle_of_eq (fabs_of_nonneg (fst (fzero_lt_one K)))) ;
 Schema minus_one_small : | -1| <= 1 := (fle_of_eq (eq_trans fabs_neg (fabs_of_nonneg (fst (fzero_lt_one K))))) ;
 Schema minus_negative_multiple (E : NormedSpace K) (x y : Vec E) : x -_E (-1) \Scaling_E y =_E x +_E y :=
   (eq_trans (eq_map (z. x -_E z) (neg_scaled 1 y))
@@ -149,7 +148,7 @@ Schema coupling_symmetric : SymmetricOperator Space U := (multiplier_symmetric s
 Schema coupling_linear : IsLinear K H H U := (symmetric_linear nq (coupling_symmetric null mV b jW M0 im gS mw hh0 bw jU be jWe gSe jk)) ;
 Schema coupling_bounded : BoundedBy K H H U hh := (norm_bound_of_squares Space n nq U hh hh0 (snd (multiplier_operator_bounded excluded_middle complete simple p null cp un uc bump_products mw bw laws s q jU))) ;
 Schema coupling_up (y : (el G)) (z : Cone y) : Cone (hh \Scaling_H y -_H U y) :=
-  (transport (z. Cone z) (one_multiple (hh \Scaling_H y) (U y)) (above_multiple simple laws s bump_products null mw bw jU (fn (x : X) (o : (Not (T x))) => (coupling_below one_small (bw x o))) z)) ;
+  (transport (z. Cone z) (one_multiple (hh \Scaling_H y) (U y)) (above_multiple simple laws s bump_products null mw bw jU (fn (x : X) (o : (Not (T x))) => (coupling_below one_bounded (bw x o))) z)) ;
 Schema coupling_low (y : (el G)) (z : Cone y) : Cone (hh \Scaling_H y +_H U y) :=
   (transport (z. Cone z) (minus_negative_multiple (hh \Scaling_H y) (U y)) (above_multiple simple laws s bump_products null mw bw jU (fn (x : X) (o : (Not (T x))) => (coupling_below minus_one_small (bw x o))) z)) ;
 Section ;

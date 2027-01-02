@@ -289,8 +289,8 @@ Schema sixteenth_pos : 0 < sixteenthPart K :=
     (fhalf_pos K)) ;
 Schema eighth_below_half : eighthPart K <= half :=
   (fle_trans K (eighthPart K) (quarterPart K) half
-    (half_smaller K (quarterPart K) (quarter_nonneg K))
-    (half_smaller K half (fst (fhalf_pos K)))) ;
+    (fhalf_le_self K (quarterPart K) (quarter_nonneg K))
+    (fhalf_le_self K half (fst (fhalf_pos K)))) ;
 Schema near_small_sum (Y W : Scalar)
     : sixteenthPart K * (Y + W) + (eighthPart K * Y + sixteenthPart K * (Y + W)) = quarterPart K * Y + eighthPart K * W :=
   calc sixteenthPart K * (Y + W) + (eighthPart K * Y + sixteenthPart K * (Y + W))
@@ -358,7 +358,7 @@ Schema near_small_operator (m : ScalingOn Z E) (l : ComplexScaling Z E m) (S : F
       (s (y -_E S' y)))) ;
 Schema half_squared_twice (S : Fun (cf_reals Z) E E) (b : BoundedBy (cf_reals Z) E E S half)
     : BoundedBy (cf_reals Z) E E (squareOf Z E (squareOf Z E S)) (eighthPart (cf_reals Z)) :=
-  ((fn (q : BoundedBy (cf_reals Z) E E (squareOf Z E S) (quarterPart (cf_reals Z))) => larger_bound (cf_reals Z) E E (squareOf Z E (squareOf Z E S)) (half * half * quarterPart (cf_reals Z)) (eighthPart (cf_reals Z)) (fle_eq (cf_reals Z) (half * (half * quarterPart (cf_reals Z))) (half * half * quarterPart (cf_reals Z)) (eighthPart (cf_reals Z)) (eighthPart (cf_reals Z)) (eq_sym Scalar (half * half * quarterPart (cf_reals Z)) (half * (half * quarterPart (cf_reals Z))) (rmul_assoc Ring half half (quarterPart (cf_reals Z)))) (refl (eighthPart (cf_reals Z))) (half_smaller (cf_reals Z) (half * quarterPart (cf_reals Z)) (eighth_nonneg (cf_reals Z)))) (product_bound (cf_reals Z) E E E (squareOf Z E S) (squareOf Z E S) (half * half) (quarterPart (cf_reals Z)) (quarter_nonneg (cf_reals Z)) q q))
+  ((fn (q : BoundedBy (cf_reals Z) E E (squareOf Z E S) (quarterPart (cf_reals Z))) => larger_bound (cf_reals Z) E E (squareOf Z E (squareOf Z E S)) (half * half * quarterPart (cf_reals Z)) (eighthPart (cf_reals Z)) (fle_eq (cf_reals Z) (half * (half * quarterPart (cf_reals Z))) (half * half * quarterPart (cf_reals Z)) (eighthPart (cf_reals Z)) (eighthPart (cf_reals Z)) (eq_sym Scalar (half * half * quarterPart (cf_reals Z)) (half * (half * quarterPart (cf_reals Z))) (rmul_assoc Ring half half (quarterPart (cf_reals Z)))) (refl (eighthPart (cf_reals Z))) (fhalf_le_self (cf_reals Z) (half * quarterPart (cf_reals Z)) (eighth_nonneg (cf_reals Z)))) (product_bound (cf_reals Z) E E E (squareOf Z E S) (squareOf Z E S) (half * half) (quarterPart (cf_reals Z)) (quarter_nonneg (cf_reals Z)) q q))
     (product_bound (cf_reals Z) E E E S S half half (fst (fhalf_pos (cf_reals Z))) b b)) ;
 
 End ;

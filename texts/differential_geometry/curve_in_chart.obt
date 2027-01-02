@@ -43,10 +43,10 @@ Schema moves_later (x y v : Vec E) (l0 l1 sg q e s t : Scalar) (qq : q + q = e) 
       (calc l1 + e * t - (l0 + e * s) = l1 - l0 + e * (t - s) by algebra) b)) ;
 Schema moves_earlier (x y v : Vec E) (l0 l1 sg q e s t : Scalar) (qq : q + q = e) (o : t <= s) (a : |x -_E y -_E (t - s) \Scaling_E v|_E <= q * |t - s|)
     (b : |l1 - l0 - (t - s) * sg| <= q * |t - s|) (l : |v|_E <= sg) : |x -_E y|_E <= |l1 + e * t - (l0 + e * s)| :=
-  (fle_eq refl abs_swap
+  (fle_eq refl fabs_sub_comm
     (movement_bound E (fsub_nonneg o)
       (transport (z. |x -_E y|_E <= q * z + z * |v|_E)
-        (eq_trans (abs_swap t s) (fabs_of_nonneg (fsub_nonneg o)))
+        (eq_trans (fabs_sub_comm t s) (fabs_of_nonneg (fsub_nonneg o)))
         (moved_at_most a)) l
       (growth_after K E l1 l0 sg q e (s - t) (l0 + e * s - (l1 + e * t)) qq (fsub_nonneg o)
         (calc l0 + e * s - (l1 + e * t) = l0 - l1 + e * (s - t) by algebra)

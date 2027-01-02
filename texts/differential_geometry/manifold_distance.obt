@@ -102,7 +102,7 @@ Schema share_under (w : Scalar) (w0 : 0 <= w) (q : Scalar) (q0 : 0 < q) :
       (fhalf_of_pos (fmul_pos (finv_pos (fsuccessor_pos w0)) q0))
       (fn (e : Scalar) (e0 : 0 < e) (l : e <= half * (inv (w + 1) * q)) => (share_strict w0 (fst e0)
         (fle_lt_trans l
-          (fhalf_less (fmul_pos (finv_pos (fsuccessor_pos w0)) q0))))))) ;
+          (fhalf_lt_self (fmul_pos (finv_pos (fsuccessor_pos w0)) q0))))))) ;
 Schema below_by_smaller (x y w d : Scalar) (w0 : 0 <= w) (d0 : 0 < d) (h : (Forall (e : Scalar) (e0 : 0 < e) (l : e <= d) -> x <= y + e * w)) : x <= y :=
   (below_by_small w0 (fn (e : Scalar) (e0 : 0 < e) => (or_elim (l. (h e e0 l))
     (l. (fle_trans (h d d0 fle_refl) (fle_eq
@@ -428,9 +428,9 @@ open normed_signs K ;
 Schema different_points_distance (x y : M) (ne : Not (Id M x y)) (d : Scalar) (h : (ManifoldDistance K M E I (i. c i) g x y d)) : 0 < d :=
   (exists_elim (a. k. (exists_elim (C. w1. (exists_elim (R0. b.
       (different_points_apart em irr atl gm complete cl sep
-        (dominates_from_bound (fst (fst b)) (snd b)) (fhalf_less (snd (fst b)))
+        (dominates_from_bound (fst (fst b)) (snd b)) (fhalf_lt_self (snd (fst b)))
         (fst (fsuccessor_pos (fst (fst b)))) (fn (z : Vec E) (l : |z -_E (placeIn K M E I (i. c i) a x k)|_E <= half * R0) =>
-          (fst ((snd b) z (fle_lt_trans l (fhalf_less (snd (fst b))))))) (refl (placeIn K M E I (i. c i) a x k)) ne (fhalf_of_pos (snd (fst b))) h)) w1))
+          (fst ((snd b) z (fle_lt_trans l (fhalf_lt_self (snd (fst b))))))) (refl (placeIn K M E I (i. c i) a x k)) ne (fhalf_of_pos (snd (fst b))) h)) w1))
           (low a (placeIn K M E I (i. c i) a x k) (snd ((mapOf (c a)) (part M (domainOf (c a)) x k)))))) (cover x)) ;
 Schema zero_distance_equal (x y : M) (d : Scalar) (h : (ManifoldDistance K M E I (i. c i) g x y d)) (e : d = 0) : Id M x y :=
   (or_elim (q. q) (q. (false_elim

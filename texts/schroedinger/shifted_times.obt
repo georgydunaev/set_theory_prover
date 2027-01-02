@@ -29,7 +29,6 @@ Schema inverse_of_factor (x y z : Scalar) (x0 : 0 < x) (z0 : 0 < z) (h : z = x *
     (calc inv x = 1 * inv x by algebra = (inv z * z) * inv x by sym finv_left K z (fpos_ne_zero K z z0) in Scalar = inv z * (z * inv x) by algebra)
     (eq_map Scalar Scalar (c. inv z * c) (z * inv x) y (calc z * inv x = (x * y) * inv x by h = (x * inv x) * y by algebra = 1 * y by finv_right K x (fpos_ne_zero K x x0) = y by algebra))) ;
 Schema parts_double_bound (c r x : Scalar) : (r + r) * (c * x) = ((c + c) * r) * x := (calc (r + r) * (c * x) = ((c + c) * r) * x by algebra) ;
-Schema triple_regrouped (a c x : Scalar) : a * (c * x) = (a * c) * x := (calc a * (c * x) = (a * c) * x by algebra) ;
 Schema shares_put_together (a b x : Scalar) : a * x + b * x = (a + b) * x := (calc a * x + b * x = (a + b) * x by algebra) ;
 Schema two_shares_of (r x : Scalar) : r * x + r * x = (r + r) * x := (calc r * x + r * x = (r + r) * x by algebra) ;
 End ;
@@ -133,7 +132,7 @@ Schema composed_operator_linear (A B : Operator E) (a : IsLinearOperator E A) (b
     (fn (x y : Vec) => (eq_trans Vec (A (B (x + y))) (A (B x + B y)) (A (B x) + A (B y)) (eq_map Vec Vec (v. A v) (B (x + y)) (B x + B y) ((fst b) x y)) ((fst a) (B x) (B y))))
     (fn (c : Complex) (x : Vec) => (eq_trans Vec (A (B (c \Scaling x))) (A (c \Scaling (B x))) (c \Scaling (A (B x))) (eq_map Vec Vec (v. A v) (B (c \Scaling x)) (c \Scaling (B x)) ((snd b) c x)) ((snd a) c (B x))))) ;
 Schema bounds_of_composed (A B : Operator E) (a b : Real) (a0 : 0_R <=_R a) (k : BoundedBy Reals N N A a) (l : BoundedBy Reals N N B b) : BoundedBy Reals N N (fn (x : Vec) => A (B x)) (a *_R b) :=
-  (fn (x : Vec) => (fle_trans Reals (n (A (B x))) (a *_R n (B x)) ((a *_R b) *_R n x) (k (B x)) (transport Real (z. a *_R n (B x) <=_R z) (a *_R (b *_R n x)) ((a *_R b) *_R n x) (triple_regrouped Reals a b (n x)) (fmul_le Reals (n (B x)) (b *_R n x) a a0 (l x))))) ;
+  (fn (x : Vec) => (fle_trans Reals (n (A (B x))) (a *_R n (B x)) ((a *_R b) *_R n x) (k (B x)) (transport Real (z. a *_R n (B x) <=_R z) (a *_R (b *_R n x)) ((a *_R b) *_R n x) (three_factors Reals a b (n x)) (fmul_le Reals (n (B x)) (b *_R n x) a a0 (l x))))) ;
 Schema sum_of_bounded (A B : Operator E) (a b : Real) (k : BoundedBy Reals N N A a) (l : BoundedBy Reals N N B b) : BoundedBy Reals N N (fn (x : Vec) => A x + B x) (a +_R b) :=
   (fn (x : Vec) => (transport Real (z. n (A x + B x) <=_R z) (a *_R n x +_R b *_R n x) ((a +_R b) *_R n x) (shares_put_together Reals a b (n x)) (fle_trans Reals (n (A x + B x)) (n (A x) +_R n (B x)) (a *_R n x +_R b *_R n x) (norm_triangle Reals N (A x) (B x)) (fle_add_both Reals (n (A x)) (a *_R n x) (n (B x)) (b *_R n x) (k x) (l x))))) ;
 Section (bQ : BoundedBy Reals N N (Q s t) q) (bP : BoundedBy Reals N N (P s t) p) ;
@@ -194,7 +193,7 @@ Schema factor_has_step : HasStepAt Reals N factor s t (fn (a b : Real) => comple
   (reversed_step_as Reals N PM 1_R (-_R t) LD (multiplication_step E n nq i u hs M M0 dm im W gW hW s t s0 D c c0 lD bD dD) factor s t G (fn (a b : Real) => complexStep E n nq i D' a b) (fn (x : Vec) => factor_from_below E n nq i u hs M M0 dm im W gW hW s t (fst s0) x) (factor_steps_back E n nq i u hs M M0 dm im W gW hW s t s0 D c c0 lD bD dD) (fn (a b : Real) (x : Vec) => factor_slope_order E n nq i u hs M M0 dm im W gW hW s t s0 D c c0 lD bD dD a b x)) ;
 Schema factor_slope_bounded : BoundedBy Reals N N D' (fabs Reals (-_R G) *_R c) :=
   (fn (x : Vec) => (transport Real (z. z <=_R (fabs Reals (-_R G) *_R c) *_R n x) (fabs Reals (-_R G) *_R n (D x)) (n (complex (-_R G) \Scaling (D x))) (eq_sym Real (n (complex (-_R G) \Scaling (D x))) (fabs Reals (-_R G) *_R n (D x)) (norm_scaled Reals N (-_R G) (D x)))
-    (transport Real (z. fabs Reals (-_R G) *_R n (D x) <=_R z) (fabs Reals (-_R G) *_R (c *_R n x)) ((fabs Reals (-_R G) *_R c) *_R n x) (triple_regrouped Reals (fabs Reals (-_R G)) c (n x)) (fmul_le Reals (n (D x)) (c *_R n x) (fabs Reals (-_R G)) (fabs_nonneg Reals (-_R G)) (bD x))))) ;
+    (transport Real (z. fabs Reals (-_R G) *_R n (D x) <=_R z) (fabs Reals (-_R G) *_R (c *_R n x)) ((fabs Reals (-_R G) *_R c) *_R n x) (three_factors Reals (fabs Reals (-_R G)) c (n x)) (fmul_le Reals (n (D x)) (c *_R n x) (fabs Reals (-_R G)) (fabs_nonneg Reals (-_R G)) (bD x))))) ;
 Schema factor_has_derivative : HasComplexDerivative E n nq i factor s t D' := (factor_has_step E n nq i u hs M M0 dm im W gW hW s t s0 D c c0 lD bD dD) ;
 Schema factor_derivative_from : HasBoundedDerivative E n nq i factor s t :=
   (bounded_derivative_from E n nq i factor s t D' (fabs Reals (-_R G) *_R c) (fmul_nonneg Reals (fabs Reals (-_R G)) c (fabs_nonneg Reals (-_R G)) c0) (times_number_linear E n nq i D lD (complex (-_R G))) (factor_slope_bounded E n nq i u hs M M0 dm im W gW hW s t s0 D c c0 lD bD dD) (factor_has_derivative E n nq i u hs M M0 dm im W gW hW s t s0 D c c0 lD bD dD)) ;

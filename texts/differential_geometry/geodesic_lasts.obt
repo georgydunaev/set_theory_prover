@@ -95,7 +95,7 @@ Schema shortened_velocity (R : Scalar) (R0 : 0 <= R) (d : Scalar) (d0 : 0 < d) (
     (fst (fhalf_of_pos (fquotient_pos (above_zero_next E R0) d0)))
     h
     (fmul_lt_of_quotient (above_zero_next E R0)
-      (fhalf_less (fquotient_pos (above_zero_next E R0) d0)))) ;
+      (fhalf_lt_self (fquotient_pos (above_zero_next E R0) d0)))) ;
 
 Schema open_holds_ball (H : NormedSpace K) (U : Sets (Vec H)) (o : IsNormOpen K H U) (z0 : Vec H) (u : U z0)
     : (Exists (d : Scalar) * Both (0 < d) (Forall (z : Vec H) (l : |z -_H z0|_H < d) -> U z)) := (o z0) u ;

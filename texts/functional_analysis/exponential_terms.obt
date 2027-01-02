@@ -88,7 +88,7 @@ Schema exp_terms_fall (z : Scalar) (z0 : 0 <= z) (N : Nat) (l : z + z <= fnat K 
   (nat_rec (k. expTerm K z (nadd N k) <= expTerm K z N) (fle_refl K (expTerm K z N))
     (k. h. (fle_trans K (expTerm K z (succ (nadd N k))) (expTerm K z (nadd N k)) (expTerm K z N)
       (fle_trans K (expTerm K z (succ (nadd N k))) (half * expTerm K z (nadd N k)) (expTerm K z (nadd N k)) (exp_term_halves K complete z z0 N l k)
-        (half_smaller K (expTerm K z (nadd N k)) (exp_term_nonneg K z z0 (nadd N k)))) h)) k) ;
+        (fhalf_le_self K (expTerm K z (nadd N k)) (exp_term_nonneg K z z0 (nadd N k)))) h)) k) ;
 Schema exp_terms_small (z : Scalar) (z0 : 0 <= z) (e : Scalar) (e0 : 0 < e) : Eventually (n. expTerm K z n <= e) :=
   (exists_elim
     (N. l. (exists_elim

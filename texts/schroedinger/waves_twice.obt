@@ -52,11 +52,9 @@ End ;
 Section (Z : ComplexField) ;
 open normed_signs (cf_reals Z) ;
 open complex_signs Z ;
-Schema sum_to_complex (a b : Scalar) : complex (a + b) =_Z complex a +_Z complex b := ((fst (complex_laws Z)) a b) ;
-Schema difference_to_complex (a b : Scalar) : complex (a - b) =_Z complex a +_Z (-_Z complex b) := (eq_trans (sum_to_complex a (-b)) (eq_map (z. complex a +_Z z) (real_neg_law b))) ;
-Schema product_to_complex (a b : Scalar) : complex (a * b) =_Z complex a *_Z complex b := ((fst (snd (complex_laws Z))) a b) ;
+Schema difference_to_complex (a b : Scalar) : complex (a - b) =_Z complex a +_Z (-_Z complex b) := (eq_trans (real_sum_law a (-b)) (eq_map (z. complex a +_Z z) (real_neg_law b))) ;
 Schema error_to_complex (c e u r k : Scalar) : complex ((c - e) * u - r * k) =_Z (complex c +_Z (-_Z complex e)) *_Z complex u +_Z (-_Z (complex r *_Z complex k)) :=
-  (eq_trans (difference_to_complex ((c - e) * u) (r * k)) (eq_map2 (x. y. x +_Z (-_Z y)) (eq_trans (product_to_complex (c - e) u) (eq_map (x. x *_Z complex u) (difference_to_complex c e))) (product_to_complex r k))) ;
+  (eq_trans (difference_to_complex ((c - e) * u) (r * k)) (eq_map2 (x. y. x +_Z (-_Z y)) (eq_trans (real_product_law (c - e) u) (eq_map (x. x *_Z complex u) (difference_to_complex c e))) (real_product_law r k))) ;
 Schema wave_ring_law (w w' c e u r k f : Complex) (h : w +_Z w' =_Z c) (o : e *_Z (u *_Z f) =_Z u *_Z f +_Z u *_Z f) :
     ((w *_Z (u *_Z f) +_Z w' *_Z (u *_Z f)) +_Z (-_Z (u *_Z f +_Z u *_Z f))) +_Z (-_Z (r *_Z (k *_Z f))) =_Z ((c +_Z (-_Z e)) *_Z u +_Z (-_Z (r *_Z k))) *_Z f :=
   (calc ((w *_Z (u *_Z f) +_Z w' *_Z (u *_Z f)) +_Z (-_Z (u *_Z f +_Z u *_Z f))) +_Z (-_Z (r *_Z (k *_Z f))) =_Z ((w *_Z (u *_Z f) +_Z w' *_Z (u *_Z f)) +_Z (-_Z (e *_Z (u *_Z f)))) +_Z (-_Z (r *_Z (k *_Z f))) by sym o at u *_Z f +_Z u *_Z f

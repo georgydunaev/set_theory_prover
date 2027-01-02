@@ -226,7 +226,7 @@ Schema smooth_function_near (e : Scalar) (e0 : 0 < e) : (Exists (g : RealMap) * 
     obtain (d : Scalar) where p by evenly_steady complete h av fc ab la lb z e0
     let d' := (half * d)
     have d0 : 0 < d' by fhalf_of_pos (fst p)
-    have dd : d' < d by fhalf_less (fst p)
+    have dd : d' < d by fhalf_lt_self (fst p)
     let s := (inv d')
     have s0 : 0 < s by finv_pos d0
     have is : inv s = d' by finv_finv d0

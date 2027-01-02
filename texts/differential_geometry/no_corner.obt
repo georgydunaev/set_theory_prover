@@ -94,7 +94,7 @@ Schema triple_within (z v p u : Vec E) (d : Scalar) (d0 : 0 < d) (i : |z -_E p|_
     (eq_sym triple_apart)
     refl
     (three_small i j
-      (flt_le_trans j (fst (fhalf_less (fhalf_of_pos d0)))))) ;
+      (flt_le_trans j (fst (fhalf_lt_self (fhalf_of_pos d0)))))) ;
 Schema values_stay_below (g : (Pi (x v w : Vec E) -> Scalar)) (F : Fun K (normedProduct K (normedProduct K E E) E) (fieldNormed K))
     (at' : (Forall (x v w : Vec E) -> F (tripleOf K E x v w) = ((g x) v) w)) (p u : Vec E) (c : Scalar) (h : ((g p) u) u < c)
     (co : NormContinuousAt K (normedProduct K (normedProduct K E E) E) (fieldNormed K) F (tripleOf K E p u u))
@@ -172,7 +172,7 @@ Schema straight_shortcut (W : Sets (Vec E)) (o : IsNormOpen K E W) (g : (Pi (x v
     have near : (Forall (t : Scalar) (i : 0 <= t) (j : t <= 1) -> |(lineFrom K E x (y -_E x)) t -_E p|_E < d) by
       (fn (t : Scalar) (i : 0 <= t) (j : t <= 1) =>
         (line_stays_near l l'
-          (flt_le_trans l (fst (fhalf_less (fhalf_of_pos d0)))) i j))
+          (flt_le_trans l (fst (fhalf_lt_self (fhalf_of_pos d0)))) i j))
     show (Exists (L : Scalar) * Both (JoinedByCurve K E W g x y L) (L <= B)) by
       (exists_elim
         (L. q. (exists_intro L
@@ -245,7 +245,7 @@ Schema time_forth_near (s d : Scalar) (s0 : 0 <= s) (l : s < d) : |s - 0| < d :=
 Schema quarter_twice (d : Scalar) (d0 : 0 < d) : half * (half * d) + half * (half * d) < d :=
   (flt_eq
      (eq_sym fhalf_sum)
-    refl (fhalf_less d0)) ;
+    refl (fhalf_lt_self d0)) ;
 
 End ;
 
@@ -308,8 +308,8 @@ Schema corner_at_scale (W : Sets (Vec E)) (o : IsNormOpen K E W) (g : (Pi (x v w
                       (fst (fst (((snd x) (half * e)) (fst h0) l1))) (snd (fst (((snd x) (half * e)) (fst h0) l1))) B0 cl h0 (quarter_twice em complete hE d0) (snd (((snd x) (half * e)) (fst h0) l1))
                       (((far (half * e)) h0) l2))))))
             (fhalf_of_pos (fst y)))
-            (flt_le_trans (fhalf_less (fst y)) (fst (snd y))))
-            (flt_le_trans (fhalf_less (fst y)) (snd (snd y)))))
+            (flt_le_trans (fhalf_lt_self (fst y)) (fst (snd y))))
+            (flt_le_trans (fhalf_lt_self (fst y)) (snd (snd y)))))
         (smaller_above (fst x) b0)))
     (nice_times em complete hE hx hy z z' d0)) ;
 Schema corner_estimate (W : Sets (Vec E)) (o : IsNormOpen K E W) (g : (Pi (x v w : Vec E) -> Scalar)) (m : IsMetric K E W g)

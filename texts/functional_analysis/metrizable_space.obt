@@ -127,7 +127,7 @@ let x - y := (rsub Ring x y) ;
 # Example: d x y = |x - y| on the plane and w n = 1/(n + 1): the disc |z| < 1/(n + 1).
 abbrevTerm metricBall : (Pi (n : Nat) -> Sets (el V)) := (fn (n : Nat) (z : el V) => (d 0_V) z < w n) ;
 Schema room_in_ball (a b c r : Scalar) (h : c <= a + b) (k : a < r) (l : b <= half * (r - a)) : c < r :=
-  (fle_lt_trans K c (a + b) r h (flt_eq K (b + a) (a + b) (r - a + a) r (calc b + a = a + b by algebra) (ring_sub_add Ring r a) (flt_add K b (r - a) a (fle_lt_trans K b (half * (r - a)) (r - a) l (fhalf_less K (r - a) (fsub_pos K a r k)))))) ;
+  (fle_lt_trans K c (a + b) r h (flt_eq K (b + a) (a + b) (r - a + a) r (calc b + a = a + b by algebra) (ring_sub_add Ring r a) (flt_add K b (r - a) a (fle_lt_trans K b (half * (r - a)) (r - a) l (fhalf_lt_self K (r - a) (fsub_pos K a r k)))))) ;
 Schema metric_ball_open (n : Nat) : (familyOpens K V m I p) ((metricBall K V m vl I p f w wt d cp) n) :=
   ((snd (snd cp)) ((metricBall K V m vl I p f w wt d cp) n) (fn (x : el V) (h : (d 0_V) x < w n) => (exists_intro (r. Both (0 < r) (Forall (z : el V) (k : (d x) z <= r) -> (d 0_V) z < w n)) (half * (w n - (d 0_V) x))
     (both (0 < half * (w n - (d 0_V) x)) (Forall (z : el V) (k : (d x) z <= half * (w n - (d 0_V) x)) -> (d 0_V) z < w n) (fhalf_of_pos K (w n - (d 0_V) x) (fsub_pos K ((d 0_V) x) (w n) h))

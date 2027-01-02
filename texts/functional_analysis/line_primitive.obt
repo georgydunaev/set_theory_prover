@@ -111,7 +111,7 @@ Schema left_rest (r a c : Scalar) (r0 : 0 <= r) (l : a <= -r) (k : c <= a) : |F 
     (fle_add_left K 1 r (-a) (calc r = -(-r) by algebra <= -a by fle_neg K a (-r) l)))) ;
 Schema near_whole_integral (I : Scalar) (i : IsLineIntegral K f I) (r a b : Scalar) (r0 : 0 <= r) (l : a <= -r) (k : r <= b) : |F b - F a - I| <= M * inv
   (1 + r) + M * inv (1 + r) :=
-  (fle_with_room K (|F b - F a - I|) (M * inv (1 + r) + M * inv (1 + r)) (fn (e : Scalar) (e0 : 0 < e) => exists_elim (q. j.
+  (fle_of_all_room K (|F b - F a - I|) (M * inv (1 + r) + M * inv (1 + r)) (fn (e : Scalar) (e0 : 0 < e) => exists_elim (q. j.
     (calc |F b - F a - I| = |F (max b q) - F (-(max (-a) q)) - I - (F (max b q) - F b) - (F a - F (-(max (-a) q)))| by algebra
       <= |F (max b q) - F (-(max (-a) q)) - I| + (|F (max b q) - F b| + |F a - F (-(max (-a) q))|) by three_part_size K (F (max b q) - F (-(max (-a) q)) - I)
         (F (max b q) - F b) (F a - F (-(max (-a) q)))

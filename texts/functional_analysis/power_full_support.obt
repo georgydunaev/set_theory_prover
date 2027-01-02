@@ -12,9 +12,9 @@ Section (K : OrderedField) (complete : SupremumLaw K) (I : (Pi (f : NumFun K (re
 open normed_signs K ;
 let Line := (fieldNormed K) ;
 Schema half_when_near (s t : Scalar) (l : |s - t| < half * t) : half * t <= s :=
-  (calc half * t = (half * t + half * t) - half * t by algebra = t - half * t by fhalf_sum <= s by fsub_exchange (calc t - s = -(s - t) by algebra <= | -(s - t)| by fle_abs <= |s - t| by fle_of_eq (fabs_neg (s - t)) <= half * t by fst l)) ;
+  (calc half * t = (half * t + half * t) - half * t by algebra = t - half * t by fhalf_sum <= s by fsub_le_swap (calc t - s = -(s - t) by algebra <= | -(s - t)| by fle_abs <= |s - t| by fle_of_eq (fabs_neg (s - t)) <= half * t by fst l)) ;
 Schema right_side_near (a r t : Scalar) (r0 : 0 < r) (l : a <= t) (l' : t <= a + half * r) : |t - a| < r :=
-  (fle_lt_trans (fle_trans (fle_of_eq (fabs_of_nonneg (fsub_nonneg l))) (calc t - a <= a + half * r - a by fle_add_both l' fle_refl = half * r by algebra)) (fhalf_less r0)) ;
+  (fle_lt_trans (fle_trans (fle_of_eq (fabs_of_nonneg (fsub_nonneg l))) (calc t - a <= a + half * r - a by fle_add_both l' fle_refl = half * r by algebra)) (fhalf_lt_self r0)) ;
 Schema line_full_support : HasFullSupport K Line I :=
   (fn (u : NumFun K Scalar) (b : IsBump K Line u) (u0 : (Forall (x : Scalar) -> 0 <= u x)) (a : Scalar) (p : 0 < u a) => exists_elim (r. h. exists_elim (N. k.
       flt_le_trans (fmul_pos (fhalf_of_pos (fst h)) (fhalf_of_pos p)) (fle_trans (fle_of_eq (calc half * r * (half * u a) = (a + half * r - a) * (half * u a) by algebra))
@@ -35,6 +35,6 @@ Schema power_full_support : HasFullSupport K E J :=
   (fn (u : NumFun K (Vec E)) (b : Bump u) (u0 : (Forall (x : Vec E) -> 0 <= u x)) (a : Vec E) (p : 0 < u a) => or_elim
     (l. false_elim (exists_elim (r. h. ball_not_null excluded_middle K complete I v n cc (fn (x : Vec E) => u x ≠ 0) (nonneg_integral_zero excluded_middle complete w cc u0
         (transport (z. IntegralIs K (Vec E) Bump J u z) (fle_antisym l (simple_nonneg w b u0)) (integral_is_simple excluded_middle complete w b)))
-        a (half * r) (fhalf_of_pos (fst h)) (fn (x : Vec E) (k : |x -_E a|_E <= half * r) => nonzero_when_near K complete I v n (u x) (u a) ((snd h) x (fle_lt_trans k (fhalf_less (fst h)))))) ((bump_continuous_map b) a (u a) p)))
+        a (half * r) (fhalf_of_pos (fst h)) (fn (x : Vec E) (k : |x -_E a|_E <= half * r) => nonzero_when_near K complete I v n (u x) (u a) ((snd h) x (fle_lt_trans k (fhalf_lt_self (fst h)))))) ((bump_continuous_map b) a (u a) p)))
     (l. l) (fle_or_lt (J u) 0)) where cc := (countable_choice (Pi (k : Nat) -> NumFun K (Vec E))) ;
 End ;

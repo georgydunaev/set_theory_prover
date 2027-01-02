@@ -192,7 +192,7 @@ Schema moves_any_order (E : NormedSpace K) (c : Path K E) (a b M : Scalar) (M0 :
         (eq_map (z. M * z)
           (eq_trans
             (eq_sym (fabs_of_nonneg (fsub_nonneg l)))
-            (abs_swap s1 t1)))
+            (fabs_sub_comm s1 t1)))
         (((((mv t1) s1) i') l) j)))
     (fle_total s1 t1)) ;
 Schema undo_difference (d x : Scalar) : d - x + x = d :=
@@ -233,7 +233,7 @@ Schema stays_outside (E : NormedSpace K) (p : Vec E) (c : Path K E) (a b M : Sca
 Schema below_abs_later (s t q : Scalar) (h : |t - s| < q) : t - s < q :=
   fle_lt_trans fle_abs h ;
 Schema below_abs_before (s t q : Scalar) (h : |t - s| < q) : s - t < q :=
-  below_abs_later (flt_eq abs_swap refl h) ;
+  below_abs_later (flt_eq fabs_sub_comm refl h) ;
 Schema local_inside (E : NormedSpace K) (p : Vec E) (r D : Scalar) (D0 : 0 <= D) (c c' : Path K E)
     (s l : Path K (fieldNormed K)) (a b C : Scalar) (C0 : 0 <= C) (hc : HasVelocity K E c c' a b C) (C' : Scalar)
     (C0' : 0 <= C') (hl : HasVelocity K (fieldNormed K) l s a b C')

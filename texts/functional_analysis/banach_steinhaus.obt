@@ -52,7 +52,7 @@ Schema limit_operator_bound (E F : NormedSpace K) (T : OperatorSequence K E F) (
     (h : IsPointwiseLimit K E F T S) (C : Scalar) (b : (Forall (n : Nat) -> BoundedBy K E F (T n) C))
     : BoundedBy K E F S C :=
   (fn (x : Vec E) =>
-    (fle_with_room K (|S x|_F) (C * |x|_E)
+    (fle_of_all_room K (|S x|_F) (C * |x|_E)
       (fn (d : Scalar) (d0 : 0 < d) =>
         (exists_elim
           (N. g. (fle_trans K (|S x|_F) (d + |(T (nadd N zero)) x|_F) (C * |x|_E + d)

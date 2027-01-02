@@ -46,7 +46,7 @@ open normed_signs K ;
 let Slow := (fn (t : Scalar) => d (t * m)) ;
 Schema slow_is_decay : IsDecay K m Slow := (rescaled_decay K d i m (fst m0)) ;
 Schema decay_below_number (l : (Forall (t : Scalar) (t0 : 0 < t) -> c <= Slow t)) : False :=
-  (exists_elim (a. o. (half_below_whole K c c0 (fle_trans K c (Slow (a + 1)) (half * c) (l (a + 1) (fadd_pos_right K a 1 (fst o) (fzero_lt_one K)))
+  (exists_elim (a. o. (half_not_all K c c0 (fle_trans K c (Slow (a + 1)) (half * c) (l (a + 1) (fadd_pos_right K a 1 (fst o) (fzero_lt_one K)))
           ((snd o) (a + 1) (fle_add_nonneg K a 1 (fst (fzero_lt_one K)))))))
     (decay_vanishes K complete m m0 Slow (slow_is_decay K complete d i m m0 c c0) (half * c) (fhalf_of_pos K c c0))) ;
 Section (N : NormedSpace K) (P : (Pi (t : (rel (ring K))) -> Fun K N N)) (r : (Pi (t : (rel (ring K))) -> (el (vecs N)))) (w : (Pi (t : (rel (ring K))) -> (rel (ring K))))

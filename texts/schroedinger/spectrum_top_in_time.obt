@@ -22,10 +22,6 @@ Schema size_above_bound (l c : Scalar) (c0 : 0 <= c) (o : c <= l) (x y : Vec N) 
           (eq_trans Scalar (|l \Scaling_N x|_N) (|l| * |x|_N) (l * |x|_N) (norm_scaled K N l x) (eq_map Scalar Scalar (z. z * |x|_N) (|l|) l (fabs_of_nonneg K l (fle_trans K 0 c l c0 o)))))
         (calc |l \Scaling_N x -_N y|_N + c * |x|_N = c * |x|_N + |l \Scaling_N x -_N y|_N by algebra)
         (fle_trans K (|(l \Scaling_N x -_N y) +_N y|_N) (|l \Scaling_N x -_N y|_N + |y|_N) (|l \Scaling_N x -_N y|_N + c * |x|_N) (norm_triangle K N (l \Scaling_N x -_N y) y) (fle_add_both K (|l \Scaling_N x -_N y|_N) (|l \Scaling_N x -_N y|_N) (|y|_N) (c * |x|_N) (fle_refl K (|l \Scaling_N x -_N y|_N)) b))))) ;
-Schema generated_same_graph (G(x : Vec N)(y : Vec N) : prop) (H(x : Vec N)(y : Vec N) : prop) (a : (Forall (x y : Vec N) (g : G x y) -> H x y)) (b : (Forall (x y : Vec N) (g : H x y) -> G x y)) (T : TimeFamily K N) (g : IsGeneratedBy K N (x. y. G x y) T) : IsGeneratedBy K N (x. y. H x y) T :=
-  (generated_parts K N (x. y. H x y) T (fst g) (fst (snd g)) (fst (snd (snd g))) (fst (snd (snd (snd g))))
-    (fn (x y : Vec N) (o : H x y) => ((fst (snd (snd (snd (snd g))))) x y (b x y o)))
-    (fn (x y : Vec N) (s : HasSlope0 K N T x y) => (a x y ((snd (snd (snd (snd (snd g))))) x y s)))) ;
 End ;
 Section (E : InnerProductSpace) (h : HilbertSpace E) (n : (Map (vectors E) (Rx E))) (nq : NormOf E n) ;
 let uc := (unique_choice (Vector E) (Vector E)) ;
@@ -59,7 +55,7 @@ Section (T : (Pi (t : (rel (ring (RealField E)))) -> Operator E)) (gT : IsSymmet
 Schema raised_semigroup_grows : IsGrowingSemigroup (RealField E) N (x. y. B x y) d T := (generated_grows (RealField E) N E0 e0 d i (x. y. B x y) T (fst gT) (x. y. B x y) T (fst gT)) ;
 Schema damped_generated : IsGeneratedBy (RealField E) N (x. y. Back x y) (timesNumbers (RealField E) N d T) := (raised_from_growing (RealField E) N E0 e0 d i (x. y. B x y) T (raised_semigroup_grows E h n nq G sG pG dG S g E0 e0 d i T gT)) ;
 Schema damped_has_graph : IsGeneratedBy (RealField E) N (x. y. G x y) (timesNumbers (RealField E) N d T) :=
-  (generated_same_graph (RealField E) N (x. y. Back x y) (x. y. G x y) (fn (x w : V) (o : Back x w) => (back_to_graph E h n nq G sG pG dG S g E0 e0 d i x w o)) (fn (x w : V) (o : G x w) => (graph_to_back E h n nq G sG pG dG S g E0 e0 d i x w o)) (timesNumbers (RealField E) N d T) (damped_generated E h n nq G sG pG dG S g E0 e0 d i T gT)) ;
+  (generated_same (RealField E) N (x. y. Back x y) (x. y. G x y) (fn (x w : V) (o : Back x w) => (back_to_graph E h n nq G sG pG dG S g E0 e0 d i x w o)) (fn (x w : V) (o : G x w) => (graph_to_back E h n nq G sG pG dG S g E0 e0 d i x w o)) (timesNumbers (RealField E) N d T) (damped_generated E h n nq G sG pG dG S g E0 e0 d i T gT)) ;
 Schema semigroup_factor (t : Scalar) (t0 : 0 <= t) (x : V) : (Id V ((S t) x) (d t \Scaling_N (T t) x)) :=
   (selfadjoint_semigroup_unique E h n nq G sG dG pG S (timesNumbers (RealField E) N d T) (fst g) (damped_has_graph E h n nq G sG pG dG S g E0 e0 d i T gT) t t0 x) ;
 Schema factor_decays (t : Scalar) (t0 : 0 <= t) (x : V) : n ((S t) x) <= d t * n x :=

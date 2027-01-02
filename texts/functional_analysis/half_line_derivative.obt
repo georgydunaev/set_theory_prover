@@ -25,7 +25,7 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 Schema half_line_laws : Both (IsOpenBelow K (fn (a : Scalar) => 0 < a))
   (Both (IsOpenAbove K (fn (a : Scalar) => 0 < a)) (StartsAtZero K (fn (a : Scalar) => 0 < a))) :=
-  (both (fn (a : Scalar) (o : 0 < a) => exists_intro (half * a) (both (fhalf_of_pos o) (fhalf_less o)))
+  (both (fn (a : Scalar) (o : 0 < a) => exists_intro (half * a) (both (fhalf_of_pos o) (fhalf_lt_self o)))
     (both (fn (a b : Scalar) (o : 0 < a) (l : a <= b) => flt_le_trans o l) (fn (a : Scalar) (o : 0 < a) => fst o))) ;
 End ;
 

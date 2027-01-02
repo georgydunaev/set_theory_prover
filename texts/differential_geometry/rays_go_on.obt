@@ -127,7 +127,7 @@ Schema read_near (a : I) (q : M) (y : Vec E) (h : (AtPlace K M E I (i. c i) a q 
     let D := (C + 1)
     have Dp : 0 < D by fsuccessor_pos (fst (fst b))
     obtain (r : Scalar) where r0 : 0 < r and r1 : r <= half * R0 and r2 : r <= d by smaller_above (fhalf_of_pos Rp) d0
-    have rR : r < R0 by fle_lt_trans r1 (fhalf_less Rp)
+    have rR : r < R0 by fle_lt_trans r1 (fhalf_lt_self Rp)
     have dn : DominatesNorm K E (codomainOf (c a)) (g a) y D R0 by dominates_from_bound (fst (fst b)) (snd b)
     have inside : (Forall (z : Vec E) (l : |z -_E y|_E <= r) -> (codomainOf (c a)) z) by
       (fn (z : Vec E) (l : |z -_E y|_E <= r) => (fst ((snd b) z (fle_lt_trans l rR))))

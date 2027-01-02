@@ -233,8 +233,8 @@ Schema metric_above (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (Vec E))
                                                          refl s2))))
                                          (((snd y) q) (flt_le_trans n (fst (snd z))))))))
                            (flt_le_trans s1
-                              (fst (fhalf_less (fhalf_of_pos (fst x))))))
-                        (fhalf_less q0)) (fhalf_of_pos q0))
+                              (fst (fhalf_lt_self (fhalf_of_pos (fst x))))))
+                        (fhalf_lt_self q0)) (fhalf_of_pos q0))
                 (fhalf_of_pos (fhalf_of_pos (fst x)))))
             (smaller_above (fst y)
               (fhalf_of_pos (fhalf_of_pos (fst x))))))
@@ -641,7 +641,7 @@ Schema near_line (complete : SupremumLaw K) (E : NormedSpace K) (W : Sets (Vec E
           (fn (t : Scalar) (i : 0 <= t) (j : t <= 1) =>
             (line_stays_near l m'
               (flt_le_trans l
-                (fst (fhalf_less (fhalf_of_pos dp))))
+                (fst (fhalf_lt_self (fhalf_of_pos dp))))
               i
               j))))
       (zero_or_positive em (y -_E x)))) ;
@@ -713,7 +713,7 @@ Schema compared_near (complete : SupremumLaw K) (E : NormedSpace K) (W : Sets (V
             (dominates_from_bound (fst (fst x)) (snd x))) (fst (fst y))
          (fn (x' : Vec E) (n : |x' -_E p|_E < d) =>
             ((snd y) x') (flt_le_trans n (snd (snd z))))))
- and (larger_domination s1 (fle_trans (fle_eq (eq_sym fhalf_sum) refl (fst (fhalf_less (fst z)))) (fst (snd z))) (dominates_from_bound (fst (fst x)) (snd x))) qed))) (fle_eq refl (calc C2 + 1 + (C1 + 1) = C1 + 1 + (C2 + 1)  by algebra) (fle_add_nonneg (C2 + 1) (fst Dp)))) (fle_add_nonneg (fadd_nonneg (fst (fst y)) (fst (fzero_lt_one K))))) (fhalf_of_pos (fhalf_of_pos (fst z))))
+ and (larger_domination s1 (fle_trans (fle_eq (eq_sym fhalf_sum) refl (fst (fhalf_lt_self (fst z)))) (fst (snd z))) (dominates_from_bound (fst (fst x)) (snd x))) qed))) (fle_eq refl (calc C2 + 1 + (C1 + 1) = C1 + 1 + (C2 + 1)  by algebra) (fle_add_nonneg (C2 + 1) (fst Dp)))) (fle_add_nonneg (fadd_nonneg (fst (fst y)) (fst (fzero_lt_one K))))) (fhalf_of_pos (fhalf_of_pos (fst z))))
                         (fadd_pos_right (fst (fst x)) fzero_lt_one)))
                     (smaller_above (snd (fst x)) (snd (fst y)))))
                 y1))

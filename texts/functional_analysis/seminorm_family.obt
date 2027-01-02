@@ -327,7 +327,7 @@ Schema multiple_in_ball (q : SizeOn K V m) (s : IsSeminorm K V m q) (c c' : Scal
   (fle_lt_trans K (q (m c' x' -_V m c x)) (half * e) e
     (fle_trans K (q (m c' x' -_V m c x)) ((|c| + 1 + q x) * d) (half * e) (nearby_multiple K V m vl I p f q s c c' x x' d d1 h k)
       (fle_trans K ((|c| + 1 + q x) * d) ((|c| + 1 + q x) * t) (half * e) (fmul_le K d t (|c| + 1 + q x) C0 dt) r))
-    (fhalf_less K e e0)) ;
+    (fhalf_lt_self K e e0)) ;
 
 # For all c' with |c' - c| < d and all x' with q (x' - x) < d: q (c' x' - c x) < e.
 # Example: q x = |x| on R, c = x = 1, e = 1 and d = 1/3, as 4/3 * 4/3 = 16/9 < 2.

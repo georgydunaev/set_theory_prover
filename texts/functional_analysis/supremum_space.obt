@@ -156,10 +156,10 @@ Schema step_inside_exists (ar : a < r) (rb : r < b) (d : Scalar) (d0 : 0 < d) :
   (Exists (s : Scalar) * Both (0 < s) (Both (s < d) (Both (a <= r - s) (r + s <= b)))) :=
   (exists_elim (s1. k. exists_elim (s2. m. exists_intro (s. Both (0 < s) (Both (s < d) (Both (a <= r - s) (r + s <= b)))) (half * s2)
       (both (0 < half * s2) (Both (half * s2 < d) (Both (a <= r - half * s2) (r + half * s2 <= b))) (fhalf_of_pos K s2 (fst m))
-        (both (half * s2 < d) (Both (a <= r - half * s2) (r + half * s2 <= b)) (flt_le_trans K (half * s2) s2 d (fhalf_less K s2 (fst m)) (snd (snd m)))
+        (both (half * s2 < d) (Both (a <= r - half * s2) (r + half * s2 <= b)) (flt_le_trans K (half * s2) s2 d (fhalf_lt_self K s2 (fst m)) (snd (snd m)))
           (both (a <= r - half * s2) (r + half * s2 <= b) (fle_sub_of_le_sub K a r (half * s2)
-            (fle_trans K (half * s2) s2 (r - a) (fst (fhalf_less K s2 (fst m))) (fle_trans K s2 s1 (r - a) (fst (snd m)) (fst (snd k)))))
-            (time_room_after K b r (half * s2) (fle_trans K (half * s2) s2 (b - r) (fst (fhalf_less K s2 (fst m)))
+            (fle_trans K (half * s2) s2 (r - a) (fst (fhalf_lt_self K s2 (fst m))) (fle_trans K s2 s1 (r - a) (fst (snd m)) (fst (snd k)))))
+            (time_room_after K b r (half * s2) (fle_trans K (half * s2) s2 (b - r) (fst (fhalf_lt_self K s2 (fst m)))
               (fle_trans K s2 s1 (b - r) (fst (snd m)) (snd (snd k)))))))))
     (smaller_above K s1 d 0 (fst k) d0)) (smaller_above K (r - a) (b - r) 0 (fsub_pos K a r ar) (fsub_pos K r b rb))) ;
 Schema second_slope_small (ar : a < r) (rb : r < b) (top : (Forall (t : Scalar) (at0 : a <= t) (tb : t <= b) -> f t <= f r)) (e : Scalar) (e0 : 0 < e)
@@ -173,7 +173,7 @@ Schema second_slope_small (ar : a < r) (rb : r < b) (top : (Forall (t : Scalar) 
     (step_inside_exists K complete f f1 f2 a b h r ar rb d (fst n))) ((snd h) r (fst ar) (fst rb) e e0)) ;
 # f''(r) <= 0 at a point r inside of [a, b], where f is largest
 Schema second_slope_at_maximum (ar : a < r) (rb : r < b) (top : (Forall (t : Scalar) (at0 : a <= t) (tb : t <= b) -> f t <= f r)) : f2 r <= 0 :=
-  (fmul_le_cancel K half (f2 r) 0 (fhalf_pos K) (calc half * f2 r <= 0 by fle_with_room K (half * f2 r) 0
+  (fmul_le_cancel K half (f2 r) 0 (fhalf_pos K) (calc half * f2 r <= 0 by fle_of_all_room K (half * f2 r) 0
     (fn (e : Scalar) (e0 : 0 < e) => fle_eq K (half * f2 r) (half * f2 r) e (0 + e) (refl (half * f2 r)) (calc e = 0 + e by algebra)
     (second_slope_small K complete f f1 f2 a b h r ar rb top e e0)) = half * 0 by algebra)) ;
 End ;

@@ -85,8 +85,8 @@ Schema eighth_multiple_below_half (r : Scalar) (r0 : 0 <= r) : eighthOf K * r <=
     show eighthOf K * r <= half * r by
       calc eighthOf K * r
         = half * (half * (half * r))  by halves_of_eighth
-        <= half * (half * r)          by half_smaller (fmul_nonneg h a)
-        <= half * r                   by half_smaller a
+        <= half * (half * r)          by fhalf_le_self (fmul_nonneg h a)
+        <= half * r                   by fhalf_le_self a
   qed ;
 Schema eighth_pos_of (r : Scalar) (r0 : 0 < r) : 0 < eighthOf K * r :=
   fmul_pos eighth_of_pos r0 ;
@@ -235,7 +235,7 @@ Schema limit_in_ball (X : type) (d : (Pi (x y : X) -> Scalar)) (m : IsMetric K X
             <= snd (s n) + t
                 by fle_add_both (centre_in_ball m h s0) near
       qed
-    show (d (c n)) x <= snd (s n) by fle_with_room room
+    show (d (c n)) x <= snd (s n) by fle_of_all_room room
   qed ;
 
 End ;
