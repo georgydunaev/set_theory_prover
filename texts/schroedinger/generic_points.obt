@@ -11,6 +11,7 @@
 #
 # [WHY] The good points of orbit_closure.obt depend on a list of balls, and that set need not be kept. The generic points contain it and need no list.
 use "orbit_closure_spectrum.obt";
+use "../integration/the_complex_numbers.obt" ;
 
 Section (K : OrderedField) (E : NormedSpace K) ;
 open normed_signs K ;
@@ -53,7 +54,9 @@ Schema generic_union : (Both (Forall (j : Sp x z) -> (Exists (y : X) * Both (InS
 End ;
 End ;
 
-Section (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join)) (J : (Pi (f : (NumFun (cf_reals Z) (rel (ring (cf_reals Z))))) -> (rel (ring (cf_reals Z))))) (v : (GivesLineValues (cf_reals Z) J)) (r : Nat) ;
+Section ;
+open the_complex_numbers ;
+Section (r : Nat) ;
 let K := (cf_reals Z) ;
 open power_signs K J r ;
 open l2_signs Z Points Simple Power rpart ipart ;
@@ -75,6 +78,7 @@ let Spectra := (fn (x : Om) (z : Number) => Spec x z) ;
 Schema generic_spectrum (Full : (Pi (A : (Pi (x : Om) -> prop)) -> prop)) (f : (IsFullness K F Om Full)) (c : (MovesContinuously K F Om dist act)) (x : Om) (i : (IsGenericPoint K F Om Full dist act x)) (z : Number) :
     (Both (Forall (j : Spec x z) -> (Exists (y : Om) * (Both (InSupport K F Om Full dist y) (Spec y z)))) (Forall (j : (Exists (y : Om) * (Both (InSupport K F Om Full dist y) (Spec y z)))) -> Spec x z)) :=
   (generic_union complete dm da f c
-    (spectra_grow complete p v s h hP jU dm da bv co mz jz) i z) ;
+    (spectra_grow s h hP jU dm da bv co mz jz) i z) ;
+End ;
 End ;
 End ;

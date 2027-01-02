@@ -7,9 +7,11 @@ use "conjugated_heat.obt" ;
 use "../functional_analysis/plane_l2.obt" ;
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
-Section (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
-  (E : NormedSpace (cf_reals Z)) (J : (Pi (f : (NumFun (cf_reals Z) (el (vecs E)))) -> (rel (ring (cf_reals Z))))) (w : BumpIntegral (cf_reals Z) E J) (iv : TranslationInvariant (cf_reals Z) E J)
+Section ;
+open the_complex_numbers ;
+Section (E : NormedSpace (cf_reals Z)) (J : (Pi (f : (NumFun (cf_reals Z) (el (vecs E)))) -> (rel (ring (cf_reals Z))))) (w : BumpIntegral (cf_reals Z) E J) (iv : TranslationInvariant (cf_reals Z) E J)
   (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs E)))) (v : (el G)) -> prop))
   (s : (IsL2Space Z (el (vecs E)) (fn (f : (NumFun (cf_reals Z) (el (vecs E)))) => (IsBump (cf_reals Z) E f)) J rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q)) (l : (L2Laws Z (el (vecs E)) (fn (f : (NumFun (cf_reals Z) (el (vecs E)))) => (IsBump (cf_reals Z) E f)) J rpart ipart))
   (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n)) (V : (Pi (c : (el (vecs E))) -> (Map G G))) (jV : (AreTranslations Z E J rpart ipart G R V))
@@ -37,21 +39,22 @@ Schema along_flow : IsUnitaryFlow Space n nq Y :=
     (isometric_group_contracts (translations_isometric complete p w iv s l (translations_along jV a)))) ;
 Schema along_commutes (t h : Scalar) (t0 : 0 <= t) (h0 : 0 <= h) (x : (el G)) : Id (el G) ((T t) ((Y h) x)) ((Y h) ((T t) x)) :=
   (or_elim (e. transport (t. Id (el G) ((T t) ((Y h) x)) ((Y h) ((T t) x))) (eq_sym e) (eq_trans ((fst (fst (snd hT))) ((Y h) x)) (eq_map (z. (Y h) z) (eq_sym ((fst (fst (snd hT))) x)))))
-    (o. semigroup_translates Z complete rpart ipart join p E J w iv G m B Q R s q l n nq V jV T hT wts rho rows t o (h \Scaling_E a) x) (fzero_or_pos t0)) ;
+    (o. semigroup_translates E J w iv G m B Q R s q l n nq V jV T hT wts rho rows t o (h \Scaling_E a) x) (fzero_or_pos t0)) ;
 Section (hs : HilbertSpace (mkInnerProductSpace Z G m B Q q)) 
   (c : Scalar) (sl : HasSlopesBelow (mkInnerProductSpace Z G m B Q q) n nq (slopeGraph (mkInnerProductSpace Z G m B Q q) n nq T) (fn (t : Scalar) => V (t \Scaling_E a)) c)
   (W : (Map G G)) (lW : IsLinearOperator (mkInnerProductSpace Z G m B Q q) W) (M1 : Scalar) (M0 : 0 <= M1) (bW : BoundedBy (cf_reals Z) (normedFrom (mkInnerProductSpace Z G m B Q q) n nq) (normedFrom (mkInnerProductSpace Z G m B Q q) n nq) W M1) (d1 : (Pi (t : Scalar) -> Scalar)) (i1 : IsDecay (cf_reals Z) M1 d1) ;
 let A := (slopeGraph Space n nq T) ;
 let D := (slopeGraph Space n nq Y) ;
-Schema along_skew (x y : (el G)) (k : D x y) : (Cross Space x y) = 0 := (slope_real_part (along_flow complete p w iv s l jV mult atzero hT rows) k) ;
+Schema along_skew (x y : (el G)) (k : D x y) : (Cross Space x y) = 0 := (slope_real_part (along_flow w iv s l jV mult atzero hT rows) k) ;
 Schema rows_drift : IsDriftPair Space hs n nq T Y c :=
-  (both (both (heat_is_complex hT) (flow_is_complex (along_flow complete p w iv s l jV mult atzero hT rows))) (both (fn (x y : (el G)) (k : D x y) => along_skew complete p w iv s l jV mult atzero hT rows hs sl lW M0 bW i1 k) (both (fn (t h : Scalar) (t0 : 0 <= t) (h0 : 0 <= h) (x : (el G)) => along_commutes complete p w iv s l jV mult atzero hT rows t0 h0) sl))) ;
+  (both (both (heat_is_complex hT) (flow_is_complex (along_flow w iv s l jV mult atzero hT rows))) (both (fn (x y : (el G)) (k : D x y) => along_skew w iv s l jV mult atzero hT rows hs sl lW M0 bW i1 k) (both (fn (t h : Scalar) (t0 : 0 <= t) (h0 : 0 <= h) (x : (el G)) => along_commutes w iv s l jV mult atzero hT rows t0 h0) sl))) ;
 Section (mM : (IsMeasurable (cf_reals Z) (el (vecs E)) (fn (f : (NumFun (cf_reals Z) (el (vecs E)))) => (IsBump (cf_reals Z) E f)) J M)) (k : (Pi (t : Scalar) -> Scalar)) (kp : (Forall (s t : Scalar) -> k (s + t) = k s * k t)) (k0 : k 0 = 1)
   (moved : (Forall (t : Scalar) (t0 : 0 < t) (x : X) -> M x * (wts t) x = k t * (wts t) (x +_E (-_E (t \Scaling_E a)))))
   (b : NumFun K X) (bi : (Forall (f : Fun) (o : (InL2 f)) -> (InL2 ((mulReal Z X b) f)))) (jW : (MapsVectors Fun InL2 G R (mulReal Z X b) W)) ;
 Schema rows_free : (Forall (h : Scalar) (h0 : 0 <= h) (v u : (el G)) (o : Carried v u) -> Carried ((m (complex (k h))) ((T h) ((Y h) v))) ((T h) u)) := (fn (h : Scalar) (h0 : 0 <= h) (v u : (el G)) (o : Carried v u) => free_carried iv jV mult atzero hT rows k0 moved h0 o) ;
 Schema rows_potential : (Forall (v u : (el G)) (o : Carried v u) -> Carried (W v) (W u)) := (fn (v u : (el G)) (o : Carried v u) => potential_carried iv nq jV mult atzero bi jW o) ;
-Schema rows_carried : IsCarriedWith Space hs n nq Carried k T Y W := (both (both (carried_subspace iv nq jV mult atzero mM) (carried_closed iv nq jV mult atzero mM)) (both (both kp k0) (both (rows_free complete p w iv s l jV mult atzero hT rows hs sl lW M0 bW i1 mM kp k0 moved bi jW) (rows_potential iv jV mult atzero hT rows hs sl lW M0 bW i1 mM kp k0 moved bi jW)))) ;
+Schema rows_carried : IsCarriedWith Space hs n nq Carried k T Y W := (both (both (carried_subspace iv nq jV mult atzero mM) (carried_closed iv nq jV mult atzero mM)) (both (both kp k0) (both (rows_free w iv s l jV mult atzero hT rows hs sl lW M0 bW i1 mM kp k0 moved bi jW) (rows_potential iv jV mult atzero hT rows hs sl lW M0 bW i1 mM kp k0 moved bi jW)))) ;
+End ;
 End ;
 End ;
 End ;

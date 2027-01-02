@@ -12,6 +12,7 @@ use "heat_rows.obt";
 use "semigroup_injective.obt";
 use "../analysis/dense_points.obt";
 use "../functional_analysis/gram_schmidt.obt";
+use "../integration/the_complex_numbers.obt" ;
 
 Section (K : OrderedField) (F : NormedSpace K) (b : (Pi (k : Nat) -> (el (vecs F)))) (d : IsDenseSequence K F b) (f : NumFun K (el (vecs F))) (c : IsContinuousMap K F (fieldNormed K) f) ;
 open normed_signs K ;
@@ -53,8 +54,9 @@ Schema total_from_semigroup (complete : SupremumLaw (RealField E)) (n : Map (vec
       (z v (fn (x : (el (vecs F))) => (orthogonal_to_all p g act d o))))) ;
 End ;
 
-Section (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
-  (E : NormedSpace (cf_reals Z)) (J : (Pi (f : (NumFun (cf_reals Z) (el (vecs E)))) -> (rel (ring (cf_reals Z))))) (w : BumpIntegral (cf_reals Z) E J) (iv : TranslationInvariant (cf_reals Z) E J)
+Section ;
+open the_complex_numbers ;
+Section (E : NormedSpace (cf_reals Z)) (J : (Pi (f : (NumFun (cf_reals Z) (el (vecs E)))) -> (rel (ring (cf_reals Z))))) (w : BumpIntegral (cf_reals Z) E J) (iv : TranslationInvariant (cf_reals Z) E J)
   (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs E)))) (v : (el G)) -> prop))
   (s : (IsL2Space Z (el (vecs E)) (fn (f : (NumFun (cf_reals Z) (el (vecs E)))) => (IsBump (cf_reals Z) E f)) J rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q)) (l : (L2Laws Z (el (vecs E)) (fn (f : (NumFun (cf_reals Z) (el (vecs E)))) => (IsBump (cf_reals Z) E f)) J rpart ipart))
   (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n)) (V : (Pi (c : (el (vecs E))) -> (Map G G))) (jV : (AreTranslations Z E J rpart ipart G R V))
@@ -69,13 +71,14 @@ let Space := (mkInnerProductSpace Z G m B Q q) ;
 let H := (normedFrom (mkInnerProductSpace Z G m B Q q) n nq) ;
 let val x y := (rpart (B x y)) ;
 let ig := (real_part_form Space rpart ipart join p n nq) ;
-let act := (translations_action Z complete rpart ipart join p E J w iv G m B Q R s q l V jV n nq) ;
-let acts := (translations_act_unitarily Z complete rpart ipart join p E J w iv G m B Q R s q l V jV) ;
+let act := (translations_action E J w iv G m B Q R s q l V jV n nq) ;
+let acts := (translations_act_unitarily E J w iv G m B Q R s q l V jV) ;
 Section (t : (rel (ring (cf_reals Z)))) (t0 : (flt (cf_reals Z) (rzero (ring (cf_reals Z))) t)) ;
 Schema vector_of_zero_row (v : (el G)) (z : (Forall (x : X) -> (Id (rel (cf_ring Z)) (B (rho t) (V x v)) (rzero (cf_ring Z))))) : (Id (el G) ((T t) v) (gzero G)) :=
   (((fst (snd (snd (snd (fst s))))) (fn (x : X) => (B (rho t) (V x v))) (fst ((snd (snd (rows t t0))) v)) ((T t) v) (snd ((snd (snd (rows t t0))) v)))
     (same_everywhere w z)) ;
 Schema translates_total (b : (Pi (k : Nat) -> X)) (d : IsDenseSequence K E b) : IsTotalSequence Space (fn (k : Nat) => ((V (b k)) (rho t))) :=
-  (total_from_semigroup Space rpart ipart join p complete n nq T hT E V acts act b d (rho t) t (fst t0) (fn (v : (el G)) (z : (Forall (x : X) -> (Id (rel (cf_ring Z)) (B (rho t) (V x v)) (rzero (cf_ring Z))))) => (vector_of_zero_row complete p w iv s l jV hT rows t0 z))) ;
+  (total_from_semigroup Space rpart ipart join p complete n nq T hT E V acts act b d (rho t) t (fst t0) (fn (v : (el G)) (z : (Forall (x : X) -> (Id (rel (cf_ring Z)) (B (rho t) (V x v)) (rzero (cf_ring Z))))) => (vector_of_zero_row w iv s l jV hT rows t0 z))) ;
+End ;
 End ;
 End ;

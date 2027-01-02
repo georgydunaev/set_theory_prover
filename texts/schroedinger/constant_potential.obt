@@ -18,6 +18,7 @@ use "semigroup_injective.obt";
 use "commuting_semigroups.obt";
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
 Section (K : OrderedField) (M : (rel (ring K))) (M0 : (fle K (rzero (ring K)) M)) ;
 open normed_signs K ;
@@ -86,7 +87,9 @@ End ;
 End ;
 
 # ---- multiplication by a function that is the same number everywhere ----
-Section (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (X : (LargeType 0)) (L : (Pi (f : (NumFun (cf_reals Z) X)) -> prop)) (I : (Pi (f : (NumFun (cf_reals Z) X)) -> (rel (ring (cf_reals Z))))) (w : (IsSimpleIntegral (cf_reals Z) X L I)) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join)) ;
+Section ;
+open the_complex_numbers ;
+Section (X : (LargeType 0)) (L : (Pi (f : (NumFun (cf_reals Z) X)) -> prop)) (I : (Pi (f : (NumFun (cf_reals Z) X)) -> (rel (ring (cf_reals Z))))) (w : (IsSimpleIntegral (cf_reals Z) X L I)) ;
 open l2_signs Z X L I rpart ipart ;
 let K := (cf_reals Z) ;
 let Mul V := (mulReal Z X V) ;
@@ -105,6 +108,7 @@ Schema constant_multiplier (u : (el G)) : (Id (el G) (W u) ((m ((cf_real Z) c)) 
       ((((jW f) (fst o)) u) (snd o)) ((snd (snd (snd (snd (snd (snd (fst s))))))) f (fst o) ((cf_real Z) c) u (snd o))
       (same_everywhere Z X L I w ((Mul V) f) ((Scale ((cf_real Z) c)) f) (fn (x : X) => (eq_map Real (rel (cf_ring Z)) (y. (rmul (cf_ring Z) ((cf_real Z) y) (f x))) (V x) c (e x))))))
     ((fst (fst s)) u)) ;
+End ;
 End ;
 End ;
 End ;

@@ -9,10 +9,13 @@ use "laplace_order.obt";
 use "semigroup_order.obt";
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
-Section (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (X : (LargeType 0)) (L : (Pi (f : (NumFun (cf_reals Z) X)) -> prop))
-  (I : (Pi (f : (NumFun (cf_reals Z) X)) -> (rel (ring (cf_reals Z))))) (w : (IsSimpleIntegral (cf_reals Z) X L I)) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
-  (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join)) (l : (L2Laws Z X L I rpart ipart)) (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G))
+Section ;
+open the_complex_numbers ;
+Section (X : (LargeType 0)) (L : (Pi (f : (NumFun (cf_reals Z) X)) -> prop))
+  (I : (Pi (f : (NumFun (cf_reals Z) X)) -> (rel (ring (cf_reals Z))))) (w : (IsSimpleIntegral (cf_reals Z) X L I)) 
+  (l : (L2Laws Z X L I rpart ipart)) (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G))
   (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z X)) (v : (el G)) -> prop)) (s : (IsL2Space Z X L I rpart ipart G m B Q R)) ;
 open l2_signs Z X L I rpart ipart ;
 open normed_signs (cf_reals Z) ;
@@ -27,12 +30,13 @@ Schema raised_point_value (f : Fun) (x : X) : (Id Number (((Sum (Up f)) (Flat f)
   (eq_trans Complex (complex (V x) *_Z (f x) +_Z complex e *_Z (f x)) ((complex (V x) +_Z complex e) *_Z (f x)) (complex ((V x) + e) *_Z (f x)) (eq_sym Complex ((complex (V x) +_Z complex e) *_Z (f x)) (complex (V x) *_Z (f x) +_Z complex e *_Z (f x)) (ring_distrib_right (cf_ring Z) (complex (V x)) (complex e) (f x)))
     (eq_map Complex Complex (z. z *_Z (f x)) (complex (V x) +_Z complex e) (complex ((V x) + e)) (eq_sym Complex (complex ((V x) + e)) (complex (V x) +_Z complex e) (((fst (complex_laws Z)) (V x)) e)))) ;
 Schema lifted_same (f : Fun) : ((Same ((Sum (Up f)) (Flat f))) (Shift f)) :=
-  (null_subset K X L I T null (fn (x : X) => (Not (Id Number (((Sum (Up f)) (Flat f)) x) ((Shift f) x)))) (fn (x : X) (n : (Not (Id Number (((Sum (Up f)) (Flat f)) x) ((Shift f) x)))) => (by_contradiction excluded_middle (T x) (z. (n (raised_point_value Z complete X L I w rpart ipart join p l G m B Q R s V T null e U Ue j je o oe f x)))))) ;
+  (null_subset K X L I T null (fn (x : X) => (Not (Id Number (((Sum (Up f)) (Flat f)) x) ((Shift f) x)))) (fn (x : X) (n : (Not (Id Number (((Sum (Up f)) (Flat f)) x) ((Shift f) x)))) => (by_contradiction excluded_middle (T x) (z. (n (raised_point_value X L I w l G m B Q R s V T null e U Ue j je o oe f x)))))) ;
 Schema lifted_sum_in (f : Fun) (a : (InL2 f)) : (InL2 ((Sum (Up f)) (Flat f))) := ((fst (fst (fst (fst (snd l))))) (Up f) (Flat f) (o f a) (oe f a)) ;
-Schema lifted_in (f : Fun) (a : (InL2 f)) : (InL2 (Shift f)) := (l2_same_outside excluded_middle Z complete X L I w rpart ipart join p ((Sum (Up f)) (Flat f)) (lifted_sum_in Z complete X L I w rpart ipart join p l G m B Q R s V T null e U Ue j je o oe f a) (Shift f) (lifted_same Z complete X L I w rpart ipart join p l G m B Q R s V T null e U Ue j je o oe f)) ;
+Schema lifted_in (f : Fun) (a : (InL2 f)) : (InL2 (Shift f)) := (l2_same_outside excluded_middle Z complete X L I w rpart ipart join p ((Sum (Up f)) (Flat f)) (lifted_sum_in X L I w l G m B Q R s V T null e U Ue j je o oe f a) (Shift f) (lifted_same X L I w l G m B Q R s V T null e U Ue j je o oe f)) ;
 Schema lifted_operator : (MapsVectors Fun InL2 G R Shift (fn (x : (el G)) => (gadd G (U x) (Ue x)))) :=
-  (fn (f : Fun) (a : (InL2 f)) (k : (el G)) (u : (R f k)) => (class_of_same Z complete X L I w rpart ipart join p l G m B Q R s ((Sum (Up f)) (Flat f)) (Shift f) (lifted_sum_in Z complete X L I w rpart ipart join p l G m B Q R s V T null e U Ue j je o oe f a) (lifted_in Z complete X L I w rpart ipart join p l G m B Q R s V T null e U Ue j je o oe f a) (lifted_same Z complete X L I w rpart ipart join p l G m B Q R s V T null e U Ue j je o oe f) (gadd G (U k) (Ue k))
+  (fn (f : Fun) (a : (InL2 f)) (k : (el G)) (u : (R f k)) => (class_of_same X L I w l G m B Q R s ((Sum (Up f)) (Flat f)) (Shift f) (lifted_sum_in X L I w l G m B Q R s V T null e U Ue j je o oe f a) (lifted_in X L I w l G m B Q R s V T null e U Ue j je o oe f a) (lifted_same X L I w l G m B Q R s V T null e U Ue j je o oe f) (gadd G (U k) (Ue k))
     ((fst (snd (snd (snd (snd (fst s)))))) (Up f) (Flat f) (o f a) (oe f a) (U k) (Ue k) (j f a k u) (je f a k u)))) ;
+End ;
 End ;
 End ;
 
@@ -71,7 +75,9 @@ End ;
 End ;
 End ;
 
-Section (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join)) (J : (Pi (f : (NumFun (cf_reals Z) (rel (ring (cf_reals Z))))) -> (rel (ring (cf_reals Z))))) (v : (GivesLineValues (cf_reals Z) J)) (r : Nat) ;
+Section ;
+open the_complex_numbers ;
+Section (r : Nat) ;
 let K := (cf_reals Z) ;
 open power_signs K J r ;
 open l2_signs Z Points Simple Power rpart ipart ;
@@ -98,19 +104,20 @@ Section (V' : (NumFun K Points)) (Tb : (Pi (x : Points) -> prop)) (nullb : (IsNu
   (To : (Pi (x : Points) -> prop)) (nullo : (IsNull K Points Simple Power To)) (e : Real) (e0 : (fle K (rzero (ring K)) e)) (ae : (Pi (t : Real) -> Real)) (j : (IsDecay K e ae)) (le : (Forall (x : Points) (o : (Not (To x))) -> (fle K (V x) (radd (ring K) (V' x) e)))) ;
 let Va := (fn (x : Points) => (radd (ring K) (V' x) e)) ;
 let We := (fn (x : (el G)) => (gadd G (W' x) (e \Scaling_H x))) ;
-let po := (fn (f : Fun) (a : (InL2 f)) => (potential_in Z complete rpart ipart join p J v r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i f a)) ;
-let pob := (fn (f : Fun) (a : (InL2 f)) => (potential_in Z complete rpart ipart join p J v r V' Tb nullb mV' M b' G m B Q R s q W' jW' h n nq P hP M0 d i f a)) ;
-let nu := (fn (f : Fun) (a : (InL2 f)) => (multiplied_number_in Z complete rpart ipart join p J v r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i e f a)) ;
-let op := (number_operator Z complete rpart ipart join p J v r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i e) ;
-Schema shifted_potential_in (f : Fun) (a : (InL2 f)) : (InL2 ((mulReal Z Points Va) f)) := (lifted_in Z complete Points Simple Power simple rpart ipart join p laws G m B Q R s V' Tb nullb e W' (fn (x : (el G)) => (e \Scaling_H x)) jW' op pob nu f a) ;
-Schema shifted_potential_operator : (MapsVectors Fun InL2 G R (mulReal Z Points Va) We) := (lifted_operator Z complete Points Simple Power simple rpart ipart join p laws G m B Q R s V' Tb nullb e W' (fn (x : (el G)) => (e \Scaling_H x)) jW' op pob nu) ;
+let po := (fn (f : Fun) (a : (InL2 f)) => (potential_in r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i f a)) ;
+let pob := (fn (f : Fun) (a : (InL2 f)) => (potential_in r V' Tb nullb mV' M b' G m B Q R s q W' jW' h n nq P hP M0 d i f a)) ;
+let nu := (fn (f : Fun) (a : (InL2 f)) => (multiplied_number_in r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i e f a)) ;
+let op := (number_operator r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i e) ;
+Schema shifted_potential_in (f : Fun) (a : (InL2 f)) : (InL2 ((mulReal Z Points Va) f)) := (lifted_in Points Simple Power simple laws G m B Q R s V' Tb nullb e W' (fn (x : (el G)) => (e \Scaling_H x)) jW' op pob nu f a) ;
+Schema shifted_potential_operator : (MapsVectors Fun InL2 G R (mulReal Z Points Va) We) := (lifted_operator Points Simple Power simple laws G m B Q R s V' Tb nullb e W' (fn (x : (el G)) => (e \Scaling_H x)) jW' op pob nu) ;
 Schema shifted_potential_gap (k : (el G)) (o : (Nonneg k)) : (Nonneg ((We k) -_H (W k))) :=
-  (nonneg_class_gap Z complete Points Simple Power simple rpart ipart join p laws G m B Q R s V Va To nullo le (fn (f : Fun) (a : (InL2 f)) => (shifted_potential_in Z complete rpart ipart join p J v r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i V' Tb nullb mV' b' W' jW' To nullo e e0 ae j le f a)) po We W (shifted_potential_operator Z complete rpart ipart join p J v r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i V' Tb nullb mV' b' W' jW' To nullo e e0 ae j le) jW k o) ;
+  (nonneg_class_gap Points Simple Power simple laws G m B Q R s V Va To nullo le (fn (f : Fun) (a : (InL2 f)) => (shifted_potential_in r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i V' Tb nullb mV' b' W' jW' To nullo e e0 ae j le f a)) po We W (shifted_potential_operator r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i V' Tb nullb mV' b' W' jW' To nullo e e0 ae j le) jW k o) ;
 Section (S S' : (Pi (t : Real) -> (Map G G))) (gS : (IsSymmetricGrowing (mkInnerProductSpace Z G m B Q q) n nq (SumWith (mkInnerProductSpace Z G m B Q q) (slopeGraph (mkInnerProductSpace Z G m B Q q) n nq P) W) d S))
   (gS' : (IsSymmetricGrowing (mkInnerProductSpace Z G m B Q q) n nq (SumWith (mkInnerProductSpace Z G m B Q q) (slopeGraph (mkInnerProductSpace Z G m B Q q) n nq P) W') d S')) (kP : (Forall (t : Real) -> (KeepsCone K H Pos (P t)))) (t : Real) (t0 : (fle K (rzero (ring K)) t)) (x : (el G)) (c : (Pos x)) ;
 Schema laplace_nearly_ordered : (Pos (((finv K (ae t)) \Scaling_H ((S t) x)) -_H ((S' t) x))) :=
-  (hilbert_nearly_ordered Space rpart ipart join p h n nq (slopeGraph Space n nq P) (laplace_selfadjoint Z complete rpart ipart join p J v r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i) (laplace_dense Z complete rpart ipart join p J v r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i) (laplace_positive Z complete rpart ipart join p J v r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i) W (laplace_potential_symmetric Z complete rpart ipart join p J v r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i) M M0 (laplace_potential_bounded Z complete rpart ipart join p J v r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i) d i P S (laplace_generates Z complete rpart ipart join p J v r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i) gS Nonneg W' (laplace_potential_symmetric Z complete rpart ipart join p J v r V' Tb nullb mV' M b' G m B Q R s q W' jW' h n nq P hP M0 d i) (laplace_potential_bounded Z complete rpart ipart join p J v r V' Tb nullb mV' M b' G m B Q R s q W' jW' h n nq P hP M0 d i) S' gS' e e0 ae j
-    (fn (t : Real) (t0 : (fle K (rzero (ring K)) t)) => (kP t)) (fn (k : (el G)) (o : (Nonneg k)) => (potential_gap_above Z complete rpart ipart join p J v r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i k o)) (fn (k : (el G)) (o : (Nonneg k)) => (potential_gap_above Z complete rpart ipart join p J v r V' Tb nullb mV' M b' G m B Q R s q W' jW' h n nq P hP M0 d i k o)) (fn (k : (el G)) (o : (Nonneg k)) => (shifted_potential_gap Z complete rpart ipart join p J v r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i V' Tb nullb mV' b' W' jW' To nullo e e0 ae j le k o)) t t0 x c) ;
+  (hilbert_nearly_ordered Space rpart ipart join p h n nq (slopeGraph Space n nq P) (laplace_selfadjoint r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i) (laplace_dense r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i) (laplace_positive r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i) W (laplace_potential_symmetric r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i) M M0 (laplace_potential_bounded r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i) d i P S (laplace_generates r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i) gS Nonneg W' (laplace_potential_symmetric r V' Tb nullb mV' M b' G m B Q R s q W' jW' h n nq P hP M0 d i) (laplace_potential_bounded r V' Tb nullb mV' M b' G m B Q R s q W' jW' h n nq P hP M0 d i) S' gS' e e0 ae j
+    (fn (t : Real) (t0 : (fle K (rzero (ring K)) t)) => (kP t)) (fn (k : (el G)) (o : (Nonneg k)) => (potential_gap_above r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i k o)) (fn (k : (el G)) (o : (Nonneg k)) => (potential_gap_above r V' Tb nullb mV' M b' G m B Q R s q W' jW' h n nq P hP M0 d i k o)) (fn (k : (el G)) (o : (Nonneg k)) => (shifted_potential_gap r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i V' Tb nullb mV' b' W' jW' To nullo e e0 ae j le k o)) t t0 x c) ;
+End ;
 End ;
 End ;
 End ;

@@ -12,6 +12,7 @@ use "dynamical_kernel.obt";
 use "resolvent_kernel.obt";
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -117,8 +118,9 @@ Schema gap_constant_exists (c : Scalar) (c0 : 0 < c) (M : Scalar) (dm : (Pi (t :
     (gauss_bounded_in_time K complete d i I v a ja n ((squaredLength K n) z) z0)) ;
 End ;
 
-Section (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
-  (r : Nat) (J : (Pi (f : NumFun (cf_reals Z) (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (v : GivesLineValues (cf_reals Z) J) (complete : (SupremumLaw (cf_reals Z)))
+Section ;
+open the_complex_numbers ;
+Section (r : Nat) 
   (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs (normedPower (cf_reals Z) r))))) (v : (el G)) -> prop))
   (s : (IsL2Space Z (el (vecs (normedPower (cf_reals Z) r))) (fn (f : (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))))) => (IsBump (cf_reals Z) (normedPower (cf_reals Z) r) f)) (powerIntegral (cf_reals Z) J r) rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q))
   (hE : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n))
@@ -161,6 +163,7 @@ let gap := (L1 * (C1 * dist z2 z1)) ;
 Schema resolvent_kernel_lipschitz (l0 : 0 <= gap) (c : Scalar) (y : (Vec F)) (C2 : Scalar) (con : IsGapConstant K J d c dm (gapStart K (|y|_F) (fnat K r)) (gapGrowth K (fnat K r)) (fn (t : Scalar) => (gauss t) (less (gzero (vecs F)) y)) C2) (g g' : Scalar)
     (j : IsTimeIntegral K J d c (fn (t : Scalar) => dm (|t|) * rpart (kernelOf Z X G B kk t (gzero (vecs F)) y)) g) (o : IsTimeIntegral K J d c (fn (t : Scalar) => dm (|t|) * rpart (kernelOf Z X G B kk' t (gzero (vecs F)) y)) g') : |g' - g| <= gap * C2 :=
   (gap_through K J d c dm (|y|_F) (fnat K r) (fn (t : Scalar) => (gauss t) (less (gzero (vecs F)) y)) C2 con (fn (t : Scalar) => rpart (kernelOf Z X G B kk' t (gzero (vecs F)) y)) (fn (t : Scalar) => rpart (kernelOf Z X G B kk t (gzero (vecs F)) y)) g' g o j gap l0
-    (fn (t : Scalar) (t0 : 0 < t) => (reduced_kernel_lipschitz Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV D h pot T null mV M b W jW M0 dm im S gS pot' T' null' mV' b' W' jW' S' gS' a ja rho rows kk kk' fam fam' Om dist act v1 z1 z2 pz pw L1 C1 L0 lv la l0 1 (fzero_lt_one K) t t0 y))) ;
+    (fn (t : Scalar) (t0 : 0 < t) => (reduced_kernel_lipschitz r G m B Q R s q hE n nq d i V jV D h pot T null mV M b W jW M0 dm im S gS pot' T' null' mV' b' W' jW' S' gS' a ja rho rows kk kk' fam fam' Om dist act v1 z1 z2 pz pw L1 C1 L0 lv la l0 1 (fzero_lt_one K) t t0 y))) ;
+End ;
 End ;
 End ;

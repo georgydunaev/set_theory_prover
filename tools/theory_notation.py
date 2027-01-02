@@ -233,6 +233,8 @@ class Scope:
             raise NotationError(f"{name} takes {len(parameters)} argument(s): write ({name} ...)")
         term = substitute(term, dict(zip(parameters, arguments)))
         rest = arguments[len(parameters):]
+        if not rest and term[0] == "app" and len(term[1]) == 1:    # (c) alone is c
+            return term[1][0]
         return ("app", [term, *rest]) if rest else term
 
     def sign(self, sign, arguments, subscript=""):
@@ -270,7 +272,7 @@ def expand(t, scope):
     if kind == "app":
         head, arguments = t[1][0], [expand(u, scope) for u in t[1][1:]]
         # [WHY] Before the local names, because 1 is one: 1 x is a scaling too.
-        scaled = scope.scaling(head, t[1][1]) if any(value[3] for value in scope.lets.values()) else None
+        scaled = scope.scaling(head, t[1][1]) if arguments and any(value[3] for value in scope.lets.values()) else None
         if scaled and len(arguments) > 1:
             raise NotationError("a number stands before two terms: write parentheses around the scaling")
         if scaled:
@@ -765,6 +767,12 @@ class Reader:
         if len(set(parameters)) < len(parameters):
             raise NotationError(f"two parameters of {name} have one name")
         self.take(":=")
+        # [WHY] let f := (c) ; says that c is a function as a whole: then (f x) is c applied to x, ((c) x), and not the symbol c with the argument x.
+        if self.word() == "(" and self.named(1) and self.word(2) == ")" and self.word(3) in (";", "and", "where"):
+            self.take("(")
+            whole = ("app", [("atom", self.name())])
+            self.take(")")
+            return name, parameters, whole, sides
         return name, parameters, self.expression(), sides
 
     def scaling_sign(self):

@@ -7,6 +7,7 @@
 #   perturbed_kernel_ordered the theorem
 use "perturbed_kernel.obt";
 use "row_order.obt";
+use "../integration/the_complex_numbers.obt" ;
 
 Section (K : OrderedField) (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (D : (Pi (x : (el (vecs E))) -> prop)) (M : (rel (ring K))) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (P : TimeFamily K E) (S : TimeFamily K E) (F : NormedSpace K) (V : (Pi (x : (el (vecs F))) -> Fun K E E)) (rho : (Pi (s : (rel (ring K))) -> (el (vecs E)))) ;
 # the five premises of row_premises.obt together
@@ -49,8 +50,9 @@ Schema number_nearly_below : (IsNearlyBelow Reals (normedFrom E n nq) (fn (x : V
   (fn (t : Real) (t0 : 0_R <=_R t) (x : Vec) (h : (NumberCone E rpart n nq N c x)) => (number_cone_below E rpart ipart join p n nq N c (S' t) (S t) (lS' t) (lS t) (yS' t t0) (yS t t0) (finv Reals (a t)) (fn (x : Vec) (h : (IsDualTo E rpart N x)) => (o t t0 x h)) x h)) ;
 End ;
 
-Section (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
-  (E : NormedSpace (cf_reals Z)) (J : (Pi (f : (NumFun (cf_reals Z) (el (vecs E)))) -> (rel (ring (cf_reals Z))))) (w : BumpIntegral (cf_reals Z) E J) (iv : TranslationInvariant (cf_reals Z) E J)
+Section ;
+open the_complex_numbers ;
+Section (E : NormedSpace (cf_reals Z)) (J : (Pi (f : (NumFun (cf_reals Z) (el (vecs E)))) -> (rel (ring (cf_reals Z))))) (w : BumpIntegral (cf_reals Z) E J) (iv : TranslationInvariant (cf_reals Z) E J)
   (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs E)))) (v : (el G)) -> prop))
   (s : (IsL2Space Z (el (vecs E)) (fn (f : (NumFun (cf_reals Z) (el (vecs E)))) => (IsBump (cf_reals Z) E f)) J rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q)) (l : (L2Laws Z (el (vecs E)) (fn (f : (NumFun (cf_reals Z) (el (vecs E)))) => (IsBump (cf_reals Z) E f)) J rpart ipart))
   (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n)) (V : (Pi (c : (el (vecs E))) -> (Map G G))) (jV : (AreTranslations Z E J rpart ipart G R V))
@@ -78,7 +80,8 @@ let L := (fn (x : (el G)) => ((m (join (rzero (ring (cf_reals Z))) (rone (ring (
 let Cone := (fn (x : (el G)) => (NumberCone (mkInnerProductSpace Z G m B Q q) rpart n nq (fn (x : (el G)) => (IsNonnegClass Z (el (vecs E)) (fn (f : (NumFun (cf_reals Z) (el (vecs E)))) => (IsBump (cf_reals Z) E f)) J rpart ipart G R x)) (join (rzero (ring (cf_reals Z))) (rone (ring (cf_reals Z)))) x)) ;
 let ig := (real_part_form Space rpart ipart join p n nq) ;
 
-Schema perturbed_has_rows : (HasOrderedRows K H (x. y. (rpart (ip Space x y))) Cone M d P S E V rho) := (has_ordered_rows K H (x. y. (rpart (ip Space x y))) Cone M d P S E V rho (real_cone_fits Z complete rpart ipart join p E J w iv G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS kP kS lo up) (semigroup_fits Z complete rpart ipart join p E J w iv G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS kP kS lo up) (order_fits Z complete rpart ipart join p E J w iv G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS kP kS lo up) (translations_fit Z complete rpart ipart join p E J w iv G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS kP kS lo up) (heat_rows_fit Z complete rpart ipart join p E J w iv G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS kP kS lo up)) ;
+Schema perturbed_has_rows : (HasOrderedRows K H (x. y. (rpart (ip Space x y))) Cone M d P S E V rho) := (has_ordered_rows K H (x. y. (rpart (ip Space x y))) Cone M d P S E V rho (real_cone_fits E J w iv G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS kP kS lo up) (semigroup_fits E J w iv G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS kP kS lo up) (order_fits E J w iv G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS kP kS lo up) (translations_fit E J w iv G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS kP kS lo up) (heat_rows_fit E J w iv G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS kP kS lo up)) ;
+End ;
 End ;
 
 Section (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (E : NormedSpace (cf_reals Z)) (J : (Pi (f : (NumFun (cf_reals Z) (el (vecs E)))) -> (rel (ring (cf_reals Z))))) (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs E)))) (v : (el G)) -> prop)) (q : (SpaceLaws Z G m B Q)) (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n)) (V : (Pi (c : (el (vecs E))) -> (Map G G))) (P : (Pi (t : (rel (ring (cf_reals Z)))) -> (Map G G))) (rho : (Pi (t : (rel (ring (cf_reals Z)))) -> (el G))) (M : (rel (ring (cf_reals Z)))) (d : (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (S S' : (Pi (t : (rel (ring (cf_reals Z)))) -> (Map G G))) (gap : (rel (ring (cf_reals Z)))) (gap0 : (fle (cf_reals Z) (rzero (ring (cf_reals Z))) gap)) (dg : (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (ig0 : (IsDecay (cf_reals Z) gap dg)) ;

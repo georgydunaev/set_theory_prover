@@ -13,6 +13,7 @@ use "heat_hilbert.obt";
 use "kernel_function.obt";
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
 Section (E : InnerProductSpace) (hE : HilbertSpace E) (rpart ipart : (Pi (z : (rel (cf_ring (field_of E)))) -> (rel (ring (cf_reals (field_of E)))))) (join : (Pi (s t : (rel (ring (cf_reals (field_of E))))) -> (rel (cf_ring (field_of E))))) (p : (HasRealParts (field_of E) rpart ipart join))
   (F : NormedSpace (cf_reals (field_of E))) (I : (Pi (f : (NumFun (cf_reals (field_of E)) (el (vecs F)))) -> (rel (ring (cf_reals (field_of E)))))) (w : BumpIntegral (cf_reals (field_of E)) F I)
@@ -35,12 +36,9 @@ Schema action_average_exists (q : NumFun Reals X) (q0 : (Forall (x : X) -> 0_R <
   (exists_elim (P. b. (exists_intro (P. IsAverageOf Reals H (x. y. rpart (inner x y)) X Bump I q V P) P (average_real_part E hE X Bump I w rpart ipart join p (bump_products Reals F) q q0 tot n nq V (fn (x : X) (f : Vec) => ((snd (fst (snd a))) x f)) (fn (f k : Vec) => (action_values_real E hE rpart ipart join p F I w n nq V a f k)) (fn (f k : Vec) => (action_values_imaginary E hE rpart ipart join p F I w n nq V a f k)) P b))) (average_exists E hE X Bump I w rpart ipart join p (bump_products Reals F) q q0 tot n nq V (fn (x : X) (f : Vec) => ((snd (fst (snd a))) x f)) (fn (f k : Vec) => (action_values_real E hE rpart ipart join p F I w n nq V a f k)) (fn (f k : Vec) => (action_values_imaginary E hE rpart ipart join p F I w n nq V a f k)))) ;
 End ;
 
-Section (Z : ComplexField)
-  (complete : (SupremumLaw (cf_reals Z)))
-  (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
-  (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z))))
-  (p : (HasRealParts Z rpart ipart join))
-  (E : NormedSpace (cf_reals Z))
+Section ;
+open the_complex_numbers ;
+Section (E : NormedSpace (cf_reals Z))
   (J : (Pi (f : (NumFun (cf_reals Z) (el (vecs E)))) -> (rel (ring (cf_reals Z)))))
   (w : BumpIntegral (cf_reals Z) E J)
   (iv : TranslationInvariant (cf_reals Z) E J)
@@ -78,8 +76,9 @@ let h0 := (fst unit) ;
 let cont := (fst (snd (snd unit))) ;
 let tot := (snd (snd (snd unit))) ;
 Schema young_inequality : (Q u) <= (k * k) * (Q v) :=
-  (exists_elim (Ch. hb. (exists_elim (rho. jr. (exists_elim (P. aP. (young_bound Z complete rpart ipart join p E J w iv orders wt h0 Ch hb cont tot G m B Q R s q l n nq V jV rho jr P aP (x. y. D x y) k db f h fin hin v u rf rh j1 j2))
-        (action_average_exists Space hE rpart ipart join p E J w n nq V (translations_action Z complete rpart ipart join p E J w iv G m B Q R s q l V jV n nq) wt h0 tot)))
-      ((fst (snd (fst s))) (fn (x : X) => ((cf_real Z) (wt x))) (weight_in Z complete rpart ipart join p E J w wt h0 Ch hb cont tot)))) (fst (snd unit))) ;
+  (exists_elim (Ch. hb. (exists_elim (rho. jr. (exists_elim (P. aP. (young_bound E J w iv orders wt h0 Ch hb cont tot G m B Q R s q l n nq V jV rho jr P aP (x. y. D x y) k db f h fin hin v u rf rh j1 j2))
+        (action_average_exists Space hE rpart ipart join p E J w n nq V (translations_action E J w iv G m B Q R s q l V jV n nq) wt h0 tot)))
+      ((fst (snd (fst s))) (fn (x : X) => ((cf_real Z) (wt x))) (weight_in E J w wt h0 Ch hb cont tot)))) (fst (snd unit))) ;
+End ;
 End ;
 End ;

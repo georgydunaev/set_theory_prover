@@ -13,6 +13,7 @@ use "schroedinger_covariance.obt";
 use "../functional_analysis/real_estimates.obt";
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
 Section (K : OrderedField) (H : NormedSpace K) (U : Fun K H H) (sh : (Forall (f : (el (vecs H))) -> (fle K (norm H (U f)) (norm H f)))) (df : (Forall (f h : (el (vecs H))) -> (Id (el (vecs H)) (U (gadd (vecs H) f (gneg (vecs H) h))) (gadd (vecs H) (U f) (gneg (vecs H) (U h)))))) ;
 open normed_signs K ;
@@ -33,8 +34,9 @@ Schema gap_through_operators (l : |A f -_H w|_H <= e) (o : (Forall (v : (Vec H))
 End ;
 End ;
 
-Section (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
-  (r : Nat) (J : (Pi (f : NumFun (cf_reals Z) (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (v : GivesLineValues (cf_reals Z) J) (complete : (SupremumLaw (cf_reals Z)))
+Section ;
+open the_complex_numbers ;
+Section (r : Nat) 
   (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs (normedPower (cf_reals Z) r))))) (v : (el G)) -> prop))
   (s : (IsL2Space Z (el (vecs (normedPower (cf_reals Z) r))) (fn (f : (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))))) => (IsBump (cf_reals Z) (normedPower (cf_reals Z) r) f)) (powerIntegral (cf_reals Z) J r) rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q))
   (hE : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n))
@@ -77,43 +79,44 @@ let never := (null_empty K X Bump Whole simple) ;
 let potz z := (fn (u : X) => (v1 ((act u) z))) ;
 let InSpace := (IsL2 Z X Bump Whole rpart ipart) ;
 let Same := (SameOutside Z X Bump Whole) ;
-let ta := (translations_action Z complete rpart ipart join p F Whole simple (power_translated excluded_middle (cf_reals Z) complete J v r) G m B Q R s q laws V jV n nq) ;
+let ta := (translations_action F Whole simple (power_translated excluded_middle (cf_reals Z) complete J v r) G m B Q R s q laws V jV n nq) ;
 Section (z1 z2 : Om) (c : (el (vecs (normedPower (cf_reals Z) r)))) (e9 : (Forall (u : (el (vecs (normedPower (cf_reals Z) r)))) -> (Id (rel (ring (cf_reals Z))) (v1 ((act u) z2)) (v1 ((act (gadd (vecs (normedPower (cf_reals Z) r)) u c)) z1))))) ;
 let movedPot := (fn (u : X) => (v1 ((act (gadd (vecs F) u c)) z1))) ;
 Schema moved_multiplier : (MapsVectors (ComplexFun Z X) InSpace G R (mulReal Z X movedPot) (Wz z2)) :=
   (fn (f : (ComplexFun Z X)) (a : (InSpace f)) (u : (el G)) (k : (R f u)) =>
-    (vector_of_same Z complete X Bump Whole simple rpart ipart join p (bump_products K F) laws G m B Q R s ((mulReal Z X (potz z2)) f)
+    (vector_of_same X Bump Whole simple (bump_products K F) laws G m B Q R s ((mulReal Z X (potz z2)) f)
       (l2_multiplied_in excluded_middle Z complete X Bump Whole simple rpart ipart join p (potz z2) Never never cp un uc (bump_products K F) (mz z2) M (fn (x : X) (o : (Not False)) => (bv ((act x) z2))) f a)
       ((mulReal Z X movedPot) f)
       (l2_multiplied_in excluded_middle Z complete X Bump Whole simple rpart ipart join p movedPot Never never cp un uc (bump_products K F) (measurable_same excluded_middle K complete X Bump Whole simple (potz z2) (mz z2) movedPot (fn (x : X) => (e9 x))) M (fn (x : X) (o : (Not False)) => (bv ((act (gadd (vecs F) x c)) z1))) f a)
       (same_everywhere Z X Bump Whole simple ((mulReal Z X (potz z2)) f) ((mulReal Z X movedPot) f) (fn (x : X) => (eq_map Scalar (rel (cf_ring Z)) (y. (rmul (cf_ring Z) ((cf_real Z) y) (f x))) (v1 ((act x) z2)) (movedPot x) (e9 x))))
       ((Wz z2) u) ((((jz z2) f) a) u k))) ;
 Schema semigroup_carried (t : Scalar) (t0 : 0 <= t) (f : (el G)) : (Id (el G) (((Sz z2) t) ((V c) f)) ((V c) (((Sz z1) t) f))) :=
-  (((schroedinger_semigroup_moved Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV D h (potz z1) Never never (mz z1) M (fn (x : X) (o : (Not False)) => (bv ((act x) z1))) (Wz z1) (jz z1) M0 dm im (Sz z1) (gz z1) rho c (Wz z2) (moved_multiplier Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV D h Om dist act v1 z0 dz cT cv1 M bv M0 dm im mz Wz jz Sz gz a ja rho rows kz fz pz z1 z2 c e9) (Sz z2) (gz z2) (kz z1) (kz z2) (fz z1) (fz z2)) t t0) f) ;
+  (((schroedinger_semigroup_moved r G m B Q R s q hE n nq d i V jV D h (potz z1) Never never (mz z1) M (fn (x : X) (o : (Not False)) => (bv ((act x) z1))) (Wz z1) (jz z1) M0 dm im (Sz z1) (gz z1) rho c (Wz z2) (moved_multiplier r G m B Q R s q hE n nq d i V jV D h Om dist act v1 z0 dz cT cv1 M bv M0 dm im mz Wz jz Sz gz a ja rho rows kz fz pz z1 z2 c e9) (Sz z2) (gz z2) (kz z1) (kz z2) (fz z1) (fz z2)) t t0) f) ;
 End ;
 let Law := (Forall (u c : X) (z : Om) -> v1 ((act u) ((act c) z)) = v1 ((act (gadd (vecs F) u c)) z)) ;
 let gapOf z y t v := n (gadd G (((Sz z) t) v) (gneg G (((Sz y) t) v))) ;
 Schema action_undone (c : X) (f : (el G)) : (Id (el G) f ((V c) ((V (gneg (vecs F) c)) f))) :=
   (eq_sym (el G) ((V c) ((V (gneg (vecs F) c)) f)) f
     (eq_trans (el G) ((V c) ((V (gneg (vecs F) c)) f)) ((V (gadd (vecs F) c (gneg (vecs F) c))) f) f
-      (eq_sym (el G) ((V (gadd (vecs F) c (gneg (vecs F) c))) f) ((V c) ((V (gneg (vecs F) c)) f)) (translation_by_sum Z complete rpart ipart join p F Whole simple moves G m B Q R s q laws V jV c (gneg (vecs F) c) f))
+      (eq_sym (el G) ((V (gadd (vecs F) c (gneg (vecs F) c))) f) ((V c) ((V (gneg (vecs F) c)) f)) (translation_by_sum F Whole simple moves G m B Q R s q laws V jV c (gneg (vecs F) c) f))
       (eq_trans (el G) ((V (gadd (vecs F) c (gneg (vecs F) c))) f) ((V (gzero (vecs F))) f) f (eq_map X (el G) (y. ((V y) f)) (gadd (vecs F) c (gneg (vecs F) c)) (gzero (vecs F)) (group_neg_right (vecs F) c))
-        (translation_by_zero Z complete rpart ipart join p F Whole simple moves G m B Q R s q laws V jV f)))) ;
+        (translation_by_zero F Whole simple moves G m B Q R s q laws V jV f)))) ;
 let back1 c := (V (gneg (vecs F) c)) ;
 Schema moves_short (c : X) (f : (el G)) : n ((V c) f) <= n f := (((snd (action_is_short K H F V (x. y. (rpart (ip Space x y))) ta)) c) f) ;
-Schema moves_gaps (c : X) (g y : (el G)) : (Id (el G) ((V c) (gadd G g (gneg G y))) (gadd G ((V c) g) (gneg G ((V c) y)))) := (linear_sub K H H (V c) (real_linear_operator Space n nq (V c) (fst (each_translation_unitary Z complete rpart ipart join p F Whole simple moves G m B Q R s q laws V jV c))) g y) ;
+Schema moves_gaps (c : X) (g y : (el G)) : (Id (el G) ((V c) (gadd G g (gneg G y))) (gadd G ((V c) g) (gneg G ((V c) y)))) := (linear_sub K H H (V c) (real_linear_operator Space n nq (V c) (fst (each_translation_unitary F Whole simple moves G m B Q R s q laws V jV c))) g y) ;
 Schema fixed_carried (sp : Om) (still : (Forall (u : X) -> v1 ((act u) sp) = v1 sp)) (t : Scalar) (t0 : 0 < t) (c : X) (g : (el G)) : (Id (el G) (((Sz sp) t) ((V c) g)) ((V c) (((Sz sp) t) g))) :=
-  (semigroup_carried Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV D h Om dist act v1 z0 dz cT cv1 M bv M0 dm im mz Wz jz Sz gz a ja rho rows kz fz pz sp sp c (fn (u : X) => (eq_trans Scalar (v1 ((act u) sp)) (v1 sp) (v1 ((act (gadd (vecs F) u c)) sp)) (still u) (eq_sym Scalar (v1 ((act (gadd (vecs F) u c)) sp)) (v1 sp) (still (gadd (vecs F) u c))))) t (fst t0) g) ;
+  (semigroup_carried r G m B Q R s q hE n nq d i V jV D h Om dist act v1 z0 dz cT cv1 M bv M0 dm im mz Wz jz Sz gz a ja rho rows kz fz pz sp sp c (fn (u : X) => (eq_trans Scalar (v1 ((act u) sp)) (v1 sp) (v1 ((act (gadd (vecs F) u c)) sp)) (still u) (eq_sym Scalar (v1 ((act (gadd (vecs F) u c)) sp)) (v1 sp) (still (gadd (vecs F) u c))))) t (fst t0) g) ;
 Schema gap_at_translate (law : Law) (sp : Om) (still : (Forall (u : X) -> v1 ((act u) sp) = v1 sp)) (t : Scalar) (t0 : 0 < t) (N : Scalar) (N0 : 0 <= N) (f : (el G)) (e : Scalar) (z : Om) (c : X) (o : (Forall (v : (el G)) -> gapOf z sp t v <= N * n v)) (l : gapOf ((act c) z) z0 t f <= e) : gapOf z0 sp t f <= N * n f + e :=
-  (gap_through_operators K H (V c) (fn (g : (el G)) => (moves_short Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV D h Om dist act v1 z0 dz cT cv1 M bv M0 dm im mz Wz jz Sz gz a ja rho rows kz fz pz c g)) (fn (g y : (el G)) => (moves_gaps Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV D h Om dist act v1 z0 dz cT cv1 M bv M0 dm im mz Wz jz Sz gz a ja rho rows kz fz pz c g y)) ((Sz ((act c) z)) t) ((Sz z) t) ((Sz sp) t) (back1 c) f (((Sz z0) t) f) N e N0 (action_undone Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV D h Om dist act v1 z0 dz cT cv1 M bv M0 dm im mz Wz jz Sz gz a ja rho rows kz fz pz c f)
-    (fn (g : (el G)) => (semigroup_carried Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV D h Om dist act v1 z0 dz cT cv1 M bv M0 dm im mz Wz jz Sz gz a ja rho rows kz fz pz z ((act c) z) c (fn (u : X) => (((law u) c) z)) t (fst t0) g)) (fn (g : (el G)) => (fixed_carried Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV D h Om dist act v1 z0 dz cT cv1 M bv M0 dm im mz Wz jz Sz gz a ja rho rows kz fz pz sp still t t0 c g)) l o (moves_short Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV D h Om dist act v1 z0 dz cT cv1 M bv M0 dm im mz Wz jz Sz gz a ja rho rows kz fz pz (gneg (vecs F) c) f)) ;
+  (gap_through_operators K H (V c) (fn (g : (el G)) => (moves_short r G m B Q R s q hE n nq d i V jV D h Om dist act v1 z0 dz cT cv1 M bv M0 dm im mz Wz jz Sz gz a ja rho rows kz fz pz c g)) (fn (g y : (el G)) => (moves_gaps r G m B Q R s q hE n nq d i V jV D h Om dist act v1 z0 dz cT cv1 M bv M0 dm im mz Wz jz Sz gz a ja rho rows kz fz pz c g y)) ((Sz ((act c) z)) t) ((Sz z) t) ((Sz sp) t) (back1 c) f (((Sz z0) t) f) N e N0 (action_undone r G m B Q R s q hE n nq d i V jV D h Om dist act v1 z0 dz cT cv1 M bv M0 dm im mz Wz jz Sz gz a ja rho rows kz fz pz c f)
+    (fn (g : (el G)) => (semigroup_carried r G m B Q R s q hE n nq d i V jV D h Om dist act v1 z0 dz cT cv1 M bv M0 dm im mz Wz jz Sz gz a ja rho rows kz fz pz z ((act c) z) c (fn (u : X) => (((law u) c) z)) t (fst t0) g)) (fn (g : (el G)) => (fixed_carried r G m B Q R s q hE n nq d i V jV D h Om dist act v1 z0 dz cT cv1 M bv M0 dm im mz Wz jz Sz gz a ja rho rows kz fz pz sp still t t0 c g)) l o (moves_short r G m B Q R s q hE n nq d i V jV D h Om dist act v1 z0 dz cT cv1 M bv M0 dm im mz Wz jz Sz gz a ja rho rows kz fz pz (gneg (vecs F) c) f)) ;
 Schema gap_carried_within (law : Law) (sp : Om) (still : (Forall (u : X) -> v1 ((act u) sp) = v1 sp)) (t : Scalar) (t0 : 0 < t) (N : Scalar) (N0 : 0 <= N)
     (far9 : (Forall (d1 : Scalar) (d0 : 0 < d1) -> (Exists (z : Om) (c : X) * Both ((dist ((act c) z)) z0 < d1) (Forall (v : (el G)) -> gapOf z sp t v <= N * n v)))) (f : (el G)) (e : Scalar) (e0 : 0 < e) : gapOf z0 sp t f <= N * n f + e :=
   (exists_elim (d1. k. (exists_elim (z. o. (exists_elim (c. o1.
-      (gap_at_translate Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV D h Om dist act v1 z0 dz cT cv1 M bv M0 dm im mz Wz jz Sz gz a ja rho rows kz fz pz law sp still t t0 N N0 f e z c (snd o1) ((((((snd k) ((act c) z)) (fst o1)) t) (both (0 < t) (t <= t) t0 (fle_refl K t)))))) o)) (((far9 d1) (fst k)))))
-    (strong_parameter_continuity Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV D h Om dist act v1 z0 dz cT cv1 M bv M0 dm im mz Wz jz Sz gz a ja rho rows kz fz pz f t t0 e e0)) ;
+      (gap_at_translate r G m B Q R s q hE n nq d i V jV D h Om dist act v1 z0 dz cT cv1 M bv M0 dm im mz Wz jz Sz gz a ja rho rows kz fz pz law sp still t t0 N N0 f e z c (snd o1) ((((((snd k) ((act c) z)) (fst o1)) t) (both (0 < t) (t <= t) t0 (fle_refl K t)))))) o)) (((far9 d1) (fst k)))))
+    (strong_parameter_continuity r G m B Q R s q hE n nq d i V jV D h Om dist act v1 z0 dz cT cv1 M bv M0 dm im mz Wz jz Sz gz a ja rho rows kz fz pz f t t0 e e0)) ;
 Schema gap_carried (law : Law) (sp : Om) (still : (Forall (u : X) -> v1 ((act u) sp) = v1 sp)) (t : Scalar) (t0 : 0 < t) (N : Scalar) (N0 : 0 <= N)
     (far9 : (Forall (d1 : Scalar) (d0 : 0 < d1) -> (Exists (z : Om) (c : X) * Both ((dist ((act c) z)) z0 < d1) (Forall (v : (el G)) -> gapOf z sp t v <= N * n v)))) (f : (el G)) : gapOf z0 sp t f <= N * n f :=
-  (fle_of_all_above K (gapOf z0 sp t f) (N * n f) (e. e0. (gap_carried_within Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV D h Om dist act v1 z0 dz cT cv1 M bv M0 dm im mz Wz jz Sz gz a ja rho rows kz fz pz law sp still t t0 N N0 far9 f e e0))) ;
+  (fle_of_all_above K (gapOf z0 sp t f) (N * n f) (e. e0. (gap_carried_within r G m B Q R s q hE n nq d i V jV D h Om dist act v1 z0 dz cT cv1 M bv M0 dm im mz Wz jz Sz gz a ja rho rows kz fz pz law sp still t t0 N N0 far9 f e e0))) ;
+End ;
 End ;
 End ;

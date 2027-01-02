@@ -8,13 +8,11 @@
 use "cut_kernel.obt";
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
-Section (Z : ComplexField)
-  (complete : (SupremumLaw (cf_reals Z)))
-  (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
-  (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z))))
-  (p : (HasRealParts Z rpart ipart join))
-  (E : NormedSpace (cf_reals Z))
+Section ;
+open the_complex_numbers ;
+Section (E : NormedSpace (cf_reals Z))
   (J : (Pi (f : (NumFun (cf_reals Z) (el (vecs E)))) -> (rel (ring (cf_reals Z)))))
   (w : BumpIntegral (cf_reals Z) E J)
   (iv : TranslationInvariant (cf_reals Z) E J)
@@ -47,7 +45,7 @@ Schema one_times_number (z : Complex) : complex 1 *_Z z =_Z z :=
   (parts_equal Z rpart ipart join p (complex 1 *_Z z) z (eq_trans Scalar (rpart (complex 1 *_Z z)) (1 * (rpart z)) (rpart z) (real_times_real_part Z rpart ipart join p 1 z) (rone_left (ring K) (rpart z)))
     (eq_trans Scalar (ipart (complex 1 *_Z z)) (1 * (ipart z)) (ipart z) (real_times_imag_part Z rpart ipart join p 1 z) (rone_left (ring K) (ipart z)))) ;
 Schema one_kept (f : Fun) (a : (InL2 f)) (v : (el G)) (r : (R f v)) : (R ((mulReal Z X (fn (x : X) => 1)) f) v) :=
-  (snd (class_of_equal Z complete X Bump J w rpart ipart join p G m B Q R s q l (bump_products K E) f ((mulReal Z X (fn (x : X) => 1)) f) a (fn (x : X) => (eq_sym Complex (complex 1 *_Z (f x)) (f x) (one_times_number Z complete rpart ipart join p E J w iv orders G m B Q R s q l n nq V jV hE (f x)))) v r)) ;
+  (snd (class_of_equal X Bump J w G m B Q R s q l (bump_products K E) f ((mulReal Z X (fn (x : X) => 1)) f) a (fn (x : X) => (eq_sym Complex (complex 1 *_Z (f x)) (f x) (one_times_number E J w iv orders G m B Q R s q l n nq V jV hE (f x)))) v r)) ;
 Schema one_measurable : (IsMeasurable K X Bump J (fn (x : X) => 1)) := (bump_constant_measurable excluded_middle K complete E J w cp un ux 1) ;
 Schema one_below_one (x : X) : |1| <= 1 := (fle_of_eq K (|1|) 1 (fabs_of_nonneg K 1 (fst (fzero_lt_one K)))) ;
 Section (c : (NumFun (cf_reals Z) (el (vecs E)))) (mc : (IsMeasurable (cf_reals Z) (el (vecs E)) (fn (f : (NumFun (cf_reals Z) (el (vecs E)))) => (IsBump (cf_reals Z) E f)) J c)) (bc : (Forall (x : (el (vecs E))) -> |c x| <= (rone (ring (cf_reals Z))))) (C : (Map G G)) (jC : (MapsVectors (ComplexFun Z (el (vecs E))) (IsL2 Z (el (vecs E)) (fn (f : (NumFun (cf_reals Z) (el (vecs E)))) => (IsBump (cf_reals Z) E f)) J rpart ipart) G R (mulReal Z (el (vecs E)) c) C))
@@ -55,8 +53,8 @@ Section (c : (NumFun (cf_reals Z) (el (vecs E)))) (mc : (IsMeasurable (cf_reals 
 Section (S : (Map G G)) (ra : (Pi (x : (el (vecs E))) -> (el G))) (ker : (Pi (y x : (el (vecs E))) -> (rel (cf_ring Z)))) (acts : ActsByKernel Z (el (vecs E)) (fn (f : (NumFun (cf_reals Z) (el (vecs E)))) => (IsBump (cf_reals Z) E f)) J rpart ipart G B R S ra ker)
   (real : (Forall (y x : (el (vecs E))) -> (Id (rel (ring (cf_reals Z))) (ipart (ker y x)) (rzero (ring (cf_reals Z)))))) (k : (rel (ring (cf_reals Z)))) (wt : (NumFun (cf_reals Z) (el (vecs E)))) (unit : IsUnitWeight (cf_reals Z) E J wt)
   (small : (Forall (x z : (el (vecs E))) -> |(c x * c (x +_E z) + h x * h (x +_E z)) - (rone (ring (cf_reals Z)))| * |rpart (ker (x +_E z) x)| <= k * wt z)) ;
-let kerC := (cutKernel Z complete X Bump J w rpart ipart join p G m B Q R s q l (bump_products K E) c mc bc C jC S ra ker acts) ;
-let kerH := (cutKernel Z complete X Bump J w rpart ipart join p G m B Q R s q l (bump_products K E) h mh bh H jH S ra ker acts) ;
+let kerC := (cutKernel X Bump J w G m B Q R s q l (bump_products K E) c mc bc C jC S ra ker acts) ;
+let kerH := (cutKernel X Bump J w G m B Q R s q l (bump_products K E) h mh bh H jH S ra ker acts) ;
 let T := (fn (v : (el G)) => (gadd G (C (S (C v))) (H (S (H v))))) ;
 Schema pieces_real_part (y x : X) : rpart ((kerC y x) +_Z (kerH y x)) = (c x * c y + h x * h y) * (rpart (ker y x)) :=
   (eq_trans Scalar (rpart ((kerC y x) +_Z (kerH y x))) ((rpart (kerC y x)) + (rpart (kerH y x))) ((c x * c y + h x * h y) * (rpart (ker y x))) (sum_real_part Z rpart ipart join p (kerC y x) (kerH y x))
@@ -67,7 +65,7 @@ Schema real_multiple_real (a : Scalar) (y x : X) : ipart (complex a *_Z (ker y x
   (eq_trans Scalar (ipart (complex a *_Z (ker y x))) (a * (ipart (ker y x))) 0 (real_times_imag_part Z rpart ipart join p a (ker y x)) (eq_trans Scalar (a * (ipart (ker y x))) (a * 0) 0 (eq_map Scalar Scalar (z. a * z) (ipart (ker y x)) 0 (real y x)) (ring_mul_zero (ring K) a))) ;
 Schema pieces_real (y x : X) : ipart ((kerC y x) +_Z (kerH y x)) = 0 :=
   (eq_trans Scalar (ipart ((kerC y x) +_Z (kerH y x))) ((ipart (kerC y x)) + (ipart (kerH y x))) 0 (sum_imag_part Z rpart ipart join p (kerC y x) (kerH y x))
-    (eq_trans Scalar ((ipart (kerC y x)) + (ipart (kerH y x))) (0 + 0) 0 (eq_map2 Scalar Scalar Scalar (a. b. a + b) (ipart (kerC y x)) 0 (ipart (kerH y x)) 0 (real_multiple_real Z complete rpart ipart join p E J w iv orders G m B Q R s q l n nq V jV hE c mc bc C jC h mh bh H jH S ra ker acts real k wt unit small (c x * c y) y x) (real_multiple_real Z complete rpart ipart join p E J w iv orders G m B Q R s q l n nq V jV hE c mc bc C jC h mh bh H jH S ra ker acts real k wt unit small (h x * h y) y x)) (group_zero_right (additive (ring K)) 0))) ;
+    (eq_trans Scalar ((ipart (kerC y x)) + (ipart (kerH y x))) (0 + 0) 0 (eq_map2 Scalar Scalar Scalar (a. b. a + b) (ipart (kerC y x)) 0 (ipart (kerH y x)) 0 (real_multiple_real E J w iv orders G m B Q R s q l n nq V jV hE c mc bc C jC h mh bh H jH S ra ker acts real k wt unit small (c x * c y) y x) (real_multiple_real E J w iv orders G m B Q R s q l n nq V jV hE c mc bc C jC h mh bh H jH S ra ker acts real k wt unit small (h x * h y) y x)) (group_zero_right (additive (ring K)) 0))) ;
 Schema gap_factored (a r : Scalar) : 1 * (a * r - r) = (a - 1) * r := (calc 1 * (a * r - r) = (a - 1) * r by algebra) ;
 Schema pieces_gap (x z : X) : |1 * (rpart ((kerC (x +_E z) x) +_Z (kerH (x +_E z) x)) - rpart (ker (x +_E z) x))| <= k * wt z :=
   (fle_eq K (|(c x * c (x +_E z) + h x * h (x +_E z)) - 1| * |rpart (ker (x +_E z) x)|) (|1 * (rpart ((kerC (x +_E z) x) +_Z (kerH (x +_E z) x)) - rpart (ker (x +_E z) x))|) (k * wt z) (k * wt z)
@@ -76,16 +74,17 @@ Schema pieces_gap (x z : X) : |1 * (rpart ((kerC (x +_E z) x) +_Z (kerH (x +_E z
       (eq_map Scalar Scalar (y. |y|) (((c x * c (x +_E z) + h x * h (x +_E z)) - 1) * (rpart (ker (x +_E z) x))) (1 * (rpart ((kerC (x +_E z) x) +_Z (kerH (x +_E z) x)) - rpart (ker (x +_E z) x)))
         (eq_sym Scalar (1 * (rpart ((kerC (x +_E z) x) +_Z (kerH (x +_E z) x)) - rpart (ker (x +_E z) x))) (((c x * c (x +_E z) + h x * h (x +_E z)) - 1) * (rpart (ker (x +_E z) x)))
           (eq_trans Scalar (1 * (rpart ((kerC (x +_E z) x) +_Z (kerH (x +_E z) x)) - rpart (ker (x +_E z) x))) (1 * ((c x * c (x +_E z) + h x * h (x +_E z)) * (rpart (ker (x +_E z) x)) - rpart (ker (x +_E z) x))) (((c x * c (x +_E z) + h x * h (x +_E z)) - 1) * (rpart (ker (x +_E z) x)))
-            (eq_map Scalar Scalar (y. 1 * (y - rpart (ker (x +_E z) x))) (rpart ((kerC (x +_E z) x) +_Z (kerH (x +_E z) x))) ((c x * c (x +_E z) + h x * h (x +_E z)) * (rpart (ker (x +_E z) x))) (pieces_real_part Z complete rpart ipart join p E J w iv orders G m B Q R s q l n nq V jV hE c mc bc C jC h mh bh H jH S ra ker acts real k wt unit small (x +_E z) x))
-            (gap_factored Z complete rpart ipart join p E J w iv orders G m B Q R s q l n nq V jV hE c mc bc C jC h mh bh H jH S ra ker acts real k wt unit small (c x * c (x +_E z) + h x * h (x +_E z)) (rpart (ker (x +_E z) x)))))))
+            (eq_map Scalar Scalar (y. 1 * (y - rpart (ker (x +_E z) x))) (rpart ((kerC (x +_E z) x) +_Z (kerH (x +_E z) x))) ((c x * c (x +_E z) + h x * h (x +_E z)) * (rpart (ker (x +_E z) x))) (pieces_real_part E J w iv orders G m B Q R s q l n nq V jV hE c mc bc C jC h mh bh H jH S ra ker acts real k wt unit small (x +_E z) x))
+            (gap_factored E J w iv orders G m B Q R s q l n nq V jV hE c mc bc C jC h mh bh H jH S ra ker acts real k wt unit small (c x * c (x +_E z) + h x * h (x +_E z)) (rpart (ker (x +_E z) x)))))))
     (refl (k * wt z)) (small x z)) ;
-let rowC := (cutRow Z complete X Bump J w rpart ipart join p G m B Q R s q l (bump_products K E) c mc bc C jC S ra ker acts) ;
-let rowH := (cutRow Z complete X Bump J w rpart ipart join p G m B Q R s q l (bump_products K E) h mh bh H jH S ra ker acts) ;
+let rowC := (cutRow X Bump J w G m B Q R s q l (bump_products K E) c mc bc C jC S ra ker acts) ;
+let rowH := (cutRow X Bump J w G m B Q R s q l (bump_products K E) h mh bh H jH S ra ker acts) ;
 Schema pieces_act : ActsByKernel Z (el (vecs E)) (fn (f : (NumFun (cf_reals Z) (el (vecs E)))) => (IsBump (cf_reals Z) E f)) J rpart ipart G B R (fn (v : (el G)) => (gadd G (C (S (C v))) (H (S (H v))))) (fn (x : X) => (gadd G (rowC x) (rowH x))) (fn (y x : X) => (kerC y x) +_Z (kerH y x)) :=
-  (sum_acts_by_kernel Z complete X Bump J w rpart ipart join p G m B Q R s q l (bump_products K E) (fn (v : (el G)) => (C (S (C v)))) (fn (v : (el G)) => (H (S (H v)))) rowC rowH kerC kerH (cut_acts_by_kernel Z complete X Bump J w rpart ipart join p G m B Q R s q l (bump_products K E) c mc bc C jC S ra ker acts) (cut_acts_by_kernel Z complete X Bump J w rpart ipart join p G m B Q R s q l (bump_products K E) h mh bh H jH S ra ker acts)) ;
+  (sum_acts_by_kernel X Bump J w G m B Q R s q l (bump_products K E) (fn (v : (el G)) => (C (S (C v)))) (fn (v : (el G)) => (H (S (H v)))) rowC rowH kerC kerH (cut_acts_by_kernel X Bump J w G m B Q R s q l (bump_products K E) c mc bc C jC S ra ker acts) (cut_acts_by_kernel X Bump J w G m B Q R s q l (bump_products K E) h mh bh H jH S ra ker acts)) ;
 Schema cut_error_below (v : (el G)) : (Q (gadd G (gadd G (C (S (C v))) (H (S (H v)))) (gneg G (S v)))) <= (k * k) * (Q v) :=
-  (young_for_kernels Z complete rpart ipart join p E J w iv orders G m B Q R s q l n nq V jV hE S T ra (fn (x : X) => (gadd G (rowC x) (rowH x))) ker (fn (y x : X) => (kerC y x) +_Z (kerH y x)) real (fn (y x : X) => (pieces_real Z complete rpart ipart join p E J w iv orders G m B Q R s q l n nq V jV hE c mc bc C jC h mh bh H jH S ra ker acts real k wt unit small y x)) acts (pieces_act Z complete rpart ipart join p E J w iv orders G m B Q R s q l n nq V jV hE c mc bc C jC h mh bh H jH S ra ker acts real k wt unit small)
-    (fn (v : (el G)) => v) (fn (x : X) => 1) (one_measurable Z complete rpart ipart join p E J w iv orders G m B Q R s q l n nq V jV hE) (fn (x : X) => (one_below_one Z complete rpart ipart join p E J w iv orders G m B Q R s q l n nq V jV hE x)) (fn (f : Fun) (a : (InL2 f)) (v : (el G)) (r : (R f v)) => (one_kept Z complete rpart ipart join p E J w iv orders G m B Q R s q l n nq V jV hE f a v r)) wt unit k (fn (x z : X) => (pieces_gap Z complete rpart ipart join p E J w iv orders G m B Q R s q l n nq V jV hE c mc bc C jC h mh bh H jH S ra ker acts real k wt unit small x z)) v) ;
+  (young_for_kernels E J w iv orders G m B Q R s q l n nq V jV hE S T ra (fn (x : X) => (gadd G (rowC x) (rowH x))) ker (fn (y x : X) => (kerC y x) +_Z (kerH y x)) real (fn (y x : X) => (pieces_real E J w iv orders G m B Q R s q l n nq V jV hE c mc bc C jC h mh bh H jH S ra ker acts real k wt unit small y x)) acts (pieces_act E J w iv orders G m B Q R s q l n nq V jV hE c mc bc C jC h mh bh H jH S ra ker acts real k wt unit small)
+    (fn (v : (el G)) => v) (fn (x : X) => 1) (one_measurable E J w iv orders G m B Q R s q l n nq V jV hE) (fn (x : X) => (one_below_one E J w iv orders G m B Q R s q l n nq V jV hE x)) (fn (f : Fun) (a : (InL2 f)) (v : (el G)) (r : (R f v)) => (one_kept E J w iv orders G m B Q R s q l n nq V jV hE f a v r)) wt unit k (fn (x z : X) => (pieces_gap E J w iv orders G m B Q R s q l n nq V jV hE c mc bc C jC h mh bh H jH S ra ker acts real k wt unit small x z)) v) ;
+End ;
 End ;
 End ;
 End ;

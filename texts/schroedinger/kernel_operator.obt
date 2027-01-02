@@ -13,6 +13,7 @@ use "../integration/l2_point_limits.obt";
 use "../functional_analysis/hilbert_is_banach.obt";
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -94,8 +95,9 @@ Schema product_steps_tend : (Converges E (fn (j : Nat) => (P (stepOf (RealField 
       (fn (e : Scalar) (e0 : 0 < e) => (product_approaches (RealField E) (normedFrom E n nq) P S (fst hP) (fst (snd (snd hP))) (fst (snd (snd (snd hP)))) M d i lS sS bS cS t t0 v e e0)))) ;
 End ;
 
-Section (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
-  (E : NormedSpace (cf_reals Z)) (J : (Pi (f : (NumFun (cf_reals Z) (el (vecs E)))) -> (rel (ring (cf_reals Z))))) (w : BumpIntegral (cf_reals Z) E J) (iv : TranslationInvariant (cf_reals Z) E J)
+Section ;
+open the_complex_numbers ;
+Section (E : NormedSpace (cf_reals Z)) (J : (Pi (f : (NumFun (cf_reals Z) (el (vecs E)))) -> (rel (ring (cf_reals Z))))) (w : BumpIntegral (cf_reals Z) E J) (iv : TranslationInvariant (cf_reals Z) E J)
   (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs E)))) (v : (el G)) -> prop))
   (s : (IsL2Space Z (el (vecs E)) (fn (f : (NumFun (cf_reals Z) (el (vecs E)))) => (IsBump (cf_reals Z) E f)) J rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q)) (l : (L2Laws Z (el (vecs E)) (fn (f : (NumFun (cf_reals Z) (el (vecs E)))) => (IsBump (cf_reals Z) E f)) J rpart ipart))
   (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n)) (V : (Pi (c : (el (vecs E))) -> (Map G G))) (jV : (AreTranslations Z E J rpart ipart G R V))
@@ -117,17 +119,17 @@ let Space := (mkInnerProductSpace Z G m B Q q) ;
 let H := (normedFrom (mkInnerProductSpace Z G m B Q q) n nq) ;
 let translate x := (V (gneg (vecs E) x)) ;
 let step j := (stepOf K t j) ;
-let act := (translations_act_unitarily Z complete rpart ipart join p E J w iv G m B Q R s q l V jV) ;
+let act := (translations_act_unitarily E J w iv G m B Q R s q l V jV) ;
 Schema there_from_back (x : X) (a : (el G)) : (Id (el G) (V x ((translate x) a)) a) :=
   (eq_trans (el G) (V x ((translate x) a)) (V (gadd (vecs E) x (gneg (vecs E) x)) a) a (eq_sym (el G) (V (gadd (vecs E) x (gneg (vecs E) x)) a) (V x ((translate x) a)) ((snd (snd act)) x (gneg (vecs E) x) a))
     (eq_trans (el G) (V (gadd (vecs E) x (gneg (vecs E) x)) a) (V (gzero (vecs E)) a) a (eq_map X (el G) (z. (V z a)) (gadd (vecs E) x (gneg (vecs E) x)) (gzero (vecs E)) (group_neg_right (vecs E) x)) ((fst (snd act)) a))) ;
 Schema approximate_value (o : Scalar) (o0 : 0 < o) (lt : o <= t) (v : (el G)) (x : X) : (Id Number (B (rho o) (V x ((S (t - o)) v))) (B ((S (t - o)) ((translate x) (rho o))) v)) :=
-  (eq_trans Number (B (rho o) (V x ((S (t - o)) v))) (B ((translate x) (rho o)) ((S (t - o)) v)) (B ((S (t - o)) ((translate x) (rho o))) v) (unitary_moved_over Space (V x) (translate x) (snd ((fst act) x)) (fn (a : (el G)) => (there_from_back Z complete rpart ipart join p E J w iv G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS t t0 k r x a)) (rho o) ((S (t - o)) v))
+  (eq_trans Number (B (rho o) (V x ((S (t - o)) v))) (B ((translate x) (rho o)) ((S (t - o)) v)) (B ((S (t - o)) ((translate x) (rho o))) v) (unitary_moved_over Space (V x) (translate x) (snd ((fst act) x)) (fn (a : (el G)) => (there_from_back E J w iv G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS t t0 k r x a)) (rho o) ((S (t - o)) v))
     (eq_sym Number (B ((S (t - o)) ((translate x) (rho o))) v) (B ((translate x) (rho o)) ((S (t - o)) v)) (yS (t - o) (fsub_nonneg K o t lt) ((translate x) (rho o)) v))) ;
 Schema rows_approached (x : X) (e : Scalar) (e0 : 0 < e) : (Exists (c : Scalar) * Both (0 < c) (Forall (o : Scalar) (o0 : 0 < o) (l : o <= t) (j : o <= c) -> (IsNear K H e ((S (t - o)) ((translate x) (rho o))) (k x)))) :=
   (row_rate K (M * (inv (d t) * (inv (d t) * (n ((translate x) (rho t)))))) H t (fn (o : Scalar) => ((S (t - o)) ((translate x) (rho o)))) (k x) (row_rate_nonneg K H M M0 d i t t0 ((translate x) (rho t))) (r x) e e0) ;
 Schema row_steps (x : X) : (Converges Space (fn (j : Nat) => ((S (t - (step j))) ((translate x) (rho (step j))))) (k x)) :=
-  (converges_from_norm Space n nq complete (fn (j : Nat) => ((S (t - (step j))) ((translate x) (rho (step j))))) (k x) (step_values_tend K complete H t t0 (fn (o : Scalar) => ((S (t - o)) ((translate x) (rho o)))) (k x) (fn (e : Scalar) (e0 : 0 < e) => (rows_approached Z complete rpart ipart join p E J w iv G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS t t0 k r x e e0)))) ;
+  (converges_from_norm Space n nq complete (fn (j : Nat) => ((S (t - (step j))) ((translate x) (rho (step j))))) (k x) (step_values_tend K complete H t t0 (fn (o : Scalar) => ((S (t - o)) ((translate x) (rho o)))) (k x) (fn (e : Scalar) (e0 : 0 < e) => (rows_approached E J w iv G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS t t0 k r x e e0)))) ;
 Section (v : (el G)) ;
 let cn := (countable_choice Nat) ;
 let F := (fn (x : X) => (B (k x) v)) ;
@@ -137,14 +139,15 @@ let below j := (time_step_below K t t0 j) ;
 Schema vector_steps : (Converges Space (fn (j : Nat) => ((P (step j)) ((S (t - (step j))) v))) ((S t) v)) :=
   (product_steps_tend Space n nq complete P S hP M d i lS sS bS cS t t0 v) ;
 let g := (fn (j : Nat) => ((P (step j)) ((S (t - (step j))) v))) ;
-Schema approximation_in (j : Nat) : (InL2 (f j)) := (fst (row_kernel Z complete rpart ipart join p E J w iv G m B Q R s q l n nq V jV P hP wts rho rows (step j) (positive j) ((S (t - (step j))) v))) ;
-Schema approximation_class (j : Nat) : (R (f j) (g j)) := (snd (row_kernel Z complete rpart ipart join p E J w iv G m B Q R s q l n nq V jV P hP wts rho rows (step j) (positive j) ((S (t - (step j))) v))) ;
+Schema approximation_in (j : Nat) : (InL2 (f j)) := (fst (row_kernel E J w iv G m B Q R s q l n nq V jV P hP wts rho rows (step j) (positive j) ((S (t - (step j))) v))) ;
+Schema approximation_class (j : Nat) : (R (f j) (g j)) := (snd (row_kernel E J w iv G m B Q R s q l n nq V jV P hP wts rho rows (step j) (positive j) ((S (t - (step j))) v))) ;
 Schema approximation_real (x : X) : (TendsTo K (fn (j : Nat) => (rpart ((f j) x))) (rpart (F x))) :=
-  (value_real_parts Space rpart ipart join p (fn (j : Nat) => ((f j) x)) (fn (j : Nat) => ((S (t - (step j))) ((translate x) (rho (step j))))) v (k x) (fn (j : Nat) => (approximate_value Z complete rpart ipart join p E J w iv G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS t t0 k r (step j) (positive j) (below j) v x)) (row_steps Z complete rpart ipart join p E J w iv G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS t t0 k r x)) ;
+  (value_real_parts Space rpart ipart join p (fn (j : Nat) => ((f j) x)) (fn (j : Nat) => ((S (t - (step j))) ((translate x) (rho (step j))))) v (k x) (fn (j : Nat) => (approximate_value E J w iv G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS t t0 k r (step j) (positive j) (below j) v x)) (row_steps E J w iv G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS t t0 k r x)) ;
 Schema approximation_imag (x : X) : (TendsTo K (fn (j : Nat) => (ipart ((f j) x))) (ipart (F x))) :=
-  (value_imag_parts Space rpart ipart join p (fn (j : Nat) => ((f j) x)) (fn (j : Nat) => ((S (t - (step j))) ((translate x) (rho (step j))))) v (k x) (fn (j : Nat) => (approximate_value Z complete rpart ipart join p E J w iv G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS t t0 k r (step j) (positive j) (below j) v x)) (row_steps Z complete rpart ipart join p E J w iv G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS t t0 k r x)) ;
+  (value_imag_parts Space rpart ipart join p (fn (j : Nat) => ((f j) x)) (fn (j : Nat) => ((S (t - (step j))) ((translate x) (rho (step j))))) v (k x) (fn (j : Nat) => (approximate_value E J w iv G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS t t0 k r (step j) (positive j) (below j) v x)) (row_steps E J w iv G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS t t0 k r x)) ;
 Schema kernel_operator : (Both (InL2 F) (R F ((S t) v))) :=
-  (point_limit_is_class excluded_middle Z complete X Bump J w rpart ipart join p cp un ux (bump_products K E) l G m B Q R s q f (fn (j : Nat) => (approximation_in Z complete rpart ipart join p E J w iv G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS t t0 k r v j)) g (fn (j : Nat) => (approximation_class Z complete rpart ipart join p E J w iv G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS t t0 k r v j)) ((S t) v) (vector_steps Z complete rpart ipart join p E J w iv G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS t t0 k r v) F
-    (fn (x : X) => (approximation_real Z complete rpart ipart join p E J w iv G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS t t0 k r v x)) (fn (x : X) => (approximation_imag Z complete rpart ipart join p E J w iv G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS t t0 k r v x)) cn) ;
+  (point_limit_is_class excluded_middle Z complete X Bump J w rpart ipart join p cp un ux (bump_products K E) l G m B Q R s q f (fn (j : Nat) => (approximation_in E J w iv G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS t t0 k r v j)) g (fn (j : Nat) => (approximation_class E J w iv G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS t t0 k r v j)) ((S t) v) (vector_steps E J w iv G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS t t0 k r v) F
+    (fn (x : X) => (approximation_real E J w iv G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS t t0 k r v x)) (fn (x : X) => (approximation_imag E J w iv G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS t t0 k r v x)) cn) ;
+End ;
 End ;
 End ;

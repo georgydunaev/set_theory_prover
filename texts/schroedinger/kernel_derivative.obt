@@ -10,6 +10,7 @@ use "near_potentials.obt";
 use "../integration/slope_of_power_series.obt";
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
 Section (K : OrderedField) (h t q v0 : (rel (ring K))) (f g : (NumFun K (rel (ring K)))) ;
 open normed_signs K ;
@@ -29,8 +30,9 @@ open normed_signs K ;
 abbrevFm IsWithinGap := (Forall (gap : Scalar) (gap0 : 0 <= gap) (x : Scalar) (x1 : |x| <= 1) (h : (Forall (u : X) (o : P u) -> |(a x) u - (b x) u| <= gap)) -> |g x - f x| <= gap * A) ;
 End ;
 
-Section (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
-  (r : Nat) (J : (Pi (f : NumFun (cf_reals Z) (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (v : GivesLineValues (cf_reals Z) J) (complete : (SupremumLaw (cf_reals Z)))
+Section ;
+open the_complex_numbers ;
+Section (r : Nat) 
   (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs (normedPower (cf_reals Z) r))))) (v : (el G)) -> prop))
   (s : (IsL2Space Z (el (vecs (normedPower (cf_reals Z) r))) (fn (f : (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))))) => (IsBump (cf_reals Z) (normedPower (cf_reals Z) r) f)) (powerIntegral (cf_reals Z) J r) rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q))
   (hE : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n))
@@ -81,17 +83,18 @@ let pc e := (rpart (kernelOf Z X G B (kkc e) t x y)) ;
 let pl e := (rpart (kernelOf Z X G B (kke e) t x y)) ;
 Schema curve_potentials_near (gap : Scalar) (gap0 : 0 <= gap) (e : Scalar) (e1 : |e| <= 1) (l : (Forall (u : X) (o : (Not (T u))) -> |(vc e) u - (pote e) u| <= gap)) : |pc e - pl e| <= gap * heat :=
   (fle_eq refl (calc t * inv (dm t) * gap * (gauss t) (gadd (vecs F) x (gneg (vecs F) y)) = gap * heat by algebra)
-    (near_kernel_bound p v complete s hE i jV h null (mVe e) (be e e1) (jWe e e1) M0 im (gSe e e1) null (mc e) (bc e e1) (jWc e e1) (gSc e e1) ja rows (fame e e1) (famc e e1) gap0 null l t0 x y)) ;
+    (near_kernel_bound s hE i jV h null (mVe e) (be e e1) (jWe e e1) M0 im (gSe e e1) null (mc e) (bc e e1) (jWc e e1) (gSc e e1) ja rows (fame e e1) (famc e e1) gap0 null l t0 x y)) ;
 Schema curve_within_gap : IsWithinGap K X (fn (u : X) => (Not (T u))) vc (fn (e : Scalar) (u : X) => (radd (ring K) (pot u) (rmul (ring K) e (w1 u)))) (fn (e : Scalar) => pc e) (fn (e : Scalar) => pl e) heat :=
-  (fn (gap : Scalar) (gap0 : 0 <= gap) (e : Scalar) (e1 : |e| <= 1) (l : (Forall (u : X) (o : (Not (T u))) -> |(vc e) u - (pote e) u| <= gap)) => curve_potentials_near p v complete s hE i jV h null mV b jW M0 im gS mw hh0 bw jU be jWe gSe jk ja rows fam fame mc bc jWc gSc famc tan t0 gap0 e1 l) ;
+  (fn (gap : Scalar) (gap0 : 0 <= gap) (e : Scalar) (e1 : |e| <= 1) (l : (Forall (u : X) (o : (Not (T u))) -> |(vc e) u - (pote e) u| <= gap)) => curve_potentials_near s hE i jV h null mV b jW M0 im gS mw hh0 bw jU be jWe gSe jk ja rows fam fame mc bc jWc gSc famc tan t0 gap0 e1 l) ;
 Schema curve_heat_nonneg : 0 <= heat :=
   (fmul_nonneg (fmul_nonneg (fst t0) (fst (finv_pos (fst ((fst (snd im)) t (fst t0))))))
     ((power_weight_nonneg (fn (y : Scalar) => (gauss_weight_nonneg complete i v (heat_rate_positive t0) (ja t t0) y)) r) (gadd (vecs F) x (gneg (vecs F) y)))) ;
 Schema kernel_curve_tangent : IsTangentTo K (fn (e : Scalar) => pc e) (fn (e : Scalar) => pl e) :=
-  (tangent_from_bound (curve_heat_nonneg p v complete s hE i jV h null mV b jW M0 im gS mw hh0 bw jU be jWe gSe jk ja rows fam fame mc bc jWc gSc famc tan t0 x y)
-    (fn (gap : Scalar) (gap0 : 0 <= gap) (e : Scalar) (e1 : |e| <= 1) (l : (Forall (u : X) (o : (Not (T u))) -> |(vc e) u - (pote e) u| <= gap)) => curve_potentials_near p v complete s hE i jV h null mV b jW M0 im gS mw hh0 bw jU be jWe gSe jk ja rows fam fame mc bc jWc gSc famc tan t0 gap0 e1 l) tan) ;
+  (tangent_from_bound (curve_heat_nonneg s hE i jV h null mV b jW M0 im gS mw hh0 bw jU be jWe gSe jk ja rows fam fame mc bc jWc gSc famc tan t0 x y)
+    (fn (gap : Scalar) (gap0 : 0 <= gap) (e : Scalar) (e1 : |e| <= 1) (l : (Forall (u : X) (o : (Not (T u))) -> |(vc e) u - (pote e) u| <= gap)) => curve_potentials_near s hE i jV h null mV b jW M0 im gS mw hh0 bw jU be jWe gSe jk ja rows fam fame mc bc jWc gSc famc tan t0 gap0 e1 l) tan) ;
 Schema kernel_curve_derivative : (Exists (c : Scalar) * Both (|c| <= hh * t * rpart (kernelOf Z X G B kk t x y)) (HasSlopeAtZero K (fn (e : Scalar) => pc e) c)) :=
-  (series_tangent_slope (schroedinger_kernel_series p v complete s hE i jV h null mV b jW M0 im gS mw hh0 bw jU be jWe gSe jk ja rows fam fame t0 x y) (kernel_curve_tangent p v complete s hE i jV h null mV b jW M0 im gS mw hh0 bw jU be jWe gSe jk ja rows fam fame mc bc jWc gSc famc tan t0)) ;
+  (series_tangent_slope (schroedinger_kernel_series s hE i jV h null mV b jW M0 im gS mw hh0 bw jU be jWe gSe jk ja rows fam fame t0 x y) (kernel_curve_tangent s hE i jV h null mV b jW M0 im gS mw hh0 bw jU be jWe gSe jk ja rows fam fame mc bc jWc gSc famc tan t0)) ;
+End ;
 End ;
 End ;
 End ;

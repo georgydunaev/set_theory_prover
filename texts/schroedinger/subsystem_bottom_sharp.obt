@@ -10,6 +10,7 @@ use "subsystem_hausdorff_sharp.obt" ;
 use "subsystem_bottom.obt" ;
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -18,8 +19,9 @@ Schema factors_moved (x t c y : Scalar) (t0 : 0 < t) (c0 : 0 < c) (l : (x * t) *
     (fmul_le (fmul_nonneg (fst (finv_pos t0)) (fst (finv_pos c0))) l)) ;
 End ;
 
-Section (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
-  (r : Nat) (J : (Pi (f : NumFun (cf_reals Z) (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (v : GivesLineValues (cf_reals Z) J) (complete : (SupremumLaw (cf_reals Z)))
+Section ;
+open the_complex_numbers ;
+Section (r : Nat) 
   (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs (normedPower (cf_reals Z) r))))) (v : (el G)) -> prop))
   (s : (IsL2Space Z (el (vecs (normedPower (cf_reals Z) r))) (fn (f : (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))))) => (IsBump (cf_reals Z) (normedPower (cf_reals Z) r) f)) (powerIntegral (cf_reals Z) J r) rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q))
   (hE : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n))
@@ -97,12 +99,13 @@ let UnionOf X2 := (fn (l2 : Scalar) => (Exists (y : Om) * Both (X2 y) (Value y l
 let bound1 := (A * R1) ;
 Schema sharp_tops (top1 top2 : Scalar) (h1 : IsTopOf K (UnionOf X1) top1) (h2 : IsTopOf K (UnionOf Y1) top2) : |top1 - top2| <= bound1 :=
   ((fn (h : Both (Forall (l : Scalar) (o : InClosureOf K (UnionOf X1) l) (e : Scalar) (e0 : 0 < e) -> (Exists (l2 : Scalar) * Both ((UnionOf Y1) l2) (|l - l2| <= A * R1 + e))) (Forall (l : Scalar) (o : InClosureOf K (UnionOf Y1) l) (e : Scalar) (e0 : 0 < e) -> (Exists (l2 : Scalar) * Both ((UnionOf X1) l2) (|l - l2| <= A * R1 + e)))) =>
-    (tops_near h1 h2 (fst h) (snd h))) (subsystems_hausdorff_sharp p v complete s hE i jV h bv M0 im mz jz gz ja rows fz pz t0 shape B0 root eL ro0 rr ip r0 rt law L0 C0 lv la ag as stayX stayY r9 e9 closeY closeX)) ;
+    (tops_near h1 h2 (fst h) (snd h))) (subsystems_hausdorff_sharp s hE i jV h bv M0 im mz jz gz ja rows fz pz t0 shape B0 root eL ro0 rr ip r0 rt law L0 C0 lv la ag as stayX stayY r9 e9 closeY closeX)) ;
 Schema sharp_bottom_rate (E1 E2 : Scalar) (b1 : IsBottomOf K (OperatorUnion X1) E1) (b2 : IsBottomOf K (OperatorUnion Y1) E2) : (|E1 - E2| * t) * dm t <= bound1 :=
-  (exponents_near complete i N t0 (fst ((fst (snd im)) t (fst t0))) (orbit_bottom_above p v complete s hE i jV h bv M0 im mz jz gz ja rows fz pz nz b1) (orbit_bottom_above p v complete s hE i jV h bv M0 im mz jz gz ja rows fz pz nz b2) (orbit_top_product p v complete s hE i jV h bv M0 im mz jz gz ja rows fz pz nz (fst t0)) (orbit_top_product p v complete s hE i jV h bv M0 im mz jz gz ja rows fz pz nz (fst t0))
-    (orbit_factor_below p v complete s hE i jV h bv M0 im mz jz gz ja rows fz pz nz (fst t0) b1) (orbit_factor_below p v complete s hE i jV h bv M0 im mz jz gz ja rows fz pz nz (fst t0) b2) (sharp_tops p v complete s hE i jV h bv M0 im mz jz gz ja rows fz pz nz t0 shape B0 root eL ro0 rr ip r0 rt law L0 C0 lv la ag as stayX stayY r9 e9 closeY closeX (orbit_union_top p v complete s hE i jV h bv M0 im mz jz gz ja rows fz pz nz (fst t0) b1) (orbit_union_top p v complete s hE i jV h bv M0 im mz jz gz ja rows fz pz nz (fst t0) b2))) ;
+  (exponents_near complete i N t0 (fst ((fst (snd im)) t (fst t0))) (orbit_bottom_above s hE i jV h bv M0 im mz jz gz ja rows fz pz nz b1) (orbit_bottom_above s hE i jV h bv M0 im mz jz gz ja rows fz pz nz b2) (orbit_top_product s hE i jV h bv M0 im mz jz gz ja rows fz pz nz (fst t0)) (orbit_top_product s hE i jV h bv M0 im mz jz gz ja rows fz pz nz (fst t0))
+    (orbit_factor_below s hE i jV h bv M0 im mz jz gz ja rows fz pz nz (fst t0) b1) (orbit_factor_below s hE i jV h bv M0 im mz jz gz ja rows fz pz nz (fst t0) b2) (sharp_tops s hE i jV h bv M0 im mz jz gz ja rows fz pz nz t0 shape B0 root eL ro0 rr ip r0 rt law L0 C0 lv la ag as stayX stayY r9 e9 closeY closeX (orbit_union_top s hE i jV h bv M0 im mz jz gz ja rows fz pz nz (fst t0) b1) (orbit_union_top s hE i jV h bv M0 im mz jz gz ja rows fz pz nz (fst t0) b2))) ;
 Schema sharp_bottoms (E1 E2 : Scalar) (b1 : IsBottomOf K (OperatorUnion X1) E1) (b2 : IsBottomOf K (OperatorUnion Y1) E2) : |E1 - E2| <= (inv t * inv (dm t)) * (A * R1) :=
-  (factors_moved t0 (fst ((fst (snd im)) t (fst t0))) (sharp_bottom_rate p v complete s hE i jV h bv M0 im mz jz gz ja rows fz pz nz t0 shape B0 root eL ro0 rr ip r0 rt law L0 C0 lv la ag as stayX stayY r9 e9 closeY closeX b1 b2)) ;
+  (factors_moved t0 (fst ((fst (snd im)) t (fst t0))) (sharp_bottom_rate s hE i jV h bv M0 im mz jz gz ja rows fz pz nz t0 shape B0 root eL ro0 rr ip r0 rt law L0 C0 lv la ag as stayX stayY r9 e9 closeY closeX b1 b2)) ;
+End ;
 End ;
 End ;
 End ;

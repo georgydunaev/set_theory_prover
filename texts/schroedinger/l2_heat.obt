@@ -12,6 +12,7 @@ use "l2_translation_group.obt";
 use "../integration/l2_power_space.obt";
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
 Section (Z : ComplexField) (E : NormedSpace (cf_reals Z)) (I : (Pi (f : (NumFun (cf_reals Z) (el (vecs E)))) -> (rel (ring (cf_reals Z))))) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
   (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs E)))) (v : (el G)) -> prop)) (q : (SpaceLaws Z G m B Q))
@@ -72,8 +73,9 @@ End ;
 End ;
 
 # ---- L^2(K^r) ----
-Section (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
-  (r : Nat) (J : (Pi (f : NumFun (cf_reals Z) (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (v : GivesLineValues (cf_reals Z) J) (complete : (SupremumLaw (cf_reals Z)))
+Section ;
+open the_complex_numbers ;
+Section (r : Nat) 
   (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs (normedPower (cf_reals Z) r))))) (v : (el G)) -> prop))
   (s : (IsL2Space Z (el (vecs (normedPower (cf_reals Z) r))) (fn (f : (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))))) => (IsBump (cf_reals Z) (normedPower (cf_reals Z) r) f)) (powerIntegral (cf_reals Z) J r) rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q))
   (a : (el (vecs (normedPower (cf_reals Z) r))))
@@ -88,6 +90,7 @@ Section ;
 Schema power_directional_heat : (Exists (U T : (Pi (y : (rel (ring (cf_reals Z)))) -> (Map G G))) * (IsDirectionalHeat Z (normedPower (cf_reals Z) r) (powerIntegral (cf_reals Z) J r) rpart ipart G m B Q R q n nq d J a U T)) :=
   (directional_heat Z rpart ipart join p (normedPower (cf_reals Z) r) (powerIntegral (cf_reals Z) J r) (power_simple_integral excluded_middle Z complete rpart ipart join p J v r) (power_translated excluded_middle (cf_reals Z) complete J v r) G m B Q R s q
     (power_l2_laws excluded_middle Z complete rpart ipart join p J v r cp un uc) a hE n nq d i J v) ;
+End ;
 End ;
 End ;
 End ;

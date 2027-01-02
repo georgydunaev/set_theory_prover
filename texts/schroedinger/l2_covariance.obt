@@ -15,8 +15,11 @@ use "semigroup_compare.obt";
 use "../integration/l2_power_space.obt";
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
-Section (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (X : (LargeType 0)) (L : (Pi (f : (NumFun (cf_reals Z) X)) -> prop)) (I : (Pi (f : (NumFun (cf_reals Z) X)) -> (rel (ring (cf_reals Z))))) (w : (IsSimpleIntegral (cf_reals Z) X L I)) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join)) ;
+Section ;
+open the_complex_numbers ;
+Section (X : (LargeType 0)) (L : (Pi (f : (NumFun (cf_reals Z) X)) -> prop)) (I : (Pi (f : (NumFun (cf_reals Z) X)) -> (rel (ring (cf_reals Z))))) (w : (IsSimpleIntegral (cf_reals Z) X L I)) ;
 open l2_signs Z X L I rpart ipart ;
 let K := (cf_reals Z) ;
 Section (V : (NumFun K X)) (T : (Pi (x : X) -> prop)) (null : (IsNull K X L I T)) (pr : (SimpleProducts K X L)) (mV : (IsMeasurable K X L I V)) (M : Real) (b : (BoundedOutside K X V M T))
@@ -52,17 +55,20 @@ Section (h : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (n : (Map G (addi
 # e^(-t(A + V o chi)) U = U e^(-t(A + V))
 Schema l2_covariant (t : Real) (t0 : (fle K (rzero (ring K)) t)) (x : (el G)) : (Id (el G) ((S' t) (U x)) (U ((S t) x))) :=
   (schroedinger_covariant Space h n nq A sA dA pA W (multiplier_operator_symmetric excluded_middle Z complete X L I w rpart ipart join p V T null cc un uc pr mV M b l G m B Q R s q W jW) M M0
-    (l2_potential_bounded Z complete X L I w rpart ipart join p V T null pr mV M b chi psi bc bp e e' l G m B Q R s q W jW W' jW' U jU U' jU' M0 n nq) d i W' S S' gS gS' U U'
+    (l2_potential_bounded X L I w V T null pr mV M b chi psi bc bp e e' l G m B Q R s q W jW W' jW' U jU U' jU' M0 n nq) d i W' S S' gS gS' U U'
     (pulled_operator_unitary excluded_middle Z complete X L I w rpart ipart join p chi psi bc bp e l G m B Q R s q U jU e')
     (pulled_operator_inverse excluded_middle Z complete X L I w rpart ipart join p chi psi bc bp e l G m B Q R s q U jU e' U' jU') k
-    (fn (v : (el G)) => (l2_moved_potential Z complete X L I w rpart ipart join p V T null pr mV M b chi psi bc bp e e' l G m B Q R s q W jW W' jW' U jU U' jU' v)) t t0 x) ;
+    (fn (v : (el G)) => (l2_moved_potential X L I w V T null pr mV M b chi psi bc bp e e' l G m B Q R s q W jW W' jW' U jU U' jU' v)) t t0 x) ;
+End ;
 End ;
 End ;
 End ;
 
 # ---- the translations of K^n ----
 
-Section (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join)) (J : (Pi (f : (NumFun (cf_reals Z) (rel (ring (cf_reals Z))))) -> (rel (ring (cf_reals Z))))) (v : (GivesLineValues (cf_reals Z) J)) (r : Nat) ;
+Section ;
+open the_complex_numbers ;
+Section (r : Nat) ;
 let K := (cf_reals Z) ;
 open power_signs K J r ;
 open l2_signs Z Points Simple Power rpart ipart ;
@@ -83,10 +89,11 @@ let un := (unique_choice Nat Real) ;
 let uc := (unique_choice Points Real) ;
 # e^(-t(A + V(. + c))) U = U e^(-t(A + V)), where U is the translation f -> f(. + c) of L^2(K^r)
 Schema translation_covariant (t : Real) (t0 : (fle K (rzero (ring K)) t)) (x : (el G)) : (Id (el G) ((S' t) (U x)) (U ((S t) x))) :=
-  (l2_covariant Z complete Points Simple Power (power_simple_integral excluded_middle Z complete rpart ipart join p J v r) rpart ipart join p V T null (bump_products K (normedPower K r)) mV M b
+  (l2_covariant Points Simple Power (power_simple_integral excluded_middle Z complete rpart ipart join p J v r) V T null (bump_products K (normedPower K r)) mV M b
     (fn (x : Points) => (x +_P c)) (fn (x : Points) => (x +_P (-_P c)))
     ((power_translated excluded_middle K complete J v r) c) ((power_translated excluded_middle K complete J v r) (-_P c))
     (fn (x : Points) => (translated_back K (normedPower K r) c x)) (fn (x : Points) => (back_translated K (normedPower K r) c x))
     (power_l2_laws excluded_middle Z complete rpart ipart join p J v r cc un uc) G m B Q R s q W jW W' jW' U jU U' jU' h n nq A sA dA pA M0 d i S S' gS gS' k t t0 x) ;
+End ;
 End ;
 End ;

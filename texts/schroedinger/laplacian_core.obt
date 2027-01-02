@@ -14,14 +14,16 @@ use "heat_orthogonal.obt";
 use "laplacian_translations.obt";
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
-Section (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
-  (E : NormedSpace (cf_reals Z)) (I : (Pi (f : (NumFun (cf_reals Z) (el (vecs E)))) -> (rel (ring (cf_reals Z))))) (w : BumpIntegral (cf_reals Z) E I) (inv : TranslationInvariant (cf_reals Z) E I)
+Section ;
+open the_complex_numbers ;
+Section (E : NormedSpace (cf_reals Z)) (I : (Pi (f : (NumFun (cf_reals Z) (el (vecs E)))) -> (rel (ring (cf_reals Z))))) (w : BumpIntegral (cf_reals Z) E I) (inv : TranslationInvariant (cf_reals Z) E I)
   (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs E)))) (v : (el G)) -> prop))
   (s : (IsL2Space Z (el (vecs E)) (fn (f : (NumFun (cf_reals Z) (el (vecs E)))) => (IsBump (cf_reals Z) E f)) I rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q))
   (l : (L2Laws Z (el (vecs E)) (fn (f : (NumFun (cf_reals Z) (el (vecs E)))) => (IsBump (cf_reals Z) E f)) I rpart ipart)) (a : (Pi (i : Nat) -> (el (vecs E))))
   (hE : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n))
-  (d : (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (i : IsDecay (cf_reals Z) (rone (ring (cf_reals Z))) d) (J : (Pi (f : NumFun (cf_reals Z) (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (v : GivesLineValues (cf_reals Z) J)
+  (d : (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (i : IsDecay (cf_reals Z) (rone (ring (cf_reals Z))) d) 
   (r : Nat) (D : (Pi (j : Nat) -> (Pi (y : (rel (ring (cf_reals Z)))) -> (Map G G)))) (h : (IsHeatOf Z E I rpart ipart G m B Q R q n nq d J (fn (j : Nat) => (gadd (vecs E) (a j) (a j))) D)) ;
 let Space := (mkInnerProductSpace Z G m B Q q) ;
 let H := (normedFrom (mkInnerProductSpace Z G m B Q q) n nq) ;
@@ -32,31 +34,32 @@ Schema smooth_sums_kept (b : X) (U : (Pi (y : (rel (ring (cf_reals Z)))) -> (Map
   (both (Forall (j : Nat) (t : (rel (ring (cf_reals Z)))) (x : (el G)) -> (Id (el G) (((D j) t) ((U y) x)) ((U y) (((D j) t) x)))) (Forall (x : (el G)) (k : ((PairSums Space n nq SmoothPairs) x)) -> ((PairSums Space n nq SmoothPairs) ((U y) x)))
     (fn (j : Nat) (t : (rel (ring (cf_reals Z)))) (x : (el G)) => (translation_heat_commutes Z rpart ipart join p E I w inv G m B Q R s q l (fn (j : Nat) => (gadd (vecs E) (a j) (a j))) hE n nq d i J v (scaled E y b) (U y) (jU y) (gadd (vecs E) (a j) (a j)) (D j) (h j) t x))
     (fn (x : (el G)) (k : ((PairSums Space n nq SmoothPairs) x)) => (pair_sums_kept Space n nq SmoothPairs (U y) (fst (one_translation_linear Z (fst hE) rpart ipart join p E I w inv G m B Q R s q l (scaled E y b) (U y) (jU y)))
-      (fn (x z : (el G)) (g : (IsSmoothPair Z E rpart ipart G R a r x z)) => (smooth_pair_moved Z (fst hE) rpart ipart join p E I w G m B Q R s q a r (scaled E y b) (U y) (jU y) (fst (one_translation_linear Z (fst hE) rpart ipart join p E I w inv G m B Q R s q l (scaled E y b) (U y) (jU y))) x z g)) x k))) ;
+      (fn (x z : (el G)) (g : (IsSmoothPair Z E rpart ipart G R a r x z)) => (smooth_pair_moved E I w G m B Q R s q a r (scaled E y b) (U y) (jU y) (fst (one_translation_linear Z (fst hE) rpart ipart join p E I w inv G m B Q R s q l (scaled E y b) (U y) (jU y))) x z g)) x k))) ;
 Schema smooth_averages : (AreAveragesOfKeeping Space n nq SmoothPairs D) :=
   (fn (j : Nat) => (exists_elim (U. k. (exists_intro (U. (Both (Forall (y : (rel (ring (cf_reals Z)))) -> (KeepsPairSums Space n nq SmoothPairs D (U y))) (Forall (t : (rel (ring (cf_reals Z)))) (o x : (el G)) (c : (Forall (y : (rel (ring (cf_reals Z)))) -> (Id Number (ip Space o ((U y) x)) (rzero (cf_ring Z))))) -> (Id Number (ip Space o (((D j) t) x)) (rzero (cf_ring Z)))))) U
       (both (Forall (y : (rel (ring (cf_reals Z)))) -> (KeepsPairSums Space n nq SmoothPairs D (U y))) (Forall (t : (rel (ring (cf_reals Z)))) (o x : (el G)) (c : (Forall (y : (rel (ring (cf_reals Z)))) -> (Id Number (ip Space o ((U y) x)) (rzero (cf_ring Z))))) -> (Id Number (ip Space o (((D j) t) x)) (rzero (cf_ring Z))))
-        (fn (y : (rel (ring (cf_reals Z)))) => (smooth_sums_kept Z rpart ipart join p E I w inv G m B Q R s q l a hE n nq d i J v r D h (gadd (vecs E) (a j) (a j)) U (directional_translations Z E I rpart ipart G m B Q R q n nq d J (gadd (vecs E) (a j) (a j)) U (D j) k) y))
+        (fn (y : (rel (ring (cf_reals Z)))) => (smooth_sums_kept E I w inv G m B Q R s q l a hE n nq d i r D h (gadd (vecs E) (a j) (a j)) U (directional_translations Z E I rpart ipart G m B Q R q n nq d J (gadd (vecs E) (a j) (a j)) U (D j) k) y))
         (fn (t : (rel (ring (cf_reals Z)))) (o x : (el G)) (c : (Forall (y : (rel (ring (cf_reals Z)))) -> (Id Number (ip Space o ((U y) x)) (rzero (cf_ring Z))))) =>
           (heat_orthogonal Space rpart ipart join p (fst hE) d i J v n nq U
             (translations_isometric Z (fst hE) rpart ipart join p E I w inv G m B Q R s q l (gadd (vecs E) (a j) (a j)) U (directional_translations Z E I rpart ipart G m B Q R q n nq d J (gadd (vecs E) (a j) (a j)) U (D j) k) n nq) (D j)
             (directional_averages Z E I rpart ipart G m B Q R q n nq d J (gadd (vecs E) (a j) (a j)) U (D j) k) t o x c))))) (h j))) ;
-Schema smooth_stay : (StaysOrthogonal Space n nq SmoothPairs (familyProduct Space n nq D r)) := (products_stay Space n nq SmoothPairs D (smooth_averages Z rpart ipart join p E I w inv G m B Q R s q l a hE n nq d i J v r D h) r) ;
+Schema smooth_stay : (StaysOrthogonal Space n nq SmoothPairs (familyProduct Space n nq D r)) := (products_stay Space n nq SmoothPairs D (smooth_averages E I w inv G m B Q R s q l a hE n nq d i r D h) r) ;
 Schema smooth_inside (x z : (el G)) (g : (IsSmoothPair Z E rpart ipart G R a r x z)) : (HasSlope0 (cf_reals Z) H (familyProduct Space n nq D r) x z) :=
   (exists_elim (f. d1. (exists_elim (e. d2. (exists_elim (y. t.
       (transport (el G) (u. (HasSlope0 (cf_reals Z) H (familyProduct Space n nq D r) x u)) (oppositeSum G r y) z (eq_sym (el G) z (oppositeSum G r y) (snd (snd (snd t))))
         (laplacian_on_smooth Z rpart ipart join p E I w inv G m B Q R s q l a hE n nq d i J v D h f e (fst t) x y (fst (snd t)) (fst (snd (snd t))) r))) d2)) d1)) g) ;
 Section (cover : (Forall (j : Nat) -> (Or (IsEarlier r j) (Id (el (vecs E)) (a j) (gzero (vecs E)))))) ;
 Schema smooth_dense_here : (MeetsEachBall (cf_reals Z) H (fn (x : (el G)) => (Exists (z : (el G)) * (IsSmoothPair Z E rpart ipart G R a r x z)))) :=
-  (smooth_vectors_dense Z (fst hE) rpart ipart join p E I w G m B Q R s q a r l J (line_integral_laws excluded_middle (cf_reals Z) (fst hE) J v) (fn (f : (NumFun (cf_reals Z) (rel (ring (cf_reals Z))))) (b : (IsBump (cf_reals Z) (fieldNormed (cf_reals Z)) f)) (c : (rel (ring (cf_reals Z)))) => (line_translated excluded_middle (cf_reals Z) (fst hE) J v f b c)) (fn (y : (rel (ring (cf_reals Z)))) => (tent_integral excluded_middle (cf_reals Z) (fst hE) J v y)) cover n nq) ;
+  (smooth_vectors_dense E I w G m B Q R s q a r l J (line_integral_laws excluded_middle (cf_reals Z) (fst hE) J v) (fn (f : (NumFun (cf_reals Z) (rel (ring (cf_reals Z))))) (b : (IsBump (cf_reals Z) (fieldNormed (cf_reals Z)) f)) (c : (rel (ring (cf_reals Z)))) => (line_translated excluded_middle (cf_reals Z) (fst hE) J v f b c)) (fn (y : (rel (ring (cf_reals Z)))) => (tent_integral excluded_middle (cf_reals Z) (fst hE) J v y)) cover n nq) ;
 Schema smooth_subspace : (SubspaceOf Space (PairSums Space n nq SmoothPairs)) :=
   (exists_elim (u. k. (exists_elim (z. g. (pair_sums_subspace Space n nq SmoothPairs
-      (fn (x z x' z' : (el G)) (b : (IsSmoothPair Z E rpart ipart G R a r x z)) (b' : (IsSmoothPair Z E rpart ipart G R a r x' z')) => (smooth_pair_added Z (fst hE) rpart ipart join p E I w G m B Q R s q a r x z x' z' b b'))
-      (fn (c : Number) (x z : (el G)) (b : (IsSmoothPair Z E rpart ipart G R a r x z)) => (smooth_pair_scaled Z (fst hE) rpart ipart join p E I w G m B Q R s q a r c x z b)) u z g)) (fst k)))
-    ((smooth_dense_here Z rpart ipart join p E I w inv G m B Q R s q l a hE n nq d i J v r D h cover) (gzero G) (rone (ring (cf_reals Z))) (fzero_lt_one (cf_reals Z)))) ;
+      (fn (x z x' z' : (el G)) (b : (IsSmoothPair Z E rpart ipart G R a r x z)) (b' : (IsSmoothPair Z E rpart ipart G R a r x' z')) => (smooth_pair_added E I w G m B Q R s q a r x z x' z' b b'))
+      (fn (c : Number) (x z : (el G)) (b : (IsSmoothPair Z E rpart ipart G R a r x z)) => (smooth_pair_scaled E I w G m B Q R s q a r c x z b)) u z g)) (fst k)))
+    ((smooth_dense_here E I w inv G m B Q R s q l a hE n nq d i r D h cover) (gzero G) (rone (ring (cf_reals Z))) (fzero_lt_one (cf_reals Z)))) ;
 Schema smooth_pairs_core (x z : (el G)) (g : (HasSlope0 (cf_reals Z) H (familyProduct Space n nq D r) x z)) (e : (rel (ring (cf_reals Z)))) (e0 : (Positive (cf_reals Z) e)) : (Exists (x' z' : (el G)) * (Both (IsSmoothPair Z E rpart ipart G R a r x' z') (Both (IsNear (cf_reals Z) H e x' x) (IsNear (cf_reals Z) H e z' z)))) :=
   (pairs_are_core Space n nq SmoothPairs (familyProduct Space n nq D r)
-    (several_heat_like Z rpart ipart join p E I w inv G m B Q R s q l (fn (j : Nat) => (gadd (vecs E) (a j) (a j))) hE n nq d i J v D h r) (fn (x z : (el G)) (g : (IsSmoothPair Z E rpart ipart G R a r x z)) => (smooth_inside Z rpart ipart join p E I w inv G m B Q R s q l a hE n nq d i J v r D h x z g)) (smooth_dense_here Z rpart ipart join p E I w inv G m B Q R s q l a hE n nq d i J v r D h cover) (smooth_stay Z rpart ipart join p E I w inv G m B Q R s q l a hE n nq d i J v r D h) (fst hE) hE (smooth_subspace Z rpart ipart join p E I w inv G m B Q R s q l a hE n nq d i J v r D h cover) x z g e e0) ;
+    (several_heat_like Z rpart ipart join p E I w inv G m B Q R s q l (fn (j : Nat) => (gadd (vecs E) (a j) (a j))) hE n nq d i J v D h r) (fn (x z : (el G)) (g : (IsSmoothPair Z E rpart ipart G R a r x z)) => (smooth_inside E I w inv G m B Q R s q l a hE n nq d i r D h x z g)) (smooth_dense_here E I w inv G m B Q R s q l a hE n nq d i r D h cover) (smooth_stay E I w inv G m B Q R s q l a hE n nq d i r D h) (fst hE) hE (smooth_subspace E I w inv G m B Q R s q l a hE n nq d i r D h cover) x z g e e0) ;
+End ;
 End ;
 End ;
 
@@ -93,8 +96,9 @@ abbrevFm HasSmoothCore (T : (Pi (y : (rel (ring (cf_reals Z)))) -> (Map G G))) :
     (Exists (x' z' : (el G)) * (Both (IsSmoothPair Z (normedPower (cf_reals Z) r) rpart ipart G R (fn (j : Nat) => (axis (cf_reals Z) r j)) r x' z') (Both (IsNear (cf_reals Z) (normedFrom (mkInnerProductSpace Z G m B Q q) n nq) e x' x) (IsNear (cf_reals Z) (normedFrom (mkInnerProductSpace Z G m B Q q) n nq) e z' z))))) ;
 End ;
 
-Section (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
-  (r : Nat) (J : (Pi (f : NumFun (cf_reals Z) (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (v : GivesLineValues (cf_reals Z) J) (complete : (SupremumLaw (cf_reals Z)))
+Section ;
+open the_complex_numbers ;
+Section (r : Nat) 
   (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs (normedPower (cf_reals Z) r))))) (v : (el G)) -> prop))
   (s : (IsL2Space Z (el (vecs (normedPower (cf_reals Z) r))) (fn (f : (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))))) => (IsBump (cf_reals Z) (normedPower (cf_reals Z) r) f)) (powerIntegral (cf_reals Z) J r) rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q))
   (hE : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n))
@@ -105,10 +109,11 @@ let uc := (unique_choice (el (vecs (normedPower (cf_reals Z) r))) (rel (ring (cf
 let Space := (mkInnerProductSpace Z G m B Q q) ;
 Schema laplace_smooth_core (D : (Pi (j : Nat) -> (Pi (y : (rel (ring (cf_reals Z)))) -> (Map G G)))) (h : (IsHeatOf Z (normedPower (cf_reals Z) r) (powerIntegral (cf_reals Z) J r) rpart ipart G m B Q R q n nq d J (fn (j : Nat) => (gadd (vecs (normedPower (cf_reals Z) r)) (axis (cf_reals Z) r j) (axis (cf_reals Z) r j))) D)) : (HasSmoothCore Z rpart ipart r G m B Q R q n nq (familyProduct Space n nq D r)) :=
   (fn (x z : (el G)) (g : (HasSlope0 (cf_reals Z) (normedFrom (mkInnerProductSpace Z G m B Q q) n nq) (familyProduct Space n nq D r) x z)) (e : (rel (ring (cf_reals Z)))) (e0 : (Positive (cf_reals Z) e)) =>
-    (smooth_pairs_core Z rpart ipart join p (normedPower (cf_reals Z) r) (powerIntegral (cf_reals Z) J r) (power_simple_integral excluded_middle Z complete rpart ipart join p J v r) (power_translated excluded_middle (cf_reals Z) complete J v r) G m B Q R s q (power_l2_laws excluded_middle Z complete rpart ipart join p J v r cp un uc) (fn (j : Nat) => (axis (cf_reals Z) r j)) hE n nq d i J v r D h (axes_earlier_or_zero (cf_reals Z) r) x z g e e0)) ;
+    (smooth_pairs_core (normedPower (cf_reals Z) r) (powerIntegral (cf_reals Z) J r) (power_simple_integral excluded_middle Z complete rpart ipart join p J v r) (power_translated excluded_middle (cf_reals Z) complete J v r) G m B Q R s q (power_l2_laws excluded_middle Z complete rpart ipart join p J v r cp un uc) (fn (j : Nat) => (axis (cf_reals Z) r j)) hE n nq d i r D h (axes_earlier_or_zero (cf_reals Z) r) x z g e e0)) ;
 Schema laplacian_core_exists 
     : (Exists (T : (Pi (y : (rel (ring (cf_reals Z)))) -> (Map G G))) * (Both (IsLaplaceSemigroup Z rpart ipart r (powerIntegral (cf_reals Z) J r) G m B Q R q n nq T) (HasSmoothCore Z rpart ipart r G m B Q R q n nq T))) :=
   (exists_elim (D. h. (exists_intro (T. (Both (IsLaplaceSemigroup Z rpart ipart r (powerIntegral (cf_reals Z) J r) G m B Q R q n nq T) (HasSmoothCore Z rpart ipart r G m B Q R q n nq T))) (familyProduct Space n nq D r)
-      (both (IsLaplaceSemigroup Z rpart ipart r (powerIntegral (cf_reals Z) J r) G m B Q R q n nq (familyProduct Space n nq D r)) (HasSmoothCore Z rpart ipart r G m B Q R q n nq (familyProduct Space n nq D r)) (laplace_semigroup Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i D h) (laplace_smooth_core Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i D h))))
+      (both (IsLaplaceSemigroup Z rpart ipart r (powerIntegral (cf_reals Z) J r) G m B Q R q n nq (familyProduct Space n nq D r)) (HasSmoothCore Z rpart ipart r G m B Q R q n nq (familyProduct Space n nq D r)) (laplace_semigroup Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i D h) (laplace_smooth_core r G m B Q R s q hE n nq d i D h))))
     (heats_exist Z rpart ipart join p (normedPower (cf_reals Z) r) (powerIntegral (cf_reals Z) J r) (power_simple_integral excluded_middle Z complete rpart ipart join p J v r) (power_translated excluded_middle (cf_reals Z) complete J v r) G m B Q R s q (power_l2_laws excluded_middle Z complete rpart ipart join p J v r cp un uc) (fn (j : Nat) => (gadd (vecs (normedPower (cf_reals Z) r)) (axis (cf_reals Z) r j) (axis (cf_reals Z) r j))) hE n nq d i J v)) ;
+End ;
 End ;

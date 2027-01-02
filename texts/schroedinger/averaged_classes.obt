@@ -15,6 +15,7 @@ use "l2_order_values.obt";
 use "../integration/averaged_bumps.obt";
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
 # ---- vectors with the same inner products with a dense set ----
 Section (K : OrderedField) (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (ig : InnerProductOfNorm K E (x. y. g x y)) ;
@@ -45,7 +46,8 @@ Schema weighted_sum_value (j1 : IntegralIs K X L I (fn (z : X) => h z * a z) r1)
 End ;
 
 # ---- a real number times a complex one ----
-Section (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join)) ;
+Section ;
+open the_complex_numbers ;
 open normed_signs (cf_reals Z) ;
 open complex_signs Z ;
 Schema real_conj_part (a : Scalar) (z : Complex) : (rpart ((conj (complex a)) *_Z z)) = a * (rpart z) :=
@@ -58,8 +60,9 @@ Schema real_conj_side (a : Scalar) (z : Complex) : (ipart ((conj (complex a)) *_
     = a * (ipart z) - 0 * (rpart z) by (real_imag_part Z rpart ipart join p a) = a * (ipart z) by algebra) ;
 End ;
 
-Section (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
-  (E : NormedSpace (cf_reals Z)) (J : (Pi (f : (NumFun (cf_reals Z) (el (vecs E)))) -> (rel (ring (cf_reals Z))))) (w : BumpIntegral (cf_reals Z) E J)
+Section ;
+open the_complex_numbers ;
+Section (E : NormedSpace (cf_reals Z)) (J : (Pi (f : (NumFun (cf_reals Z) (el (vecs E)))) -> (rel (ring (cf_reals Z))))) (w : BumpIntegral (cf_reals Z) E J)
   (wt : (NumFun (cf_reals Z) (el (vecs E)))) (h0 : (Forall (x : (el (vecs E))) -> (fle (cf_reals Z) (rzero (ring (cf_reals Z))) (wt x)))) (Ch : (rel (ring (cf_reals Z)))) (hb : (Forall (x : (el (vecs E))) -> (fle (cf_reals Z) (fabs (cf_reals Z) (wt x)) Ch)))
   (hc : (IsContinuousMap (cf_reals Z) E (fieldNormed (cf_reals Z)) wt)) (h1 : (IntegralIs (cf_reals Z) (el (vecs E)) (fn (f : (NumFun (cf_reals Z) (el (vecs E)))) => (IsBump (cf_reals Z) E f)) J wt (rone (ring (cf_reals Z))))) ;
 let cp := (countable_choice (Pi (n : Nat) -> (NumFun (cf_reals Z) (el (vecs E))))) ;
@@ -78,12 +81,14 @@ Schema weight_square_integrable : (IsSquareIntegrable K X Bump J wt) :=
     (continuous_measurable excluded_middle K complete E wt Ch hb J w cp un ux hc)) ;
 Schema weight_in : (InL2 hz) :=
   (both (IsSquareIntegrable K X Bump J (fn (x : X) => (rpart (hz x)))) (IsSquareIntegrable K X Bump J (fn (x : X) => (ipart (hz x))))
-    (square_integrable_same excluded_middle K complete X Bump J w wt (weight_square_integrable Z complete rpart ipart join p E J w wt h0 Ch hb hc h1) (fn (x : X) => (rpart (hz x))) (fn (x : X) => (eq_sym Scalar (rpart (hz x)) (wt x) (real_real_part Z rpart ipart join p (wt x)))))
+    (square_integrable_same excluded_middle K complete X Bump J w wt (weight_square_integrable E J w wt h0 Ch hb hc h1) (fn (x : X) => (rpart (hz x))) (fn (x : X) => (eq_sym Scalar (rpart (hz x)) (wt x) (real_real_part Z rpart ipart join p (wt x)))))
     (square_integrable_same excluded_middle K complete X Bump J w (fn (x : X) => 0) (l2_zero_part excluded_middle K complete X Bump J w) (fn (x : X) => (ipart (hz x))) (fn (x : X) => (eq_sym Scalar (ipart (hz x)) 0 (real_imag_part Z rpart ipart join p (wt x)))))) ;
 End ;
+End ;
 
-Section (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
-  (E : NormedSpace (cf_reals Z)) (J : (Pi (f : (NumFun (cf_reals Z) (el (vecs E)))) -> (rel (ring (cf_reals Z))))) (w : BumpIntegral (cf_reals Z) E J) (iv : TranslationInvariant (cf_reals Z) E J)
+Section ;
+open the_complex_numbers ;
+Section (E : NormedSpace (cf_reals Z)) (J : (Pi (f : (NumFun (cf_reals Z) (el (vecs E)))) -> (rel (ring (cf_reals Z))))) (w : BumpIntegral (cf_reals Z) E J) (iv : TranslationInvariant (cf_reals Z) E J)
     (orders : (Forall (f : NumFun (cf_reals Z) (XYPairs (el (vecs E)) (el (vecs E)))) (R : (rel (ring (cf_reals Z)))) (j : (IntegralIs (cf_reals Z) (XYPairs (el (vecs E)) (el (vecs E))) (fn (f : NumFun (cf_reals Z) (XYPairs (el (vecs E)) (el (vecs E)))) => (IsBump (cf_reals Z) (normedProduct (cf_reals Z) E E) f)) (fn (f : NumFun (cf_reals Z) (XYPairs (el (vecs E)) (el (vecs E)))) => (iterated (cf_reals Z) (el (vecs E)) (el (vecs E)) J J f)) f R)) ->
         (HasIteratedIntegral (cf_reals Z) (el (vecs E)) (el (vecs E)) (fn (f : NumFun (cf_reals Z) (el (vecs E))) => (IsBump (cf_reals Z) E f)) J (fn (f : NumFun (cf_reals Z) (el (vecs E))) => (IsBump (cf_reals Z) E f)) J (swapped (cf_reals Z) (el (vecs E)) (el (vecs E)) f) R)))
   (wt : (NumFun (cf_reals Z) (el (vecs E)))) (h0 : (Forall (x : (el (vecs E))) -> (fle (cf_reals Z) (rzero (ring (cf_reals Z))) (wt x)))) (Ch : (rel (ring (cf_reals Z)))) (hb : (Forall (x : (el (vecs E))) -> (fle (cf_reals Z) (fabs (cf_reals Z) (wt x)) Ch)))
@@ -109,17 +114,17 @@ let Integral f c := (IntegralIs K X Bump J f c) ;
 let hz := (fn (x : X) => ((cf_real Z) (wt x))) ;
 let translate c := (pullBy Z X (fn (x : X) => x +_E c)) ;
 let val x y := (rpart (B x y)) ;
-Schema translate_in (c : X) (f : Fun) (b : (InL2 f)) : (InL2 ((translate c) f)) := (all_shifted_in Z complete rpart ipart join p E J w iv G m B Q R s q l c f b) ;
+Schema translate_in (c : X) (f : Fun) (b : (InL2 f)) : (InL2 ((translate c) f)) := (all_shifted_in E J w iv G m B Q R s q l c f b) ;
 Schema translate_class (c : X) (f : Fun) (b : (InL2 f)) (v : (el G)) (i : (R f v)) : (R ((translate c) f) (V c v)) := (jV c f b v i) ;
 Schema value_inner (f : Fun) (b : (InL2 f)) (v : (el G)) (i : (R f v)) (x : X) : (Inner hz ((translate x) f) (B rho (V x v))) :=
-  ((fst (snd s)) hz ((translate x) f) (weight_in Z complete rpart ipart join p E J w wt h0 Ch hb hc h1) (translate_in Z complete rpart ipart join p E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP x f b) rho (V x v) jr (translate_class Z complete rpart ipart join p E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP x f b v i)) ;
+  ((fst (snd s)) hz ((translate x) f) (weight_in E J w wt h0 Ch hb hc h1) (translate_in E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP x f b) rho (V x v) jr (translate_class E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP x f b v i)) ;
 Schema value_part (f : Fun) (b : (InL2 f)) (v : (el G)) (i : (R f v)) (x : X) : (Integral (fn (z : X) => wt z * (rpart (f (x +_E z)))) (rpart (B rho (V x v)))) :=
-  (integral_is_same excluded_middle K complete X Bump J w (fn (z : X) => (rpart (rmul (cf_ring Z) ((cf_conj Z) (hz z)) (f (z +_E x))))) (rpart (B rho (V x v))) (fst (value_inner Z complete rpart ipart join p E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f b v i x))
-    (fn (z : X) => wt z * (rpart (f (x +_E z)))) (fn (z : X) => (eq_trans Scalar (rpart (rmul (cf_ring Z) ((cf_conj Z) (hz z)) (f (z +_E x)))) (wt z * (rpart (f (z +_E x)))) (wt z * (rpart (f (x +_E z)))) (real_conj_part Z rpart ipart join p (wt z) (f (z +_E x)))
+  (integral_is_same excluded_middle K complete X Bump J w (fn (z : X) => (rpart (rmul (cf_ring Z) ((cf_conj Z) (hz z)) (f (z +_E x))))) (rpart (B rho (V x v))) (fst (value_inner E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f b v i x))
+    (fn (z : X) => wt z * (rpart (f (x +_E z)))) (fn (z : X) => (eq_trans Scalar (rpart (rmul (cf_ring Z) ((cf_conj Z) (hz z)) (f (z +_E x)))) (wt z * (rpart (f (z +_E x)))) (wt z * (rpart (f (x +_E z)))) (real_conj_part (wt z) (f (z +_E x)))
       (eq_map X Scalar (y. wt z * (rpart (f y))) (z +_E x) (x +_E z) (gcomm (vecs E) z x))))) ;
 Schema value_side (f : Fun) (b : (InL2 f)) (v : (el G)) (i : (R f v)) (x : X) : (Integral (fn (z : X) => wt z * (ipart (f (x +_E z)))) (ipart (B rho (V x v)))) :=
-  (integral_is_same excluded_middle K complete X Bump J w (fn (z : X) => (ipart (rmul (cf_ring Z) ((cf_conj Z) (hz z)) (f (z +_E x))))) (ipart (B rho (V x v))) (snd (value_inner Z complete rpart ipart join p E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f b v i x))
-    (fn (z : X) => wt z * (ipart (f (x +_E z)))) (fn (z : X) => (eq_trans Scalar (ipart (rmul (cf_ring Z) ((cf_conj Z) (hz z)) (f (z +_E x)))) (wt z * (ipart (f (z +_E x)))) (wt z * (ipart (f (x +_E z)))) (real_conj_side Z rpart ipart join p (wt z) (f (z +_E x)))
+  (integral_is_same excluded_middle K complete X Bump J w (fn (z : X) => (ipart (rmul (cf_ring Z) ((cf_conj Z) (hz z)) (f (z +_E x))))) (ipart (B rho (V x v))) (snd (value_inner E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f b v i x))
+    (fn (z : X) => wt z * (ipart (f (x +_E z)))) (fn (z : X) => (eq_trans Scalar (ipart (rmul (cf_ring Z) ((cf_conj Z) (hz z)) (f (z +_E x)))) (wt z * (ipart (f (z +_E x)))) (wt z * (ipart (f (x +_E z)))) (real_conj_side (wt z) (f (z +_E x)))
       (eq_map X Scalar (y. wt z * (ipart (f y))) (z +_E x) (x +_E z) (gcomm (vecs E) z x))))) ;
 # the real part of an inner product, by the parts of the functions
 Schema inner_by_parts (f g : Fun) (a : (InL2 f)) (b : (InL2 g)) (x y : (el G)) (i : (R f x)) (k : (R g y)) : (Integral (fn (z : X) => (rpart (f z)) * (rpart (g z)) + (ipart (f z)) * (ipart (g z))) (val x y)) :=
@@ -136,8 +141,8 @@ let rP := (fn (x : X) => (rpart (B rho (V x v)))) ;
 let sP := (fn (x : X) => (ipart (B rho (V x v)))) ;
 Schema values_in : (InL2 Phi) :=
   (both (IsSquareIntegrable K X Bump J (fn (x : X) => (rpart (Phi x)))) (IsSquareIntegrable K X Bump J (fn (x : X) => (ipart (Phi x))))
-    (bump_average_square excluded_middle K complete E J w moved orders cc cp un ux uq wt h0 Ch hb hc h1 rf (fst bf) rP (fn (x : X) => (value_part Z complete rpart ipart join p E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f fin v i x)))
-    (bump_average_square excluded_middle K complete E J w moved orders cc cp un ux uq wt h0 Ch hb hc h1 sf (snd bf) sP (fn (x : X) => (value_side Z complete rpart ipart join p E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f fin v i x)))) ;
+    (bump_average_square excluded_middle K complete E J w moved orders cc cp un ux uq wt h0 Ch hb hc h1 rf (fst bf) rP (fn (x : X) => (value_part E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f fin v i x)))
+    (bump_average_square excluded_middle K complete E J w moved orders cc cp un ux uq wt h0 Ch hb hc h1 sf (snd bf) sP (fn (x : X) => (value_side E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f fin v i x)))) ;
 Section (k : (ComplexFun Z (el (vecs E)))) (bk : (HasSimpleParts Z (el (vecs E)) (fn (f : (NumFun (cf_reals Z) (el (vecs E)))) => (IsBump (cf_reals Z) E f)) rpart ipart k)) (y : (el G)) (jy : (R k y)) ;
 let kin := (simple_parts_in_l2 excluded_middle Z complete X Bump J w rpart ipart join p (bump_products K E) k bk) ;
 let rk := (fn (x : X) => (rpart (k x))) ;
@@ -146,21 +151,21 @@ let H1 := (fn (z : X) => (J (fn (x : X) => (rf (x +_E z)) * (rk x)))) ;
 let H2 := (fn (z : X) => (J (fn (x : X) => (sf (x +_E z)) * (sk x)))) ;
 Schema translate_value (z : X) : (H1 z) + (H2 z) = (val (V z v) y) :=
   (integral_determined excluded_middle K complete X Bump J w (fn (x : X) => (rf (x +_E z)) * (rk x) + (sf (x +_E z)) * (sk x)) ((H1 z) + (H2 z)) (val (V z v) y)
-    (integral_is_sum excluded_middle K complete X Bump J w (fn (x : X) => (rf (x +_E z)) * (rk x)) (H1 z) (shifted_product_value excluded_middle K complete E J w moved orders cc cp un ux uq wt h0 Ch hb hc h1 rf (fst bf) rP (fn (x : X) => (value_part Z complete rpart ipart join p E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f fin v i x)) rk (fst bk) z)
-      (fn (x : X) => (sf (x +_E z)) * (sk x)) (H2 z) (shifted_product_value excluded_middle K complete E J w moved orders cc cp un ux uq wt h0 Ch hb hc h1 sf (snd bf) sP (fn (x : X) => (value_side Z complete rpart ipart join p E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f fin v i x)) sk (snd bk) z))
-    (inner_by_parts Z complete rpart ipart join p E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP ((translate z) f) k (translate_in Z complete rpart ipart join p E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP z f fin) kin (V z v) y (translate_class Z complete rpart ipart join p E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP z f fin v i) jy)) ;
+    (integral_is_sum excluded_middle K complete X Bump J w (fn (x : X) => (rf (x +_E z)) * (rk x)) (H1 z) (shifted_product_value excluded_middle K complete E J w moved orders cc cp un ux uq wt h0 Ch hb hc h1 rf (fst bf) rP (fn (x : X) => (value_part E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f fin v i x)) rk (fst bk) z)
+      (fn (x : X) => (sf (x +_E z)) * (sk x)) (H2 z) (shifted_product_value excluded_middle K complete E J w moved orders cc cp un ux uq wt h0 Ch hb hc h1 sf (snd bf) sP (fn (x : X) => (value_side E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f fin v i x)) sk (snd bk) z))
+    (inner_by_parts E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP ((translate z) f) k (translate_in E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP z f fin) kin (V z v) y (translate_class E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP z f fin v i) jy)) ;
 Section (r1 r2 : (rel (ring (cf_reals Z)))) ;
 Schema average_tested (j1 : (Integral (fn (z : X) => wt z * (H1 z)) r1)) (j2 : (Integral (fn (z : X) => wt z * (H2 z)) r2)) : (val (P v) y) = r1 + r2 :=
-  (weighted_sum_value K complete X Bump J w wt H1 H2 (fn (z : X) => (val (V z v) y)) (fn (z : X) => (translate_value Z complete rpart ipart join p E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f bf v i k bk y jy z)) r1 r2 (val (P v) y) j1 j2 (aP v y)) ;
+  (weighted_sum_value K complete X Bump J w wt H1 H2 (fn (z : X) => (val (V z v) y)) (fn (z : X) => (translate_value E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f bf v i k bk y jy z)) r1 r2 (val (P v) y) j1 j2 (aP v y)) ;
 Schema values_tested (u : (el G)) (ju : (R Phi u)) (j1 : (Integral (fn (x : X) => (rk x) * (rP x)) r1)) (j2 : (Integral (fn (x : X) => (sk x) * (sP x)) r2)) : (val u y) = r1 + r2 :=
-  (integral_determined excluded_middle K complete X Bump J w (fn (x : X) => (rP x) * (rk x) + (sP x) * (sk x)) (val u y) (r1 + r2) (inner_by_parts Z complete rpart ipart join p E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP Phi k (values_in Z complete rpart ipart join p E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f bf v i) kin u y ju jy)
+  (integral_determined excluded_middle K complete X Bump J w (fn (x : X) => (rP x) * (rk x) + (sP x) * (sk x)) (val u y) (r1 + r2) (inner_by_parts E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP Phi k (values_in E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f bf v i) kin u y ju jy)
     (integral_is_same excluded_middle K complete X Bump J w (fn (x : X) => (rk x) * (rP x) + (sk x) * (sP x)) (r1 + r2) (integral_is_sum excluded_middle K complete X Bump J w (fn (x : X) => (rk x) * (rP x)) r1 j1 (fn (x : X) => (sk x) * (sP x)) r2 j2)
       (fn (x : X) => (rP x) * (rk x) + (sP x) * (sk x)) (fn (x : X) => (group_add_eq Group ((rk x) * (rP x)) ((rP x) * (rk x)) ((sk x) * (sP x)) ((sP x) * (sk x)) (rmul_comm (ring K) (rk x) (rP x)) (rmul_comm (ring K) (sk x) (sP x)))))) ;
 End ;
 Schema same_when_tested (u : (el G)) (ju : (R Phi u)) : (val u y) = (val (P v) y) :=
-  (exists_elim (r1. b1. (exists_elim (r2. b2. (eq_trans Scalar (val u y) (r1 + r2) (val (P v) y) (values_tested Z complete rpart ipart join p E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f bf v i k bk y jy r1 r2 u ju (fst b1) (fst b2)) (eq_sym Scalar (val (P v) y) (r1 + r2) (average_tested Z complete rpart ipart join p E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f bf v i k bk y jy r1 r2 (snd b1) (snd b2)))))
-      (bump_average_tested excluded_middle K complete E J w moved orders cc cp un ux uq wt h0 Ch hb hc h1 sf (snd bf) sP (fn (x : X) => (value_side Z complete rpart ipart join p E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f fin v i x)) sk (snd bk))))
-    (bump_average_tested excluded_middle K complete E J w moved orders cc cp un ux uq wt h0 Ch hb hc h1 rf (fst bf) rP (fn (x : X) => (value_part Z complete rpart ipart join p E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f fin v i x)) rk (fst bk))) ;
+  (exists_elim (r1. b1. (exists_elim (r2. b2. (eq_trans Scalar (val u y) (r1 + r2) (val (P v) y) (values_tested E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f bf v i k bk y jy r1 r2 u ju (fst b1) (fst b2)) (eq_sym Scalar (val (P v) y) (r1 + r2) (average_tested E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f bf v i k bk y jy r1 r2 (snd b1) (snd b2)))))
+      (bump_average_tested excluded_middle K complete E J w moved orders cc cp un ux uq wt h0 Ch hb hc h1 sf (snd bf) sP (fn (x : X) => (value_side E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f fin v i x)) sk (snd bk))))
+    (bump_average_tested excluded_middle K complete E J w moved orders cc cp un ux uq wt h0 Ch hb hc h1 rf (fst bf) rP (fn (x : X) => (value_part E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f fin v i x)) rk (fst bk))) ;
 End ;
 let IsSimple := (fn (y : (el G)) => (Exists (k : Fun) * (Both (HasSimpleParts Z X Bump rpart ipart k) (R k y)))) ;
 Schema simple_classes_dense (y : (el G)) (e : Scalar) (e0 : 0 < e) : (Exists (k : (el G)) * (Both (IsSimple k) (|y -_H k|_H * |y -_H k|_H <= e))) :=
@@ -169,10 +174,11 @@ Schema simple_classes_dense (y : (el G)) (e : Scalar) (e0 : 0 < e) : (Exists (k 
         (transport Scalar (r. r <= e) (Q (gadd G y (gneg G z))) (|y -_H z|_H * |y -_H z|_H) (eq_sym Scalar (|y -_H z|_H * |y -_H z|_H) (Q (gadd G y (gneg G z))) (fst (nq (gadd G y (gneg G z))))) (snd b))))) a))
     (l2_simple_vectors_dense excluded_middle Z complete X Bump J w rpart ipart join p cp un ux (bump_products K E) l G m B Q R s y e e0)) ;
 Schema values_class_is_average (u : (el G)) (ju : (R Phi u)) : (Id (el G) u (P v)) :=
-  (equal_by_dense K H (x. y. (rpart (ip Space x y))) (real_part_form Space rpart ipart join p n nq) IsSimple (fn (y : (el G)) (e : Scalar) (e0 : 0 < e) => (simple_classes_dense Z complete rpart ipart join p E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f bf v i y e e0)) u (P v)
-    (fn (y : (el G)) (o : (IsSimple y)) => (exists_elim (k. b. (same_when_tested Z complete rpart ipart join p E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f bf v i k (fst b) y (snd b) u ju)) o))) ;
+  (equal_by_dense K H (x. y. (rpart (ip Space x y))) (real_part_form Space rpart ipart join p n nq) IsSimple (fn (y : (el G)) (e : Scalar) (e0 : 0 < e) => (simple_classes_dense E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f bf v i y e e0)) u (P v)
+    (fn (y : (el G)) (o : (IsSimple y)) => (exists_elim (k. b. (same_when_tested E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f bf v i k (fst b) y (snd b) u ju)) o))) ;
 Schema averaged_class_simple : (Both (InL2 Phi) (R Phi (P v))) :=
-  (both (InL2 Phi) (R Phi (P v)) (values_in Z complete rpart ipart join p E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f bf v i)
-    (exists_elim (u. ju. (transport (el G) (z. (R Phi z)) u (P v) (values_class_is_average Z complete rpart ipart join p E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f bf v i u ju) ju)) ((fst (snd (fst s))) Phi (values_in Z complete rpart ipart join p E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f bf v i)))) ;
+  (both (InL2 Phi) (R Phi (P v)) (values_in E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f bf v i)
+    (exists_elim (u. ju. (transport (el G) (z. (R Phi z)) u (P v) (values_class_is_average E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f bf v i u ju) ju)) ((fst (snd (fst s))) Phi (values_in E J w iv orders wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP f bf v i)))) ;
+End ;
 End ;
 End ;

@@ -12,6 +12,7 @@ use "concave_kernel.obt";
 use "weighted_space.obt";
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -27,8 +28,9 @@ Schema line_gives_growth (F : (Pi (u : Scalar) -> Scalar)) (s : Scalar) (s0 : 0 
         (fle_add_both K 0 (F s + b * (0 - s)) (b * s) (b * s) (fle_trans K 0 (F 0) (F s + b * (0 - s)) f0 (((snd j) 0) (fle_refl K 0))) (fle_refl K (b * s)))))) h)) ;
 End ;
 
-Section (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
-  (r : Nat) (J : (Pi (f : NumFun (cf_reals Z) (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (v : GivesLineValues (cf_reals Z) J) (complete : (SupremumLaw (cf_reals Z)))
+Section ;
+open the_complex_numbers ;
+Section (r : Nat) 
   (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs (normedPower (cf_reals Z) r))))) (v : (el G)) -> prop))
   (s : (IsL2Space Z (el (vecs (normedPower (cf_reals Z) r))) (fn (f : (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))))) => (IsBump (cf_reals Z) (normedPower (cf_reals Z) r) f)) (powerIntegral (cf_reals Z) J r) rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q))
   (hE : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n))
@@ -80,9 +82,10 @@ let massAt := (bell_total_positive excluded_middle K complete d i J v cl un ux (
 let line9 := (lineConstant K complete d i (heatRate K t) Jt (inverse_rate_nonneg K t t0) (fst (heat_rate_positive K t t0)) (heat_rate_inverse K t t0) (a t) massAt (bb + c9) (fadd_nonneg K bb c9 bb0 (fst c90))) ;
 let front := (((1 + far) + inv c9) * powered K line9 (rone (ring K)) r) ;
 Schema concave_potentials_near (x : (Vec F)) : |pot' x - pot x| <= om (C1 * dist z2 z1) * (1 + |x|_F) :=
-  (fle_trans K (|pot' x - pot x|) (om ((C1 * dist z2 z1) * (1 + |x|_F))) (om (C1 * dist z2 z1) * (1 + |x|_F)) (orbit_potentials_within Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV D h pot T null mV M b W jW M0 dm im S gS pot' T' null' mV' b' W' jW' S' gS' a ja rho rows kk kk' fam fam' Om dist act v1 z1 z2 pz pw om C1 mo lv la x) ((grow (1 + |x|_F)) (fle_add_nonneg K 1 (|x|_F) (norm_nonneg K F x)))) ;
+  (fle_trans K (|pot' x - pot x|) (om ((C1 * dist z2 z1) * (1 + |x|_F))) (om (C1 * dist z2 z1) * (1 + |x|_F)) (orbit_potentials_within r G m B Q R s q hE n nq d i V jV D h pot T null mV M b W jW M0 dm im S gS pot' T' null' mV' b' W' jW' S' gS' a ja rho rows kk kk' fam fam' Om dist act v1 z1 z2 pz pw om C1 mo lv la x) ((grow (1 + |x|_F)) (fle_add_nonneg K 1 (|x|_F) (norm_nonneg K F x)))) ;
 Schema concave_reduced_weighted : (HasWeightedBound K F d bb (fn (y : (Vec F)) => rpart (kernelOf Z X G B kk' t O1 y) - rpart (kernelOf Z X G B kk t O1 y)) (gain * front)) :=
-  (kernel_gap_weighted Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV D h pot T null mV M b W jW M0 dm im S gS pot' T' null' mV' b' W' jW' S' gS' a ja rho rows kk kk' fam fam' (om (C1 * dist z2 z1)) cc0 (fn (x : X) => False) (null_empty K X (fn (f : (NumFun (cf_reals Z) (el (vecs F)))) => (IsBump (cf_reals Z) F f)) Whole simple) (fn (x : X) (o : (Not False)) => (concave_potentials_near Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV D h pot T null mV M b W jW M0 dm im S gS pot' T' null' mV' b' W' jW' S' gS' a ja rho rows kk kk' fam fam' Om dist act v1 z1 z2 pz pw om C1 mo lv la cc0 grow hh hh0 t t0 bb c9 bb0 c90 x)) hh hh0 t t0 bb c9 bb0 c90) ;
+  (kernel_gap_weighted r G m B Q R s q hE n nq d i V jV D h pot T null mV M b W jW M0 dm im S gS pot' T' null' mV' b' W' jW' S' gS' a ja rho rows kk kk' fam fam' (om (C1 * dist z2 z1)) cc0 (fn (x : X) => False) (null_empty K X (fn (f : (NumFun (cf_reals Z) (el (vecs F)))) => (IsBump (cf_reals Z) F f)) Whole simple) (fn (x : X) (o : (Not False)) => (concave_potentials_near r G m B Q R s q hE n nq d i V jV D h pot T null mV M b W jW M0 dm im S gS pot' T' null' mV' b' W' jW' S' gS' a ja rho rows kk kk' fam fam' Om dist act v1 z1 z2 pz pw om C1 mo lv la cc0 grow hh hh0 t t0 bb c9 bb0 c90 x)) hh hh0 t t0 bb c9 bb0 c90) ;
+End ;
 End ;
 End ;
 End ;

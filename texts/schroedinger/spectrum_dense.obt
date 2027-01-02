@@ -14,6 +14,7 @@ use "spectrum_near.obt";
 use "cut_off_near.obt";
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -94,8 +95,9 @@ Schema spectrum_has_vectors (e : Scalar) (e0 : 0 < e) : (Exists (u : V) * Both (
 End ;
 End ;
 
-Section (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
-  (E : NormedSpace (cf_reals Z)) (J : (Pi (f : (NumFun (cf_reals Z) (el (vecs E)))) -> (rel (ring (cf_reals Z))))) (w : BumpIntegral (cf_reals Z) E J)
+Section ;
+open the_complex_numbers ;
+Section (E : NormedSpace (cf_reals Z)) (J : (Pi (f : (NumFun (cf_reals Z) (el (vecs E)))) -> (rel (ring (cf_reals Z))))) (w : BumpIntegral (cf_reals Z) E J)
   (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs E)))) (v : (el G)) -> prop))
   (s : (IsL2Space Z (el (vecs E)) (fn (f : (NumFun (cf_reals Z) (el (vecs E)))) => (IsBump (cf_reals Z) E f)) J rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q)) (l : (L2Laws Z (el (vecs E)) (fn (f : (NumFun (cf_reals Z) (el (vecs E)))) => (IsBump (cf_reals Z) E f)) J rpart ipart))
   (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n)) ;
@@ -118,12 +120,13 @@ Schema bump_support (f : Fun) (g : HasSimpleParts Z X Bump rpart ipart f) (u : (
             (eq_trans Scalar (ipart (f x)) 0 (ipart (rzero (cf_ring Z))) (((snd (snd b)) x) (fle_trans K r2 (r1 + r2) (|x|_E) (fle_eq K r2 r2 (r2 + r1) (r1 + r2) (refl r2) (calc r2 + r1 = r1 + r2 by algebra) (fle_add_nonneg K r2 r1 (snd (fst a)))) k)) (eq_sym Scalar (ipart (rzero (cf_ring Z))) 0 (zero_imag_part Z rpart ipart join p)))))))))
       b1)) (snd g))) a1)) (fst g)) ;
 Schema bounded_support_dense (v : (el G)) (e : Scalar) (e0 : 0 < e) : (Exists (u : (el G)) * Both (HasBoundedSupport u) (n (gadd G v (gneg G u)) <= e)) :=
-  (exists_elim (f. i. (exists_elim (u. h. (exists_intro (u. Both (HasBoundedSupport u) (n (gadd G v (gneg G u)) <= e)) u (both (HasBoundedSupport u) (n (gadd G v (gneg G u)) <= e) (bump_support Z complete rpart ipart join p E J w G m B Q R s q l n nq f (fst (fst h)) u (snd (fst h)))
+  (exists_elim (f. i. (exists_elim (u. h. (exists_intro (u. Both (HasBoundedSupport u) (n (gadd G v (gneg G u)) <= e)) u (both (HasBoundedSupport u) (n (gadd G v (gneg G u)) <= e) (bump_support E J w G m B Q R s q l n nq f (fst (fst h)) u (snd (fst h)))
         (fle_of_square_le K (n (gadd G v (gneg G u))) e (fst e0) (transport Scalar (z. z <= e * e) (Q (gadd G v (gneg G u))) (n (gadd G v (gneg G u)) * n (gadd G v (gneg G u))) (eq_sym Scalar (n (gadd G v (gneg G u)) * n (gadd G v (gneg G u))) (Q (gadd G v (gneg G u))) (fst (nq (gadd G v (gneg G u))))) (snd h)))))) i))
     (l2_simple_vectors_dense excluded_middle Z complete X Bump J w rpart ipart join p cp un ux (bump_products K E) l G m B Q R s v (e * e) (fmul_pos K e e e0 e0))) ;
 Section (h : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (T : (Map G G)) (lT : (IsLinearOperator (mkInnerProductSpace Z G m B Q q) T)) (c0 : (rel (ring (cf_reals Z)))) (bT : (OperatorBoundedBy (mkInnerProductSpace Z G m B Q q) T c0)) (sT : (SelfAdjoint (mkInnerProductSpace Z G m B Q q) T)) ;
 Schema spectrum_bounded_support (l1 : Scalar) (z : InSpectrumOf (mkInnerProductSpace Z G m B Q q) T (creal (mkInnerProductSpace Z G m B Q q) l1)) (e : Scalar) (e0 : 0 < e) :
     (Exists (u : (el G)) * Both (HasBoundedSupport u) (Both (0 < n u) (n ((shiftOf (mkInnerProductSpace Z G m B Q q) T (creal (mkInnerProductSpace Z G m B Q q) l1)) u) <= e * n u))) :=
-  (spectrum_has_vectors (mkInnerProductSpace Z G m B Q q) h n nq T lT c0 bT sT l1 z (fn (u : (el G)) => HasBoundedSupport u) (fn (v : (el G)) (e : Scalar) (e0 : 0 < e) => (bounded_support_dense Z complete rpart ipart join p E J w G m B Q R s q l n nq v e e0)) e e0) ;
+  (spectrum_has_vectors (mkInnerProductSpace Z G m B Q q) h n nq T lT c0 bT sT l1 z (fn (u : (el G)) => HasBoundedSupport u) (fn (v : (el G)) (e : Scalar) (e0 : 0 < e) => (bounded_support_dense E J w G m B Q R s q l n nq v e e0)) e e0) ;
+End ;
 End ;
 End ;

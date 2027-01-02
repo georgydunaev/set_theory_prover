@@ -10,6 +10,7 @@ use "weighted_from_bounds.obt" ;
 use "near_potentials.obt" ;
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -17,8 +18,9 @@ Schema lipschitz_regrouped (q c t s ro c8 h8 g : Scalar) : q * ((c * (t * (1 + s
   (calc q * ((c * (t * (1 + s) + ro * (half * (t * (c8 * h8))))) * g) = (t * q * c) * (((1 + ro * (half * (c8 * h8))) + s) * g) by algebra) ;
 End ;
 
-Section (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
-  (r : Nat) (J : (Pi (f : NumFun (cf_reals Z) (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (v : GivesLineValues (cf_reals Z) J) (complete : (SupremumLaw (cf_reals Z)))
+Section ;
+open the_complex_numbers ;
+Section (r : Nat) 
   (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs (normedPower (cf_reals Z) r))))) (v : (el G)) -> prop))
   (s : (IsL2Space Z (el (vecs (normedPower (cf_reals Z) r))) (fn (f : (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))))) => (IsBump (cf_reals Z) (normedPower (cf_reals Z) r) f)) (powerIntegral (cf_reals Z) J r) rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q))
   (hE : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n))
@@ -62,17 +64,19 @@ let less x y := (gadd (vecs F) x (gneg (vecs F) y)) ;
 let gain t := (t * inv (dm t) * (L1 * (C1 * dist z2 z1))) ;
 Schema lipschitz_as_linear (c0 : 0 <= (L1 * (C1 * dist z2 z1))) (Co Si : (Pi (x : Scalar) -> Scalar)) (h8 : Scalar) (ip : IsPiFor K Co Si h8) (t : Scalar) (t0 : 0 < t) (c8 : Scalar) (r0 : 0 <= c8) (rt : c8 * c8 = half * t) (y : Vec F) :
     |rpart (kernelOf Z X G B kk' t (gzero (vecs F)) y) - rpart (kernelOf Z X G B kk t (gzero (vecs F)) y)| <= gain t * (((1 + (ro * (half * (c8 * h8)))) + half * L y) * (gauss t) (less (gzero (vecs F)) y)) :=
-  (fle_trans (euclidean_kernel_lipschitz p v complete s hE i jV h null mV b jW M0 im gS null' mV' b' jW' gS' ja rows fam fam' e ro0 rr pz pw L0 lv la c0 ip t0 r0 rt)
+  (fle_trans (euclidean_kernel_lipschitz s hE i jV h null mV b jW M0 im gS null' mV' b' jW' gS' ja rows fam fam' e ro0 rr pz pw L0 lv la c0 ip t0 r0 rt)
     (fle_of_eq (lipschitz_regrouped (inv (dm t)) (L1 * (C1 * dist z2 z1)) t (half * L y) ro c8 h8 ((gauss t) (less (gzero (vecs F)) y))))) ;
 Schema euclidean_weighted_lipschitz (c0 : 0 <= (L1 * (C1 * dist z2 z1))) (Co Si : (Pi (x : Scalar) -> Scalar)) (h8 : Scalar) (ip : IsPiFor K Co Si h8) (t : Scalar) (t0 : 0 < t) (c8 : Scalar) (r0 : 0 <= c8) (rt : c8 * c8 = half * t) (s8 : Scalar) (s0 : 0 <= s8) (s2 : s8 * s8 = t) (b9 : Scalar) (b90 : 0 <= b9) :
     HasLengthBound K r L d b9 (fn (y : X) => rpart (kernelOf Z X G B kk' t (gzero (vecs F)) y) - rpart (kernelOf Z X G B kk t (gzero (vecs F)) y)) (gain t * (powered K (inv (a t)) 1 r * (((1 + (ro * (half * (c8 * h8)))) + s8 * d half) * inv (d ((t + t) * (b9 * b9)))))) :=
   (weighted_from_linear complete e i t0 (bell_total_positive excluded_middle complete i v cl un ux (heat_rate_positive t0) (ja t t0)) b90 (fmul_nonneg (fmul_nonneg (fst t0) (fst (finv_pos (fst ((fst (snd im)) t (fst t0)))))) c0) (fadd_nonneg (fst (fzero_lt_one K)) (fmul_nonneg (fst ro0) (fmul_nonneg (fst (fhalf_pos K)) (fmul_nonneg r0 (fst (fst (fst (snd ip)))))))) s0 s2
-    (fn (y : Vec F) => (lipschitz_as_linear p v complete s hE i jV h null mV b jW M0 im gS null' mV' b' jW' gS' ja rows fam fam' e ro0 rr pz pw L0 lv la c0 ip t0 r0 rt y))) ;
+    (fn (y : Vec F) => (lipschitz_as_linear s hE i jV h null mV b jW M0 im gS null' mV' b' jW' gS' ja rows fam fam' e ro0 rr pz pw L0 lv la c0 ip t0 r0 rt y))) ;
+End ;
 End ;
 End ;
 
-Section (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
-  (r : Nat) (J : (Pi (f : NumFun (cf_reals Z) (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (v : GivesLineValues (cf_reals Z) J) (complete : (SupremumLaw (cf_reals Z)))
+Section ;
+open the_complex_numbers ;
+Section (r : Nat) 
   (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs (normedPower (cf_reals Z) r))))) (v : (el G)) -> prop))
   (s : (IsL2Space Z (el (vecs (normedPower (cf_reals Z) r))) (fn (f : (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))))) => (IsBump (cf_reals Z) (normedPower (cf_reals Z) r) f)) (powerIntegral (cf_reals Z) J r) rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q))
   (hE : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n))
@@ -119,20 +123,22 @@ let less x y := (gadd (vecs F) x (gneg (vecs F) y)) ;
 let om u := (powerModulus K pwr Lh al u) ;
 let gain t := (t * inv (dm t) * (Lh * pwr (C1 * dist z2 z1) al)) ;
 Schema hoelder_as_power (c0 : 0 < C1 * dist z2 z1) (Co Si : (Pi (x : Scalar) -> Scalar)) (h8 : Scalar) (ip : IsPiFor K Co Si h8) (t : Scalar) (t0 : 0 < t) (c8 : Scalar) (r0 : 0 <= c8) (rt : c8 * c8 = half * t) (y : Vec F) : |rpart (kernelOf Z X G B kk' t (gzero (vecs F)) y) - rpart (kernelOf Z X G B kk t (gzero (vecs F)) y)| <= gain t * (pwr (1 + (half * L y + (ro * (half * (c8 * h8))))) al * (gauss t) (less (gzero (vecs F)) y)) :=
-  (fle_trans (euclidean_kernel_hoelder p v complete s hE i jV h null mV b jW M0 im gS null' mV' b' jW' gS' ja rows fam fam' e ro0 rr pz pw ex po Lh0 al0 al1 dn lv la c0 ip t0 r0 rt y)
+  (fle_trans (euclidean_kernel_hoelder s hE i jV h null mV b jW M0 im gS null' mV' b' jW' gS' ja rows fam fam' e ro0 rr pz pw ex po Lh0 al0 al1 dn lv la c0 ip t0 r0 rt y)
     (fle_of_eq (calc t * inv (dm t) * (Lh * pwr (C1 * dist z2 z1) al * pwr (1 + (half * L y + (ro * (half * (c8 * h8))))) al) * (gauss t) (less (gzero (vecs F)) y) = gain t * (pwr (1 + (half * L y + (ro * (half * (c8 * h8))))) al * (gauss t) (less (gzero (vecs F)) y)) by algebra))) ;
 Schema hoelder_gain_nonneg (c0 : 0 < C1 * dist z2 z1) (t : Scalar) (t0 : 0 < t) : 0 <= gain t := (fmul_nonneg (fmul_nonneg (fst t0) (fst (finv_pos (fst ((fst (snd im)) t (fst t0)))))) (fmul_nonneg (fst Lh0) (real_power_nonneg excluded_middle ex po (fst c0) al0))) ;
 Schema euclidean_weighted_hoelder (c0 : 0 < C1 * dist z2 z1) (Co Si : (Pi (x : Scalar) -> Scalar)) (h8 : Scalar) (ip : IsPiFor K Co Si h8) (t : Scalar) (t0 : 0 < t) (c8 : Scalar) (r0 : 0 <= c8) (rt : c8 * c8 = half * t) (s8 : Scalar) (s0 : 0 <= s8) (s2 : s8 * s8 = t) (b9 : Scalar) (b90 : 0 <= b9) :
     HasLengthBound K r L d b9 (fn (y : X) => rpart (kernelOf Z X G B kk' t (gzero (vecs F)) y) - rpart (kernelOf Z X G B kk t (gzero (vecs F)) y)) (gain t * (powered K (inv (a t)) 1 r * (((1 + (ro * (half * (c8 * h8)))) + s8 * d half) * inv (d ((t + t) * (b9 * b9)))))) :=
-  (weighted_from_power complete e i t0 (bell_total_positive excluded_middle complete i v cl un ux (heat_rate_positive t0) (ja t t0)) b90 (hoelder_gain_nonneg p v complete s hE i jV h null mV b jW M0 im gS null' mV' b' jW' gS' ja rows fam fam' e ro0 rr pz pw ex po Lh0 al0 al1 dn lv la c0 t0) ex po al0 al1 (fmul_nonneg (fst ro0) (fmul_nonneg (fst (fhalf_pos K)) (fmul_nonneg r0 (fst (fst (fst (snd ip))))))) (fn (y : Vec F) => (hoelder_as_power p v complete s hE i jV h null mV b jW M0 im gS null' mV' b' jW' gS' ja rows fam fam' e ro0 rr pz pw ex po Lh0 al0 al1 dn lv la c0 ip t0 r0 rt y)) s0 s2) ;
+  (weighted_from_power complete e i t0 (bell_total_positive excluded_middle complete i v cl un ux (heat_rate_positive t0) (ja t t0)) b90 (hoelder_gain_nonneg s hE i jV h null mV b jW M0 im gS null' mV' b' jW' gS' ja rows fam fam' e ro0 rr pz pw ex po Lh0 al0 al1 dn lv la c0 t0) ex po al0 al1 (fmul_nonneg (fst ro0) (fmul_nonneg (fst (fhalf_pos K)) (fmul_nonneg r0 (fst (fst (fst (snd ip))))))) (fn (y : Vec F) => (hoelder_as_power s hE i jV h null mV b jW M0 im gS null' mV' b' jW' gS' ja rows fam fam' e ro0 rr pz pw ex po Lh0 al0 al1 dn lv la c0 ip t0 r0 rt y)) s0 s2) ;
 Schema euclidean_weighted_roots (c0 : 0 < C1 * dist z2 z1) (Co Si : (Pi (x : Scalar) -> Scalar)) (h8 : Scalar) (ip : IsPiFor K Co Si h8) (t : Scalar) (t0 : 0 < t) (c8 : Scalar) (r0 : 0 <= c8) (rt : c8 * c8 = half * t) (b9 : Scalar) (b90 : 0 <= b9) :
     HasLengthBound K r L d b9 (fn (y : X) => rpart (kernelOf Z X G B kk' t (gzero (vecs F)) y) - rpart (kernelOf Z X G B kk t (gzero (vecs F)) y)) (gain t * (powered K (inv (a t)) 1 r * (((1 + pwr (ro * (half * (c8 * h8))) al) + pwr ((al * t) * d 1) (half * al)) * inv (d ((t + t) * (b9 * b9)))))) :=
-  (weighted_from_roots complete e i t0 (bell_total_positive excluded_middle complete i v cl un ux (heat_rate_positive t0) (ja t t0)) b90 (hoelder_gain_nonneg p v complete s hE i jV h null mV b jW M0 im gS null' mV' b' jW' gS' ja rows fam fam' e ro0 rr pz pw ex po Lh0 al0 al1 dn lv la c0 t0) ex po al0 al1 (fmul_nonneg (fst ro0) (fmul_nonneg (fst (fhalf_pos K)) (fmul_nonneg r0 (fst (fst (fst (snd ip))))))) (fn (y : Vec F) => (hoelder_as_power p v complete s hE i jV h null mV b jW M0 im gS null' mV' b' jW' gS' ja rows fam fam' e ro0 rr pz pw ex po Lh0 al0 al1 dn lv la c0 ip t0 r0 rt y))) ;
+  (weighted_from_roots complete e i t0 (bell_total_positive excluded_middle complete i v cl un ux (heat_rate_positive t0) (ja t t0)) b90 (hoelder_gain_nonneg s hE i jV h null mV b jW M0 im gS null' mV' b' jW' gS' ja rows fam fam' e ro0 rr pz pw ex po Lh0 al0 al1 dn lv la c0 t0) ex po al0 al1 (fmul_nonneg (fst ro0) (fmul_nonneg (fst (fhalf_pos K)) (fmul_nonneg r0 (fst (fst (fst (snd ip))))))) (fn (y : Vec F) => (hoelder_as_power s hE i jV h null mV b jW M0 im gS null' mV' b' jW' gS' ja rows fam fam' e ro0 rr pz pw ex po Lh0 al0 al1 dn lv la c0 ip t0 r0 rt y))) ;
+End ;
 End ;
 End ;
 
-Section (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
-  (r : Nat) (J : (Pi (f : NumFun (cf_reals Z) (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (v : GivesLineValues (cf_reals Z) J) (complete : (SupremumLaw (cf_reals Z)))
+Section ;
+open the_complex_numbers ;
+Section (r : Nat) 
   (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs (normedPower (cf_reals Z) r))))) (v : (el G)) -> prop))
   (s : (IsL2Space Z (el (vecs (normedPower (cf_reals Z) r))) (fn (f : (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))))) => (IsBump (cf_reals Z) (normedPower (cf_reals Z) r) f)) (powerIntegral (cf_reals Z) J r) rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q))
   (hE : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n))
@@ -174,8 +180,9 @@ let X := (el (vecs F)) ;
 let gauss t := (powerWeight K (gaussWeight K d (a t) (heatRate K t)) r) ;
 let less x y := (gadd (vecs F) x (gneg (vecs F) y)) ;
 Schema isometric_as_flat (t : Scalar) (t0 : 0 < t) (y : Vec F) : |rpart (kernelOf Z X G B kk' t (gzero (vecs F)) y) - rpart (kernelOf Z X G B kk t (gzero (vecs F)) y)| <= (t * inv (dm t) * (L1 * dist z2 z1)) * (gauss t) (less (gzero (vecs F)) y) :=
-  (isometric_reduced_kernel p v complete s hE i jV h null mV b jW M0 im gS null' mV' b' jW' gS' ja rows fam fam' pz pw L0 lv iso cc0 t0) ;
+  (isometric_reduced_kernel s hE i jV h null mV b jW M0 im gS null' mV' b' jW' gS' ja rows fam fam' pz pw L0 lv iso cc0 t0) ;
 Schema euclidean_isometric_weighted (t : Scalar) (t0 : 0 < t) (b9 : Scalar) (b90 : 0 <= b9) : HasLengthBound K r L d b9 (fn (y : X) => rpart (kernelOf Z X G B kk' t (gzero (vecs F)) y) - rpart (kernelOf Z X G B kk t (gzero (vecs F)) y)) ((t * inv (dm t) * (L1 * dist z2 z1)) * (powered K (inv (a t)) 1 r * inv (d (t * (b9 * b9))))) :=
-  (weighted_from_flat complete e i t0 (bell_total_positive excluded_middle complete i v cl un ux (heat_rate_positive t0) (ja t t0)) b90 (fmul_nonneg (fmul_nonneg (fst t0) (fst (finv_pos (fst ((fst (snd im)) t (fst t0)))))) cc0) (fn (y : Vec F) => (isometric_as_flat p v complete s hE i jV h null mV b jW M0 im gS null' mV' b' jW' gS' ja rows fam fam' e pz pw L0 lv iso cc0 t0 y))) ;
+  (weighted_from_flat complete e i t0 (bell_total_positive excluded_middle complete i v cl un ux (heat_rate_positive t0) (ja t t0)) b90 (fmul_nonneg (fmul_nonneg (fst t0) (fst (finv_pos (fst ((fst (snd im)) t (fst t0)))))) cc0) (fn (y : Vec F) => (isometric_as_flat s hE i jV h null mV b jW M0 im gS null' mV' b' jW' gS' ja rows fam fam' e pz pw L0 lv iso cc0 t0 y))) ;
+End ;
 End ;
 End ;

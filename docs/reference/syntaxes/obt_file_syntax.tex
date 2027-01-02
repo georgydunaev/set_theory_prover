@@ -32,6 +32,7 @@ the result, which has none of them. \code{python3 tools/theory\_notation.py FILE
  parameters becomes a \code{Schema}. A citation gives all arguments, also inside the section. \code{(x y : A)} stands for \code{(x : A) (y : A)}.
 \item \code{let}: from there to the end of the section, the name or the sign on the left stands for the term on the right, with the arguments put for the parameters.
  \code{let inv x := (finv K x) ;} is used as \code{(inv a)}, and \code{let x + y := (radd R x y) ;} as \code{a + b}. A local name may be a numeral.
+ \code{let f := (c) ;} says that the constant $c$ is a function as a whole: \code{(f x)} is then \code{((c) x)}, the function applied to $x$.
  A sign may have a subscript, which is its last parameter: \code{let x +\_E y := (gadd (vecs E) x y) ;} is used as \code{a +\_G b}, for any name \code{G}. The norm is written
  \code{|a|\_G} and a numeral \code{0\_G}. No blank stands between the sign and the subscript.
  Where the subscript is a name declared before, as in \code{let C := (cf\_ring Z) ; let x +\_C y := (radd C x y) ;}, the definition is for \code{+\_C} only, and goes before
