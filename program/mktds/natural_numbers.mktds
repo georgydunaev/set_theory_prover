@@ -1,6 +1,6 @@
 # program/mktds/natural_numbers.mktds: the standard library of MKTDS, part 2: the natural numbers.
 # The first part proves Peano's axioms about omega: zero_is_natural, successor_is_natural, natural_induction, successor_is_not_empty and
-# successor_is_injective. All theorems after them cite these five and never open the definition of omega, so they hold for every model of the axioms.
+# successor_is_injective. The theorems after them cite these and what the elements of zero and of a successor are, and never open the definition of omega.
 theory MKTDS;
 use "mktds/library.mktds";
 use "mktds/sets.mktds";
@@ -125,7 +125,7 @@ proof
   show by m_in, n_in, no_membership_cycle;
 qed;
 
-# ---- theorems that use these axioms only ----
+# ---- theorems that do not open omega ----
 
 theorem natural_is_zero_or_successor "each natural number is zero or the successor of a natural number" :
   forall n in omega. n = empty_class \/ (exists m in omega. n = successor(m))
