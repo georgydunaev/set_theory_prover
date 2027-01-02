@@ -12,6 +12,34 @@ use "no_corner.obt";
 use "endless_geodesics.obt";
 use "../analysis/cluster_points.obt";
 
+Section (K : OrderedField) (E : NormedSpace K) (W : Sets (el (vecs E))) (G : ConnectionMap K E) (g : (Pi (x v w : (el (vecs E))) -> (rel (ring K)))) ;
+open normed_signs K ;
+
+# What the proof of the theorem of Hopf and Rinow uses of a chart W with the metric g: g is a Riemannian metric with the Christoffel symbols G, each
+# geodesic lasts for all times, near each point g is bounded from above and from below by the square of the norm, and bounded sequences cluster.
+# Example: an open set of K^n with a complete metric (power_shortest_geodesic).
+# Counterexample: the plane without the point 0 with the Euclidean metric: the geodesic from (-1, 0) with the velocity (1, 0) ends at the time 1.
+abbrevFm HasEndlessGeodesics := Both
+  (Both (IsRiemannianIn K E W g G) (Forall (p : Vec E) (ip : W p) (v : Vec E) -> (ExpSet K E W (acceleration K E G) p) v))
+  (Both (ComparedOn K E W g) (Both (BoundedBelowOn K E W g) (AlwaysClusters K E))) ;
+
+Schema endless_geodesics_in (lc : LeviCivitaIn K E W g G) (pos : IsPositive K E W g)
+  (all : (Forall (p : Vec E) (ip : W p) (v : Vec E) -> (ExpSet K E W (acceleration K E G) p) v)) (cm : ComparedOn K E W g)
+  (bb : (Forall (p : Vec E) (ip : W p) -> BoundedBelowNear K E W g p)) (cl : AlwaysClusters K E) : HasEndlessGeodesics K E W G g :=
+  (both (both (riemannian_in lc pos) all) (both cm (both bb cl))) ;
+
+End ;
+
+# The parts of a proof eg of HasEndlessGeodesics.
+Notation endless_parts (eg : (HasEndlessGeodesics K E W G g)) ;
+let lc := (fst (fst (fst eg))) ;
+let pos := (snd (fst (fst eg))) ;
+let all := (snd (fst eg)) ;
+let cm := (fst (snd eg)) ;
+let bb := (fst (snd (snd eg))) ;
+let cl := (snd (snd (snd eg))) ;
+End ;
+
 Section (K : OrderedField) (E : NormedSpace K) ;
 open normed_signs K ;
 

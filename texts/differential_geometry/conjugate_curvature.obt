@@ -1,7 +1,7 @@
 # Conjugate points on spaces of constant curvature: Bär, Differential Geometry, Examples 3.4.17 and 3.4.19, in a chart.
 #
 #   NotPositiveAlong K E G GG g c c' a b   the curvature of the planes that contain c'(u) is not positive: g(R(c', w) c', w) >= 0 for a <= u <= b
-#   IsTimedPiece, IsRiemannianIn, HasCurvatureAndSpeed, HasHalfTurn   the premises on the piece of the curve, the metric, the curvature and the sine
+#   IsTimedPiece, HasCurvatureAndSpeed, HasHalfTurn   the premises on the piece of the curve, the metric, the curvature and the sine
 #
 # Main statements:
 #   no_conjugate_points          if the curvature along the geodesic is not positive, a and b are not conjugate (Case 1, without constant curvature)
@@ -39,13 +39,6 @@ abbrevFm IsTimedPiece (E : NormedSpace K) (T : Sets Scalar) (c c' : Path K E) (a
   (Both (a < b) (Both (TimesInside K T a b) (HasVelocityOn K E T c c'))) ;
 Schema timed_piece (E : NormedSpace K) (T : Sets Scalar) (c c' : Path K E) (a b : Scalar) (ab : a < b) (ins : TimesInside K T a b)
   (vel : HasVelocityOn K E T c c') : IsTimedPiece K E T c c' a b := (both ab (both ins vel)) ;
-# g is a Riemannian metric on W, so a positive one, and G are its Christoffel symbols.
-# Example: W = K^n, g the usual product and G = 0.
-# Counterexample: g(v, w) = v1 w1 - v2 w2 on K^2 with G = 0: it is not positive.
-abbrevFm IsRiemannianIn (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (G : ConnectionMap K E) :=
-  (Both (LeviCivitaIn K E W g G) (IsPositive K E W g)) ;
-Schema riemannian_in (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (G : ConnectionMap K E) (lc : LeviCivitaIn K E W g G)
-  (pos : IsPositive K E W g) : IsRiemannianIn K E W g G := (both lc pos) ;
 # The curvature on W is the constant n, and c is a geodesic from a to b with g(c'(a), c'(a)) = e.
 # Example: a great circle of the sphere of radius 1 with the speed 2: n = 1 and e = 4.
 # Counterexample: a circle of latitude other than the equator: it is no geodesic.

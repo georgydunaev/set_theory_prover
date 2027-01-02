@@ -385,3 +385,22 @@ Schema metric_lower_bound (E : NormedSpace K) (hE : FiniteLike K E) (size : Size
     (norm_near em hE size o m pos t ip)) ;
 
 End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+
+# g is a Riemannian metric on W, so a positive one, and G are its Christoffel symbols.
+# Example: W = K^n, g the usual product and G = 0.
+# Counterexample: g(v, w) = v1 w1 - v2 w2 on K^2 with G = 0: it is not positive.
+abbrevFm IsRiemannianIn (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (G : ConnectionMap K E) :=
+  (Both (LeviCivitaIn K E W g G) (IsPositive K E W g)) ;
+Schema riemannian_in (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (G : ConnectionMap K E) (lc : LeviCivitaIn K E W g G)
+  (pos : IsPositive K E W g) : IsRiemannianIn K E W g G := (both lc pos) ;
+
+# g(v, v) is at least a positive multiple of |v|^2 near each point of W.
+# Example: an open set of K^n with any positive metric (power_metric_bound).
+# Counterexample: W the line with g(x)(v, w) = x x v w, near the point 0.
+abbrevFm BoundedBelowOn (E : NormedSpace K) (W : Sets (Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) :=
+  (Forall (p : Vec E) (ip : W p) -> BoundedBelowNear K E W g p) ;
+
+End ;
