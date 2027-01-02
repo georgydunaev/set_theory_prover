@@ -85,7 +85,7 @@ def read_tokens(text):
             if at(j + 1) != ":" or word != "(":
                 if j < len(code) and code[j][0] == "word" and not (word == "(" and is_premise(code, i)):
                     types.add(code[j][1])
-        if word == ";" and (at(start) == "use" or (at(start) in BLOCK_WORDS and at(start) not in ("Type", "Const")) or at(i - 1) == "End"):
+        if word == ";" and (at(start) in ("use", "model") or (at(start) in BLOCK_WORDS and at(start) not in ("Type", "Const")) or at(i - 1) == "End"):
             blocks.append(code[start:i + 1])
             start = i + 1
     blocks.append(code[start:])
