@@ -9,24 +9,17 @@ definition CardSum (a b : Class) : Class := (Cardinality (DisjointUnion a b));
 definition CardProduct (a b : Class) : Class := (Cardinality (Times a b));
 definition CardPower (a b : Class) : Class := (Cardinality (Maps b a));
 
-abbrevFm same_size (A B : Class) := (And (CardLessEq A B) (CardLessEq B A));
-abbrevPrf same_size_sym (A B : Class) (h : (same_size A B)) : (same_size B A) := ((snd h), (fst h));
-abbrevPrf same_size_trans (A B C : Class) (h : (same_size A B)) (k : (same_size B C)) : (same_size A C) :=
-  ((thm_card_less_eq_transitive A B C (fst h) (fst k)), (thm_card_less_eq_transitive C B A (snd k) (snd h)));
-abbrevPrf same_size_refl (A : Class) : (same_size A A) := ((thm_card_less_eq_reflexive A), (thm_card_less_eq_reflexive A));
-abbrevPrf same_card (A B : Class) (h : (same_size A B)) : (Id Class (Cardinality A) (Cardinality B)) := (thm_equinumerous_classes_same_cardinality A B (fst h) (snd h));
-
 term theorem thm_cardinality_same_size :
-  (Pi (A : Class) (_ : (isSet A)) -> (same_size (Cardinality A) A))
+  (Pi (A : Class) (_ : (isSet A)) -> (SameSize (Cardinality A) A))
   := (fn (A : Class) (sa : (isSet A)) => ((thm_cardinality_card_less_eq_set A sa), (snd (thm_set_card_less_eq_own_cardinality A sa))));
 
 term theorem thm_same_cardinality_iff_same_size :
-  (Pi (A B : Class) (_ : (isSet A)) (_ : (isSet B)) -> (Iff (Id Class (Cardinality A) (Cardinality B)) (same_size A B)))
+  (Pi (A B : Class) (_ : (isSet A)) (_ : (isSet B)) -> (Iff (Id Class (Cardinality A) (Cardinality B)) (SameSize A B)))
   := (fn (A B : Class) (sa : (isSet A)) (sb : (isSet B)) =>
        ((fn (e : (Id Class (Cardinality A) (Cardinality B))) =>
-           (same_size_trans A (Cardinality A) B (same_size_sym (Cardinality A) A (thm_cardinality_same_size A sa))
-             (transport Class (fn (w : Class) => (same_size w B)) (Cardinality B) (Cardinality A) (eq_sym (Cardinality A) (Cardinality B) e) (thm_cardinality_same_size B sb)))),
-         (fn (h : (same_size A B)) => (same_card A B h))));
+           (thm_same_size_transitive A (Cardinality A) B (thm_same_size_symmetric (Cardinality A) A (thm_cardinality_same_size A sa))
+             (transport Class (fn (w : Class) => (SameSize w B)) (Cardinality B) (Cardinality A) (eq_sym (Cardinality A) (Cardinality B) e) (thm_cardinality_same_size B sb)))),
+         (fn (h : (SameSize A B)) => (thm_equinumerous_classes_same_cardinality A B h))));
 
 term theorem thm_cardinality_of_set_in_on :
   (Pi (A : Class) (_ : (isSet A)) -> (In (Cardinality A) ON))
@@ -55,10 +48,10 @@ term theorem thm_cardinal_sum_is_cardinal :
          (typed (isCard (CardSum a b)) (thm_cardinality_is_cardinal (DisjointUnion a b)))));
 
 term theorem thm_cardinal_sum_same_size :
-  (Pi (a b c d : Class) (_ : (same_size a c)) (_ : (same_size b d)) -> (Id Class (CardSum a b) (CardSum c d)))
-  := (fn (a b c d : Class) (h : (same_size a c)) (k : (same_size b d)) =>
+  (Pi (a b c d : Class) (_ : (SameSize a c)) (_ : (SameSize b d)) -> (Id Class (CardSum a b) (CardSum c d)))
+  := (fn (a b c d : Class) (h : (SameSize a c)) (k : (SameSize b d)) =>
        (typed (Id Class (CardSum a b) (CardSum c d))
-         (same_card (DisjointUnion a b) (DisjointUnion c d)
+         (thm_equinumerous_classes_same_cardinality (DisjointUnion a b) (DisjointUnion c d)
            ((thm_disjoint_union_monotone a b c d (fst h) (fst k)), (thm_disjoint_union_monotone c d a b (snd h) (snd k))))));
 
 term theorem thm_cardinal_sum_monotone :
@@ -70,10 +63,10 @@ term theorem thm_cardinal_sum_commutative :
   (Pi (a b : Class) -> (Id Class (CardSum a b) (CardSum b a)))
   := (fn (a b : Class) =>
        (typed (Id Class (CardSum a b) (CardSum b a))
-         (same_card (DisjointUnion a b) (DisjointUnion b a) ((thm_disjoint_union_commutes a b), (thm_disjoint_union_commutes b a)))));
+         (thm_equinumerous_classes_same_cardinality (DisjointUnion a b) (DisjointUnion b a) ((thm_disjoint_union_commutes a b), (thm_disjoint_union_commutes b a)))));
 
 term theorem thm_disjoint_union_same_associated :
-  (Pi (A B C : Class) -> (same_size (DisjointUnion (DisjointUnion A B) C) (DisjointUnion A (DisjointUnion B C))))
+  (Pi (A B C : Class) -> (SameSize (DisjointUnion (DisjointUnion A B) C) (DisjointUnion A (DisjointUnion B C))))
   := (fn (A B C : Class) =>
        ((thm_disjoint_union_associates A B C),
          (thm_card_less_eq_transitive (DisjointUnion A (DisjointUnion B C)) (DisjointUnion (DisjointUnion C B) A) (DisjointUnion (DisjointUnion A B) C)
@@ -91,19 +84,19 @@ term theorem thm_cardinal_sum_associative :
   := (fn (a b c : Class) (sa : (isSet a)) (sb : (isSet b)) (sc : (isSet c)) =>
        (eq_trans (CardSum (CardSum a b) c) (CardSum (DisjointUnion a b) c) (CardSum a (CardSum b c))
          (thm_cardinal_sum_same_size (CardSum a b) c (DisjointUnion a b) c
-           (typed (same_size (CardSum a b) (DisjointUnion a b)) (thm_cardinality_same_size (DisjointUnion a b) (thm_disjoint_union_set a b sa sb))) (same_size_refl c))
+           (typed (SameSize (CardSum a b) (DisjointUnion a b)) (thm_cardinality_same_size (DisjointUnion a b) (thm_disjoint_union_set a b sa sb))) (thm_same_size_reflexive c))
          (eq_trans (CardSum (DisjointUnion a b) c) (CardSum a (DisjointUnion b c)) (CardSum a (CardSum b c))
            (typed (Id Class (CardSum (DisjointUnion a b) c) (CardSum a (DisjointUnion b c)))
-             (same_card (DisjointUnion (DisjointUnion a b) c) (DisjointUnion a (DisjointUnion b c)) (thm_disjoint_union_same_associated a b c)))
-           (thm_cardinal_sum_same_size a (DisjointUnion b c) a (CardSum b c) (same_size_refl a)
-             (typed (same_size (DisjointUnion b c) (CardSum b c))
-               (same_size_sym (Cardinality (DisjointUnion b c)) (DisjointUnion b c) (thm_cardinality_same_size (DisjointUnion b c) (thm_disjoint_union_set b c sb sc))))))));
+             (thm_equinumerous_classes_same_cardinality (DisjointUnion (DisjointUnion a b) c) (DisjointUnion a (DisjointUnion b c)) (thm_disjoint_union_same_associated a b c)))
+           (thm_cardinal_sum_same_size a (DisjointUnion b c) a (CardSum b c) (thm_same_size_reflexive a)
+             (typed (SameSize (DisjointUnion b c) (CardSum b c))
+               (thm_same_size_symmetric (Cardinality (DisjointUnion b c)) (DisjointUnion b c) (thm_cardinality_same_size (DisjointUnion b c) (thm_disjoint_union_set b c sb sc))))))));
 
 term theorem thm_cardinal_sum_zero :
   (Pi (a : Class) -> (Id Class (CardSum a EmptySet) (Cardinality a)))
   := (fn (a : Class) =>
        (typed (Id Class (CardSum a EmptySet) (Cardinality a))
-         (same_card (DisjointUnion a EmptySet) a
+         (thm_equinumerous_classes_same_cardinality (DisjointUnion a EmptySet) a
            ((thm_disjoint_union_least a EmptySet a EmptySet a (thm_card_less_eq_reflexive a) (thm_card_less_eq_reflexive EmptySet)
                (fn (x : Class) (h : (In x a)) (k : (In x EmptySet)) => (thm_empty_no_elements x k))
                (typed (Subclass a a) (fn (x : Class) (h : (In x a)) => h)) (thm_emptyset_subset_all a)),
@@ -124,10 +117,10 @@ term theorem thm_cardinal_product_is_cardinal :
          (typed (isCard (CardProduct a b)) (thm_cardinality_is_cardinal (Times a b)))));
 
 term theorem thm_cardinal_product_same_size :
-  (Pi (a b c d : Class) (_ : (same_size a c)) (_ : (same_size b d)) -> (Id Class (CardProduct a b) (CardProduct c d)))
-  := (fn (a b c d : Class) (h : (same_size a c)) (k : (same_size b d)) =>
+  (Pi (a b c d : Class) (_ : (SameSize a c)) (_ : (SameSize b d)) -> (Id Class (CardProduct a b) (CardProduct c d)))
+  := (fn (a b c d : Class) (h : (SameSize a c)) (k : (SameSize b d)) =>
        (typed (Id Class (CardProduct a b) (CardProduct c d))
-         (same_card (Times a b) (Times c d) ((thm_times_monotone a b c d (fst h) (fst k)), (thm_times_monotone c d a b (snd h) (snd k))))));
+         (thm_equinumerous_classes_same_cardinality (Times a b) (Times c d) ((thm_times_monotone a b c d (fst h) (fst k)), (thm_times_monotone c d a b (snd h) (snd k))))));
 
 term theorem thm_cardinal_product_monotone :
   (Pi (a b c d : Class) (_ : (CardLessEq a c)) (_ : (CardLessEq b d)) -> (Subclass (CardProduct a b) (CardProduct c d)))
@@ -137,10 +130,10 @@ term theorem thm_cardinal_product_monotone :
 term theorem thm_cardinal_product_commutative :
   (Pi (a b : Class) -> (Id Class (CardProduct a b) (CardProduct b a)))
   := (fn (a b : Class) =>
-       (typed (Id Class (CardProduct a b) (CardProduct b a)) (same_card (Times a b) (Times b a) ((thm_times_commutes a b), (thm_times_commutes b a)))));
+       (typed (Id Class (CardProduct a b) (CardProduct b a)) (thm_equinumerous_classes_same_cardinality (Times a b) (Times b a) ((thm_times_commutes a b), (thm_times_commutes b a)))));
 
 term theorem thm_times_same_associated :
-  (Pi (A B C : Class) -> (same_size (Times (Times A B) C) (Times A (Times B C))))
+  (Pi (A B C : Class) -> (SameSize (Times (Times A B) C) (Times A (Times B C))))
   := (fn (A B C : Class) =>
        ((thm_times_associates A B C),
          (thm_card_less_eq_transitive (Times A (Times B C)) (Times (Times C B) A) (Times (Times A B) C)
@@ -151,34 +144,34 @@ term theorem thm_times_same_associated :
              (thm_card_less_eq_transitive (Times C (Times B A)) (Times (Times B A) C) (Times (Times A B) C)
                (thm_times_commutes C (Times B A)) (thm_times_monotone (Times B A) C (Times A B) C (thm_times_commutes B A) (thm_card_less_eq_reflexive C)))))));
 
-abbrevPrf product_size (a b : Class) (sa : (isSet a)) (sb : (isSet b)) : (same_size (CardProduct a b) (Times a b)) := (thm_cardinality_same_size (Times a b) (thm_times_set a b sa sb));
-abbrevPrf sum_size (a b : Class) (sa : (isSet a)) (sb : (isSet b)) : (same_size (CardSum a b) (DisjointUnion a b)) := (thm_cardinality_same_size (DisjointUnion a b) (thm_disjoint_union_set a b sa sb));
+abbrevPrf product_size (a b : Class) (sa : (isSet a)) (sb : (isSet b)) : (SameSize (CardProduct a b) (Times a b)) := (thm_cardinality_same_size (Times a b) (thm_times_set a b sa sb));
+abbrevPrf sum_size (a b : Class) (sa : (isSet a)) (sb : (isSet b)) : (SameSize (CardSum a b) (DisjointUnion a b)) := (thm_cardinality_same_size (DisjointUnion a b) (thm_disjoint_union_set a b sa sb));
 
 term theorem thm_cardinal_product_associative :
   (Pi (a b c : Class) (_ : (isSet a)) (_ : (isSet b)) (_ : (isSet c)) -> (Id Class (CardProduct (CardProduct a b) c) (CardProduct a (CardProduct b c))))
   := (fn (a b c : Class) (sa : (isSet a)) (sb : (isSet b)) (sc : (isSet c)) =>
        (eq_trans (CardProduct (CardProduct a b) c) (CardProduct (Times a b) c) (CardProduct a (CardProduct b c))
-         (thm_cardinal_product_same_size (CardProduct a b) c (Times a b) c (product_size a b sa sb) (same_size_refl c))
+         (thm_cardinal_product_same_size (CardProduct a b) c (Times a b) c (product_size a b sa sb) (thm_same_size_reflexive c))
          (eq_trans (CardProduct (Times a b) c) (CardProduct a (Times b c)) (CardProduct a (CardProduct b c))
-           (typed (Id Class (CardProduct (Times a b) c) (CardProduct a (Times b c))) (same_card (Times (Times a b) c) (Times a (Times b c)) (thm_times_same_associated a b c)))
-           (thm_cardinal_product_same_size a (Times b c) a (CardProduct b c) (same_size_refl a) (same_size_sym (CardProduct b c) (Times b c) (product_size b c sb sc))))));
+           (typed (Id Class (CardProduct (Times a b) c) (CardProduct a (Times b c))) (thm_equinumerous_classes_same_cardinality (Times (Times a b) c) (Times a (Times b c)) (thm_times_same_associated a b c)))
+           (thm_cardinal_product_same_size a (Times b c) a (CardProduct b c) (thm_same_size_reflexive a) (thm_same_size_symmetric (CardProduct b c) (Times b c) (product_size b c sb sc))))));
 
 term theorem thm_cardinal_product_distributive :
   (Pi (a b c : Class) (_ : (isSet a)) (_ : (isSet b)) (_ : (isSet c)) -> (Id Class (CardProduct a (CardSum b c)) (CardSum (CardProduct a b) (CardProduct a c))))
   := (fn (a b c : Class) (sa : (isSet a)) (sb : (isSet b)) (sc : (isSet c)) =>
        (eq_trans (CardProduct a (CardSum b c)) (CardProduct a (DisjointUnion b c)) (CardSum (CardProduct a b) (CardProduct a c))
-         (thm_cardinal_product_same_size a (CardSum b c) a (DisjointUnion b c) (same_size_refl a) (sum_size b c sb sc))
+         (thm_cardinal_product_same_size a (CardSum b c) a (DisjointUnion b c) (thm_same_size_reflexive a) (sum_size b c sb sc))
          (eq_trans (CardProduct a (DisjointUnion b c)) (CardSum (Times a b) (Times a c)) (CardSum (CardProduct a b) (CardProduct a c))
            (typed (Id Class (CardProduct a (DisjointUnion b c)) (CardSum (Times a b) (Times a c)))
-             (same_card (Times a (DisjointUnion b c)) (DisjointUnion (Times a b) (Times a c)) (thm_times_distributes a b c)))
+             (thm_equinumerous_classes_same_cardinality (Times a (DisjointUnion b c)) (DisjointUnion (Times a b) (Times a c)) (thm_times_distributes a b c)))
            (thm_cardinal_sum_same_size (Times a b) (Times a c) (CardProduct a b) (CardProduct a c)
-             (same_size_sym (CardProduct a b) (Times a b) (product_size a b sa sb)) (same_size_sym (CardProduct a c) (Times a c) (product_size a c sa sc))))));
+             (thm_same_size_symmetric (CardProduct a b) (Times a b) (product_size a b sa sb)) (thm_same_size_symmetric (CardProduct a c) (Times a c) (product_size a c sa sc))))));
 
 term theorem thm_cardinal_product_one :
   (Pi (a : Class) -> (Id Class (CardProduct a set1) (Cardinality a)))
   := (fn (a : Class) =>
        (typed (Id Class (CardProduct a set1) (Cardinality a))
-         (same_card (Times a set1) a
+         (thm_equinumerous_classes_same_cardinality (Times a set1) a
            ((thm_card_less_eq_transitive (Times a set1) (Times set1 a) a (thm_times_commutes a set1) (snd (thm_left_copy_card a))),
              (thm_card_less_eq_transitive a (Times set1 a) (Times a set1) (fst (thm_left_copy_card a)) (thm_times_commutes set1 a))))));
 
@@ -197,13 +190,13 @@ term theorem thm_cardinal_power_is_cardinal :
        ((typed (In (CardPower a b) ON) (thm_cardinality_of_set_in_on (Maps b a) (thm_maps_set b a sb sa))),
          (typed (isCard (CardPower a b)) (thm_cardinality_is_cardinal (Maps b a)))));
 
-abbrevPrf power_size (a b : Class) (sa : (isSet a)) (sb : (isSet b)) : (same_size (CardPower a b) (Maps b a)) := (thm_cardinality_same_size (Maps b a) (thm_maps_set b a sb sa));
+abbrevPrf power_size (a b : Class) (sa : (isSet a)) (sb : (isSet b)) : (SameSize (CardPower a b) (Maps b a)) := (thm_cardinality_same_size (Maps b a) (thm_maps_set b a sb sa));
 
 term theorem thm_cardinal_power_same_size :
-  (Pi (a b c d : Class) (_ : (isSet a)) (_ : (isSet b)) (_ : (isSet c)) (_ : (isSet d)) (_ : (same_size a c)) (_ : (same_size b d)) -> (Id Class (CardPower a b) (CardPower c d)))
-  := (fn (a b c d : Class) (sa : (isSet a)) (sb : (isSet b)) (sc : (isSet c)) (sd : (isSet d)) (h : (same_size a c)) (k : (same_size b d)) =>
+  (Pi (a b c d : Class) (_ : (isSet a)) (_ : (isSet b)) (_ : (isSet c)) (_ : (isSet d)) (_ : (SameSize a c)) (_ : (SameSize b d)) -> (Id Class (CardPower a b) (CardPower c d)))
+  := (fn (a b c d : Class) (sa : (isSet a)) (sb : (isSet b)) (sc : (isSet c)) (sd : (isSet d)) (h : (SameSize a c)) (k : (SameSize b d)) =>
        (typed (Id Class (CardPower a b) (CardPower c d))
-         (same_card (Maps b a) (Maps d c)
+         (thm_equinumerous_classes_same_cardinality (Maps b a) (Maps d c)
            ((thm_card_less_eq_transitive (Maps b a) (Maps b c) (Maps d c) (thm_maps_monotone b a c sb sc (fst h)) (thm_maps_same_exponent b d c sd sc (fst k) (snd k))),
              (thm_card_less_eq_transitive (Maps d c) (Maps d a) (Maps b a) (thm_maps_monotone d c a sd sa (snd h)) (thm_maps_same_exponent d b a sb sa (snd k) (fst k)))))));
 
@@ -219,54 +212,54 @@ term theorem thm_cardinal_power_exponent_monotone :
 
 term theorem thm_cardinal_power_zero :
   (Pi (a : Class) (_ : (isSet a)) -> (Id Class (CardPower a EmptySet) (Cardinality set1)))
-  := (fn (a : Class) (sa : (isSet a)) => (typed (Id Class (CardPower a EmptySet) (Cardinality set1)) (same_card (Maps EmptySet a) set1 (thm_maps_from_empty a sa))));
+  := (fn (a : Class) (sa : (isSet a)) => (typed (Id Class (CardPower a EmptySet) (Cardinality set1)) (thm_equinumerous_classes_same_cardinality (Maps EmptySet a) set1 (thm_maps_from_empty a sa))));
 
 term theorem thm_cardinal_power_one :
   (Pi (a : Class) (_ : (isSet a)) -> (Id Class (CardPower a set1) (Cardinality a)))
-  := (fn (a : Class) (sa : (isSet a)) => (typed (Id Class (CardPower a set1) (Cardinality a)) (same_card (Maps set1 a) a (thm_maps_from_one a sa))));
+  := (fn (a : Class) (sa : (isSet a)) => (typed (Id Class (CardPower a set1) (Cardinality a)) (thm_equinumerous_classes_same_cardinality (Maps set1 a) a (thm_maps_from_one a sa))));
 
 term theorem thm_cardinal_one_power :
   (Pi (b : Class) (_ : (isSet b)) -> (Id Class (CardPower set1 b) (Cardinality set1)))
-  := (fn (b : Class) (sb : (isSet b)) => (typed (Id Class (CardPower set1 b) (Cardinality set1)) (same_card (Maps b set1) set1 (thm_maps_into_one b sb))));
+  := (fn (b : Class) (sb : (isSet b)) => (typed (Id Class (CardPower set1 b) (Cardinality set1)) (thm_equinumerous_classes_same_cardinality (Maps b set1) set1 (thm_maps_into_one b sb))));
 
 term theorem thm_cardinal_power_of_sum :
   (Pi (a b c : Class) (_ : (isSet a)) (_ : (isSet b)) (_ : (isSet c)) -> (Id Class (CardPower a (CardSum b c)) (CardProduct (CardPower a b) (CardPower a c))))
   := (fn (a b c : Class) (sa : (isSet a)) (sb : (isSet b)) (sc : (isSet c)) =>
        (eq_trans (CardPower a (CardSum b c)) (CardPower a (DisjointUnion b c)) (CardProduct (CardPower a b) (CardPower a c))
          (thm_cardinal_power_same_size a (CardSum b c) a (DisjointUnion b c) sa (card_set (DisjointUnion b c) (thm_disjoint_union_set b c sb sc)) sa (thm_disjoint_union_set b c sb sc)
-           (same_size_refl a) (sum_size b c sb sc))
+           (thm_same_size_reflexive a) (sum_size b c sb sc))
          (eq_trans (CardPower a (DisjointUnion b c)) (CardProduct (Maps b a) (Maps c a)) (CardProduct (CardPower a b) (CardPower a c))
            (typed (Id Class (CardPower a (DisjointUnion b c)) (CardProduct (Maps b a) (Maps c a)))
-             (same_card (Maps (DisjointUnion b c) a) (Times (Maps b a) (Maps c a)) ((thm_maps_from_disjoint_union b c a sb sc sa), (thm_times_of_maps_from b c a sb sc sa))))
+             (thm_equinumerous_classes_same_cardinality (Maps (DisjointUnion b c) a) (Times (Maps b a) (Maps c a)) ((thm_maps_from_disjoint_union b c a sb sc sa), (thm_times_of_maps_from b c a sb sc sa))))
            (thm_cardinal_product_same_size (Maps b a) (Maps c a) (CardPower a b) (CardPower a c)
-             (same_size_sym (CardPower a b) (Maps b a) (power_size a b sa sb)) (same_size_sym (CardPower a c) (Maps c a) (power_size a c sa sc))))));
+             (thm_same_size_symmetric (CardPower a b) (Maps b a) (power_size a b sa sb)) (thm_same_size_symmetric (CardPower a c) (Maps c a) (power_size a c sa sc))))));
 
 term theorem thm_cardinal_power_of_base_product :
   (Pi (a b c : Class) (_ : (isSet a)) (_ : (isSet b)) (_ : (isSet c)) -> (Id Class (CardPower (CardProduct a b) c) (CardProduct (CardPower a c) (CardPower b c))))
   := (fn (a b c : Class) (sa : (isSet a)) (sb : (isSet b)) (sc : (isSet c)) =>
        (eq_trans (CardPower (CardProduct a b) c) (CardPower (Times a b) c) (CardProduct (CardPower a c) (CardPower b c))
-         (thm_cardinal_power_same_size (CardProduct a b) c (Times a b) c (card_set (Times a b) (thm_times_set a b sa sb)) sc (thm_times_set a b sa sb) sc (product_size a b sa sb) (same_size_refl c))
+         (thm_cardinal_power_same_size (CardProduct a b) c (Times a b) c (card_set (Times a b) (thm_times_set a b sa sb)) sc (thm_times_set a b sa sb) sc (product_size a b sa sb) (thm_same_size_reflexive c))
          (eq_trans (CardPower (Times a b) c) (CardProduct (Maps c a) (Maps c b)) (CardProduct (CardPower a c) (CardPower b c))
            (typed (Id Class (CardPower (Times a b) c) (CardProduct (Maps c a) (Maps c b)))
-             (same_card (Maps c (Times a b)) (Times (Maps c a) (Maps c b)) ((thm_maps_into_times c a b sc sa sb), (thm_times_of_maps c a b sc sa sb))))
+             (thm_equinumerous_classes_same_cardinality (Maps c (Times a b)) (Times (Maps c a) (Maps c b)) ((thm_maps_into_times c a b sc sa sb), (thm_times_of_maps c a b sc sa sb))))
            (thm_cardinal_product_same_size (Maps c a) (Maps c b) (CardPower a c) (CardPower b c)
-             (same_size_sym (CardPower a c) (Maps c a) (power_size a c sa sc)) (same_size_sym (CardPower b c) (Maps c b) (power_size b c sb sc))))));
+             (thm_same_size_symmetric (CardPower a c) (Maps c a) (power_size a c sa sc)) (thm_same_size_symmetric (CardPower b c) (Maps c b) (power_size b c sb sc))))));
 
 term theorem thm_cardinal_power_of_product :
   (Pi (a b c : Class) (_ : (isSet a)) (_ : (isSet b)) (_ : (isSet c)) -> (Id Class (CardPower a (CardProduct b c)) (CardPower (CardPower a b) c)))
   := (fn (a b c : Class) (sa : (isSet a)) (sb : (isSet b)) (sc : (isSet c)) =>
        (eq_trans (CardPower a (CardProduct b c)) (CardPower a (Times b c)) (CardPower (CardPower a b) c)
-         (thm_cardinal_power_same_size a (CardProduct b c) a (Times b c) sa (card_set (Times b c) (thm_times_set b c sb sc)) sa (thm_times_set b c sb sc) (same_size_refl a) (product_size b c sb sc))
+         (thm_cardinal_power_same_size a (CardProduct b c) a (Times b c) sa (card_set (Times b c) (thm_times_set b c sb sc)) sa (thm_times_set b c sb sc) (thm_same_size_reflexive a) (product_size b c sb sc))
          (eq_trans (CardPower a (Times b c)) (CardPower (Maps b a) c) (CardPower (CardPower a b) c)
            (typed (Id Class (CardPower a (Times b c)) (CardPower (Maps b a) c))
-             (same_card (Maps (Times b c) a) (Maps c (Maps b a)) ((thm_maps_curry b c a sb sc sa), (thm_maps_uncurry b c a sb sc sa))))
+             (thm_equinumerous_classes_same_cardinality (Maps (Times b c) a) (Maps c (Maps b a)) ((thm_maps_curry b c a sb sc sa), (thm_maps_uncurry b c a sb sc sa))))
            (thm_cardinal_power_same_size (Maps b a) c (CardPower a b) c (thm_maps_set b a sb sa) sc (card_set (Maps b a) (thm_maps_set b a sb sa)) sc
-             (same_size_sym (CardPower a b) (Maps b a) (power_size a b sa sb)) (same_size_refl c)))));
+             (thm_same_size_symmetric (CardPower a b) (Maps b a) (power_size a b sa sb)) (thm_same_size_reflexive c)))));
 
 term theorem thm_cardinality_of_power_class :
   (Pi (a : Class) (_ : (isSet a)) -> (Id Class (Cardinality (Power a)) (CardPower set2 a)))
   := (fn (a : Class) (sa : (isSet a)) =>
-       (typed (Id Class (Cardinality (Power a)) (CardPower set2 a)) (same_card (Power a) (Maps a set2) ((thm_power_card_less_eq_maps a sa), (thm_maps_card_less_eq_power a sa)))));
+       (typed (Id Class (Cardinality (Power a)) (CardPower set2 a)) (thm_equinumerous_classes_same_cardinality (Power a) (Maps a set2) ((thm_power_card_less_eq_maps a sa), (thm_maps_card_less_eq_power a sa)))));
 
 # Cantor's theorem: |a| < 2 ^ a.
 term theorem thm_cantor_cardinal_power :
@@ -281,7 +274,7 @@ subsection "The cardinality of sums and products of ordinals";
 abbrevTerm shifted (a b : Class) : Class := (Kappa (fn (x : Class) => (sum_tail a b x)));
 
 term theorem thm_shifted_card :
-  (Pi (a b : Class) (_ : (In a ON)) (_ : (In b ON)) -> (same_size b (shifted a b)))
+  (Pi (a b : Class) (_ : (In a ON)) (_ : (In b ON)) -> (SameSize b (shifted a b)))
   := (fn (a b : Class) (ha : (In a ON)) (hb : (In b ON)) =>
        ((thm_card_less_eq_by_operation b (shifted a b) (fn (c : Class) => (OrdSum a c))
            (fn (c : Class) (hc : (In c b)) =>
@@ -312,7 +305,7 @@ term theorem thm_cardinality_of_ordinal_sum :
   (Pi (a b : Class) (_ : (In a ON)) (_ : (In b ON)) -> (Id Class (Cardinality (OrdSum a b)) (CardSum a b)))
   := (fn (a b : Class) (ha : (In a ON)) (hb : (In b ON)) =>
        (typed (Id Class (Cardinality (OrdSum a b)) (CardSum a b))
-         (same_card (OrdSum a b) (DisjointUnion a b)
+         (thm_equinumerous_classes_same_cardinality (OrdSum a b) (DisjointUnion a b)
            ((thm_card_less_eq_transitive (OrdSum a b) (BinUnion a (shifted a b)) (DisjointUnion a b)
                (thm_subclass_implies_card_less_eq (OrdSum a b) (BinUnion a (shifted a b))
                  (typed (Subclass (OrdSum a b) (BinUnion a (shifted a b)))
@@ -373,7 +366,7 @@ term theorem thm_cardinality_of_ordinal_product :
   (Pi (a b : Class) (_ : (In a ON)) (_ : (In b ON)) -> (Id Class (Cardinality (OrdProduct a b)) (CardProduct a b)))
   := (fn (a b : Class) (ha : (In a ON)) (hb : (In b ON)) =>
        (typed (Id Class (Cardinality (OrdProduct a b)) (CardProduct a b))
-         (same_card (OrdProduct a b) (Times a b)
+         (thm_equinumerous_classes_same_cardinality (OrdProduct a b) (Times a b)
            ((thm_covered_class_card_less_eq (OrdProduct a b) (Times a b) (fn (p x : Class) => (Id Class x (place_in_product a p)))
                (fn (x : Class) (hx : (In x (OrdProduct a b))) =>
                  ((fst (thm_ordinal_product_member a b ha hb x)) hx (Exists Class (fn (p : Class) => (placed_by a b x p)))

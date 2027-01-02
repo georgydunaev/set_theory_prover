@@ -2,13 +2,17 @@ theory BASE;
 # Algebra of classes. ClassProver finds each proof from the named theorems, and the pedestal replays it.
 use "pairs.base";
 
+# The members of both a and b.
 define inter(a, b) := {x | x in a /\ x in b};
+# The members of a and those of b.
 define join(a, b) := {x | x in a \/ x in b};
+# The members of a that are not in b.
 define diff(a, b) := {x | x in a /\ ~(x in b)};
+# The sets that are not in a.
 define compl(a) := {x | ~(x in a)};
+# The sets that are in every member of a.
 define meet(a) := {x | forall y in a. x in y};
 
-# The algebra of classes.
 theorem eq_symmetric : forall a b. a = b --> b = a by search;
 theorem eq_transitive : forall a b c. a = b /\ b = c --> a = c by search;
 theorem members_are_sets : forall x a. x in a --> isSet(x) by search;

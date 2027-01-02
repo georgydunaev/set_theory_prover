@@ -52,11 +52,22 @@ val _ =
                              | cs => SOME (OlSection {title = title, expanded = expanded,
                                                       mark = mark, children = cs}))
                         | n => SOME n) nodes
-    val tree2 = outline_with_declarations
-                  (prune (outline_tree {spec = List.filter keep (read_nbg_outline_spec "mktd3/theories/library.mktd3"),
-                                        items = List.map row recRows2 @ type_rows @ List.map row declRows2,
-                                        lemmas = [], places = [], follows = fn _ => NONE, extra = fn _ => NONE}))
-                  (fn k => List.filter strictDecl (declsOf k))
+    val isAxiom = fn (r : outline_row) => hd (String.tokens Char.isSpace (#kind r)) = "Axm"
+    val (axiomRows, rows2) = List.partition isAxiom (List.map row recRows2)
+    val tree2 = outline_with_assumptions
+                  {axiomRows = axiomRows, declsOf = fn k => List.filter strictDecl (declsOf k),
+                   tree = prune (outline_tree {spec = List.filter keep (read_nbg_outline_spec "mktd3/theories/library.mktd3"),
+                                               items = rows2 @ type_rows @ List.map row declRows2,
+                                               lemmas = [], places = [], follows = fn _ => NONE, extra = fn _ => NONE})}
+    (* What MKTD2 leaves out of the library and of the postulates of MKTD3, each with the reason of the classification. *)
+    val leftOut = List.mapPartial (fn (name, MKTD2Classification.MKTD3Only why) => SOME (name, why) | _ => NONE) (MKTD2Classification.all ()) @
+                  List.mapPartial (fn r => Option.map (fn why => (recName r, why)) (MKTD2Classification.constantFault (recName r))) (declsOf "Pst")
+    fun leftOutNote (name, why) =
+      let val page = case References.lookup name of SOME d => References.declarationHref d | NONE => References.recordPage name
+      in OlNote {html = outline_comment_span (htAA [htAttr "href" page] (html_escape name) ^ html_escape (": " ^ why)) ^ "\n",
+                 text = outline_comment_text (name ^ ": " ^ why) ^ "\n"} end
+    val tree2 = tree2 @ [OlSection {title = "Only in " ^ nameMKTD3 ^ ", with the rule of " ^ nameMKTD2 ^ " that each breaks", expanded = true, mark = Unmarked,
+                                    children = List.map leftOutNote leftOut}]
     val note = "The restrictions of " ^ nameMKTD2 ^ " are not in the rules of the types: docs/reference/rules/mktd2_rules.tex."
     val tree2 = OlNote {html = outline_comment_html note ^ "\n", text = outline_comment_text note ^ "\n"} :: prepare_dependent_outline tree2
     val _ = write_both (outline_text_file nameMKTD2) (outline_text

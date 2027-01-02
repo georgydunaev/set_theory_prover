@@ -9,7 +9,7 @@ struct
         theorems = ("comprehension", BaseTheorems.comprehension) :: BasePairs.basic @ BasePairs.pairs},
        {file = "base_library_proofs",
         definitions = List.map Term (!BaseLibrary.new_terms) @ List.map Form (!BaseLibrary.new_preds),
-        theorems = List.concat (List.map #2 (List.drop (BaseFiles.written, 2)))},   (* sets.base and relations.base *)
+        theorems = List.concat (List.map #theorems BaseFiles.library)},
        {file = "base_inference_proofs",
         definitions = List.map Term BaseInference.term_definitions @
                       List.map Form (BaseInference.scheme_definitions @ BaseInference.definitions),
