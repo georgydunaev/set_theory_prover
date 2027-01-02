@@ -15,6 +15,8 @@ local
       | "Nat" => "Natural numbers"
       | "Quot" => "Quotients"
       | "And" => "Conjunction"
+      | "Or" => "Disjunction"
+      | "Subtype" => "Subtypes" | "Subtype_val" => "Subtypes" | "Subtype_property" => "Subtypes"
       | "Unit" => "The type with one element"
       | "Prod" => "Pairs" | "Prod_rec" => "Pairs"
       | "Below" => "Accessibility" | "Acc" => "Accessibility" | "Acc_below" => "Accessibility" | "Acc_rec" => "Accessibility"
