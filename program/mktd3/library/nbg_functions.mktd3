@@ -53,6 +53,22 @@ theorem proofBijectiveElimSurj (f b : Class) (hBij : isBijectiveRel(f, b)) : isS
 # Domain class Dom(R) over Dunaev pairs.
 class Domain(R) = { x | exists (y : Class). [x, y] in R };
 
+# The pair of two sets is a set, and a pair that is a member of a class has two sets as components. The theorems on relations
+# below need this for every pair that they form; none has it as an assumption.
+theorem proofPairSet (x y : Class) (hX : isSet(x)) (hY : isSet(y)) : isSet([x, y]) = pst_dunaev_pair_set[x, y] pair(hX, hY);
+
+library theorem thm_dunaev_pair_components_set : forall (x y : Class). isSet([x, y]) -> isSet(x) /\ isSet(y);
+
+theorem proofPairMemberSets (R x y : Class) (hInR : [x, y] in R) : isSet(x) /\ isSet(y) =
+  thm_dunaev_pair_components_set[x, y] (heredity([x, y], R) hInR);
+
+# The converse of a pair in a relation is a set, and so is the composite of two pairs.
+theorem proofConversePairSet (R x y : Class) (hInR : [x, y] in R) : isSet([y, x]) =
+  proofPairSet[y, x] snd(proofPairMemberSets[R, x, y] hInR) fst(proofPairMemberSets[R, x, y] hInR);
+
+theorem proofCompositePairSet (R S x y z : Class) (hInR : [x, y] in R) (hInS : [y, z] in S) : isSet([x, z]) =
+  proofPairSet[x, z] fst(proofPairMemberSets[R, x, y] hInR) snd(proofPairMemberSets[S, y, z] hInS);
+
 # Cartesian product introduction (prod_intro).
 theorem proofCartesianProdIntro (A B x y : Class) (hAB : x in A /\ y in B) : [x, y] in (A * B) =
   let
@@ -61,7 +77,7 @@ theorem proofCartesianProdIntro (A B x y : Class) (hAB : x in A /\ y in B) : [x,
         x,
         pack(y, pair(hAB, refl([x, y])), exists (v : Class). (x in A /\ v in B) /\ [x, y] = [x, v]),
         exists (u v : Class). (u in A /\ v in B) /\ [x, y] = [u, v])
-    val hpSet : isSet([x, y]) = pst_dunaev_pair_set[x, y] pair(heredity(x, A) fst(hAB), heredity(y, B) snd(hAB))
+    val hpSet : isSet([x, y]) = proofPairSet[x, y] (heredity(x, A) fst(hAB)) (heredity(y, B) snd(hAB))
   in
     intro_in([x, y] in (A * B), hpSet, exWitness)
   end;

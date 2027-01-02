@@ -9,14 +9,14 @@ class RestrictTo(R, A) = { p | exists (u v : Class). ([u, v] in R /\ u in A) /\ 
 class ImageOf(R, A) = { y | exists (x : Class). [x, y] in R /\ x in A };
 
 # Converse Introduction.
-theorem proofConverseIntro (R u_0 v_0 : Class) (hSetUV : isSet([u_0, v_0])) (hVUinR : [v_0, u_0] in R) :
+theorem proofConverseIntro (R u_0 v_0 : Class) (hVUinR : [v_0, u_0] in R) :
   [u_0, v_0] in Converse(R) =
   let
     val witV : exists (v : Class). [v, u_0] in R /\ [u_0, v_0] = [u_0, v] =
       pack(v_0, pair(hVUinR, refl([u_0, v_0])), exists (v : Class). [v, u_0] in R /\ [u_0, v_0] = [u_0, v])
     val witU : exists (u v : Class). [v, u] in R /\ [u_0, v_0] = [u, v] =
       pack(u_0, witV, exists (u v : Class). [v, u] in R /\ [u_0, v_0] = [u, v])
-    val setAndWit : isSet([u_0, v_0]) /\ exists (u v : Class). [v, u] in R /\ [u_0, v_0] = [u, v] = pair(hSetUV, witU)
+    val setAndWit : isSet([u_0, v_0]) /\ exists (u v : Class). [v, u] in R /\ [u_0, v_0] = [u, v] = pair(proofConversePairSet[R, v_0, u_0] hVUinR, witU)
   in
     snd(compr(p. exists (u v : Class). [v, u] in R /\ p = [u, v], [u_0, v_0])) setAndWit
   end;
@@ -33,7 +33,7 @@ theorem proofConversePairElim (R u_0 v_0 : Class) (hInConv : [u_0, v_0] in Conve
   end;
 
 # Relational Restriction Pair Introduction.
-theorem proofRestrictPairIntro (R A u v : Class) (hSetUV : isSet([u, v])) (hUVinR : [u, v] in R) (hUinA : u in A) :
+theorem proofRestrictPairIntro (R A u v : Class) (hUVinR : [u, v] in R) (hUinA : u in A) :
   [u, v] in RestrictTo(R, A) =
   let
     val witV : exists (v_1 : Class). ([u, v_1] in R /\ u in A) /\ [u, v] = [u, v_1] =
@@ -41,7 +41,7 @@ theorem proofRestrictPairIntro (R A u v : Class) (hSetUV : isSet([u, v])) (hUVin
     val witU : exists (u_1 v_1 : Class). ([u_1, v_1] in R /\ u_1 in A) /\ [u, v] = [u_1, v_1] =
       pack(u, witV, exists (u_1 v_1 : Class). ([u_1, v_1] in R /\ u_1 in A) /\ [u, v] = [u_1, v_1])
     val setAndWit : isSet([u, v]) /\ exists (u_1 v_1 : Class). ([u_1, v_1] in R /\ u_1 in A) /\ [u, v] = [u_1, v_1] =
-      pair(hSetUV, witU)
+      pair(heredity([u, v], R) hUVinR, witU)
   in
     snd(compr(p. exists (u1 v1 : Class). ([u1, v1] in R /\ u1 in A) /\ p = [u1, v1], [u, v])) setAndWit
   end;
@@ -69,11 +69,11 @@ theorem proofRestrictSubclass (R A u v : Class) (hInRest : [u, v] in RestrictTo(
   fst(proofRestrictPairElim[R, A, u, v] hInRest);
 
 # Relational Image Introduction.
-theorem proofImageIntro (R A x y : Class) (hSetY : isSet(y)) (hXinA : x in A) (hXYinR : [x, y] in R) : y in ImageOf(R, A) =
+theorem proofImageIntro (R A x y : Class) (hXinA : x in A) (hXYinR : [x, y] in R) : y in ImageOf(R, A) =
   let
     val wit : exists (x1 : Class). [x1, y] in R /\ x1 in A =
       pack(x, pair(hXYinR, hXinA), exists (x1 : Class). [x1, y] in R /\ x1 in A)
-    val setAndWit : isSet(y) /\ exists (x1 : Class). [x1, y] in R /\ x1 in A = pair(hSetY, wit)
+    val setAndWit : isSet(y) /\ exists (x1 : Class). [x1, y] in R /\ x1 in A = pair(snd(proofPairMemberSets[R, x, y] hXYinR), wit)
   in
     snd(compr(y1. exists (x1 : Class). [x1, y1] in R /\ x1 in A, y)) setAndWit
   end;
@@ -86,12 +86,11 @@ theorem proofImageElim (R A y : Class) (hInImg : y in ImageOf(R, A)) : exists (x
 theorem proofImageMonotone (R A B y : Class) (hSub : A c= B) (hInImgA : y in ImageOf(R, A)) : y in ImageOf(R, B) =
   unpack proofImageElim[R, A, y] hInImgA as (x0, hX0) in_let
   proofImageIntro[R, B, x0, y]
-    (heredity(y, ImageOf(R, A)) hInImgA)
     (unfold(hSub, forall (z : Class). z in A -> z in B)[x0] snd(hX0))
     fst(hX0);
 
 # Relational Composition Pair Introduction.
-theorem proofCompPairIntro (R S u_0 v_0 w_0 : Class) (hSetUW : isSet([u_0, w_0])) (hUVinR : [u_0, v_0] in R)
+theorem proofCompPairIntro (R S u_0 v_0 w_0 : Class) (hUVinR : [u_0, v_0] in R)
     (hVWinS : [v_0, w_0] in S) : [u_0, w_0] in Composition(S, R) =
   let
     val witW : exists (w : Class). ([u_0, v_0] in R /\ [v_0, w] in S) /\ [u_0, w_0] = [u_0, w] =
@@ -104,7 +103,7 @@ theorem proofCompPairIntro (R S u_0 v_0 w_0 : Class) (hSetUW : isSet([u_0, w_0])
     val witU : exists (u v w : Class). ([u, v] in R /\ [v, w] in S) /\ [u_0, w_0] = [u, w] =
       pack(u_0, witV, exists (u v w : Class). ([u, v] in R /\ [v, w] in S) /\ [u_0, w_0] = [u, w])
     val setAndWit : isSet([u_0, w_0]) /\ exists (u v w : Class). ([u, v] in R /\ [v, w] in S) /\ [u_0, w_0] = [u, w] =
-      pair(hSetUW, witU)
+      pair(proofCompositePairSet[R, S, u_0, v_0, w_0] hUVinR hVWinS, witU)
   in
     snd(compr(p. exists (u v w : Class). ([u, v] in R /\ [v, w] in S) /\ p = [u, w], [u_0, w_0])) setAndWit
   end;
@@ -132,31 +131,31 @@ theorem proofConverseInvolutiveElim (R u v : Class) (hInDoubleConv : [u, v] in C
   proofConversePairElim[R, v, u] (proofConversePairElim[Converse(R), u, v] hInDoubleConv);
 
 # Relational Inversion Involutive Introduction.
-theorem proofConverseInvolutiveIntro (R u v : Class) (hSetUV : isSet([u, v])) (hSetVU : isSet([v, u])) (hInR : [u, v] in R) :
-  [u, v] in Converse(Converse(R)) = proofConverseIntro[Converse(R), u, v] hSetUV (proofConverseIntro[R, v, u] hSetVU hInR);
+theorem proofConverseInvolutiveIntro (R u v : Class) (hInR : [u, v] in R) :
+  [u, v] in Converse(Converse(R)) = proofConverseIntro[Converse(R), u, v] (proofConverseIntro[R, v, u] hInR);
 
 # Relational Inversion Involutive Biconditional.
-theorem proofConverseInvolutiveIff (R u v : Class) (hSetUV : isSet([u, v])) (hSetVU : isSet([v, u])) :
+theorem proofConverseInvolutiveIff (R u v : Class) :
   ([u, v] in Converse(Converse(R)) -> [u, v] in R) /\ ([u, v] in R -> [u, v] in Converse(Converse(R))) =
-  pair(proofConverseInvolutiveElim[R, u, v], proofConverseInvolutiveIntro[R, u, v] hSetUV hSetVU);
+  pair(proofConverseInvolutiveElim[R, u, v], proofConverseInvolutiveIntro[R, u, v]);
 
 # Injective Relation Implies Single-Valued Converse.
 theorem proofInjectiveToSingleValuedInv (R : Class) (hInj : isInjectiveRel(R)) (x y1 y2 : Class)
     (hConj : [x, y1] in Converse(R) /\ [x, y2] in Converse(R)) : y1 = y2 =
   hInj[y1, y2, x] pair(proofConversePairElim[R, x, y1] fst(hConj), proofConversePairElim[R, x, y2] snd(hConj));
 
-# Single-Valued Converse Implies Injective Relation (under pair setness).
-theorem proofSingleValuedInvRelToInjective (R : Class) (hSetConv : forall (x y : Class). [x, y] in R -> isSet([y, x]))
+# Single-Valued Converse Implies Injective Relation.
+theorem proofSingleValuedInvRelToInjective (R : Class)
     (hSV : isSingleValued(Converse(R))) (x1 x2 y : Class) (hConj : [x1, y] in R /\ [x2, y] in R) : x1 = x2 =
   hSV[y, x1, x2]
     pair(
-      proofConverseIntro[R, y, x1] (hSetConv[x1, y] fst(hConj)) fst(hConj),
-      proofConverseIntro[R, y, x2] (hSetConv[x2, y] snd(hConj)) snd(hConj));
+      proofConverseIntro[R, y, x1] fst(hConj),
+      proofConverseIntro[R, y, x2] snd(hConj));
 
 # Single-Valued Converse Equivalent to Injective Relation.
-theorem proofSingleValuedInvIffInjective (R : Class) (hSetConv : forall (x y : Class). [x, y] in R -> isSet([y, x])) :
+theorem proofSingleValuedInvIffInjective (R : Class) :
   (isSingleValued(Converse(R)) -> isInjectiveRel(R)) /\ (isInjectiveRel(R) -> isSingleValued(Converse(R))) =
-  pair(proofSingleValuedInvRelToInjective[R] hSetConv, proofInjectiveToSingleValuedInv[R]);
+  pair(proofSingleValuedInvRelToInjective[R], proofInjectiveToSingleValuedInv[R]);
 
 # Composition Converse Pair Elimination.
 theorem proofCompConversePairElim (R S u w : Class) (hInConv : [u, w] in Converse(Composition(S, R))) :
@@ -169,9 +168,9 @@ theorem proofCompConversePairElim (R S u w : Class) (hInConv : [u, w] in Convers
   end;
 
 # Composition Converse Pair Introduction.
-theorem proofCompConverseIntro (R S u w v : Class) (hSetUW : isSet([u, w])) (hSetWU : isSet([w, u])) (hWVinR : [w, v] in R)
+theorem proofCompConverseIntro (R S u w v : Class) (hWVinR : [w, v] in R)
     (hVUinS : [v, u] in S) : [u, w] in Converse(Composition(S, R)) =
-  proofConverseIntro[Composition(S, R), u, w] hSetUW (proofCompPairIntro[R, S, w, v, u] hSetWU hWVinR hVUinS);
+  proofConverseIntro[Composition(S, R), u, w] (proofCompPairIntro[R, S, w, v, u] hWVinR hVUinS);
 
 # Converse of Composition from Inverses.
 theorem proofCompConverseFromInverses (R S u w : Class) (hEx : exists (v : Class). [u, v] in Converse(S) /\ [v, w] in Converse(R)) :
