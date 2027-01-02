@@ -25,6 +25,9 @@ class QuotientClass(A, R) =
 class CanonicalProjection(A, R) =
   { proj_pair | exists (proj_rep : Class). proj_rep in A /\ proj_pair = [proj_rep, ClassOf(A, R, proj_rep)] };
 
+# Each equivalence class of a member of A is a set; for a set A this is proofSetHasSetClasses.
+formula hasSetClasses(A, R) = forall (z : Class). z in A -> isSet(ClassOf(A, R, z));
+
 # Class map F respects equivalence relation R.
 formula respectsEquivRel(R, F) =
   forall (x y : Class). [x, y] in R -> forall (fx fy : Class). [x, fx] in F -> [y, fy] in F -> fx = fy;
@@ -50,17 +53,17 @@ theorem proofEquivTrans (A R u v w : Class) (hEquiv : isEquivRelOn(A, R)) (hUVin
   [u, w] in R = snd(snd(snd(hEquiv)))[u, v, w] hUVinR hVWinR;
 
 # Equivalence Class Member Introduction.
-theorem proofEquivClassMemberIntro (A R rep elem : Class) (hSetElem : isSet(elem)) (hElemInA : elem in A)
+theorem proofEquivClassMemberIntro (A R rep elem : Class) (hElemInA : elem in A)
     (hRepElemInR : [rep, elem] in R) : elem in ClassOf(A, R, rep) =
-  intro_in(elem in ClassOf(A, R, rep), hSetElem, pair(hElemInA, hRepElemInR));
+  intro_in(elem in ClassOf(A, R, rep), heredity(elem, A) hElemInA, pair(hElemInA, hRepElemInR));
 
 # Equivalence Class Member Elimination.
 theorem proofEquivClassMemberElim (A R rep elem : Class) (hElemInCls : elem in ClassOf(A, R, rep)) :
   elem in A /\ [rep, elem] in R = snd(elim_in(hElemInCls));
 
 # Equivalence Class Self-Membership.
-theorem proofEquivClassSelfMember (A R x : Class) (hEquiv : isEquivRelOn(A, R)) (hSetX : isSet(x)) (hXinA : x in A) :
-  x in ClassOf(A, R, x) = proofEquivClassMemberIntro[A, R, x, x] hSetX hXinA (proofEquivRefl[A, R, x] hEquiv hXinA);
+theorem proofEquivClassSelfMember (A R x : Class) (hEquiv : isEquivRelOn(A, R)) (hXinA : x in A) :
+  x in ClassOf(A, R, x) = proofEquivClassMemberIntro[A, R, x, x] hXinA (proofEquivRefl[A, R, x] hEquiv hXinA);
 
 # Equivalence Class is a Subclass of Domain A.
 theorem proofEquivClassSubset (A R rep elem : Class) (hElemInCls : elem in ClassOf(A, R, rep)) : elem in A =
@@ -70,7 +73,6 @@ theorem proofEquivClassSubset (A R rep elem : Class) (hElemInCls : elem in Class
 theorem proofEquivToClassSub (A R u v : Class) (hEquiv : isEquivRelOn(A, R)) (hUVinR : [u, v] in R) (z_elem : Class)
     (hZinV : z_elem in ClassOf(A, R, v)) : z_elem in ClassOf(A, R, u) =
   proofEquivClassMemberIntro[A, R, u, z_elem]
-    (heredity(z_elem, ClassOf(A, R, v)) hZinV)
     fst(proofEquivClassMemberElim[A, R, v, z_elem] hZinV)
     (proofEquivTrans[A, R, u, v, z_elem] hEquiv hUVinR snd(proofEquivClassMemberElim[A, R, v, z_elem] hZinV));
 
@@ -89,10 +91,10 @@ theorem proofEquivToClassEq (A R x y : Class) (hEquiv : isEquivRelOn(A, R)) (hXY
   end;
 
 # Equivalence Class Equality Implies Relatedness.
-theorem proofClassEqToEquiv (A R x y : Class) (hEquiv : isEquivRelOn(A, R)) (hSetX : isSet(x)) (hXinA : x in A) (hYinA : y in A)
+theorem proofClassEqToEquiv (A R x y : Class) (hEquiv : isEquivRelOn(A, R)) (hXinA : x in A) (hYinA : y in A)
     (hClsEq : ClassOf(A, R, x) = ClassOf(A, R, y)) : [x, y] in R =
   let
-    val xinClsY : x in ClassOf(A, R, y) = rewrite(hClsEq, c. x in c, proofEquivClassSelfMember[A, R, x] hEquiv hSetX hXinA)
+    val xinClsY : x in ClassOf(A, R, y) = rewrite(hClsEq, c. x in c, proofEquivClassSelfMember[A, R, x] hEquiv hXinA)
     val pairYX : x in A /\ [y, x] in R = proofEquivClassMemberElim[A, R, y, x] xinClsY
     val yxInR : [y, x] in R = snd(pairYX)
   in
@@ -109,6 +111,13 @@ theorem proofDisjointOrEqualWitness (A R x y w : Class) (hEquiv : isEquivRelOn(A
     proofEquivToClassEq[A, R, x, y] hEquiv xyInR
   end;
 
+# The equivalence classes of a relation on a set are sets: a subclass of a set is a set.
+library theorem axm_heredity : forall (X Y : Class). X c= Y /\ isSet(Y) -> isSet(X);
+
+theorem proofSetHasSetClasses (A R : Class) (hSetA : isSet(A)) : hasSetClasses(A, R) =
+  Lam (z : Class) => fn (hZinA : z in A) =>
+    axm_heredity[ClassOf(A, R, z), A] pair(fold(proofEquivClassSubset[A, R, z], ClassOf(A, R, z) c= A), hSetA);
+
 # Equivalence Class Power Set Inclusion.
 theorem proofEquivClassInPower (A R x : Class) (hSetCls : isSet(ClassOf(A, R, x))) : ClassOf(A, R, x) in P(A) =
   let
@@ -119,11 +128,11 @@ theorem proofEquivClassInPower (A R x : Class) (hSetCls : isSet(ClassOf(A, R, x)
   end;
 
 # Canonical Projection Pair Introduction.
-theorem proofCanonProjPairIntro (A R x : Class) (hSetPair : isSet([x, ClassOf(A, R, x)])) (hXinA : x in A) :
+theorem proofCanonProjPairIntro (A R x : Class) (hSetCls : hasSetClasses(A, R)) (hXinA : x in A) :
   [x, ClassOf(A, R, x)] in CanonicalProjection(A, R) =
   intro_in(
     [x, ClassOf(A, R, x)] in CanonicalProjection(A, R),
-    hSetPair,
+    proofPairSet[x, ClassOf(A, R, x)] (heredity(x, A) hXinA) (hSetCls[x] hXinA),
     pack(
       x,
       pair(hXinA, refl([x, ClassOf(A, R, x)])),
@@ -147,12 +156,11 @@ theorem proofCanonProjPairElim (A R u v : Class) (hInProj : [u, v] in CanonicalP
   end;
 
 # Canonical Projection is Single-Valued.
-theorem proofCanonProjSingleValued (A R x v1 v2 : Class) (hPair1 : [x, v1] in CanonicalProjection(A, R))
-    (hPair2 : [x, v2] in CanonicalProjection(A, R)) : v1 = v2 =
-  trans(snd(proofCanonProjPairElim[A, R, x, v1] hPair1), sym(snd(proofCanonProjPairElim[A, R, x, v2] hPair2)));
+theorem proofCanonProjSingleValued (A R x v1 v2 : Class)
+    (hConj : [x, v1] in CanonicalProjection(A, R) /\ [x, v2] in CanonicalProjection(A, R)) : v1 = v2 =
+  trans(snd(proofCanonProjPairElim[A, R, x, v1] fst(hConj)), sym(snd(proofCanonProjPairElim[A, R, x, v2] snd(hConj))));
 
-theorem proofCanonProjTotal (A R : Class) (hSetCls : forall (z : Class). z in A -> isSet(ClassOf(A, R, z)))
-    (hSetProj : forall (z : Class). z in A -> isSet([z, ClassOf(A, R, z)])) (x : Class) (hXinA : x in A) :
+theorem proofCanonProjTotal (A R : Class) (hSetCls : hasSetClasses(A, R)) (x : Class) (hXinA : x in A) :
   exists (y : Class). y in QuotientClass(A, R) /\ [x, y] in CanonicalProjection(A, R) =
   let
     val witX : exists (quot_rep : Class). quot_rep in A /\ ClassOf(A, R, x) = ClassOf(A, R, quot_rep) =
@@ -168,12 +176,12 @@ theorem proofCanonProjTotal (A R : Class) (hSetCls : forall (z : Class). z in A 
   in
     pack(
       ClassOf(A, R, x),
-      pair(clsXInQuot, proofCanonProjPairIntro[A, R, x] (hSetProj[x] hXinA) hXinA),
+      pair(clsXInQuot, proofCanonProjPairIntro[A, R, x] hSetCls hXinA),
       exists (y : Class). y in QuotientClass(A, R) /\ [x, y] in CanonicalProjection(A, R))
   end;
 
 # Canonical Projection Relation Endpoints.
-theorem proofCanonProjRelBetween (A R : Class) (hSetCls : forall (z : Class). z in A -> isSet(ClassOf(A, R, z))) (u v : Class)
+theorem proofCanonProjRelBetween (A R : Class) (hSetCls : hasSetClasses(A, R)) (u v : Class)
     (hInProj : [u, v] in CanonicalProjection(A, R)) : u in A /\ v in QuotientClass(A, R) =
   let
     val uInA : u in A = fst(proofCanonProjPairElim[A, R, u, v] hInProj)
@@ -192,19 +200,12 @@ theorem proofCanonProjRelBetween (A R : Class) (hSetCls : forall (z : Class). z 
     pair(uInA, vInQuot)
   end;
 
-theorem proofCanonProjIsClassMap (A R : Class) (hSetCls : forall (z : Class). z in A -> isSet(ClassOf(A, R, z)))
-    (hSetProj : forall (z : Class). z in A -> isSet([z, ClassOf(A, R, z)])) :
-  isRelBetween(A, QuotientClass(A, R), CanonicalProjection(A, R)) /\
-    (forall (x v1 v2 : Class). [x, v1] in CanonicalProjection(A, R) -> [x, v2] in CanonicalProjection(A, R) -> v1 = v2) /\
-      isTotalOn(A, QuotientClass(A, R), CanonicalProjection(A, R)) =
-  pair(proofCanonProjRelBetween[A, R] hSetCls, pair(proofCanonProjSingleValued[A, R], proofCanonProjTotal[A, R] hSetCls hSetProj));
+theorem proofCanonProjIsClassMap (A R : Class) (hSetCls : hasSetClasses(A, R)) :
+  isClassMap(A, QuotientClass(A, R), CanonicalProjection(A, R)) =
+  pair(proofCanonProjRelBetween[A, R] hSetCls, pair(proofCanonProjSingleValued[A, R], proofCanonProjTotal[A, R] hSetCls));
 
-theorem proofCanonProjIsClassSurj (A R : Class) (hSetCls : forall (z : Class). z in A -> isSet(ClassOf(A, R, z)))
-    (hSetProj : forall (z : Class). z in A -> isSet([z, ClassOf(A, R, z)])) :
-  (isRelBetween(A, QuotientClass(A, R), CanonicalProjection(A, R)) /\
-     (forall (x v1 v2 : Class). [x, v1] in CanonicalProjection(A, R) -> [x, v2] in CanonicalProjection(A, R) -> v1 = v2) /\
-       isTotalOn(A, QuotientClass(A, R), CanonicalProjection(A, R))) /\
-    isSurjectiveRel(CanonicalProjection(A, R), QuotientClass(A, R)) =
+theorem proofCanonProjIsClassSurj (A R : Class) (hSetCls : hasSetClasses(A, R)) :
+  isClassSurj(A, QuotientClass(A, R), CanonicalProjection(A, R)) =
   let
     val isSurj : isSurjectiveRel(CanonicalProjection(A, R), QuotientClass(A, R)) =
       Lam (C : Class) =>
@@ -212,22 +213,22 @@ theorem proofCanonProjIsClassSurj (A R : Class) (hSetCls : forall (z : Class). z
           unpack snd(snd(elim_in(hCinQuot))) as (x_wit, hXWit) in_let
           let
             val pairInProj : [x_wit, ClassOf(A, R, x_wit)] in CanonicalProjection(A, R) =
-              proofCanonProjPairIntro[A, R, x_wit] (hSetProj[x_wit] fst(hXWit)) fst(hXWit)
+              proofCanonProjPairIntro[A, R, x_wit] hSetCls fst(hXWit)
             val pairWithC : [x_wit, C] in CanonicalProjection(A, R) =
               rewrite(sym(snd(hXWit)), t. [x_wit, t] in CanonicalProjection(A, R), pairInProj)
           in
             pack(x_wit, pairWithC, exists (x : Class). [x, C] in CanonicalProjection(A, R))
           end
   in
-    pair(proofCanonProjIsClassMap[A, R] hSetCls hSetProj, isSurj)
+    pair(proofCanonProjIsClassMap[A, R] hSetCls, isSurj)
   end;
 
 # Induced Quotient Map Pair Introduction.
-theorem proofInducedMapPairIntro (A R B F x y : Class) (hSetPair : isSet([ClassOf(A, R, x), y])) (hXinA : x in A) (hYinB : y in B)
+theorem proofInducedMapPairIntro (A R B F x y : Class) (hSetCls : hasSetClasses(A, R)) (hXinA : x in A) (hYinB : y in B)
     (hXYinF : [x, y] in F) : [ClassOf(A, R, x), y] in InducedMap(A, R, B, F) =
   intro_in(
     [ClassOf(A, R, x), y] in InducedMap(A, R, B, F),
-    hSetPair,
+    proofPairSet[ClassOf(A, R, x), y] (hSetCls[x] hXinA) (heredity(y, B) hYinB),
     pack(
       x,
       pack(
@@ -256,7 +257,7 @@ theorem proofInducedMapPairElim (A R B F c y : Class) (hInInd : [c, y] in Induce
   end;
 
 # Induced Quotient Map Relation Endpoints.
-theorem proofInducedMapRelBetween (A R B F : Class) (hSetCls : forall (z : Class). z in A -> isSet(ClassOf(A, R, z)))
+theorem proofInducedMapRelBetween (A R B F : Class) (hSetCls : hasSetClasses(A, R))
     (c y : Class) (hInInd : [c, y] in InducedMap(A, R, B, F)) : c in QuotientClass(A, R) /\ y in B =
   unpack proofInducedMapPairElim[A, R, B, F, c, y] hInInd as (x_wit, hWit) in_let
   let
@@ -276,16 +277,14 @@ theorem proofInducedMapRelBetween (A R B F : Class) (hSetCls : forall (z : Class
   end;
 
 # Induced Quotient Map is Single-Valued.
-theorem proofInducedMapSingleValued (A R B F : Class) (hEquiv : isEquivRelOn(A, R))
-    (hSetElems : forall (z : Class). z in A -> isSet(z)) (hResp : respectsEquivRel(R, F)) (c y1 y2 : Class)
-    (hPair1 : [c, y1] in InducedMap(A, R, B, F)) (hPair2 : [c, y2] in InducedMap(A, R, B, F)) : y1 = y2 =
-  unpack proofInducedMapPairElim[A, R, B, F, c, y1] hPair1 as (x1_wit, h1) in_let
-  unpack proofInducedMapPairElim[A, R, B, F, c, y2] hPair2 as (x2_wit, h2) in_let
+theorem proofInducedMapSingleValued (A R B F : Class) (hEquiv : isEquivRelOn(A, R)) (hResp : respectsEquivRel(R, F)) (c y1 y2 : Class)
+    (hConj : [c, y1] in InducedMap(A, R, B, F) /\ [c, y2] in InducedMap(A, R, B, F)) : y1 = y2 =
+  unpack proofInducedMapPairElim[A, R, B, F, c, y1] fst(hConj) as (x1_wit, h1) in_let
+  unpack proofInducedMapPairElim[A, R, B, F, c, y2] snd(hConj) as (x2_wit, h2) in_let
   let
     val x1x2InR : [x1_wit, x2_wit] in R =
       proofClassEqToEquiv[A, R, x1_wit, x2_wit]
         hEquiv
-        (hSetElems[x1_wit] fst(h1))
         fst(h1)
         fst(h2)
         trans(sym(snd(snd(snd(h1)))), snd(snd(snd(h2))))
@@ -296,15 +295,14 @@ theorem proofInducedMapSingleValued (A R B F : Class) (hEquiv : isEquivRelOn(A, 
   end;
 
 # Induced Quotient Map is Total onto B.
-theorem proofInducedMapTotal (A R B F : Class) (hTotF : isTotalOn(A, B, F))
-    (hSetIndPair : forall (x_p y_p : Class). x_p in A -> y_p in B -> isSet([ClassOf(A, R, x_p), y_p])) (c : Class)
+theorem proofInducedMapTotal (A R B F : Class) (hTotF : isTotalOn(A, B, F)) (hSetCls : hasSetClasses(A, R)) (c : Class)
     (hCinQuot : c in QuotientClass(A, R)) : exists (y_res : Class). y_res in B /\ [c, y_res] in InducedMap(A, R, B, F) =
   unpack snd(snd(elim_in(hCinQuot))) as (x_wit, hXWit) in_let
   unpack hTotF[x_wit] fst(hXWit) as (y_wit, hYWit) in_let
   let
     val pairInInd : [ClassOf(A, R, x_wit), y_wit] in InducedMap(A, R, B, F) =
       proofInducedMapPairIntro[A, R, B, F, x_wit, y_wit]
-        (hSetIndPair[x_wit, y_wit] fst(hXWit) fst(hYWit))
+        hSetCls
         fst(hXWit)
         fst(hYWit)
         snd(hYWit)
@@ -316,28 +314,22 @@ theorem proofInducedMapTotal (A R B F : Class) (hTotF : isTotalOn(A, B, F))
 
 # Induced Quotient Map is a Class Map.
 theorem proofInducedMapIsClassMap (A R B F : Class) (hEquiv : isEquivRelOn(A, R))
-    (hSetElems : forall (z : Class). z in A -> isSet(z)) (hSetCls : forall (z : Class). z in A -> isSet(ClassOf(A, R, z)))
-    (hSetIndPair : forall (x_p y_p : Class). x_p in A -> y_p in B -> isSet([ClassOf(A, R, x_p), y_p]))
+    (hSetCls : hasSetClasses(A, R))
     (hResp : respectsEquivRel(R, F)) (hTotF : isTotalOn(A, B, F)) :
-  isRelBetween(QuotientClass(A, R), B, InducedMap(A, R, B, F)) /\
-    (forall (c y1 y2 : Class). [c, y1] in InducedMap(A, R, B, F) -> [c, y2] in InducedMap(A, R, B, F) -> y1 = y2) /\
-      isTotalOn(QuotientClass(A, R), B, InducedMap(A, R, B, F)) =
+  isClassMap(QuotientClass(A, R), B, InducedMap(A, R, B, F)) =
   pair(
     proofInducedMapRelBetween[A, R, B, F] hSetCls,
-    pair(proofInducedMapSingleValued[A, R, B, F] hEquiv hSetElems hResp, proofInducedMapTotal[A, R, B, F] hTotF hSetIndPair));
+    pair(proofInducedMapSingleValued[A, R, B, F] hEquiv hResp, proofInducedMapTotal[A, R, B, F] hTotF hSetCls));
 
 # Fundamental Factorization: F_bar o pi_R Pointwise Introduction.
-theorem proofInducedMapFactorizationIntro (A R B F x y : Class) (hSetXY : isSet([x, y])) (hSetProj : isSet([x, ClassOf(A, R, x)]))
-    (hSetInd : isSet([ClassOf(A, R, x), y])) (hXinA : x in A) (hYinB : y in B) (hXYinF : [x, y] in F) :
+theorem proofInducedMapFactorizationIntro (A R B F x y : Class) (hSetCls : hasSetClasses(A, R)) (hXinA : x in A) (hYinB : y in B) (hXYinF : [x, y] in F) :
   [x, y] in Composition(InducedMap(A, R, B, F), CanonicalProjection(A, R)) =
   proofCompPairIntro[CanonicalProjection(A, R), InducedMap(A, R, B, F), x, ClassOf(A, R, x), y]
-    hSetXY
-    (proofCanonProjPairIntro[A, R, x] hSetProj hXinA)
-    (proofInducedMapPairIntro[A, R, B, F, x, y] hSetInd hXinA hYinB hXYinF);
+    (proofCanonProjPairIntro[A, R, x] hSetCls hXinA)
+    (proofInducedMapPairIntro[A, R, B, F, x, y] hSetCls hXinA hYinB hXYinF);
 
 # Fundamental Factorization: F_bar o pi_R Pointwise Elimination.
-theorem proofInducedMapFactorizationElim (A R B F x y : Class) (hEquiv : isEquivRelOn(A, R))
-    (hSetElems : forall (z : Class). z in A -> isSet(z)) (hResp : respectsEquivRel(R, F)) (hMapF : isClassMap(A, B, F))
+theorem proofInducedMapFactorizationElim (A R B F x y : Class) (hEquiv : isEquivRelOn(A, R)) (hResp : respectsEquivRel(R, F)) (hMapF : isClassMap(A, B, F))
     (hInComp : [x, y] in Composition(InducedMap(A, R, B, F), CanonicalProjection(A, R))) : [x, y] in F =
   let
     val unpComp : exists (v : Class). [x, v] in CanonicalProjection(A, R) /\ [v, y] in InducedMap(A, R, B, F) =
@@ -356,7 +348,7 @@ theorem proofInducedMapFactorizationElim (A R B F x y : Class) (hEquiv : isEquiv
         unpack totAtX as (fx_wit, hFXWit) in_let
         rewrite(
           (hResp[x, x_prime]
-             (proofClassEqToEquiv[A, R, x, x_prime] hEquiv (hSetElems[x] xInA) xInA fst(hPrimeWit) clsXEqClsXPrime))[fx_wit, y]
+             (proofClassEqToEquiv[A, R, x, x_prime] hEquiv xInA fst(hPrimeWit) clsXEqClsXPrime))[fx_wit, y]
             snd(hFXWit)
             fst(snd(snd(hPrimeWit))),
           t. [x, t] in F,

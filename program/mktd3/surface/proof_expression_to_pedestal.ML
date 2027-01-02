@@ -35,7 +35,7 @@ struct
                         SOME r => (n, #statement r)
                       | NONE => raise Fail ("proof_expression_to_pedestal: no library theorem " ^ n))
       ["thm_emptyset_is_set", "thm_dunaev_pr1_derived", "thm_dunaev_pr2_derived",
-       "thm_dunaev_pair_set", "thm_dunaev_pair_swap_set", "thm_omega_ind",
+       "thm_dunaev_pair_set", "thm_dunaev_pair_swap_set", "thm_dunaev_pair_components_set", "thm_omega_ind",
        "thm_ordinal_iff_ordered_by_membership", "thm_ordinal_classes_trichotomy", "thm_ordinal_classes_induction",
        "thm_limitation_of_size", "thm_universal_class_hereditary", "thm_universal_class_tight"]
 
