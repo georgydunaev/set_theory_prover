@@ -24,16 +24,12 @@ paper.
 
 \section{The theory and its cardinals}
 
-The theory is Morse--Kelley class theory \cite{Kelley,Morse65}
-with global choice; Tarski's axiom is used only in Section~\ref{sec:univ}.
-As in \sitelink{papers/math/ordinal_arithmetic.pdf}{\emph{Ordinal Arithmetic}} (cited as [OA]), a set is a
-class that is an element; $\alpha<\beta$ is $\alpha\in\beta$ and $\alpha\le\beta$ is
-$\alpha\subseteq\beta$ for ordinals; \emph{replacement} says that the image of a set under a class
-function is a set. An ordinal class is an ordinal or $\On$ [OA, Lemma 2.3]. In a sentence, $\varphi(x)$ says that the formula $\varphi$ holds of $x$.
+The theory is Morse--Kelley class theory with global choice; Tarski's axiom is used only in Section~\ref{sec:univ}. The axioms and the comparisons $A\inj B$, $A\sinj B$, $A\sim B$ of classes are in \sitelink{papers/math/class_theory.pdf}{\emph{Classes, Sets and Universes}} (cited as [C]).
+Ordinals are those of \sitelink{papers/math/ordinal_arithmetic.pdf}{\emph{Ordinal Arithmetic}} (cited as [OA]): $\alpha<\beta$ is $\alpha\in\beta$ and $\alpha\le\beta$ is
+$\alpha\subseteq\beta$. An ordinal class is an ordinal or $\On$ [OA, \mathref{ordinal_arithmetic}{Lemma}{2.3}].
 
-\begin{definition}
-Let $A,B,K$ be classes. $A\inj B$ if there is an injective class function from $A$ to $B$; $A\sinj B$ if
-not $B\inj A$; $A\sim B$ if there is a bijection between them. The \emph{cardinality} of $K$ is
+\begin{definition}[Cardinal]\label{def:card}
+The \emph{cardinality} of a class $K$ is
 \[
 |K|=\On\cap\bigcap\classof{\alpha\in\On}{K\inj\alpha}.
 \]
@@ -98,7 +94,7 @@ $\alpha$ satisfies $A\inj\alpha$, since $A$ would be a set by replacement. So $|
 (b) If $A\inj B$, then $B\inj\alpha$ implies $A\inj\alpha$, so $|A|\subseteq|B|$ by the definition. If
 $|A|\subseteq|B|$, then $A\sim|A|\inj|B|\sim B$. The second statement: $A\sim B$ gives both inclusions, and
 $|A|=|B|$ gives $A\sim|A|=|B|\sim B$. Third: $A\sinj B$ iff $|B|\not\subseteq|A|$ iff $|A|\in|B|$, since
-of two ordinal classes one is an element of the other or they are equal [OA, Lemma 2.3].
+of two ordinal classes one is an element of the other or they are equal [OA, \mathref{ordinal_arithmetic}{Lemma}{2.3}].
 
 (c) follows from (b). (d) If $\kappa=|K|$, then $\kappa\sim K$, so $|\kappa|=|K|=\kappa$ and $\kappa$ is
 the least ordinal into which it injects. Conversely, if $\kappa$ is this least ordinal, then
@@ -124,7 +120,7 @@ some $m\le n$, so $n+1$ is a cardinal. For $n=0$ this is clear. Let $f:n+2\to n+
 Composing it with the permutation of $n+1$ that exchanges $f(n+1)$ and $n$, we may assume $f(n+1)=n$. Then
 $f{\restriction}(n+1)$ is an injection into $n$, which does not exist. If $\omega\inj n$, then
 $n+1\inj n$. Let $\alpha\ge\omega$. Then $\alpha+1\sim1+\alpha=\alpha$, because both sums are order types of
-one point and $\alpha$ [OA, Theorems 4.3 and 6.1]. So $\alpha+1$ is not a cardinal.
+one point and $\alpha$ [OA, \mathref{ordinal_arithmetic}{Theorem}{4.3} and \mathref{ordinal_arithmetic}{Theorem}{6.2}]. So $\alpha+1$ is not a cardinal.
 
 (b) Suppose $\Pow(x)\inj x$. Since $\Pow(x)\ne\emptyset$, there is a map $g$ of $x$ onto $\Pow(x)$. Let
 $d=\classof{y\in x}{y\notin g(y)}$ and $d=g(y)$. Then $y\in d$ iff $y\notin d$.
@@ -149,7 +145,9 @@ Otherwise $\Cn\setminus K$ is a nonempty class of ordinals. Its least element $\
 assumption.
 \end{proof}
 
-Call $\lambda\in\Cn$ a \emph{limit cardinal} if $\lambda\ne0$ and $\lambda$ is not of the form $\kappa^+$.
+\begin{definition}[Limit cardinal]\label{def:limit}
+$\lambda\in\Cn$ is a \emph{limit cardinal} if $\lambda\ne0$ and $\lambda$ is not of the form $\kappa^+$.
+\end{definition}
 The least limit cardinal is $\omega$.
 
 \begin{theorem}[Zero, successor, limit]\label{thm:zsl}
@@ -164,7 +162,7 @@ The limit step cannot be left out. The class $K=\omega$ contains $0$ and is clos
 $\kappa\mapsto\kappa^+$, but it does not contain the cardinal $\omega$. So induction by $0$ and by the step
 from $\kappa$ to the next cardinal proves a statement for the finite cardinals only.
 
-\begin{definition}
+\begin{definition}\label{def:aleph}
 $\aleph_0=\omega$, $\aleph_{\alpha+1}=\aleph_\alpha^+$, $\aleph_\lambda=\sup_{\beta<\lambda}\aleph_\beta$
 for limit ordinals $\lambda$.
 \end{definition}
@@ -178,7 +176,7 @@ $\aleph_\lambda$ if it holds for all $\aleph_\beta$ with $\beta<\lambda$.
 \begin{proof}
 All $\aleph_\alpha$ are cardinals by Theorem~\ref{thm:basic}. The function is normal, so it is strictly
 increasing, and for every infinite $\kappa$ there is $\alpha$ with
-$\aleph_\alpha\le\kappa<\aleph_{\alpha+1}$ [OA, Lemma 3.2(a),(d)]. As $\aleph_\alpha^+$ is the
+$\aleph_\alpha\le\kappa<\aleph_{\alpha+1}$ [OA, \mathref{ordinal_arithmetic}{Lemma}{3.2}(a),(d)]. As $\aleph_\alpha^+$ is the
 \emph{least} cardinal greater than $\aleph_\alpha$, $\kappa=\aleph_\alpha$. The rest is transfinite induction
 on $\alpha$.
 \end{proof}
@@ -248,7 +246,7 @@ disjoint union to the two parts; split a function into pairs into its two compon
 $f:\nu\to{}^\mu\kappa$ to the function $\pair\xi\eta\mapsto f(\eta)(\xi)$ on $\mu\times\nu$; send a subset
 of $\kappa$ to its characteristic function. The inequality is Cantor's theorem. The ordinals $\kappa+\mu$
 and $\kappa\cdot\mu$ are the order types of well-orders of the same two sets (for the product, of
-$\mu\times\kappa$) [OA, Theorem 6.1], so $|\kappa+\mu|=\kappa\oplus\mu$ and
+$\mu\times\kappa$) [OA, \mathref{ordinal_arithmetic}{Theorem}{6.2}], so $|\kappa+\mu|=\kappa\oplus\mu$ and
 $|\kappa\cdot\mu|=\kappa\otimes\mu$; and for $\kappa,\mu\in\omega$ they are in $\omega$, so they are
 cardinals.
 \end{proof}
@@ -364,15 +362,13 @@ $n<\omega$, and the missing limit step is a real obstacle.
 
 \section{The universes of Tarski's axiom}\label{sec:univ}
 
-A \emph{class universe} is a class $U$ with $\omega\in U$ that is transitive and closed under
-subsets, power sets and pairs of its elements, and that is \emph{tight}:
-\[
-\forall B\subseteq U\ (B\sinj U\leftrightarrow B\in U).
-\]
-A \emph{universe} is a class universe that is a set. Tarski's axiom \cite{Tarski38} says that every set is an element of
-a universe. Nothing in the definition mentions regular cardinals or closure under unions. A cardinal
-$\kappa$ is \emph{strongly inaccessible} if $\kappa>\omega$, $\kappa$ is regular, and $2^\lambda<\kappa$ for
-every $\lambda<\kappa$. That the stages at such cardinals are models of set theory goes back to Zermelo \cite{Zermelo30}.
+Tarski's axiom \cite{Tarski38} says that every set is an element of a universe [C, \mathref{class_theory}{Definition}{2.3}]. Nothing in the definition of a universe mentions regular cardinals or closure under unions.
+
+\begin{definition}[Inaccessible cardinals and stages]\label{def:inacc}
+A cardinal $\kappa$ is \emph{strongly inaccessible} if $\kappa>\omega$, $\kappa$ is regular, and $2^\lambda<\kappa$ for
+every $\lambda<\kappa$. The \emph{stages} are $V_\alpha=\bigcup_{\beta<\alpha}\Pow(V_\beta)$.
+\end{definition}
+That the stages at such cardinals are models of set theory goes back to Zermelo \cite{Zermelo30}.
 
 \begin{theorem}\label{thm:univ}
 Let $U$ be a universe and $\kappa=U\cap\On$. Then $\kappa=|U|$, and $\kappa$ is strongly inaccessible.
@@ -400,7 +396,7 @@ Therefore ${}^\lambda\kappa\subseteq U$, and $\kappa^\lambda\le|U|=\kappa$, a co
 
 \begin{remark}
 There is a proof of regularity without powers. If $S\subseteq\kappa$ and $S\sinj U$, then
-$S\in U$ by tightness. A universe is closed under unions [OA, the lemma on closure of universes],
+$S\in U$ by tightness. A universe is closed under unions [C, \mathref{class_theory}{Theorem}{3.2}],
 so $\sup S=\bigcup S\in U\cap\On=\kappa$. This also covers proper class universes, where $\kappa=\On$.
 \end{remark}
 
@@ -409,7 +405,7 @@ If $\kappa$ is strongly inaccessible, then $V_\kappa$ is a universe, and $V_\kap
 $U=V_{U\cap\On}$ for every universe $U$.
 \end{theorem}
 \begin{proof}
-By definition $V_\alpha=\bigcup_{\beta<\alpha}\Pow(V_\beta)$. The stages are transitive and increasing, and
+The stages are transitive and increasing, and
 $V_\alpha\cap\On=\alpha$. First, $|V_\alpha|<\kappa$ for $\alpha<\kappa$, by induction on $\alpha$: each
 $|\Pow(V_\beta)|$, $\beta<\alpha$, is less than $\kappa$, since $\kappa$ is a strong limit. Let $\sigma$ be
 the supremum of these fewer than $\kappa$ cardinals; $\sigma<\kappa$ since $\kappa$ is regular. By
@@ -426,12 +422,12 @@ so $|B|<\kappa=|V_\kappa|$, that is, $B\sinj V_\kappa$. If $B\sinj V_\kappa$, th
 let $r(x)<\kappa$ be the least $\beta$ with $x\in V_{\beta}$. The set $r[B]$ has fewer than $\kappa$ elements,
 so $\beta=\sup r[B]<\kappa$ and $B\subseteq V_\beta$. So $B\in V_{\beta+1}\subseteq V_\kappa$.
 
-\emph{Converse.} Let $U$ be a universe and $\kappa=U\cap\On$, which is a limit. By induction $V_\alpha\in U$ for $\alpha<\kappa$: $V_\alpha$ is the union of the $\Pow(V_\beta)\in U$ with $\beta<\alpha$ and $\alpha\in U$, so it is in $U$ by the lemma on closure of universes in [OA].
+\emph{Converse.} Let $U$ be a universe and $\kappa=U\cap\On$, which is a limit. By induction $V_\alpha\in U$ for $\alpha<\kappa$: $V_\alpha$ is the union of the $\Pow(V_\beta)\in U$ with $\beta<\alpha$ and $\alpha\in U$, so it is in $U$ by [C, \mathref{class_theory}{Corollary}{3.4}].
 So $V_\kappa=\bigcup_{\alpha<\kappa}V_\alpha\subseteq U$. For the other inclusion we show by $\in$-induction that $x\in U$ implies $x\in V_\kappa$. The elements of $x$ are in $U$, hence in $V_\kappa$. For $y\in x$ let $r(y)<\kappa$ be the least $\beta$ with $y\in V_\beta$.
-By the same lemma $\beta=\bigcup_{y\in x}r(y)$ is in $U$, so $\beta<\kappa$. Then $x\subseteq V_\beta$ and $x\in V_{\beta+1}\subseteq V_\kappa$.
+By the same corollary $\beta=\bigcup_{y\in x}r(y)$ is in $U$, so $\beta<\kappa$. Then $x\subseteq V_\beta$ and $x\in V_{\beta+1}\subseteq V_\kappa$.
 \end{proof}
 
-\begin{corollary}
+\begin{corollary}\label{cor:tarski}
 Over the other axioms, Tarski's axiom is equivalent to the statement that for every ordinal $\alpha$
 there is a strongly inaccessible cardinal greater than $\alpha$.
 \end{corollary}
