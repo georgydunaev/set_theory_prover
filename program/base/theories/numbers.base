@@ -1,0 +1,137 @@
+theory BASE;
+# The natural numbers: the members of omega, the least class that has the member 0 and with each member its successor.
+# Peano's axioms are theorems: zero_natural, successor_natural and natural_induction, with successor_not_empty and
+# successor_injective. The proofs after natural_induction use these statements and no longer the definition of omega.
+use "existence.base";
+
+theorem omega_inductive : isIndClass(omega)
+proof
+  have zero_in : 0 in omega
+  proof
+    have everywhere : forall q. isIndClass(q) --> 0 in q
+    proof
+      fix q;
+      assume q_zero : 0 in q and q_step : forall x in q. successor(x) in q;
+      show q_zero;
+    qed;
+    show snd(comprehension(0, omega)) (empty_is_set, everywhere);
+  qed;
+  have step : forall x in omega. successor(x) in omega
+  proof
+    fix x;
+    assume x_in : x in omega;
+    have x_set : isSet(x) and x_everywhere : forall q. isIndClass(q) --> x in q by fst(comprehension(x, omega)) x_in;
+    have everywhere : forall q. isIndClass(q) --> successor(x) in q
+    proof
+      fix q;
+      assume q_zero : 0 in q and q_step : forall x in q. successor(x) in q;
+      show q_step[x] (x_everywhere[q] (q_zero, q_step));
+    qed;
+    show snd(comprehension(successor(x), omega)) (successor_is_set[x] x_set, everywhere);
+  qed;
+  show (zero_in, step);
+qed;
+
+theorem omega_least : forall a. isIndClass(a) --> omega c= a
+proof
+  fix a;
+  assume h : isIndClass(a);
+  fix x;
+  assume x_in : x in omega;
+  show snd(fst(comprehension(x, omega)) x_in)[a] h;
+qed;
+
+# The axioms of Peano.
+
+# Zero is a natural number.
+theorem zero_natural : 0 in omega by fst(omega_inductive);
+# The successor of a natural number is a natural number.
+theorem successor_natural : forall n in omega. successor(n) in omega by snd(omega_inductive);
+
+# Induction: a class that has the member 0, and with each natural number its successor, has all natural numbers as members.
+theorem natural_induction : forall a. 0 in a --> (forall n in omega. n in a --> successor(n) in a) --> omega c= a
+proof
+  fix a;
+  assume zero_in : 0 in a;
+  assume step : forall n in omega. n in a --> successor(n) in a;
+  have both_step : forall n in inter(omega, a). successor(n) in inter(omega, a)
+  proof
+    fix n;
+    assume h : n in inter(omega, a);
+    have n_set : isSet(n) and n_natural : n in omega and n_in : n in a by fst(comprehension(n, inter(omega, a))) h;
+    have next : successor(n) in omega by successor_natural[n] n_natural;
+    show snd(comprehension(successor(n), inter(omega, a))) (witness(omega, next), next, step[n] n_natural n_in);
+  qed;
+  have zero_both : 0 in inter(omega, a) by snd(comprehension(0, inter(omega, a))) (empty_is_set, zero_natural, zero_in);
+  have inside : omega c= inter(omega, a) by omega_least[inter(omega, a)] (zero_both, both_step);
+  fix x;
+  assume x_in : x in omega;
+  show snd(snd(fst(comprehension(x, inter(omega, a))) (inside[x] x_in)));
+qed;
+
+theorem zero_or_successor : forall n in omega. n = 0 \/ exists m in omega. n = successor(m)
+proof
+  let a := {n | n = 0 \/ exists m in omega. n = successor(m)};
+  have zero_case : 0 = 0 \/ exists m in omega. 0 = successor(m) by tableau(; keeping empty_class, successor, omega);
+  have zero_in : 0 in a by snd(comprehension(0, a)) (empty_is_set, zero_case);
+  have step : forall n in omega. n in a --> successor(n) in a
+  proof
+    fix n;
+    assume n_natural : n in omega;
+    assume n_in : n in a;
+    have found : exists m in omega. successor(n) = successor(m) by witness(n, (n_natural, refl(successor(n))));
+    show snd(comprehension(successor(n), a)) (witness(omega, successor_natural[n] n_natural), fn(h. found));
+  qed;
+  fix n;
+  assume n_natural : n in omega;
+  show snd(fst(comprehension(n, a)) ((natural_induction[a] zero_in step)[n] n_natural));
+qed;
+
+# The members of a natural number are natural numbers.
+theorem omega_transitive : isTransClass(omega)
+proof
+  let a := {n | n c= omega};
+  have zero_in : 0 in a by snd(comprehension(0, a)) (empty_is_set, empty_sub[omega]);
+  have step : forall n in omega. n in a --> successor(n) in a
+  proof
+    fix n;
+    assume n_natural : n in omega;
+    assume n_in : n in a;
+    have inside : n c= omega by snd(fst(comprehension(n, a)) n_in);
+    have next_inside : successor(n) c= omega
+    proof
+      fix x;
+      assume x_in : x in successor(n);
+      have x_is : x in n \/ x = n by snd(fst(comprehension(x, successor(n))) x_in);
+      have same : x = n --> x in omega
+      proof
+        assume h : x = n;
+        show subst(t. t in omega, eq_symmetric[x, n] h, n_natural);
+      qed;
+      show tableau(x_is, same, inside[x]; keeping omega);
+    qed;
+    show snd(comprehension(successor(n), a)) (witness(omega, successor_natural[n] n_natural), next_inside);
+  qed;
+  fix n;
+  assume n_natural : n in omega;
+  show snd(fst(comprehension(n, a)) ((natural_induction[a] zero_in step)[n] n_natural));
+qed;
+
+theorem natural_transitive : forall n in omega. isTransClass(n)
+proof
+  let a := {n | isTransClass(n)};
+  have zero_transitive : isTransClass(0) by tableau();
+  have zero_in : 0 in a by snd(comprehension(0, a)) (empty_is_set, zero_transitive);
+  have step : forall n in omega. n in a --> successor(n) in a
+  proof
+    fix n;
+    assume n_natural : n in omega;
+    assume n_in : n in a;
+    have transitive : isTransClass(n) by snd(fst(comprehension(n, a)) n_in);
+    have next_transitive : isTransClass(successor(n)) by tableau(transitive, equal_classes_same_elements);
+    show snd(comprehension(successor(n), a)) (witness(omega, successor_natural[n] n_natural), next_transitive);
+  qed;
+  fix n;
+  assume n_natural : n in omega;
+  show snd(fst(comprehension(n, a)) ((natural_induction[a] zero_in step)[n] n_natural));
+qed;

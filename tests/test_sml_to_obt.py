@@ -131,7 +131,7 @@ class TestSmlToObt(unittest.TestCase):
 
     def test_statements_of_base(self):
         """The translated parser, definitions and printer of BASE give the same formulas as the originals: for the library, and for texts with one word changed"""
-        library = [(ROOT / f"program/base/theories/{name}.base").read_text() for name in ("basic", "pairs", "sets", "relations")]
+        library = [(ROOT / f"program/base/theories/{name}.base").read_text() for name in ("basic", "pairs", "sets", "existence", "products", "relations", "functions", "numbers")]
         blocks = [b for text in library for b in re.split(r"\n(?=(?:theorem|lemma|axiom|define|predicate) )", re.sub(r" *#.*", "", text))[1:]]
         chance = random.Random(4)
         texts = library + ["", "theory NBG;", "theory BASE; theorem t : x % x", "theory BASE;\ntheorem t : x = x by h;", "theory BASE;\ndefine union(a) := a;", 'theory BASE;\nuse "a']
@@ -140,7 +140,7 @@ class TestSmlToObt(unittest.TestCase):
         files += [f"program/base/{f}.ML" for f in ("base_pedestal", "base_deduction", "base_theorems", "base_print", "class_prover", "base_library", "base_syntax")]
         parts = self.compare([*files, "tests/base_syntax_main.ML"], "BaseSyntaxMain.main", texts,
                              ("expected ", "is not in the language", "the name of a file has no end", "free names in", "no definition of", "arguments of", "already used"), "$")
-        self.assertEqual(sum(len(re.findall(r"^\d+ (?:theorem|lemma|axiom) ", part, re.M)) for part in parts[:4]),
+        self.assertEqual(sum(len(re.findall(r"^\d+ (?:theorem|lemma|axiom) ", part, re.M)) for part in parts[:len(library)]),
                          sum(len(re.findall(r"^(?:theorem|lemma|axiom) ", text, re.M)) for text in library))
 
     def test_statements_of_mktds(self):
