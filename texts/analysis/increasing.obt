@@ -6,8 +6,8 @@
 #
 # Idea: for e > 0 the relation f(s) <= f(t) + e (t - s) is transitive and holds near each point, so it holds between a and b (interval_chain in mean_value.obt).
 # Premises: excluded middle and the supremum law.
-use "geodesics_in_charts.obt";
-use "../analysis/integral.obt";
+use "curve_slopes.obt";
+use "integral.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;

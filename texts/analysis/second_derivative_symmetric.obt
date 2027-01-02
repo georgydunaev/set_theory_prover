@@ -1,4 +1,4 @@
-# texts/differential_geometry/second_derivative_symmetric.obt
+# texts/analysis/second_derivative_symmetric.obt
 # The second derivative of a map h of E is symmetric (H. A. Schwarz): DDh(x)(u, v) = DDh(x)(v, u) (second_derivative_symmetric). The change of charts in
 # christoffel_law.obt needs this, and the notes of C. Bär use it without proof.
 #
@@ -10,7 +10,8 @@
 # [WHY] The mean value theorem along r and then along s gives |mixedStep - t^2 DDh(x)(u, v)| <= C t^2 for small t, for each C > 0 (mixed_estimate). The mixed
 # difference does not change if u and v are exchanged, so DDh(x)(u, v) and DDh(x)(v, u) are closer than each positive number.
 # Premises: em (excluded middle), complete (the law of the supremum), that E is like a space of finite dimension (FiniteLike), and that DDh is continuous.
-use "geodesics_in_charts.obt";
+use "curve_slopes.obt";
+use "second_derivative.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;

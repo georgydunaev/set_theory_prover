@@ -2,27 +2,14 @@
 % Categorical semantics of NBGT: the Lindenbaum-Tarski hyperdoctrine of the pedestal.
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\code}[1]{\texttt{#1}}
+\input{../article_preamble.tex}
 \newcommand{\rulename}[1]{\textsc{#1}}
 \newcommand{\Ctx}{\mathbf{Ctx}}
 \newcommand{\Pos}{\mathbf{Pos}}
 \newcommand{\Sets}{\mathbf{Set}}
 \newcommand{\LT}{\mathrm{LT}}
-\newtheorem{definition}{Definition}
-\newtheorem{proposition}{Proposition}
-\newtheorem{remark}{Remark}
 
 \title{Categorical Semantics of NBGT}
-\author{Obelisk project (set\_theory\_prover)}
-\providecommand{\modelcommit}{(unknown)}
-\providecommand{\modeldate}{\today}
-\date{Describes the code at commit \code{\modelcommit}, \modeldate}
 
 \begin{document}
 \sloppy
@@ -58,7 +45,7 @@ morphism $\{x_1,\dots,x_n\}\to\{x\}$.
 
 \section{The Lindenbaum--Tarski hyperdoctrine}
 
-Adjoint maps and Boolean hyperdoctrines with equality are Definitions 1 and 2 of \href{https://obeliskproofassistant.github.io/catmodels/categorical_definitions.pdf}{\emph{Definitions from Category Theory}}.
+Adjoint maps and Boolean hyperdoctrines with equality are Definitions 1 and 2 of \catdefs.
 
 \begin{definition}
 For a context $\Gamma$ let $\LT(\Gamma)$ be the set of well-formed formulas whose free names are
@@ -109,7 +96,7 @@ This map factors through $\LT$, as a morphism of Boolean hyperdoctrines with equ
 $(M,E)$ is a model of NBGT.
 \end{proposition}
 \begin{proof}[Sketch]
-If it is a model, soundness (\emph{Models of NBGT}, Theorem~1) shows that $\varphi\le\psi$
+If it is a model, the theorem on soundness in \sitelink{models/nbgt_model.pdf}{\emph{Models of NBGT}} shows that $\varphi\le\psi$
 implies inclusion of the satisfying assignments; the connectives and quantifiers are preserved
 by the definition of $\models$. Conversely, a morphism sends every axiom, which is $\top$ in
 $\LT(\emptyset)$, to the whole of $M^\emptyset$, so every axiom holds.
@@ -121,8 +108,7 @@ inaccessibles; the hyperdoctrine $\LT$ is then nontrivial: $\top\not\le\bot$ in
 $\LT(\emptyset)$. Completeness (every non-derivable sentence fails in some model) is G\"odel's
 theorem \cite{Godel30} for the classical calculus; it is not used by Obelisk and is not proved here.
 \end{remark}
-\paragraph{Sources.} Hyperdoctrines are due to Lawvere \cite{Lawvere69,Lawvere70}.
+\paragraph{Sources.} \sourcesHyperdoctrines
 
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}

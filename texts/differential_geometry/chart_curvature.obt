@@ -17,8 +17,9 @@
 # For (3) the metric rule is differentiated once more; the second derivatives of the metric are symmetric (Schwarz), and what is left is the statement.
 # Premises of the symmetries: excluded middle and the law of the supremum, for the theorem of Schwarz. curvature_tensor.obt has the algebra for fields that form an
 # abstract group, with the rules of the Lie bracket as premises; here they are not needed.
-use "lie_bracket.obt";
+use "christoffel_exists.obt";
 use "curvature_symmetry.obt";
+use "lie_bracket.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;

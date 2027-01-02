@@ -1,26 +1,9 @@
 % set_theory_prover/docs/reference/rules/mktds_rules.tex
 % Source of truth: program/mktds/mktds_pedestal.ML. Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\sourcefile}[2]{\code{#2}}
-\newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\ab}[1]{\mathrm{#1}}
-\newtheorem{definition}{Definition}
-\newtheorem{remark}{Remark}
-
-\newtheorem{lemma}{Lemma}
-\newtheorem{theorem}{Theorem}
+\input{../article_preamble.tex}
 
 \title{Derivation Rules of MKTDS}
-\author{Obelisk project (set\_theory\_prover)}
-\providecommand{\modelcommit}{(unknown)}
-\providecommand{\modeldate}{\today}
-\date{Describes the code at commit \code{\modelcommit}, \modeldate}
 
 \begin{document}
 \sloppy
@@ -202,8 +185,7 @@ No rule renames a bound variable. No rule removes a side condition with a metava
 \code{discharge} removes ground ones only. \code{MKTDSSchemes}, outside the pedestal, runs the proof of the scheme again for
 the instance instead.
 \end{remark}
-\paragraph{Sources.} Morse--Kelley class theory is from \cite{Kelley,Morse65}, Tarski's axiom from \cite{Tarski38}.
+\paragraph{Sources.} \sourcesMK
 
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}

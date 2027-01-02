@@ -1,26 +1,10 @@
 % set_theory_prover/docs/reference/syntaxes/base_syntax.tex
 % Source of truth: program/base/base_pedestal.ML. Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\sourcefile}[2]{\code{#2}}
-\newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\ab}[1]{\mathrm{#1}}
-\newtheorem{definition}{Definition}
-\newtheorem{remark}{Remark}
-
-\newtheorem{lemma}{Lemma}
-\newtheorem{theorem}{Theorem}
+\input{../article_preamble.tex}
+\input{class_notions.tex}
 
 \title{Syntax of BASE}
-\author{Obelisk project (set\_theory\_prover)}
-\providecommand{\modelcommit}{(unknown)}
-\providecommand{\modeldate}{\today}
-\date{Describes the code at commit \code{\modelcommit}, \modeldate}
 
 \begin{document}
 \sloppy
@@ -94,24 +78,12 @@ $\omega$ & $\{x\mid\forall q.\,(\ab{isIndClass}(q)\to x\in q)\}$ \\
 \midrule
 $\ab{isSet}(x)$ & $\exists y.\,x\in y$ \\
 $\ab{Subclass}(a,b)$ & $\forall x{\in}a.\,x\in b$ \\
-$\ab{isSingleValued}(f)$ & $\forall_S x\,\forall_S y\,\forall_S z.\,(\langle x,y\rangle\in f\wedge\langle x,z\rangle\in f\to y=z)$ \\
-$\ab{isIndClass}(a)$ & $\emptyset\in a\wedge\forall x{\in}a.\,\mathrm{successor}(x)\in a$ \\
-$\ab{isOneToOne}(g)$ & $\forall_S x\,\forall_S y\,\forall_S z.\,(\langle x,z\rangle\in g\wedge\langle y,z\rangle\in g\to x=y)$ \\
-$\ab{Injects}(a,b)$ & $\exists g.\,\big(\ab{isSingleValued}(g)\wedge\ab{isOneToOne}(g)\wedge\forall x{\in}a\,\exists y{\in}b.\,\langle x,y\rangle\in g\big)$ \\
-$\ab{isTransClass}(u)$ & $\forall x{\in}u.\,\ab{Subclass}(x,u)$ \\
-$\ab{isHereditary}(u)$ & $\forall x{\in}u\,\forall y.\,(\ab{Subclass}(y,x)\to y\in u)$ \\
-$\ab{isPowerful}(u)$ & $\forall x{\in}u.\,\mathcal{P}x\in u$ \\
-$\ab{isPairful}(u)$ & $\forall x{\in}u\,\forall y{\in}u.\,\{x,y\}\in u$ \\
-$\ab{isTight}(u)$ & $\forall b.\,(\ab{Subclass}(b,u)\to(\neg\ab{Injects}(u,b)\leftrightarrow b\in u))$ \\
-$\ab{isClassUniverse}(u)$ & $\omega\in u\wedge\ab{isTransClass}(u)\wedge\ab{isHereditary}(u)$ \\
- \multicolumn{1}{l}{} & $\qquad\wedge\,\ab{isPowerful}(u)\wedge\ab{isTight}(u)\wedge\ab{isPairful}(u)$ \\
+\classnotions
 \bottomrule
 \end{tabular}
 \end{center}
 
-A proper class is an element of nothing, so $\{a,b\}$ contains only those of $a$, $b$ that are sets.
-For a set $x$ and a proper class $y$ this gives $\langle x,y\rangle=\langle x,x\rangle$; this is why
-$\ab{isSingleValued}$ and $\ab{isOneToOne}$ quantify over sets.
+\pairsofproperclasses
 
 \section{Files}
 The definitions and theorems of BASE are written with their proofs in the source format \code{.base}
@@ -119,8 +91,7 @@ The definitions and theorems of BASE are written with their proofs in the source
 \code{comprehension}, are SML programs over the pedestal, \code{program/base/base\_theorems.ML}.
 \sitelink{generated/BASE_outline.txt}{\code{BASE\_outline.txt}} is a printed list of the statements, which no program reads. The formats of
 the other systems: \sitelink{syntaxes/index.html}{the list of the formats}.
-\paragraph{Sources.} Morse--Kelley class theory is from \cite{Kelley,Morse65}, Tarski's axiom from \cite{Tarski38}. Bound variables written as numbers are those of de Bruijn \cite{deBruijn72}.
+\paragraph{Sources.} \sourcesMK{} Bound variables written as numbers are those of de Bruijn \cite{deBruijn72}.
 
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}

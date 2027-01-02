@@ -291,6 +291,24 @@ term theorem thm_transfinite_induction :
            (H v o (fn (b : Class) (hb : (In b v)) => (ih b hb (thm_ordinal_member_in_on v b (snd o) hb)))))
          a (fst h) h));
 
+abbrevTerm naturals_with (P : (Pi (_ : Class) -> Prop)) : Class := (Kappa (fn (k : Class) => (And (In k omega) (P k))));
+
+term theorem thm_omega_induction :
+  (Pi (P : (Pi (_ : Class) -> Prop)) (_ : (P EmptySet)) (_ : (Pi (n : Class) (_ : (In n omega)) (_ : (P n)) -> (P (Succ n)))) (n : Class) (_ : (In n omega)) ->
+    (P n))
+  := (fn (P : (Pi (_ : Class) -> Prop)) (zero : (P EmptySet)) (step : (Pi (n : Class) (_ : (In n omega)) (_ : (P n)) -> (P (Succ n)))) (n : Class) (hn : (In n omega)) =>
+       (snd
+         (snd
+           (typed (And (isSet n) (And (In n omega) (P n)))
+             ((fst (def_omega n)) hn (naturals_with P)
+               (typed (isIndClass (naturals_with P))
+                 ((typed (In EmptySet (naturals_with P))
+                    (thm_emptyset_is_set, (thm_emptyset_in_omega, zero))),
+                   (fn (k : Class) (hk : (In k (naturals_with P))) =>
+                     (typed (In (Succ k) (naturals_with P))
+                       ((thm_member_is_set (Succ k) omega (thm_successor_in_omega k (fst (snd hk)))),
+                         ((thm_successor_in_omega k (fst (snd hk))), (step k (fst (snd hk)) (snd (snd hk))))))))))))));
+
 term theorem thm_ordinal_class_is_ordinal_or_on :
   (Pi (a : Class) (_ : (isOrdClass a)) -> (Or (In a ON) (Id Class a ON)))
   := (fn (a : Class) (o : (isOrdClass a)) =>

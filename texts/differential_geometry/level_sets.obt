@@ -12,7 +12,7 @@
 # Compared with the notes: they shrink the chart until the set is the graph of a function; here the inverse function theorem gives the chart at once.
 # Premises: excluded middle, the supremum law, unique choice (for the inverse function), and that E is complete and like a space of finite dimension.
 use "hypersurface.obt";
-use "coordinate_factors.obt";
+use "../analysis/coordinate_factors.obt";
 use "../analysis/inverse_class.obt";
 use "../analysis/complete_spaces.obt";
 

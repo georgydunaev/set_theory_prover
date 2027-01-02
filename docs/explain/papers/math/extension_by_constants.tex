@@ -23,10 +23,8 @@ We use a Hilbert calculus for classical first-order logic with equality: theorem
 $(\forall x(\varphi\to\psi))\to(\varphi\to\forall x\,\psi)$ for $x$ not free in $\varphi$, \code{refl} and \code{leibniz}, and the rules \textsc{mp}
 and \textsc{gen}. Free variables are called names.
 
+\begin{definition}[Theory with a new constant]\label{def:tc}
 A \emph{theory} $T$ in a language $L$ is a set of formulas of $L$, its axioms. For a new constant $c$ let $L_c$ be $L$ with $c$ as an additional term.
-We need to say what $T$ becomes in $L_c$ if its axioms are given by schemas.
-
-\begin{definition}
 $T_c$ is the theory in $L_c$ with the axioms $\alpha[c/z]$, for each axiom $\alpha$ of $T$ and each name $z$.
 \end{definition}
 If $T$ is a list of closed formulas, then $T_c$ has the same axioms as $T$. If $T$ has a schema, such as comprehension for every formula $\varphi$
@@ -75,9 +73,9 @@ The transformation is elementary: the new derivation is longer than the old one 
 
 \section{Existence is needed: the axiom that there is a set}\label{sec:noset}
 
-Let \MKT{} be Morse--Kelley class theory \cite{Kelley,Morse65} with global choice and Tarski's axiom \cite{Tarski38}, in the language with $\in$, $=$, class terms $\{x\mid\varphi\}$ and a term $\varepsilon(t)$. Its axioms are
-\code{extensionality}, the two schemas of comprehension (\code{comprehension\_elim} $\forall x\,(x\in\{y\mid\varphi(y)\}\to\varphi(x))$ and \code{comprehension\_intro} $\forall_S x\,(\varphi(x)\to x\in\{y\mid\varphi(y)\})$, where $\forall_S$ quantifies over sets),
-\code{set\_exists} $\exists x.\,\ab{isSet}(x)$, \code{replacement}, \code{union\_set}, \code{regularity}, \code{global\_choice} $\forall_S x.\,((\exists y.\,y\in x)\to\varepsilon(x)\in x)$, and \code{tarski}: every set is an element of a universe $u$ that is a set. The definition of a universe contains $\omega\in u$.
+\MKT{} is Morse--Kelley class theory with global choice and Tarski's axiom, \mathref{class_theory}{Axioms}{2.4} of \sitelink{papers/math/class_theory.pdf}{\emph{Classes, Sets and Universes}}, in the language with $\in$, $=$, class terms $\{x\mid\varphi\}$ and a term $\varepsilon(t)$. In this section and the next one the axioms have the names
+\code{extensionality}, \code{comprehension\_elim} $\forall x\,(x\in\{y\mid\varphi(y)\}\to\varphi(x))$, \code{comprehension\_intro} $\forall_S x\,(\varphi(x)\to x\in\{y\mid\varphi(y)\})$,
+\code{set\_exists} $\exists x.\,\ab{isSet}(x)$, \code{replacement}, \code{union\_set}, \code{regularity}, \code{global\_choice} $\forall_S x.\,((\exists y.\,y\in x)\to\varepsilon(x)\in x)$ and \code{tarski}.
 
 Theorem~\ref{thm:main} says exactly what is added if existence is not proved: the axiom $\exists x\,\varphi(x)$. The following example is the axiom
 \code{set\_exists}. Let $\MKT^-$ be \MKT{} without it.
@@ -101,12 +99,16 @@ If the constant is also unique, it is a \emph{definition}, which can be eliminat
 \section{Global choice is one constant}
 
 The operator $\varepsilon$ of \MKT{} is a function
-symbol, and it may occur in comprehension. We show that nevertheless it is worth exactly one class constant. Put
+symbol, and it may occur in comprehension. We show that nevertheless it is worth exactly one class constant.
+
+\begin{definition}[Choice class]\label{def:gamma}
+A class $g$ is a \emph{choice class} if $\gamma(g)$, where
 \[
 \gamma(g)\;:=\;\forall_S x.\,\big((\exists y.\,y\in x)\to\exists!y.\,(y\in x\wedge\pair xy\in g)\big)
 \]
-(it says that $g$ chooses exactly one element of each non-empty set), where $\exists!y.\,\chi(y)$ is $\exists y.\,(\chi(y)\wedge\forall y'.(\chi(y')\to y'=y))$. Let $\MKT_\exists$ be \MKT{} without the term $\varepsilon$, with the axiom
+It chooses exactly one element of each non-empty set. Here $\exists!y.\,\chi(y)$ is $\exists y.\,(\chi(y)\wedge\forall y'.(\chi(y')\to y'=y))$. Let $\MKT_\exists$ be \MKT{} without the term $\varepsilon$, with the axiom
 $\exists g.\,\gamma(g)$ instead of \code{global\_choice}.
+\end{definition}
 
 \begin{theorem}[Choice operator and choice class]\label{thm:choice}
 Let $\varphi$ be a formula without $\varepsilon$. Then $\MKT\proves\varphi$ iff $\MKT_\exists\proves\varphi$.

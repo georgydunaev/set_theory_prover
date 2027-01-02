@@ -2,29 +2,17 @@
 % The preamble and the first section of the articles <format>_file_syntax.tex. The grammars are the files
 % grammars/*.peg, which tools/peg.py runs. Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array,fvextra,longtable}
+\input{../article_preamble.tex}
+\geometry{margin=2cm}
+\usepackage{fvextra,longtable}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
 % no ligature may join two signs of a text (-- would be printed as one dash), and a point or colon gets no wider space
 \usepackage{microtype}
 \DisableLigatures{encoding=T1,family=tt*}
-\newcommand{\code}[1]{{\frenchspacing\texttt{#1}}}
-\newcommand{\ab}[1]{\mathrm{#1}}
-\newcommand{\sem}[1]{\llbracket #1\rrbracket}
+\renewcommand{\code}[1]{{\frenchspacing\texttt{#1}}}
 \newcommand{\fail}{\mathsf{fail}}
 % [WHY] Some rules are longer than a printed line. They break at a blank or after | and ), and a hook marks the continuation.
 \newcommand{\grammarfile}[1]{\VerbatimInput[fontsize=\scriptsize,frame=lines,framesep=2mm,breaklines,breakafter=|),breakindentnchars=12]{grammars/#1.peg}}
-\theoremstyle{definition}
-\newtheorem{definition}{Definition}
-\newtheorem{remark}[definition]{Remark}
-\providecommand{\modelcommit}{(unknown)}
-\providecommand{\modeldate}{\today}
-\author{Obelisk project (set\_theory\_prover)}
-\date{Describes the code at commit \code{\modelcommit}, \modeldate}
 
 \newcommand{\grammarnotation}{%
 \section{How the grammar is written}

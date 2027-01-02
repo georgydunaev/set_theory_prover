@@ -13,7 +13,7 @@
 #
 # Premises: excluded middle, the supremum law, unique choice, and that E is complete and like a space of finite dimension.
 use "second_variation.obt";
-use "increasing.obt";
+use "../analysis/increasing.obt";
 use "conjugate_points.obt";
 use "orthonormal_basis.obt";
 use "metric_lower_bound.obt";

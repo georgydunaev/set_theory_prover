@@ -16,121 +16,12 @@
 # Compared with the notes: they get the law from the connection on the manifold. Here a metric in each chart is enough.
 # Premises: that E is like a space of finite dimension (FiniteLike). levi_civita_chart_change also needs em (excluded middle) and complete (the law of the
 # supremum), for the symmetry of DDh (second_derivative_symmetric.obt), and a differentiable inverse of h, so that Dh(x) reaches each vector (inverse_reaches).
+use "../analysis/second_derivative_symmetric.obt";
 use "geodesics_in_charts.obt";
-use "second_derivative_symmetric.obt";
-use "field_curve_unique.obt";
 use "levi_civita.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;
-
-# ---- a product rule along a path ----
-
-Schema slope_unique (E : NormedSpace K) (X : Path K E) (u : Scalar) (a b : Vec E) (h : HasSlopeAt K E X u a)
-    (h' : HasSlopeAt K E X u b) : a =_E b :=
-  calc a
-    =_E 1 a              by sym one_scaled K E a
-    =_E (multiples K E b) 1
-        by map_derivative_unique K (fieldNormed K) E X u (multiples K E a) (multiples K E b) h h' 1
-    =_E b                    by one_scaled K E b ;
-Schema constant_slope (E : NormedSpace K) (b : Vec E) (u : Scalar) : HasSlopeAt K E (fn (t : Scalar) => b) u 0_E :=
-  (derivative_from_slope K E (fn (t : Scalar) => b) u (zeroMap K (fieldNormed K) E)
-    (map_derivative_constant K (fieldNormed K) E b u)
-    0_E
-    (refl ((zeroMap K (fieldNormed K) E) 1))) ;
-Schema slope_of_pair (H F : NormedSpace K) (Z : Path K H) (U : Path K F) (u : Scalar) (z : Vec H) (y : Vec F)
-    (h : HasSlopeAt K H Z u z) (h' : HasSlopeAt K F U u y)
-    : HasSlopeAt K (normedProduct K H F) (pairMap K (fieldNormed K) H F Z U) u (vpair K H F z y) :=
-  pair_derivative K (fieldNormed K) H F Z U u (multiples K H z) (multiples K F y) h h' ;
-Schema parts_of_pair (H F : NormedSpace K) (z : Vec H) (y : Vec F)
-    : Id (PairOf K H F) (vpair K H F z y) (vpair K H F (z +_H 0_H) (0_F +_F y)) :=
-  (eq_map2 (Vec H) (Vec F) (PairOf K H F) (a. b. vpair K H F a b) z (z +_H 0_H) y (0_F +_F y)
-    (eq_sym (Vec H) (z +_H 0_H) z (group_zero_right (vecs H) z))
-    (eq_sym (Vec F) (0_F +_F y) y (gzero_left (vecs F) y))) ;
-Schema total_along (H F G : NormedSpace K) (D : MapField K H F G) (Z : Path K H) (U : Path K F) (u : Scalar)
-    (N : Fun K (normedProduct K H F) G)
-    (n : IsDerivative K (normedProduct K H F) G (evaluated K H F G D) (vpair K H F (Z u) (U u)) N)
-    (b : Bounded K (normedProduct K H F) G N) (z : Vec H) (y : Vec F) (h : HasSlopeAt K H Z u z)
-    (h' : HasSlopeAt K F U u y) : HasSlopeAt K G (fn (t : Scalar) => (D (Z t)) (U t)) u (N (vpair K H F z y)) :=
-  (slope_through K (normedProduct K H F) G (evaluated K H F G D) (pairMap K (fieldNormed K) H F Z U) u N n b
-    (vpair K H F z y)
-    (slope_of_pair K H F Z U u z y h h')) ;
-Schema total_fixed (H F G : NormedSpace K) (D : MapField K H F G) (Z : Path K H) (U : Path K F) (u : Scalar)
-    (N : Fun K (normedProduct K H F) G)
-    (n : IsDerivative K (normedProduct K H F) G (evaluated K H F G D) (vpair K H F (Z u) (U u)) N)
-    (b : Bounded K (normedProduct K H F) G N) (z : Vec H) (h : HasSlopeAt K H Z u z)
-    : HasSlopeAt K G (fn (t : Scalar) => (D (Z t)) (U u)) u (N (vpair K H F z 0_F)) :=
-  total_along K H F G D Z (fn (t : Scalar) => U u) u N n b z 0_F h (constant_slope K F (U u) u) ;
-Schema total_first (H F G : NormedSpace K) (D : MapField K H F G) (Z : Path K H) (U : Path K F) (u : Scalar)
-    (z : Vec H) (y : Vec F) (s : Vec G) (h : HasSlopeAt K H Z u z) (h' : HasSlopeAt K F U u y)
-    (e : HasSlopeAt K G (fn (t : Scalar) => (D (Z t)) (U u)) u s) (N : Fun K (normedProduct K H F) G)
-    (n : IsDerivative K (normedProduct K H F) G (evaluated K H F G D) (vpair K H F (Z u) (U u)) N)
-    (b : Bounded K (normedProduct K H F) G N) : N (vpair K H F z 0_F) =_G s :=
-  (slope_unique K G (fn (t : Scalar) => (D (Z t)) (U u)) u (N (vpair K H F z 0_F)) s
-    (total_fixed K H F G D Z U u N n b z h)
-    e) ;
-Schema total_parts (H F G : NormedSpace K) (N : Fun K (normedProduct K H F) G)
-    (l : IsLinear K (normedProduct K H F) G N) (z : Vec H) (y : Vec F)
-    : N (vpair K H F z y) =_G N (vpair K H F z 0_F) +_G N (vpair K H F 0_H y) :=
-  calc N (vpair K H F z y)
-    =_G N (vpair K H F (z +_H 0_H) (0_F +_F y))          by parts_of_pair K H F z y in Vec (normedProduct K H F)
-    =_G N (vpair K H F z 0_F) +_G N (vpair K H F 0_H y)  by ((fst l) (vpair K H F z 0_F)) (vpair K H F 0_H y) ;
-Schema total_second (H F G : NormedSpace K) (D : MapField K H F G) (Z : Path K H) (U : Path K F) (u : Scalar)
-    (N : Fun K (normedProduct K H F) G)
-    (n : IsDerivative K (normedProduct K H F) G (evaluated K H F G D) (vpair K H F (Z u) (U u)) N)
-    (b : Bounded K (normedProduct K H F) G N) (l : IsLinear K F G (D (Z u))) (y : Vec F)
-    : N (vpair K H F 0_H y) =_G (D (Z u)) y := evaluated_on_second K H F G D (Z u) l (U u) N n b y ;
-Schema rule_from_total (H F G : NormedSpace K) (D : MapField K H F G) (Z : Path K H) (U : Path K F) (u : Scalar)
-    (z : Vec H) (y : Vec F) (s : Vec G) (h : HasSlopeAt K H Z u z) (h' : HasSlopeAt K F U u y)
-    (e : HasSlopeAt K G (fn (t : Scalar) => (D (Z t)) (U u)) u s) (l : IsLinear K F G (D (Z u)))
-    (N : Fun K (normedProduct K H F) G)
-    (n : IsDerivative K (normedProduct K H F) G (evaluated K H F G D) (vpair K H F (Z u) (U u)) N)
-    (b : Bounded K (normedProduct K H F) G N)
-    : HasSlopeAt K G (fn (t : Scalar) => (D (Z t)) (U t)) u (s +_G (D (Z u)) y) :=
-  (transport (Vec G)
-    (q. HasSlopeAt K G (fn (t : Scalar) => (D (Z t)) (U t)) u q)
-    (N (vpair K H F z y))
-    (s +_G (D (Z u)) y)
-    (calc N (vpair K H F z y)
-      =_G N (vpair K H F z 0_F) +_G N (vpair K H F 0_H y)  by total_parts K H F G N (fst n) z y
-      =_G s +_G (D (Z u)) y
-          by (group_add_eq (vecs G) (N (vpair K H F z 0_F)) s (N (vpair K H F 0_H y)) ((D (Z u)) y)
-            (total_first K H F G D Z U u z y s h h' e N n b)
-            (total_second K H F G D Z U u N n b l y)))
-    (total_along K H F G D Z U u N n b z y h h')) ;
-
-# The map (x, v) to D x v, from H x F to G, has a bounded derivative at (x, v). It is HasTotal for three spaces.
-# Example: H = F = G = R and D x v = x^2 v: the derivative at (x, v) sends (r, s) to 2 x r v + x^2 s.
-# Counterexample: D x v = |x| v at (0, 1).
-abbrevFm TotalAt (H F G : NormedSpace K) (D : MapField K H F G) (x : Vec H) (v : Vec F) :=
-  (Exists (N : Fun K (normedProduct K H F) G) *
-    (Both
-      (IsDerivative K (normedProduct K H F) G (evaluated K H F G D) (vpair K H F x v) N)
-      (Bounded K (normedProduct K H F) G N))) ;
-Schema total_from_map (H F G : NormedSpace K) (D : MapField K H F G) (S : Sets (PairOf K H F))
-    (M : MapField K (normedProduct K H F) (normedProduct K H F) G)
-    (n : IsDerivativeField K (normedProduct K H F) G S (evaluated K H F G D) M) (x : Vec H) (v : Vec F)
-    (i : S (vpair K H F x v)) : TotalAt K H F G D x v :=
-  (exists_intro
-    (N. (Both
-        (IsDerivative K (normedProduct K H F) G (evaluated K H F G D) (vpair K H F x v) N)
-        (Bounded K (normedProduct K H F) G N)))
-    (M (vpair K H F x v))
-    ((n (vpair K H F x v)) i)) ;
-Schema total_at (H F G : NormedSpace K) (D : MapField K H F G) (S : Sets (PairOf K H F))
-    (c : IsC K (normedProduct K H F) G S one (evaluated K H F G D)) (x : Vec H) (v : Vec F)
-    (i : S (vpair K H F x v)) : TotalAt K H F G D x v :=
-  (exists_elim
-    (M. n. total_from_map K H F G D S M (fst n) x v i)
-    (class_field K (normedProduct K H F) G S (evaluated K H F G D) c)) ;
-Schema product_slope (H F G : NormedSpace K) (S : Sets (PairOf K H F)) (D : MapField K H F G)
-    (c : IsC K (normedProduct K H F) G S one (evaluated K H F G D)) (Z : Path K H) (U : Path K F) (u : Scalar)
-    (z : Vec H) (y : Vec F) (s : Vec G) (h : HasSlopeAt K H Z u z) (h' : HasSlopeAt K F U u y)
-    (e : HasSlopeAt K G (fn (t : Scalar) => (D (Z t)) (U u)) u s) (l : IsLinear K F G (D (Z u)))
-    (i : S (vpair K H F (Z u) (U u))) : HasSlopeAt K G (fn (t : Scalar) => (D (Z t)) (U t)) u (s +_G (D (Z u)) y) :=
-  (exists_elim
-    (N. m. rule_from_total K H F G D Z U u z y s h h' e l N (fst m) (snd m))
-    (total_at K H F G D S c (Z u) (U u) i)) ;
 
 # ---- the metric along a path ----
 
