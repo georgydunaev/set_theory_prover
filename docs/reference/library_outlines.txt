@@ -2,7 +2,7 @@ The outlines of the libraries: theories that are built on MKTD3 in texts/, or on
 "@ FOLDER | Title | folders of texts/" starts a library: FOLDER is its folder on the site. The lines up to the first heading are the comment at the
 beginning of its outline; an address in them becomes a link. Below it the page shows the lines "use" for the files of other libraries, taken from the theory files. "# Title" is a chapter, and "FOLDER/FILE | Title" the section of one theory file.
 A chapter has the files in an order in which each stands after those it uses, as far as the subject allows. A new theory file needs a line here
-(tests/test_library_chapters.py); until it has one, it stands in a last chapter of its library under its own name.
+in the chapter of its subject, not at the end of the last one (tests/test_library_chapters.py); until it has one, it stands in a last chapter of its library under its own name.
 Lines below the line of a file, without "|", are the comment of its section. (A theory file of texts/ has its own comment, and needs none.)
 The third field program/mktds stands for the libraries that program/mktds/mktds_all.ML loads after the system itself: FOLDER/FILE is then a file of program/.
 
@@ -412,86 +412,35 @@ functional_analysis/spectral_radius_theorem | The spectral radius is the largest
 functional_analysis/selfadjoint_spectrum | The spectrum of a self-adjoint operator
 functional_analysis/selfadjoint_spectrum_exists | The norm of a self-adjoint operator and its spectrum
 functional_analysis/normal_spectral_radius | The norm of a normal operator is its spectral radius
+functional_analysis/operator_examples | Examples for operators
+functional_analysis/resolvent_series | The resolvent as a power series
+functional_analysis/unitary_conjugation | Unitary operators keep the spectrum
+# The theorem of Baire and its consequences
+functional_analysis/geometric_tails | Sequences with small steps
+functional_analysis/half_powers | The numbers 1, 1/2, 1/4, ...
+functional_analysis/halved_sequences | The sequence c, c/2, c/4, .. tends to 0
+functional_analysis/baire | The category theorem of Baire
 functional_analysis/uniform_boundedness | The principle of uniform boundedness
 functional_analysis/banach_steinhaus | The Banach-Steinhaus theorem
-functional_analysis/dense_convergence | Convergence from a dense set
-functional_analysis/hellinger_toeplitz | Symmetric operators on a Hilbert space are bounded
-functional_analysis/operator_examples | Examples for operators
-functional_analysis/geometric_tails | Sequences with small steps
-functional_analysis/baire | The category theorem of Baire
 functional_analysis/metric_examples | Examples for sequences and distances
 functional_analysis/g_delta | Countable intersections of open sets in a complete metric space
-functional_analysis/resolvent_series | The resolvent as a power series
+functional_analysis/dense_convergence | Convergence from a dense set
+functional_analysis/hellinger_toeplitz | Symmetric operators on a Hilbert space are bounded
 functional_analysis/open_mapping | The open mapping theorem
 functional_analysis/closed_graph | The closed graph theorem
-functional_analysis/closed_operator | Closed operators and their resolvent set
-functional_analysis/unbounded_selfadjoint | Unbounded self-adjoint operators
-functional_analysis/selfadjoint_inverse | The resolvent of an unbounded self-adjoint operator
-functional_analysis/time_family | Families of operators and semigroups
-functional_analysis/resolvent_steps | Products of resolvents that approach a semigroup
-functional_analysis/hille_yosida | The theorem of Hille and Yosida
-functional_analysis/generator_resolvents | The integrals of the orbits of a contraction semigroup, and solutions of x + h A x = w up to 3/4 of w
-functional_analysis/hille_yosida_converse | The converse of the theorem of Hille and Yosida: the generator of a contraction semigroup has resolvents
-functional_analysis/lumer_phillips | The theorem of Lumer and Phillips
-functional_analysis/dissipative_adjoint | Operators with an accretive adjoint operator generate contraction semigroups
-functional_analysis/isometric_flow | Groups of contractions
-functional_analysis/twice_moved_slope | A slope from the size of two steps
-functional_analysis/stone | The theorem of Stone
-functional_analysis/group_from_semigroups | A group from two semigroups
-functional_analysis/commuting_steps | An operator that commutes with a semigroup or its steps
-functional_analysis/stone_converse | The unitary group of a self-adjoint operator
-functional_analysis/unitary_exponential | The unitary group of a bounded self-adjoint operator as an exponential
-functional_analysis/essential_selfadjoint | Essentially self-adjoint operators
-functional_analysis/weak_unitary_group | Weakly continuous groups of unitary operators
-functional_analysis/invariant_core | Invariant domains are cores
-functional_analysis/unitary_core | Cores of self-adjoint operators
-functional_analysis/product_of_semigroups | The product formula for the contraction semigroups of two unbounded operators
-functional_analysis/product_of_groups | The product formula for the unitary groups of two self-adjoint operators
-functional_analysis/bounded_commutator | Two bounded operators never have S T - T S = 1
-functional_analysis/closed_generator | The generator of a contraction semigroup is closed
-functional_analysis/weyl_relation | The Weyl relation and the commutation relation P Q - Q P = -i
-functional_analysis/growing_products | Lie's product formula for bounded operators, and the product formula for growing semigroups
-functional_analysis/supremum_space | Spaces with the largest value as norm, the maximum principle and the Laplace operator
-functional_analysis/endpoint_space | The boundary value problem on [0, 1]
-functional_analysis/boundary_value_problem | The heat equation on [0, 1] with zero at both ends
-functional_analysis/function_space | Sets of bounded functions as normed spaces
-functional_analysis/vanishing_functions | Continuous functions that are small far from 0
-functional_analysis/vanishing_uniform | Continuous functions that are small far from 0 are uniformly continuous
-functional_analysis/function_space_complete | Complete spaces of functions
-functional_analysis/spaces_of_examples | The spaces of the Laplace operator and of the heat equation
-functional_analysis/compact_operator | Compact operators
-functional_analysis/compact_eigenvalue | Eigenvalues of a compact symmetric operator
-functional_analysis/orthonormal_sequences | Orthonormal sequences and adjoint pairs
-functional_analysis/compact_spectrum | The spectrum of a compact symmetric operator
-functional_analysis/compact_deflation | A compact symmetric operator without its greatest eigenvalue
-functional_analysis/compact_sum | The sum over the eigenvectors of a compact symmetric operator
-functional_analysis/hilbert_basis | Each orthonormal set is part of an orthonormal basis
-functional_analysis/compact_basis | An orthonormal basis of eigenvectors of a compact symmetric operator
-functional_analysis/compact_eigenspaces | A compact symmetric operator is the sum of its eigenvalues times the projections onto the eigenspaces
-functional_analysis/finite_eigenspaces | The eigenvalues other than 0 of a compact symmetric operator have finite multiplicity
-functional_analysis/friedrichs_form | The form of a symmetric operator that is bounded below
-functional_analysis/friedrichs_extension | The self-adjoint extension of Friedrichs
-functional_analysis/pair_space | The space E x E of pairs of vectors
-functional_analysis/graph_projection | The projection onto the graph of an operator; T** and T* T
-functional_analysis/inverse_of_product | The inverse of J J* is self-adjoint
-functional_analysis/double_adjoint | T, T** and T* for a symmetric operator
-functional_analysis/selfadjoint_extension | Self-adjoint extensions and deficiency spaces
-functional_analysis/equal_bases | Equal deficiency indices, by orthonormal bases
-functional_analysis/unit_vector_exchange | An isometry that takes one unit vector to another
-functional_analysis/countable_bases | Two countable orthonormal bases of one space have a matching
-functional_analysis/countable_partners | Each vector has countably many partners in an orthonormal basis
-functional_analysis/basis_cardinality | Any two orthonormal bases of a space have the same cardinality
-functional_analysis/commuting_operators | Commuting self-adjoint operators: resolvents and groups
-functional_analysis/commuting_projections | Commuting self-adjoint operators: the spectral projections
-functional_analysis/commuting_borel_projections | Commuting spectral projections of all Borel sets
-functional_analysis/resolvent_and_projections | The resolvent set of a self-adjoint operator and its spectral projections
-functional_analysis/selfadjoint_has_spectrum | The spectrum of a self-adjoint operator is not empty
-functional_analysis/eigenvalue_projections | The eigenvectors of a self-adjoint operator and its spectral projections
-functional_analysis/constant_projections | Spectral projections that are constant on an interval
-functional_analysis/discrete_spectrum | The discrete and the essential spectrum of a self-adjoint operator
+# Functionals, quotients and the theorem of Hahn and Banach
+functional_analysis/hahn_banach | The theorem of Hahn and Banach
+functional_analysis/functionals | Bounded functionals on a normed space
+functional_analysis/complex_functionals | Functionals on a complex normed space
+functional_analysis/separable_dual | A normed space with a separable dual is separable
 functional_analysis/tangent_functionals | Tangent functionals and accretive operators
+functional_analysis/linear_samples | A functional from its values at a dense sequence
+functional_analysis/moving_vector | The values of functionals at a moving vector
+functional_analysis/family_norm | The norm of a family of functionals is measurable
 functional_analysis/quotient_space | The quotient of a normed space by a closed subspace: maps from it, uniqueness, completeness
 functional_analysis/quotient_exists | The quotient of a normed space by a closed subspace, built from classes
+functional_analysis/bounded_extension | A bounded map on a dense set has a bounded linear extension
+# Locally convex spaces
 functional_analysis/seminorm_family | Locally convex spaces: the topology of a family of seminorms, continuity of sums and multiples, the Hausdorff property
 functional_analysis/seminorm_functionals | Locally convex spaces: continuous linear functionals and the theorem of Hahn and Banach
 functional_analysis/functional_span | The topology of a family of linear functionals: its continuous functionals are the linear combinations
@@ -501,226 +450,197 @@ functional_analysis/vector_topology | Topological vector spaces with a convex ba
 functional_analysis/separating_hyperplane | Convex sets separated by a functional
 functional_analysis/compact_separation | A compact and a closed convex set
 functional_analysis/continuous_seminorms | Continuous seminorms and linear maps
+functional_analysis/seminorm_from_bounds | When a function is a seminorm: two inequalities are enough
+functional_analysis/one_seminorm | Growing seminorms: a finite sum is below a multiple of one of them
 functional_analysis/nets | Nets and continuity
+functional_analysis/nets_of_numbers | Nets of numbers: Cauchy nets converge
 functional_analysis/dual_pairs | Dual pairs of vector spaces
 functional_analysis/dual_pair_examples | Examples of dual pairs
+functional_analysis/measure_dual_pair | Bounded continuous functions and signed measures are a dual pair
+functional_analysis/complex_dual_pair | Complex dual pairs, and measures with complex values
 functional_analysis/countable_seminorms | The distance of countably many seminorms
 functional_analysis/metrizable_space | Metrizable locally convex spaces
 functional_analysis/frechet_space | Fréchet spaces and uniform boundedness
-functional_analysis/nets_of_numbers | Nets of numbers: Cauchy nets converge
-functional_analysis/smooth_function_space | The Schwartz space on R is a Fréchet space
+functional_analysis/open_mapping_frechet | The open mapping theorem for Fréchet spaces
 functional_analysis/union_of_spaces | The finest locally convex topology that agrees with given seminorms on each part of a space
-functional_analysis/distributions | Distributions on the real line
-functional_analysis/curve_products | The product rule and integration by parts
-functional_analysis/energy_growth | Growth of a square along an orbit
-functional_analysis/energy_of_limits | An inequality of a graph at limits
-functional_analysis/sum_of_slopes | The gradient of a function with the Lipschitz constant 1
-functional_analysis/exponential_weight | The weight e^(a g) changes slowly
-functional_analysis/weight_near_function | A weight near e^(a f) that changes slowly
-functional_analysis/rescaled_decay | The function e^(-E t) from e^(-t)
-functional_analysis/regular_distributions | Continuous functions as distributions; the derivative of the Heaviside function
-functional_analysis/seminorm_from_bounds | When a function is a seminorm: two inequalities are enough
-functional_analysis/convergent_in_a_part | A convergent sequence of test functions stays in one part
-functional_analysis/test_function_sequences | Convergent sequences of test functions; distributions keep limits of sequences
-functional_analysis/partial_function_space | Schwartz space and spaces of smooth functions in several variables
-functional_analysis/partial_distributions | Distributions in several variables and their partial derivatives
-functional_analysis/partial_test_sequences | Convergent sequences of test functions in several variables
-functional_analysis/partial_continuity | Bounded partial derivatives give a Lipschitz function
-functional_analysis/partial_measures | Measures and locally integrable functions on K^d as distributions
-functional_analysis/partial_regular_derivative | Continuous functions on K^d and their partial derivatives as distributions
-functional_analysis/partial_tempered | Tempered distributions in several variables
-functional_analysis/partial_slow_functions | Slowly growing functions and measures as tempered distributions in several variables
-functional_analysis/power_tails | A power of 1/(1 + |t|) is integrable on K^d
-functional_analysis/closed_families | When a family of functions lies in the Schwartz space
-functional_analysis/coordinate_products | Products with coordinates in several variables
-functional_analysis/line_restrictions | Functions of several variables along lines
-functional_analysis/transform_slopes | Partial derivatives of a transform in one of several variables
-functional_analysis/directional_transform | The Fourier transform in one of several variables
-functional_analysis/directional_inversion | The inversion of the Fourier transform in one of several variables
-functional_analysis/steps_in_turn | Maps composed of one step for each number below n, with their inverse
-functional_analysis/transform_step | The cosine and the sine transform in one variable as one step on pairs of functions
-functional_analysis/transforms_in_turn | The Fourier transform in one variable after the other
-functional_analysis/coordinate_bounds | The coordinates and the unit vectors of K^d
-functional_analysis/fourier_on_space | The Fourier transform on K^n is one to one and onto
-functional_analysis/shifted_functions | The shifts of the Schwartz space on K^n
-functional_analysis/shift_slopes | The slope of a shift in the Schwartz space
-functional_analysis/turning_pair | Two functions that turn around the circle
-functional_analysis/shift_transform | The Fourier transform of a shift in one direction
-functional_analysis/turned_by_sums | Turning by a sum of angles
-functional_analysis/fourier_of_shift | The Fourier transform turns shifts into waves
-functional_analysis/tempered_on_space | The Fourier transform of tempered distributions on K^n
-functional_analysis/falling_primitive | Primitives on the line that are small far out
-functional_analysis/zero_on_lines | A function with the integral 0 on parallel lines has the integral 0
-functional_analysis/product_on_space | The integral of a product of two Schwartz functions on K^n
-functional_analysis/transform_moves_on_space | The transform in one variable, moved from one factor to the other
-functional_analysis/plancherel_on_space | The formula of Plancherel on K^n
-functional_analysis/one_seminorm | Growing seminorms: a finite sum is below a multiple of one of them
-functional_analysis/derivative_map | The derivative as a linear map on a space of smooth functions
-functional_analysis/tempered_distributions | Tempered distributions and the adjoint of a linear map
-functional_analysis/whole_line_integral | The integral over the whole line for functions that fall fast
-functional_analysis/smooth_multiplier | Multiplication by slowly growing functions on the Schwartz space
-functional_analysis/wave_transform | The Fourier transform on the Schwartz space without its inversion
-functional_analysis/linear_factor | Division of a Schwartz function by t - u at a zero u
-functional_analysis/transform_pair | The inversion of the Fourier transform without the exchange of integrals
-functional_analysis/circle_waves | Cosine and sine as waves with derivatives of all orders
-functional_analysis/fourier_inversion | The Fourier transform of the Schwartz space is one to one and onto
-functional_analysis/circle_continuous | Continuous functions on the circle
-functional_analysis/circle_kernel | The kernel of Fejér
-functional_analysis/circle_approximation | Uniform approximation by trigonometric polynomials
-functional_analysis/two_way_shift | Two-way shifts
-functional_analysis/circle_space | The space L^2 of the circle by its laws
-functional_analysis/circle_series | Completeness of the exponentials
-functional_analysis/circle_shift | The shift is a multiplication operator
-functional_analysis/circle_mean | The mean over a full turn
-functional_analysis/circle_integral_space | The space L^2 of a full turn
-functional_analysis/full_turn_shift | The two shifts on the space of a full turn
-functional_analysis/common_domain | Two generators on a common domain
-functional_analysis/reflected_group | A reflected unitary group
-functional_analysis/self_similar_bump | Averages of functions that vanish outside of an interval
-functional_analysis/self_similar_exists | A self-similar smooth function
-functional_analysis/bump_copies | Slopes of the copies of the self-similar function
-functional_analysis/hump_sums | Sums of narrow copies of a function
-functional_analysis/plane_sums | Sums of products of narrow copies
-functional_analysis/tame_functions | Lipschitz functions of two variables with bounded support
-functional_analysis/plane_space | A space of functions on the plane, given by laws
-functional_analysis/axis_cut | A cut that removes the values near an axis
-functional_analysis/plane_density | Density of the products that are 0 near an axis
-functional_analysis/plane_slopes | Translations of functions on the plane
-functional_analysis/product_slopes | Slopes of products of functions on the line
-functional_analysis/plane_domains | Slopes of the two translations on products
-functional_analysis/plane_span | The span of the products as a common domain
-functional_analysis/quadrant_sign | The sign on a quadrant of the plane
-functional_analysis/plane_example | The example of Nelson in a space of functions on the plane
-functional_analysis/plane_bumps | Tame functions are the bumps on the plane
-functional_analysis/real_classes | Classes of real functions in L^2
-functional_analysis/sign_operator | The sign of an open set as an operator on L^2
-functional_analysis/plane_l2 | L^2 of the plane as a space of functions on the plane
-functional_analysis/quadrant_l2 | The signs of half planes and of a quadrant on L^2
-functional_analysis/nelson_l2 | The example of Nelson on L^2 of the plane
-functional_analysis/weyl_law | The Weyl relation of two families of operators
-functional_analysis/canonical_pair | Generators with the canonical commutator but without the Weyl relation
-functional_analysis/line_factors | Products with factors such as x, cos(sx) and sin(sx)
-functional_analysis/wave_class | Functions closed under products with x, cos(sx) and sin(sx)
-functional_analysis/copy_class | The class of the copies of a smooth function
-functional_analysis/wave_slopes | The multiplications by e^(itx) and their slope
-functional_analysis/product_span | The span of the products a(x) w(y) and three groups on it
-functional_analysis/wave_plane | Position and momentum without the Weyl relation, on functions on the plane
-functional_analysis/wave_multiplier | The unitary group of the multiplications by e^(itx)
-functional_analysis/wave_example | Example 2.97 from multiplications by cos(tx) and sin(tx)
-functional_analysis/multiplier_rules | From pointwise laws of functions to laws of operators on L^2
-functional_analysis/wave_multiplier_l2 | The multiplications by cos(tx) and sin(tx) on L^2 of the plane
-functional_analysis/wave_example_l2 | Position and momentum without the Weyl relation, on L^2 of the plane
-functional_analysis/full_integral | The integral of a curve over the whole line
-functional_analysis/orbit_averages | Averages of a vector over a group
-functional_analysis/weyl_averages | Averages under two groups with the Weyl relation
-functional_analysis/weyl_domain | A common domain of two groups
-functional_analysis/hump_weights | Smooth weights with the integral 1
-functional_analysis/weyl_corollary | The Weyl relation gives the canonical commutation relation
-functional_analysis/coordinate_waves_l2 | The multiplications by cos(t x) and sin(t x) on L^2
-functional_analysis/wave_generator | The unitary group C(t) + i S(t) and its generator
-functional_analysis/coordinate_slopes_l2 | The multiplication by e^(itx) has the generator x
-functional_analysis/generated_core | A given domain for the canonical commutation relation
-functional_analysis/line_grid_dense | Smooth functions are dense in L^2 of the line
-functional_analysis/momentum_slope_l2 | The translations have the generator -i d/dx
-functional_analysis/position_momentum | Position and momentum, from laws
-functional_analysis/position_momentum_l2 | Position and momentum on L^2 of the line
-functional_analysis/arctangent | The arctangent
-functional_analysis/resolvent_kernels | The resolvent as a function of the operator
-functional_analysis/resolvent_integral | The integral of resolvents over an interval
-functional_analysis/stone_formula | Stone's formula
-functional_analysis/point_projection | The spectral projection at one point as a limit of resolvents
-functional_analysis/measure_distributions | Measures and locally integrable functions as distributions
-functional_analysis/line_tails | The tail of the usual integral on the line
-functional_analysis/schwartz_embedding | Schwartz functions as tempered distributions
-functional_analysis/smooth_test_functions | Test functions near each bump
-functional_analysis/distribution_determines | A function or a measure is determined by its distribution
-functional_analysis/measure_dual_pair | Bounded continuous functions and signed measures are a dual pair
-functional_analysis/separate_kernel | Two signed measures and a kernel that is continuous in each variable
-functional_analysis/kernel_criterion | Weakly continuous maps from measures to functions are given by kernels
-functional_analysis/density_measures | The signed measure with an integrable density
-functional_analysis/full_support | Kernels and measures with full support
-functional_analysis/simon_criterion | Simon's criterion for kernels
-functional_analysis/linear_samples | A functional from its values at a dense sequence
-functional_analysis/dunford_pettis | Theorem of Dunford and Pettis
-functional_analysis/family_norm | The norm of a family of functionals is measurable
-functional_analysis/mean_space | L^1 as a normed space
-functional_analysis/mean_space_dense | L^1 has a dense sequence
-functional_analysis/moving_vector | The values of functionals at a moving vector
-functional_analysis/functional_on_pairs | Functionals on L^1 give one functional on the bumps of a product
-functional_analysis/kernel_of_operator | An operator from L^1 to the bounded functions has a kernel
-functional_analysis/operator_of_rows | The operator of a kernel on L^1 or L^2
-functional_analysis/operator_of_kernel | A bounded measurable kernel gives an operator from L^1 to the bounded functions
-functional_analysis/kernel_unique | The kernel of an operator from L^1 is unique
-functional_analysis/complex_operator_kernel | The kernel of a complex operator from L^1 to the bounded functions
-functional_analysis/square_space | L^2 of real functions as a normed space
-functional_analysis/square_space_dense | L^2 has a dense sequence
-functional_analysis/columns_of_pairs | One functional from the columns of functions of two variables
-functional_analysis/square_functional_on_pairs | Functionals on L^2 and functions of two variables
-functional_analysis/square_rows | A square-integrable function from its integrals with a list
-functional_analysis/square_kernel | An operator from L^2 to the bounded functions has a kernel
-functional_analysis/measurable_slices | Rows of a measurable function are measurable
-functional_analysis/operator_of_square_kernel | A kernel with square-integrable rows gives an operator from L^2 to the bounded functions
-functional_analysis/square_kernel_unique | The kernel of an operator from L^2 is unique
-functional_analysis/complex_square_kernel | The kernel of an operator from L^2 of complex functions
-functional_analysis/complex_dual_pair | Complex dual pairs, and measures with complex values
-functional_analysis/complex_resolvents | The resolvent of A + iv
-functional_analysis/right_half_plane | The resolvent on the right half plane
-functional_analysis/tempered_fourier | The Fourier transform of tempered distributions
 functional_analysis/seminorm_extension | A seminorm on a subspace extends below a larger one
 functional_analysis/strict_limit | Strict inductive limits of locally convex spaces
 functional_analysis/strict_limit_topology | The topology of a strict inductive limit
-functional_analysis/chernoff_steps | The powers of a contraction and implicit steps
-functional_analysis/chernoff_theorem | The theorem of Chernoff
-functional_analysis/product_with_closure | The product formula for the closure of A + B
-functional_analysis/product_of_groups_closure | The product formula for essentially self-adjoint A + B
 functional_analysis/strict_limit_gap | Neighbourhoods of the parts of a strict inductive limit
 functional_analysis/strict_limit_complete | Strict inductive limits of complete spaces are complete
-functional_analysis/waves_determine | The operators sin(s A) determine f(A)
-functional_analysis/group_calculus | The functional calculus of a unitary group
-functional_analysis/moved_calculus | Functions of Q moved by the Weyl relation
-functional_analysis/model_maps | Averages of f(Q) U(t) x over t
-functional_analysis/good_primitive | Lipschitz functions with compact support and their primitives
-functional_analysis/model_map_laws | Maps from functions on the line to vectors
-functional_analysis/model_products | Inner products of two such maps
-functional_analysis/peak_weights | Weights that gather at a point
-functional_analysis/curve_moments | Curves whose moments lie in a subspace
-functional_analysis/orthogonal_to_averages | Only 0 is orthogonal to all averages of f(Q) U(t) g(Q) z
-functional_analysis/unit_function | A Lipschitz function f with compact support and the integral 1 of f^2
-functional_analysis/model_map_space | Sums and multiples of model maps
-functional_analysis/model_basis | Orthogonal ranges of model maps, with only 0 orthogonal to all
-functional_analysis/matched_extension | Isometry from matched pairs of vectors, that carries operators over
-functional_analysis/line_part | Isometry of L^2 of the line into a Hilbert space for each model map
-functional_analysis/von_neumann | Theorem of von Neumann on the Weyl relation
-functional_analysis/von_neumann_l2 | Theorem of von Neumann with L^2 of the line
-functional_analysis/bell_in_space | The function e^(-t^2/2) is in the Schwartz space
-functional_analysis/line_primitive | One primitive for the whole line
-functional_analysis/moved_factor | The integrals of a kernel from 0 to r
-functional_analysis/symmetric_transform | The cosine and the sine transform are symmetric
-functional_analysis/plancherel | The formula of Plancherel
-functional_analysis/quarter_tangent | The tangent from 0 to pi/4
-functional_analysis/gauss_square | The square of the integral of e^(-t^2/2)
-functional_analysis/two_pi_factor | The factor of the Fourier inversion theorem is 2 pi
-functional_analysis/open_mapping_frechet | The open mapping theorem for Fréchet spaces
+# Unbounded operators
+functional_analysis/closed_operator | Closed operators and their resolvent set
+functional_analysis/unbounded_selfadjoint | Unbounded self-adjoint operators
+functional_analysis/selfadjoint_inverse | The resolvent of an unbounded self-adjoint operator
+functional_analysis/essential_selfadjoint | Essentially self-adjoint operators
+functional_analysis/graph_bound | A symmetric operator on a part of the space whose values are bounded is bounded
+functional_analysis/pair_space | The space E x E of pairs of vectors
+functional_analysis/graph_projection | The projection onto the graph of an operator; T** and T* T
+functional_analysis/inverse_of_product | The inverse of J J* is self-adjoint
+functional_analysis/double_adjoint | T, T** and T* for a symmetric operator
+functional_analysis/selfadjoint_extension | Self-adjoint extensions and deficiency spaces
+functional_analysis/equal_bases | Equal deficiency indices, by orthonormal bases
+functional_analysis/friedrichs_form | The form of a symmetric operator that is bounded below
+functional_analysis/friedrichs_extension | The self-adjoint extension of Friedrichs
+functional_analysis/small_adjoint_domain | Closable operators, and two operators whose adjoint has a small domain
+functional_analysis/spectrum_kinds | The point, the continuous and the residual spectrum
+functional_analysis/selfadjoint_kinds | A self-adjoint operator has no residual spectrum
+functional_analysis/bounded_sum | The sum of a self-adjoint and a bounded symmetric operator
+functional_analysis/near_identity | Operators near the identity
+functional_analysis/kato_rellich | The theorem of Kato and Rellich
+functional_analysis/bounded_below_by_gaps | A self-adjoint operator without spectrum below a number is bounded from below
+functional_analysis/kato_rellich_below | The lower bound in the theorem of Kato and Rellich
+# Orthonormal bases and isometries
+functional_analysis/orthonormal_sequences | Orthonormal sequences and adjoint pairs
+functional_analysis/hilbert_basis | Each orthonormal set is part of an orthonormal basis
+functional_analysis/parseval | The equation of Parseval
+functional_analysis/gram_schmidt | The method of Gram and Schmidt
+functional_analysis/whole_sequence | Complete orthonormal sequences from total ones
+functional_analysis/square_trace | The trace over an orthonormal basis
+functional_analysis/unit_vector_exchange | An isometry that takes one unit vector to another
+functional_analysis/countable_bases | Two countable orthonormal bases of one space have a matching
+functional_analysis/countable_partners | Each vector has countably many partners in an orthonormal basis
+functional_analysis/basis_cardinality | Any two orthonormal bases of a space have the same cardinality
+functional_analysis/unitary_extension | An isometric map between dense parts extends to a unitary operator
+functional_analysis/splitting_sequence | A Hilbert space split into countably many orthogonal parts
+functional_analysis/many_imaginary | Imaginary numbers in a space over the complex numbers
+functional_analysis/imaginary_number | The numbers i and -i among the scalars of an inner product space
+# The spectral theorem
 functional_analysis/operator_limits | Limits of growing sequences of symmetric operators
 functional_analysis/operator_cone | Sums and products of powers of a positive operator
 functional_analysis/operator_root | The positive square root of a positive operator
 functional_analysis/operator_sign | The vectors on which a symmetric operator is at most 0
 functional_analysis/spectral_parts | Families of projections from two operators that commute
-functional_analysis/graph_bound | A symmetric operator on a part of the space whose values are bounded is bounded
+functional_analysis/spectral_family | The spectral family of a bounded symmetric operator
+functional_analysis/spectral_sums | The spectral theorem for bounded symmetric operators
+functional_analysis/spectral_sum_laws | Sums over a spectral family: symmetry, and operators that commute with them
 functional_analysis/resolvent_pair | Two bounded symmetric operators for a self-adjoint operator
 functional_analysis/unbounded_spectral_family | The spectral family of a self-adjoint operator that need not be bounded
 functional_analysis/unbounded_spectral_sums | A self-adjoint operator that need not be bounded as the integral of its spectral family
+functional_analysis/resolvent_and_projections | The resolvent set of a self-adjoint operator and its spectral projections
+functional_analysis/selfadjoint_has_spectrum | The spectrum of a self-adjoint operator is not empty
+functional_analysis/eigenvalue_projections | The eigenvectors of a self-adjoint operator and its spectral projections
+functional_analysis/constant_projections | Spectral projections that are constant on an interval
+functional_analysis/discrete_spectrum | The discrete and the essential spectrum of a self-adjoint operator
+functional_analysis/commuting_operators | Commuting self-adjoint operators: resolvents and groups
+functional_analysis/commuting_projections | Commuting self-adjoint operators: the spectral projections
+# Compact operators
+functional_analysis/compact_operator | Compact operators
+functional_analysis/compact_eigenvalue | Eigenvalues of a compact symmetric operator
+functional_analysis/compact_spectrum | The spectrum of a compact symmetric operator
+functional_analysis/compact_deflation | A compact symmetric operator without its greatest eigenvalue
+functional_analysis/compact_sum | The sum over the eigenvectors of a compact symmetric operator
+functional_analysis/compact_basis | An orthonormal basis of eigenvectors of a compact symmetric operator
+functional_analysis/compact_eigenspaces | A compact symmetric operator is the sum of its eigenvalues times the projections onto the eigenspaces
+functional_analysis/finite_eigenspaces | The eigenvalues other than 0 of a compact symmetric operator have finite multiplicity
+# Semigroups of operators
+functional_analysis/time_family | Families of operators and semigroups
+functional_analysis/resolvent_steps | Products of resolvents that approach a semigroup
+functional_analysis/hille_yosida | The theorem of Hille and Yosida
+functional_analysis/generator_resolvents | The integrals of the orbits of a contraction semigroup, and solutions of x + h A x = w up to 3/4 of w
+functional_analysis/hille_yosida_converse | The converse of the theorem of Hille and Yosida: the generator of a contraction semigroup has resolvents
+functional_analysis/lumer_phillips | The theorem of Lumer and Phillips
+functional_analysis/dissipative_adjoint | Operators with an accretive adjoint operator generate contraction semigroups
+functional_analysis/closed_generator | The generator of a contraction semigroup is closed
+functional_analysis/selfadjoint_semigroup | The semigroup of a positive self-adjoint operator
+functional_analysis/growing_semigroup | Semigroups that may grow
+functional_analysis/bounded_below_semigroup | The semigroup of a self-adjoint operator that is bounded below
+functional_analysis/largest_value_norm | A second norm from a family of operators with a common bound
+functional_analysis/power_bounded_steps | Inverses whose powers have a common bound are contractions for a second norm
+functional_analysis/general_semigroups | The theorem of Hille and Yosida for all strongly continuous semigroups
+functional_analysis/growth_bound | Every strongly continuous semigroup has a bound M e^(wt)
+functional_analysis/general_semigroup_laws | The generator of a strongly continuous semigroup
+functional_analysis/semigroup_integrals | The integrals of a strongly continuous semigroup, and its resolvents as integrals
+functional_analysis/cauchy_problem | The equation v' = -A v has exactly one solution
+functional_analysis/rough_starts | Solutions whose start is not in the domain
+functional_analysis/norm_continuous_semigroup | Norm-continuous semigroups are those with a bounded generator
+functional_analysis/exponential_series | The exponential series of a bounded generator
+functional_analysis/complex_resolvents | The resolvent of A + iv
+functional_analysis/right_half_plane | The resolvent on the right half plane
+functional_analysis/relative_perturbation | Sums of accretive operators that generate contraction semigroups
+functional_analysis/turned_accretive | The edges of a sector of complex times: (1 + i)A generates a contraction semigroup too
+functional_analysis/endpoint_space | The boundary value problem on [0, 1]
+functional_analysis/boundary_value_problem | The heat equation on [0, 1] with zero at both ends
+# Unitary groups and the theorem of Stone
+functional_analysis/isometric_flow | Groups of contractions
+functional_analysis/stone | The theorem of Stone
+functional_analysis/group_from_semigroups | A group from two semigroups
+functional_analysis/commuting_steps | An operator that commutes with a semigroup or its steps
+functional_analysis/stone_converse | The unitary group of a self-adjoint operator
+functional_analysis/weak_unitary_group | Weakly continuous groups of unitary operators
+functional_analysis/invariant_core | Invariant domains are cores
+functional_analysis/unitary_core | Cores of self-adjoint operators
+functional_analysis/common_domain | Two generators on a common domain
+functional_analysis/reflected_group | A reflected unitary group
+functional_analysis/wave_generator | The unitary group C(t) + i S(t) and its generator
+# Product formulas
+functional_analysis/product_of_semigroups | The product formula for the contraction semigroups of two unbounded operators
+functional_analysis/product_of_groups | The product formula for the unitary groups of two self-adjoint operators
+functional_analysis/growing_products | Lie's product formula for bounded operators, and the product formula for growing semigroups
+functional_analysis/chernoff_steps | The powers of a contraction and implicit steps
+functional_analysis/chernoff_theorem | The theorem of Chernoff
+functional_analysis/product_with_closure | The product formula for the closure of A + B
+functional_analysis/product_of_groups_closure | The product formula for essentially self-adjoint A + B
+# Integrals of curves, and slopes
+functional_analysis/curve_integral | The integral of a curve
+functional_analysis/curve_integral_exists | Continuous curves have an integral
+functional_analysis/continuous_curve | Continuous curves on an interval
+functional_analysis/curve_products | The product rule and integration by parts
+functional_analysis/twice_moved_slope | A slope from the size of two steps
+functional_analysis/integral_into | Bounded linear maps into another space, and integrals of curves
+functional_analysis/energy_growth | Growth of a square along an orbit
+functional_analysis/energy_of_limits | An inequality of a graph at limits
+functional_analysis/sum_of_slopes | The gradient of a function with the Lipschitz constant 1
+functional_analysis/exponential_weight | The weight e^(a g) changes slowly
+functional_analysis/weight_near_function | A weight near e^(a f) that changes slowly
+functional_analysis/scalar_decay | The numbers e^(-Mt)
+functional_analysis/rescaled_decay | The function e^(-E t) from e^(-t)
+functional_analysis/line_primitive | One primitive for the whole line
+functional_analysis/falling_primitive | Primitives on the line that are small far out
+functional_analysis/line_exponential | The function e^(-t) on the whole line
+functional_analysis/self_similar_bump | Averages of functions that vanish outside of an interval
+functional_analysis/bump_copies | Slopes of the copies of the self-similar function
+functional_analysis/hump_sums | Sums of narrow copies of a function
+functional_analysis/hump_weights | Smooth weights with the integral 1
+functional_analysis/peak_weights | Weights that gather at a point
+functional_analysis/arctangent | The arctangent
+functional_analysis/good_primitive | Lipschitz functions with compact support and their primitives
+functional_analysis/unit_function | A Lipschitz function f with compact support and the integral 1 of f^2
+functional_analysis/compact_curves | The integral of continuous functions with compact support in an open interval
+functional_analysis/smooth_slopes | Smooth functions near a C^1 function and near its derivative
+functional_analysis/slope_defects | The functions f' - r f, for C^1 functions f with compact support
+functional_analysis/decay_weights | The integrals of e^t h(t) and e^(-t) h(t) over the half line
+functional_analysis/linear_factor | Division of a Schwartz function by t - u at a zero u
+functional_analysis/circle_waves | Cosine and sine as waves with derivatives of all orders
+functional_analysis/resolvent_kernels | The resolvent as a function of the operator
+functional_analysis/total_growth | How much a function changes, if its rate depends on the time
+functional_analysis/sampled_totals | The total of a rate as a limit of its sums
+functional_analysis/rate_totals | The total of a rate that is linear in the time, plus a given rate
+functional_analysis/decay_unique | The numbers e^(-Mt) are determined by their laws
+functional_analysis/exponential_terms | The terms of the exponential series
+functional_analysis/self_similar_exists | A self-similar smooth function
+# Continuous functions of an operator
+functional_analysis/operator_functions | Functions of a bounded self-adjoint operator: uniqueness, sums, products, bounds
+functional_analysis/function_exists | Functions of a bounded self-adjoint operator: existence
+functional_analysis/continuous_functions | The functional calculus for continuous functions
+functional_analysis/functions_on_spectrum | The functional calculus on the spectrum: norm, positivity, eigenvectors
+functional_analysis/spectral_mapping | The spectral mapping theorem
+functional_analysis/complex_functions | The functional calculus for complex functions
+functional_analysis/complex_spectral_mapping | The spectral mapping theorem for complex functions
+functional_analysis/unitary_exponential | The unitary group of a bounded self-adjoint operator as an exponential
 functional_analysis/clipped_family | A spectral family that is cut off outside an interval
 functional_analysis/function_graph | Continuous functions of an unbounded self-adjoint operator as self-adjoint operators
 functional_analysis/bounded_functions | Bounded continuous functions of an unbounded self-adjoint operator
 functional_analysis/unbounded_exponential | The unitary group of a self-adjoint operator as an exponential
-functional_analysis/bounded_real_functions | Bounded continuous functions of a real number
 functional_analysis/positive_functions | Eigenvectors and positive functions of an unbounded operator
+functional_analysis/resolvent_integral | The integral of resolvents over an interval
+functional_analysis/stone_formula | Stone's formula
+functional_analysis/point_projection | The spectral projection at one point as a limit of resolvents
+# Borel functions of an operator
 functional_analysis/spectral_integral | The integral that belongs to an operator and a vector
 functional_analysis/compared_integrals | Two integrals on the same simple functions
 functional_analysis/borel_functions | Borel functions of a real number
 functional_analysis/borel_values | The vector f(A) x for a Borel function f
-functional_analysis/half_powers | The numbers 1, 1/2, 1/4, ...
 functional_analysis/borel_operators | The operator f(A) for a bounded Borel function f
 functional_analysis/borel_calculus | The laws of f(A) for bounded Borel functions
 functional_analysis/borel_projections | The spectral projections for Borel sets
@@ -730,61 +650,25 @@ functional_analysis/complex_borel | Bounded Borel functions with complex values
 functional_analysis/half_line_steps | The half line as a limit of polynomials in two functions
 functional_analysis/calculus_unique | The properties of f(A) determine the map
 functional_analysis/calculus_exists | The calculus of a self-adjoint operator
-functional_analysis/splitting_sequence | A Hilbert space split into countably many orthogonal parts
-functional_analysis/cyclic_parts | The closed part generated by one vector
-functional_analysis/stacked_integral | The sum of countably many integrals
-functional_analysis/unitary_extension | An isometric map between dense parts extends to a unitary operator
-functional_analysis/tame_chains | Products of smooth functions that are 0 outside of a ball
-functional_analysis/tame_near_bumps | Each bump on K^n is a uniform limit of smooth functions
-functional_analysis/sampled_isometry | An isometry of pairs of functions extends to a unitary operator on L^2
-functional_analysis/complex_dunford_pettis | Theorem of Dunford and Pettis for complex numbers
-functional_analysis/complex_simon_criterion | Simon's criterion for complex kernels
-functional_analysis/measures_on_metric | Finite measures on a metric space
-functional_analysis/near_partition | A division of 1 into weights by distances
-functional_analysis/kernels_on_metric | The order of integration for kernels on a metric space
-functional_analysis/kernel_maps_on_metric | Maps from measures to continuous functions on a metric space
-functional_analysis/densities_on_metric | Measures with a density on a metric space
-functional_analysis/criterion_on_metric | Simon's criterion on a metric space
-functional_analysis/pairs_by_directions | Bounds of pairs by all directions
-functional_analysis/complex_criterion_on_metric | Simon's criterion for complex kernels on a metric space
-functional_analysis/compact_support_base | Continuous functions with compact support
-functional_analysis/complex_measure_bound | The bound of the extension to complex measures in Simon's criterion
-functional_analysis/power_full_support | The usual integrals on R and R^n have full support
-functional_analysis/smooth_means | Means with a smooth weight have slopes
-functional_analysis/smooth_by_axes | Smooth functions near a function, along finitely many directions
-functional_analysis/point_mass_map | Simon's criterion needs the weak continuity
-functional_analysis/real_exponential | The exponential function of an ordered field, described by its laws
-functional_analysis/exponential_exists | An ordered field that is complete has an exponential function
-functional_analysis/real_powers | Powers with real exponents and the weighted mean
-functional_analysis/holder_inequality | The inequality of Hoelder for all exponents
-functional_analysis/exponent_norms | The norms of L^p for all p and their products
-functional_analysis/power_space | L^P of real functions as a normed space, for every P > 1
-functional_analysis/power_simple_dense | Simple functions are dense in L^P
-functional_analysis/power_space_dense | L^P has a dense sequence
-functional_analysis/power_columns | The columns u(x, .) of a function in L^P
-functional_analysis/power_rows | A row of a kernel tested with bounded functions of L^P
-functional_analysis/power_row_total | The bound in L^Q of a row of a kernel
-functional_analysis/power_kernel | Operators from L^P to L^infinity have kernels, for every P > 1
-functional_analysis/power_kernel_converse | Kernels with rows in L^Q give operators from L^P, and are unique
-functional_analysis/complex_power_rows | The inequality of Hölder for complex functions, and its converse
-functional_analysis/complex_power_kernel | Kernels of complex operators from L^P to L^infinity
-functional_analysis/young_for_kernels | The inequality of Young for integral operators
-functional_analysis/schwartz_in_l2 | The Schwartz space is dense in L^2
-functional_analysis/factored_pair_map | A linear map of pairs with a factor becomes an isometry
-functional_analysis/fourier_on_l2 | The Fourier transform is a unitary operator on L^2
-functional_analysis/unitary_conjugation | Unitary operators keep the spectrum
-functional_analysis/shift_as_multiplier | A shift as a multiplication, general form
-functional_analysis/phase_of_shift | The phase a v of a shift by a
-functional_analysis/shift_on_l2 | The shift on L^2(K^n) and its spectrum
-functional_analysis/shifts_of_space | All shifts of L^2, a continuous unitary group
-functional_analysis/continuous_calculus | The operators f(A) of complex functions, from the laws of the calculus
-functional_analysis/level_vectors | From a function f(n, r) to a vector
-functional_analysis/line_model | The vectors f(n, A) psi(n) are dense
-functional_analysis/line_space | The unitary operator to the space L^2 of the functions f(n, r)
-functional_analysis/generating_sequence | Countably many generating vectors with orthogonal parts
-functional_analysis/level_measurable | A function of r is measurable on the pairs (n, r)
-functional_analysis/multiplication_model | A self-adjoint operator becomes the multiplication by r
-functional_analysis/total_measure | When the measure of all pairs (n, r) is finite
+functional_analysis/commuting_borel_projections | Commuting spectral projections of all Borel sets
+functional_analysis/pair_graph | A self-adjoint operator from the bounded operators 1/(1 + G^2) and G/(1 + G^2)
+functional_analysis/unbounded_borel | The operator g(A) for a Borel function g that may be unbounded
+functional_analysis/function_domain | The domain of g(A): the integral of g^2 is finite
+functional_analysis/function_calculus | There is exactly one g(A) for each Borel function g, and h(g(A)) = (h after g)(A)
+functional_analysis/pushed_integral | The transformation formula for integrals
+functional_analysis/waves_determine | The operators sin(s A) determine f(A)
+functional_analysis/group_calculus | The functional calculus of a unitary group
+# Projection valued measures
+functional_analysis/family_operator | The operator of a family of projections
+functional_analysis/line_measure | Projection valued measures on the line are determined by the half lines
+functional_analysis/line_projections | The projections of the Borel sets of the line for a self-adjoint operator
+functional_analysis/measure_family | The half lines of a projection valued measure
+functional_analysis/measure_operator | Self-adjoint operators and projection valued measures
+functional_analysis/bounded_measure | Bounded operators and measures with bounded support
+functional_analysis/null_sets | Countable unions of sets with the projection 0
+functional_analysis/spectrum_measure | The projection valued measure lives on the spectrum
+functional_analysis/bounded_operator_calculus | The functional calculus of a bounded operator on its spectrum
+# Normal operators
 functional_analysis/binary_digits | Binary digits of an operator between 0 and 1
 functional_analysis/digit_sums | Sums of projections with the weights 1/2, 1/4, 1/8, ...
 functional_analysis/digit_expansion | An operator between 0 and 1 is the sum of its binary digits
@@ -805,116 +689,32 @@ functional_analysis/plane_calculus | Borel functions of the plane and operators 
 functional_analysis/plane_calculus_unique | Only one calculus of the plane for given coordinates
 functional_analysis/plane_complex | Complex Borel functions of the plane
 functional_analysis/normal_calculus | The bounded Borel functions of a normal operator
-functional_analysis/family_operator | The operator of a family of projections
-functional_analysis/line_measure | Projection valued measures on the line are determined by the half lines
-functional_analysis/line_projections | The projections of the Borel sets of the line for a self-adjoint operator
-functional_analysis/measure_family | The half lines of a projection valued measure
-functional_analysis/measure_operator | Self-adjoint operators and projection valued measures
-functional_analysis/bounded_measure | Bounded operators and measures with bounded support
-functional_analysis/null_sets | Countable unions of sets with the projection 0
-functional_analysis/spectrum_measure | The projection valued measure lives on the spectrum
-functional_analysis/bounded_operator_calculus | The functional calculus of a bounded operator on its spectrum
-functional_analysis/pushed_integral | The transformation formula for integrals
-functional_analysis/pair_graph | A self-adjoint operator from the bounded operators 1/(1 + G^2) and G/(1 + G^2)
-functional_analysis/unbounded_borel | The operator g(A) for a Borel function g that may be unbounded
-functional_analysis/function_domain | The domain of g(A): the integral of g^2 is finite
-functional_analysis/function_calculus | There is exactly one g(A) for each Borel function g, and h(g(A)) = (h after g)(A)
-functional_analysis/spectrum_kinds | The point, the continuous and the residual spectrum
-functional_analysis/selfadjoint_kinds | A self-adjoint operator has no residual spectrum
+# Operators as multiplications
+functional_analysis/cyclic_parts | The closed part generated by one vector
+functional_analysis/stacked_integral | The sum of countably many integrals
+functional_analysis/continuous_calculus | The operators f(A) of complex functions, from the laws of the calculus
+functional_analysis/level_vectors | From a function f(n, r) to a vector
+functional_analysis/line_model | The vectors f(n, A) psi(n) are dense
+functional_analysis/line_space | The unitary operator to the space L^2 of the functions f(n, r)
+functional_analysis/generating_sequence | Countably many generating vectors with orthogonal parts
+functional_analysis/level_measurable | A function of r is measurable on the pairs (n, r)
+functional_analysis/multiplication_model | A self-adjoint operator becomes the multiplication by r
+functional_analysis/total_measure | When the measure of all pairs (n, r) is finite
 functional_analysis/calculus_of_operator | The calculus of a self-adjoint operator has the laws used for the multiplication form
 functional_analysis/multiplication_form | Each self-adjoint operator is a multiplication operator
 functional_analysis/cyclic_eigenvectors | Separated eigenvectors and a cyclic vector
 functional_analysis/weighted_eigenvectors | Weighted sums of eigenvectors
-functional_analysis/parseval | The equation of Parseval
-functional_analysis/gram_schmidt | The method of Gram and Schmidt
-functional_analysis/whole_sequence | Complete orthonormal sequences from total ones
-functional_analysis/square_trace | The trace over an orthonormal basis
 functional_analysis/simple_spectrum | The spectral measure for eigenvalues without repetition
-functional_analysis/spectral_family | The spectral family of a bounded symmetric operator
-functional_analysis/spectral_sums | The spectral theorem for bounded symmetric operators
-functional_analysis/spectral_sum_laws | Sums over a spectral family: symmetry, and operators that commute with them
-functional_analysis/operator_functions | Functions of a bounded self-adjoint operator: uniqueness, sums, products, bounds
-functional_analysis/function_exists | Functions of a bounded self-adjoint operator: existence
-functional_analysis/continuous_functions | The functional calculus for continuous functions
-functional_analysis/functions_on_spectrum | The functional calculus on the spectrum: norm, positivity, eigenvectors
-functional_analysis/spectral_mapping | The spectral mapping theorem
-functional_analysis/imaginary_number | The numbers i and -i among the scalars of an inner product space
-functional_analysis/complex_functions | The functional calculus for complex functions
-functional_analysis/complex_spectral_mapping | The spectral mapping theorem for complex functions
-functional_analysis/selfadjoint_semigroup | The semigroup of a positive self-adjoint operator
-functional_analysis/scalar_decay | The numbers e^(-Mt)
-functional_analysis/decay_unique | The numbers e^(-Mt) are determined by their laws
-functional_analysis/growing_semigroup | Semigroups that may grow
-functional_analysis/largest_value_norm | A second norm from a family of operators with a common bound
-functional_analysis/power_bounded_steps | Inverses whose powers have a common bound are contractions for a second norm
-functional_analysis/general_semigroups | The theorem of Hille and Yosida for all strongly continuous semigroups
-functional_analysis/growth_bound | Every strongly continuous semigroup has a bound M e^(wt)
-functional_analysis/general_semigroup_laws | The generator of a strongly continuous semigroup
-functional_analysis/cauchy_problem | The equation v' = -A v has exactly one solution
-functional_analysis/rough_starts | Solutions whose start is not in the domain
-functional_analysis/norm_continuous_semigroup | Norm-continuous semigroups are those with a bounded generator
-functional_analysis/exponential_series | The exponential series of a bounded generator
-functional_analysis/small_adjoint_domain | Closable operators, and two operators whose adjoint has a small domain
-functional_analysis/interval_derivative | The operators i d/dt on [0, 1] and their adjoints
-functional_analysis/bounded_extension | A bounded map on a dense set has a bounded linear extension
-functional_analysis/interval_integral | The integral over [0, 1] of continuous real functions
-functional_analysis/interval_primitives | Primitives of continuous real functions on [0, 1]
-functional_analysis/volterra_estimate | Estimates for the integration from one end of [0, 1]
-functional_analysis/start_end_operators | Two operators that behave like the integrations from both ends
-functional_analysis/interval_space | The integration on a space over [0, 1], from laws
-functional_analysis/interval_l2 | The integration on L^2 of [0, 1]
-functional_analysis/compact_curves | The integral of continuous functions with compact support in an open interval
-functional_analysis/function_vectors | Real functions as vectors, and the operator i d/dt of a relation of derivatives
-functional_analysis/function_vectors_l2 | The classes in L^2 have the laws of function_vectors
-functional_analysis/smooth_slopes | Smooth functions near a C^1 function and near its derivative
-functional_analysis/compact_slopes | The operator i d/dt on the line and on the half line
-functional_analysis/line_exponential | The function e^(-t) on the whole line
-functional_analysis/slope_defects | The functions f' - r f, for C^1 functions f with compact support
-functional_analysis/weighted_defects | The solutions of T* w = conj(s) w for i d/dt, from the integral of a weight
-functional_analysis/decay_weights | The integrals of e^t h(t) and e^(-t) h(t) over the half line
-functional_analysis/half_line_derivative | The operator i d/dt on the half line has no self-adjoint extension
-functional_analysis/semibounded_examples | The Laplacian with a potential that is bounded below
-functional_analysis/semigroup_integrals | The integrals of a strongly continuous semigroup, and its resolvents as integrals
-functional_analysis/bounded_below_semigroup | The semigroup of a self-adjoint operator that is bounded below
-functional_analysis/bounded_sum | The sum of a self-adjoint and a bounded symmetric operator
-functional_analysis/curve_integral | The integral of a curve
-functional_analysis/curve_integral_exists | Continuous curves have an integral
-functional_analysis/continuous_curve | Continuous curves on an interval
-functional_analysis/exponential_terms | The terms of the exponential series
-functional_analysis/near_identity | Operators near the identity
-functional_analysis/kato_rellich | The theorem of Kato and Rellich
-functional_analysis/bounded_below_by_gaps | A self-adjoint operator without spectrum below a number is bounded from below
-functional_analysis/kato_rellich_below | The lower bound in the theorem of Kato and Rellich
-functional_analysis/relative_perturbation | Sums of accretive operators that generate contraction semigroups
-functional_analysis/turned_accretive | The edges of a sector of complex times: (1 + i)A generates a contraction semigroup too
-functional_analysis/many_imaginary | Imaginary numbers in a space over the complex numbers
-functional_analysis/hahn_banach | The theorem of Hahn and Banach
-functional_analysis/functionals | Bounded functionals on a normed space
-functional_analysis/separable_dual | A normed space with a separable dual is separable
-functional_analysis/complex_functionals | Functionals on a complex normed space
-functional_analysis/difference_degree | Maps of finite degree between abelian groups
-functional_analysis/positive_differences | Maps with positive differences of each order
-functional_analysis/integral_into | Bounded linear maps into another space, and integrals of curves
-functional_analysis/flat_differences | Maps with bounded differences of every order
-functional_analysis/flat_slopes | The slope of such a map in a direction
-functional_analysis/smooth_composites | Derivatives of every order of such a map along a smooth map
-functional_analysis/taylor_differences | Maps near polynomials of every degree have bounded differences
-functional_analysis/differences_at_once | Families of such maps with common bounds, as maps into a space of functions
-functional_analysis/halved_sequences | The sequence c, c/2, c/4, .. tends to 0
-functional_analysis/sharp_differences | Sharp bounds of all differences of a map with positive differences of each order
-functional_analysis/form_from_differences | The derivatives at a point of a sum of forms, as limits of differences
-functional_analysis/sharp_forms | Sharp bounds of these derivatives
-functional_analysis/differences_of_product | Differences of products, as sums over the orders of the steps
-functional_analysis/total_growth | How much a function changes, if its rate depends on the time
-functional_analysis/sampled_totals | The total of a rate as a limit of its sums
-functional_analysis/rate_totals | The total of a rate that is linear in the time, plus a given rate
-functional_analysis/mixed_differences | Differences of two maps with positive differences of each order
-functional_analysis/gap_of_maps | Such a map after two linear maps that are near
-functional_analysis/monotone_flat | Such a map after one linear map has bounded differences of every order
-functional_analysis/related_composites | Derivatives of every order of a composite, with values in a smaller space
-functional_analysis/gaps_of_values | Hölder continuity of the derivatives, as functions of an index
-functional_analysis/gaps_on_orbits | Values that depend on a point of an orbit, with Hölder continuous derivatives
-# Spaces of classes of functions
+# Spaces of bounded functions
+functional_analysis/supremum_space | Spaces with the largest value as norm, the maximum principle and the Laplace operator
+functional_analysis/function_space | Sets of bounded functions as normed spaces
+functional_analysis/vanishing_functions | Continuous functions that are small far from 0
+functional_analysis/vanishing_uniform | Continuous functions that are small far from 0 are uniformly continuous
+functional_analysis/function_space_complete | Complete spaces of functions
+functional_analysis/spaces_of_examples | The spaces of the Laplace operator and of the heat equation
+functional_analysis/bounded_real_functions | Bounded continuous functions of a real number
+functional_analysis/compact_support_base | Continuous functions with compact support
+# Spaces of classes
 functional_analysis/classes | Classes of an equivalence relation
 functional_analysis/class_group | The group of the classes
 functional_analysis/semi_inner_space | Inner products up to an equivalence
@@ -926,6 +726,234 @@ functional_analysis/semi_inner_operator | Operators from maps of the elements
 functional_analysis/class_operator | Operators on the space of the classes
 functional_analysis/vector_map_exists | Such operators exist
 functional_analysis/semi_inner_example | Every inner product space has these laws
+functional_analysis/function_vectors | Real functions as vectors, and the operator i d/dt of a relation of derivatives
+functional_analysis/real_classes | Classes of real functions in L^2
+functional_analysis/function_vectors_l2 | The classes in L^2 have the laws of function_vectors
+functional_analysis/multiplier_rules | From pointwise laws of functions to laws of operators on L^2
+# The spaces L^1, L^2 and L^p
+functional_analysis/mean_space | L^1 as a normed space
+functional_analysis/mean_space_dense | L^1 has a dense sequence
+functional_analysis/square_space | L^2 of real functions as a normed space
+functional_analysis/square_space_dense | L^2 has a dense sequence
+functional_analysis/real_exponential | The exponential function of an ordered field, described by its laws
+functional_analysis/exponential_exists | An ordered field that is complete has an exponential function
+functional_analysis/real_powers | Powers with real exponents and the weighted mean
+functional_analysis/holder_inequality | The inequality of Hoelder for all exponents
+functional_analysis/exponent_norms | The norms of L^p for all p and their products
+functional_analysis/power_space | L^P of real functions as a normed space, for every P > 1
+functional_analysis/power_simple_dense | Simple functions are dense in L^P
+functional_analysis/power_space_dense | L^P has a dense sequence
+functional_analysis/density_measures | The signed measure with an integrable density
+functional_analysis/full_support | Kernels and measures with full support
+functional_analysis/whole_line_integral | The integral over the whole line for functions that fall fast
+functional_analysis/line_tails | The tail of the usual integral on the line
+functional_analysis/power_full_support | The usual integrals on R and R^n have full support
+functional_analysis/power_tails | A power of 1/(1 + |t|) is integrable on K^d
+functional_analysis/full_integral | The integral of a curve over the whole line
+functional_analysis/smooth_means | Means with a smooth weight have slopes
+functional_analysis/smooth_by_axes | Smooth functions near a function, along finitely many directions
+functional_analysis/tame_chains | Products of smooth functions that are 0 outside of a ball
+functional_analysis/tame_near_bumps | Each bump on K^n is a uniform limit of smooth functions
+functional_analysis/sampled_isometry | An isometry of pairs of functions extends to a unitary operator on L^2
+functional_analysis/line_grid_dense | Smooth functions are dense in L^2 of the line
+# Operators between spaces of functions, and their kernels
+functional_analysis/separate_kernel | Two signed measures and a kernel that is continuous in each variable
+functional_analysis/kernel_criterion | Weakly continuous maps from measures to functions are given by kernels
+functional_analysis/simon_criterion | Simon's criterion for kernels
+functional_analysis/dunford_pettis | Theorem of Dunford and Pettis
+functional_analysis/functional_on_pairs | Functionals on L^1 give one functional on the bumps of a product
+functional_analysis/kernel_of_operator | An operator from L^1 to the bounded functions has a kernel
+functional_analysis/operator_of_rows | The operator of a kernel on L^1 or L^2
+functional_analysis/operator_of_kernel | A bounded measurable kernel gives an operator from L^1 to the bounded functions
+functional_analysis/kernel_unique | The kernel of an operator from L^1 is unique
+functional_analysis/complex_operator_kernel | The kernel of a complex operator from L^1 to the bounded functions
+functional_analysis/columns_of_pairs | One functional from the columns of functions of two variables
+functional_analysis/square_functional_on_pairs | Functionals on L^2 and functions of two variables
+functional_analysis/square_rows | A square-integrable function from its integrals with a list
+functional_analysis/square_kernel | An operator from L^2 to the bounded functions has a kernel
+functional_analysis/measurable_slices | Rows of a measurable function are measurable
+functional_analysis/operator_of_square_kernel | A kernel with square-integrable rows gives an operator from L^2 to the bounded functions
+functional_analysis/square_kernel_unique | The kernel of an operator from L^2 is unique
+functional_analysis/complex_square_kernel | The kernel of an operator from L^2 of complex functions
+functional_analysis/power_columns | The columns u(x, .) of a function in L^P
+functional_analysis/power_rows | A row of a kernel tested with bounded functions of L^P
+functional_analysis/power_row_total | The bound in L^Q of a row of a kernel
+functional_analysis/power_kernel | Operators from L^P to L^infinity have kernels, for every P > 1
+functional_analysis/power_kernel_converse | Kernels with rows in L^Q give operators from L^P, and are unique
+functional_analysis/complex_power_rows | The inequality of Hölder for complex functions, and its converse
+functional_analysis/complex_power_kernel | Kernels of complex operators from L^P to L^infinity
+functional_analysis/young_for_kernels | The inequality of Young for integral operators
+functional_analysis/complex_dunford_pettis | Theorem of Dunford and Pettis for complex numbers
+functional_analysis/pairs_by_directions | Bounds of pairs by all directions
+functional_analysis/complex_simon_criterion | Simon's criterion for complex kernels
+functional_analysis/complex_measure_bound | The bound of the extension to complex measures in Simon's criterion
+functional_analysis/point_mass_map | Simon's criterion needs the weak continuity
+functional_analysis/measures_on_metric | Finite measures on a metric space
+functional_analysis/near_partition | A division of 1 into weights by distances
+functional_analysis/kernels_on_metric | The order of integration for kernels on a metric space
+functional_analysis/kernel_maps_on_metric | Maps from measures to continuous functions on a metric space
+functional_analysis/densities_on_metric | Measures with a density on a metric space
+functional_analysis/criterion_on_metric | Simon's criterion on a metric space
+functional_analysis/complex_criterion_on_metric | Simon's criterion for complex kernels on a metric space
+# Smooth functions and distributions in one variable
+functional_analysis/smooth_function_space | The Schwartz space on R is a Fréchet space
+functional_analysis/derivative_map | The derivative as a linear map on a space of smooth functions
+functional_analysis/distributions | Distributions on the real line
+functional_analysis/regular_distributions | Continuous functions as distributions; the derivative of the Heaviside function
+functional_analysis/convergent_in_a_part | A convergent sequence of test functions stays in one part
+functional_analysis/test_function_sequences | Convergent sequences of test functions; distributions keep limits of sequences
+functional_analysis/tempered_distributions | Tempered distributions and the adjoint of a linear map
+functional_analysis/smooth_multiplier | Multiplication by slowly growing functions on the Schwartz space
+functional_analysis/bell_in_space | The function e^(-t^2/2) is in the Schwartz space
+functional_analysis/measure_distributions | Measures and locally integrable functions as distributions
+functional_analysis/schwartz_embedding | Schwartz functions as tempered distributions
+functional_analysis/smooth_test_functions | Test functions near each bump
+functional_analysis/distribution_determines | A function or a measure is determined by its distribution
+# The Fourier transform in one variable
+functional_analysis/wave_transform | The Fourier transform on the Schwartz space without its inversion
+functional_analysis/transform_pair | The inversion of the Fourier transform without the exchange of integrals
+functional_analysis/fourier_inversion | The Fourier transform of the Schwartz space is one to one and onto
+functional_analysis/moved_factor | The integrals of a kernel from 0 to r
+functional_analysis/symmetric_transform | The cosine and the sine transform are symmetric
+functional_analysis/plancherel | The formula of Plancherel
+functional_analysis/quarter_tangent | The tangent from 0 to pi/4
+functional_analysis/gauss_square | The square of the integral of e^(-t^2/2)
+functional_analysis/two_pi_factor | The factor of the Fourier inversion theorem is 2 pi
+functional_analysis/tempered_fourier | The Fourier transform of tempered distributions
+# Smooth functions and distributions in several variables
+functional_analysis/partial_function_space | Schwartz space and spaces of smooth functions in several variables
+functional_analysis/partial_distributions | Distributions in several variables and their partial derivatives
+functional_analysis/partial_test_sequences | Convergent sequences of test functions in several variables
+functional_analysis/partial_continuity | Bounded partial derivatives give a Lipschitz function
+functional_analysis/partial_measures | Measures and locally integrable functions on K^d as distributions
+functional_analysis/partial_regular_derivative | Continuous functions on K^d and their partial derivatives as distributions
+functional_analysis/partial_tempered | Tempered distributions in several variables
+functional_analysis/partial_slow_functions | Slowly growing functions and measures as tempered distributions in several variables
+functional_analysis/closed_families | When a family of functions lies in the Schwartz space
+functional_analysis/coordinate_products | Products with coordinates in several variables
+functional_analysis/line_restrictions | Functions of several variables along lines
+functional_analysis/coordinate_bounds | The coordinates and the unit vectors of K^d
+functional_analysis/shifted_functions | The shifts of the Schwartz space on K^n
+functional_analysis/shift_slopes | The slope of a shift in the Schwartz space
+# The Fourier transform in several variables
+functional_analysis/transform_slopes | Partial derivatives of a transform in one of several variables
+functional_analysis/directional_transform | The Fourier transform in one of several variables
+functional_analysis/directional_inversion | The inversion of the Fourier transform in one of several variables
+functional_analysis/steps_in_turn | Maps composed of one step for each number below n, with their inverse
+functional_analysis/transform_step | The cosine and the sine transform in one variable as one step on pairs of functions
+functional_analysis/transforms_in_turn | The Fourier transform in one variable after the other
+functional_analysis/fourier_on_space | The Fourier transform on K^n is one to one and onto
+functional_analysis/turning_pair | Two functions that turn around the circle
+functional_analysis/shift_transform | The Fourier transform of a shift in one direction
+functional_analysis/turned_by_sums | Turning by a sum of angles
+functional_analysis/fourier_of_shift | The Fourier transform turns shifts into waves
+functional_analysis/tempered_on_space | The Fourier transform of tempered distributions on K^n
+functional_analysis/zero_on_lines | A function with the integral 0 on parallel lines has the integral 0
+functional_analysis/product_on_space | The integral of a product of two Schwartz functions on K^n
+functional_analysis/transform_moves_on_space | The transform in one variable, moved from one factor to the other
+functional_analysis/plancherel_on_space | The formula of Plancherel on K^n
+functional_analysis/schwartz_in_l2 | The Schwartz space is dense in L^2
+functional_analysis/factored_pair_map | A linear map of pairs with a factor becomes an isometry
+functional_analysis/fourier_on_l2 | The Fourier transform is a unitary operator on L^2
+functional_analysis/shift_as_multiplier | A shift as a multiplication, general form
+functional_analysis/phase_of_shift | The phase a v of a shift by a
+functional_analysis/shift_on_l2 | The shift on L^2(K^n) and its spectrum
+functional_analysis/shifts_of_space | All shifts of L^2, a continuous unitary group
+# Fourier series
+functional_analysis/circle_continuous | Continuous functions on the circle
+functional_analysis/circle_kernel | The kernel of Fejér
+functional_analysis/circle_approximation | Uniform approximation by trigonometric polynomials
+functional_analysis/two_way_shift | Two-way shifts
+functional_analysis/circle_space | The space L^2 of the circle by its laws
+functional_analysis/circle_series | Completeness of the exponentials
+functional_analysis/circle_shift | The shift is a multiplication operator
+functional_analysis/circle_mean | The mean over a full turn
+functional_analysis/circle_integral_space | The space L^2 of a full turn
+functional_analysis/full_turn_shift | The two shifts on the space of a full turn
+# Differentiation as an unbounded operator
+functional_analysis/interval_derivative | The operators i d/dt on [0, 1] and their adjoints
+functional_analysis/interval_integral | The integral over [0, 1] of continuous real functions
+functional_analysis/interval_primitives | Primitives of continuous real functions on [0, 1]
+functional_analysis/volterra_estimate | Estimates for the integration from one end of [0, 1]
+functional_analysis/start_end_operators | Two operators that behave like the integrations from both ends
+functional_analysis/interval_space | The integration on a space over [0, 1], from laws
+functional_analysis/interval_l2 | The integration on L^2 of [0, 1]
+functional_analysis/compact_slopes | The operator i d/dt on the line and on the half line
+functional_analysis/weighted_defects | The solutions of T* w = conj(s) w for i d/dt, from the integral of a weight
+functional_analysis/half_line_derivative | The operator i d/dt on the half line has no self-adjoint extension
+functional_analysis/semibounded_examples | The Laplacian with a potential that is bounded below
+# The Weyl relation, position and momentum
+functional_analysis/bounded_commutator | Two bounded operators never have S T - T S = 1
+functional_analysis/weyl_law | The Weyl relation of two families of operators
+functional_analysis/weyl_relation | The Weyl relation and the commutation relation P Q - Q P = -i
+functional_analysis/orbit_averages | Averages of a vector over a group
+functional_analysis/weyl_averages | Averages under two groups with the Weyl relation
+functional_analysis/weyl_domain | A common domain of two groups
+functional_analysis/weyl_corollary | The Weyl relation gives the canonical commutation relation
+functional_analysis/coordinate_waves_l2 | The multiplications by cos(t x) and sin(t x) on L^2
+functional_analysis/coordinate_slopes_l2 | The multiplication by e^(itx) has the generator x
+functional_analysis/generated_core | A given domain for the canonical commutation relation
+functional_analysis/momentum_slope_l2 | The translations have the generator -i d/dx
+functional_analysis/position_momentum | Position and momentum, from laws
+functional_analysis/position_momentum_l2 | Position and momentum on L^2 of the line
+functional_analysis/moved_calculus | Functions of Q moved by the Weyl relation
+functional_analysis/model_maps | Averages of f(Q) U(t) x over t
+functional_analysis/model_map_laws | Maps from functions on the line to vectors
+functional_analysis/model_products | Inner products of two such maps
+functional_analysis/curve_moments | Curves whose moments lie in a subspace
+functional_analysis/orthogonal_to_averages | Only 0 is orthogonal to all averages of f(Q) U(t) g(Q) z
+functional_analysis/model_map_space | Sums and multiples of model maps
+functional_analysis/model_basis | Orthogonal ranges of model maps, with only 0 orthogonal to all
+functional_analysis/matched_extension | Isometry from matched pairs of vectors, that carries operators over
+functional_analysis/line_part | Isometry of L^2 of the line into a Hilbert space for each model map
+functional_analysis/von_neumann | Theorem of von Neumann on the Weyl relation
+functional_analysis/von_neumann_l2 | Theorem of von Neumann with L^2 of the line
+# Generators that commute, and groups that do not
+functional_analysis/plane_sums | Sums of products of narrow copies
+functional_analysis/tame_functions | Lipschitz functions of two variables with bounded support
+functional_analysis/plane_space | A space of functions on the plane, given by laws
+functional_analysis/axis_cut | A cut that removes the values near an axis
+functional_analysis/plane_density | Density of the products that are 0 near an axis
+functional_analysis/plane_slopes | Translations of functions on the plane
+functional_analysis/product_slopes | Slopes of products of functions on the line
+functional_analysis/plane_domains | Slopes of the two translations on products
+functional_analysis/plane_span | The span of the products as a common domain
+functional_analysis/quadrant_sign | The sign on a quadrant of the plane
+functional_analysis/plane_example | The example of Nelson in a space of functions on the plane
+functional_analysis/plane_bumps | Tame functions are the bumps on the plane
+functional_analysis/sign_operator | The sign of an open set as an operator on L^2
+functional_analysis/plane_l2 | L^2 of the plane as a space of functions on the plane
+functional_analysis/quadrant_l2 | The signs of half planes and of a quadrant on L^2
+functional_analysis/nelson_l2 | The example of Nelson on L^2 of the plane
+functional_analysis/canonical_pair | Generators with the canonical commutator but without the Weyl relation
+functional_analysis/line_factors | Products with factors such as x, cos(sx) and sin(sx)
+functional_analysis/wave_class | Functions closed under products with x, cos(sx) and sin(sx)
+functional_analysis/wave_slopes | The multiplications by e^(itx) and their slope
+functional_analysis/product_span | The span of the products a(x) w(y) and three groups on it
+functional_analysis/copy_class | The class of the copies of a smooth function
+functional_analysis/wave_plane | Position and momentum without the Weyl relation, on functions on the plane
+functional_analysis/wave_multiplier | The unitary group of the multiplications by e^(itx)
+functional_analysis/wave_example | Example 2.97 from multiplications by cos(tx) and sin(tx)
+functional_analysis/wave_multiplier_l2 | The multiplications by cos(tx) and sin(tx) on L^2 of the plane
+functional_analysis/wave_example_l2 | Position and momentum without the Weyl relation, on L^2 of the plane
+# Maps with bounded differences
+functional_analysis/difference_degree | Maps of finite degree between abelian groups
+functional_analysis/positive_differences | Maps with positive differences of each order
+functional_analysis/flat_differences | Maps with bounded differences of every order
+functional_analysis/flat_slopes | The slope of such a map in a direction
+functional_analysis/smooth_composites | Derivatives of every order of such a map along a smooth map
+functional_analysis/taylor_differences | Maps near polynomials of every degree have bounded differences
+functional_analysis/differences_at_once | Families of such maps with common bounds, as maps into a space of functions
+functional_analysis/mixed_differences | Differences of two maps with positive differences of each order
+functional_analysis/sharp_differences | Sharp bounds of all differences of a map with positive differences of each order
+functional_analysis/form_from_differences | The derivatives at a point of a sum of forms, as limits of differences
+functional_analysis/sharp_forms | Sharp bounds of these derivatives
+functional_analysis/differences_of_product | Differences of products, as sums over the orders of the steps
+functional_analysis/gap_of_maps | Such a map after two linear maps that are near
+functional_analysis/monotone_flat | Such a map after one linear map has bounded differences of every order
+functional_analysis/related_composites | Derivatives of every order of a composite, with values in a smaller space
+functional_analysis/gaps_of_values | Hölder continuity of the derivatives, as functions of an index
+functional_analysis/gaps_on_orbits | Values that depend on a point of an orbit, with Hölder continuous derivatives
 # The rules of the structures, proved
 functional_analysis/complex_field_model | The complex numbers as records
 functional_analysis/inner_product_space_model | Inner product spaces as records
@@ -1201,6 +1229,7 @@ schroedinger/gauss_scaling | Gauss scaling
 schroedinger/heat_average | Heat average
 schroedinger/heat_kernel | Heat kernel
 schroedinger/heat_family | Heat family
+schroedinger/the_square_integrable_functions | The square integrable functions and the heat semigroup as constants
 schroedinger/joint_products | Joint products
 schroedinger/gauss_convolution | Gauss convolution
 schroedinger/two_time_convolution | Two time convolution
