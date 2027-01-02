@@ -111,7 +111,7 @@ build_dir docs/reference/rules nbgt_rules mktds_rules base_rules mktd1_rules mkt
   metamath_rules
 build_dir docs/reference/models nbgt_model mktds_model base_model mktd1_model mktd2_model mktd3_model zfct_model rocq_model lean3_model lean4_model isabelle_model \
   metamath_model metamath_categorical_semantics \
-  categorical_definitions nbgt_categorical_semantics base_categorical_semantics mktd1_categorical_semantics mktd2_categorical_semantics mktd3_categorical_semantics zfct_categorical_semantics rocq_categorical_semantics lean3_categorical_semantics lean4_categorical_semantics \
+  class_model categorical_definitions nbgt_categorical_semantics base_categorical_semantics mktd1_categorical_semantics mktd2_categorical_semantics mktd3_categorical_semantics zfct_categorical_semantics rocq_categorical_semantics lean3_categorical_semantics lean4_categorical_semantics \
   isabelle_categorical_semantics
 
 if [ "$PUBLISH" = 1 ]; then
@@ -121,7 +121,7 @@ if [ "$PUBLISH" = 1 ]; then
     "$ROOT"/docs/reference/syntaxes/{obt,mktd1,mktd2,mktd3,nbgt,mktds,zfct}_file_syntax.pdf "$SITE/syntaxes/"
   cp "$ROOT"/docs/reference/rules/mktd{1,2,3}_rules.pdf "$ROOT"/docs/reference/rules/{nbgt,mktds,base,rocq,lean3,lean4,hott,dihott,antt,hiobtt,cuagda,simplextt,isabelle,metamath}_rules.pdf \
     "$ROOT"/docs/reference/rules/zfct_axioms.pdf "$SITE/rules/"
-  cp "$ROOT"/docs/reference/models/mktd{1,2,3}_model.pdf "$ROOT"/docs/reference/models/{nbgt,mktds,base,zfct,rocq,lean3,lean4,isabelle,metamath}_model.pdf "$SITE/models/"
+  cp "$ROOT"/docs/reference/models/mktd{1,2,3}_model.pdf "$ROOT"/docs/reference/models/{nbgt,mktds,base,zfct,rocq,lean3,lean4,isabelle,metamath,class}_model.pdf "$SITE/models/"
   cp "$ROOT"/docs/reference/models/mktd{1,2,3}_categorical_semantics.pdf \
     "$ROOT"/docs/reference/models/{nbgt,base,zfct,rocq,lean3,lean4,isabelle,metamath}_categorical_semantics.pdf "$ROOT"/docs/reference/models/categorical_definitions.pdf "$SITE/catmodels/"
   rm -f "$SITE"/articles/mktd{1,2,3}_model.pdf
