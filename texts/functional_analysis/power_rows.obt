@@ -8,7 +8,7 @@
 #   power_row_total        the first statement
 #   power_row_functional   the second one
 #
-# [WHY] square_rows.obt does this for P = 2, where q(n) g is known to be square-integrable. Here only the integrals of q(n) g exist at first.
+# [WHY] At first only the integrals of q(n) g are known to exist, not those of |q(n) g|^Q.
 # So the functions q(n) u(j) must have a common bound N when they come near to q(n) h. Then g is tested with h = (sign of g) |g_n|^(Q - 1).
 use "power_columns.obt" ;
 use "dunford_pettis.obt" ;

@@ -8,7 +8,9 @@
 #   power_kernel_gives_operator    the first statement
 #   power_kernels_equal            the second one
 #
-# [WHY] The steps of the first are those of operator_of_square_kernel.obt. For the second, k - l need not have an integrable square, so null_from_local_tests (../integration/tested_by_bumps.obt) takes the place of equal_from_local_squares.
+# Steps of the first: the inequality of Hoelder bounds each integral by C |f|. For a bump f the integral is measurable in x by the theorem of Fubini (../integration/bump_rows.obt), because k is integrable against each bump of E x F
+# (../integration/integrable_rows.obt); a function f of L^P is a limit of bumps, and the integrals tend. operator_of_rows.obt gives A.
+# Steps of the second: the rows of k - l have the integral 0 with each function of a dense list, so almost every row has it with each bump; then the theorem of Fubini and equal_from_local_tests.
 use "power_kernel.obt" ;
 use "operator_of_rows.obt" ;
 use "../integration/integrable_rows.obt" ;

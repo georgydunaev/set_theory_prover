@@ -24,6 +24,8 @@ End ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
+Schema number_below_by_square (N C : Scalar) (N0 : 0 <= N) (C0 : 0 <= C) (h : N * N <= C * N) : N <= C :=
+  (or_elim (l. fle_trans l C0) (l. cancel_cut_factor l (fle_trans h (fle_of_eq (calc C * N = N * C by algebra)))) (fle_or_lt N 0)) ;
 Schema squares_sum_nonneg (y z : Scalar) : 0 <= y * y + z * z := (fadd_nonneg (fsquare_nonneg y) (fsquare_nonneg z)) ;
 Schema second_square_part (y z : Scalar) : z * z <= y * y + z * z := (fle_trans (fle_add_nonneg (z * z) (fsquare_nonneg y)) (fle_of_eq (calc z * z + y * y = y * y + z * z by algebra))) ;
 Schema unit_times_inverse (h : Scalar) (n : Not (h = 0)) : h * inv h = 1 := (finv_right n) ;

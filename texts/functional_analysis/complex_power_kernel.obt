@@ -1,7 +1,7 @@
 # texts/functional_analysis/complex_power_kernel.obt
 # Corollary A.1.2 of the thesis for complex functions and each exponent P > 1, with 1/P + 1/Q = 1: the operators A from L^P to the bounded functions and their kernels a(x, y).
 #
-# As in complex_square_kernel.obt (P = 2), a complex linear operator is given by two real operators A1 and A2, A f = A1 f + i A2 f for real f, so A(f + i g) = (A1 f - A2 g) + i (A2 f + A1 g).
+# A complex linear operator is given by two real operators A1 and A2, A f = A1 f + i A2 f for real f, so A(f + i g) = (A1 f - A2 g) + i (A2 f + A1 g).
 # Its kernel is k + i l, with the kernels k of A1 and l of A2; they are unique by power_kernels_equal (power_kernel_converse.obt).
 #
 #   HasComplexPowerBound          |A(f + i g)(x)| <= C |f + i g| for almost every x, for all f and g

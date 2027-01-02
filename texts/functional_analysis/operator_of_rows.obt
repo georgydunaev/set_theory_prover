@@ -8,7 +8,7 @@
 #   row_values_added          A(v + z) = A v + A z almost everywhere
 #   row_values_scaled         A(c v) = c A v almost everywhere
 #
-# Only the laws of the relation "f has the vector v" are used, so the theorems hold for L^1 and for L^2 (operator_of_kernel.obt, operator_of_square_kernel.obt).
+# Only the laws of the relation "f has the vector v" are used, so the theorems hold for L^1 and for L^P (operator_of_kernel.obt, power_kernel_converse.obt).
 use "../integration/bump_rows.obt" ;
 use "../common/choice_on_set.obt" ;
 use "../common/countable_choice_axiom.obt" ;

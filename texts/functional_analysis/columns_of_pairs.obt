@@ -8,7 +8,7 @@
 # - column_integral_exists: there is such a G, and column_integral_linear: it is linear;
 # - column_integral_below: |G u| is at most C times the integral of |c u x|, if |a(x) v| <= C |v|.
 #
-# [WHY] M is any normed space: functional_on_pairs.obt uses this for L^1, square_functional_on_pairs.obt for L^2, and power_columns.obt for L^P.
+# [WHY] M is any normed space: functional_on_pairs.obt uses this for L^1, and power_columns.obt for L^P.
 use "moving_vector.obt" ;
 use "../integration/bounded_functionals.obt" ;
 use "../integration/test_sequences.obt" ;
