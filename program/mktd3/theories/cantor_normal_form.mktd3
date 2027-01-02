@@ -1,0 +1,292 @@
+theory MKTD3;
+use "cardinal_arithmetic.mktd3";
+
+section "The Cantor normal form";
+# [WHY] A normal form is a list, not a function on a natural number: then "exactly one normal form" is an equation of
+# lists, and the proofs are inductions on lists. Neither proof needs normal functions or a greatest exponent: a member of
+# omega ^ B is 0 or a member of omega ^ c . omega for some c in B, and the members of this product are the sums
+# omega ^ c . k + d with d in omega ^ c (thm_ordinal_power_member, thm_ordinal_product_member).
+
+abbrevTerm omega_power (b : Class) : Class := (OrdPower omega b);
+# The pair p = (b, k) stands for the term omega ^ b . k.
+abbrevTerm term_value (p : Class) : Class := (OrdProduct (omega_power (DunaevPr1 p)) (DunaevPr2 p));
+# The exponent is in B, and the coefficient is a natural number that is not 0.
+abbrevFm cantor_term (B p : Class) := (And (In p (Times B omega)) (In EmptySet (DunaevPr2 p)));
+
+# The sum omega ^ b1 . k1 + ... + omega ^ bn . kn of the list (b1, k1), ..., (bn, kn). The sum of the empty list is 0.
+abbrevTerm sum_by_recursion (l : (List Class)) : Class :=
+  (list_rec Class (fn (_ : (List Class)) => Class) EmptySet
+    (fn (p : Class) (_ : (List Class)) (rest : Class) => (OrdSum (term_value p) rest)) l);
+member definition CantorSum (l : (List Class)) (z : Class) := (And (isSet z) (In z (sum_by_recursion l)));
+
+# The list (b1, k1), ..., (bn, kn) has exponents that decrease, b1 in B, b2 in b1, ..., bn in b(n-1), and coefficients
+# k1, ..., kn that are natural numbers and not 0.
+definition isCantorForm (B : Class) (l : (List Class)) : Prop :=
+  ((list_rec Class (fn (_ : (List Class)) => (Pi (_ : Class) -> Prop)) (fn (_ : Class) => True)
+     (fn (p : Class) (_ : (List Class)) (rest : (Pi (_ : Class) -> Prop)) => (fn (C : Class) => (And (cantor_term C p) (rest (DunaevPr1 p))))) l) B);
+
+abbrevFm form_of (B a : Class) (l : (List Class)) := (And (isCantorForm B l) (Id Class (CantorSum l) a));
+abbrevFm has_form (B a : Class) := (Exists (List Class) (fn (l : (List Class)) => (form_of B a l)));
+# The list with first member p and rest t is a normal form; its parts.
+abbrevFm form_parts (B p : Class) (t : (List Class)) := (And (cantor_term B p) (isCantorForm (DunaevPr1 p) t));
+
+term theorem thm_cantor_form_cons :
+  (Pi (B p : Class) (t : (List Class)) -> (Iff (isCantorForm B (cons Class p t)) (And (cantor_term B p) (isCantorForm (DunaevPr1 p) t))))
+  := (fn (B p : Class) (t : (List Class)) => (def_iff (isCantorForm B (cons Class p t))));
+
+term theorem thm_cantor_sum_is_recursion_value :
+  (Pi (l : (List Class)) -> (Id Class (CantorSum l) (sum_by_recursion l)))
+  := (fn (l : (List Class)) =>
+       (axm_extensionality (CantorSum l) (sum_by_recursion l)
+         (fn (x : Class) =>
+           ((fn (h : (In x (CantorSum l))) => (snd (typed (And (isSet x) (In x (sum_by_recursion l))) h))),
+             (fn (h : (In x (sum_by_recursion l))) =>
+               (typed (In x (CantorSum l)) (typed (And (isSet x) (In x (sum_by_recursion l))) ((thm_member_is_set x (sum_by_recursion l) h), h))))))));
+
+term theorem thm_cantor_sum_nil :
+  (Id Class (CantorSum (nil Class)) EmptySet)
+  := (thm_cantor_sum_is_recursion_value (nil Class));
+
+term theorem thm_cantor_sum_cons :
+  (Pi (p : Class) (t : (List Class)) -> (Id Class (CantorSum (cons Class p t)) (OrdSum (term_value p) (CantorSum t))))
+  := (fn (p : Class) (t : (List Class)) =>
+       (transport Class (fn (w : Class) => (Id Class (CantorSum (cons Class p t)) (OrdSum (term_value p) w))) (sum_by_recursion t) (CantorSum t)
+         (eq_sym (CantorSum t) (sum_by_recursion t) (thm_cantor_sum_is_recursion_value t))
+         (thm_cantor_sum_is_recursion_value (cons Class p t))));
+
+term theorem thm_omega_power_is_ordinal :
+  (Pi (b : Class) (_ : (In b ON)) -> (In (omega_power b) ON))
+  := (fn (b : Class) (hb : (In b ON)) => (thm_ordinal_power_is_ordinal omega b thm_omega_in_on hb));
+
+term theorem thm_cantor_form_in_larger :
+  (Pi (A B : Class) (l : (List Class)) (_ : (Subclass A B)) (_ : (isCantorForm A l)) -> (isCantorForm B l))
+  := (fn (A B : Class) (l : (List Class)) (s : (Subclass A B)) =>
+       (list_rec Class (fn (m : (List Class)) => (Pi (_ : (isCantorForm A m)) -> (isCantorForm B m)))
+         (fn (h : (isCantorForm A (nil Class))) => h)
+         (fn (p : Class) (t : (List Class)) (ih : (Pi (_ : (isCantorForm A t)) -> (isCantorForm B t))) (h : (isCantorForm A (cons Class p t))) =>
+           ((fn (c : (form_parts A p t)) =>
+              ((fn (q : (splits A omega p)) =>
+                 (typed (isCantorForm B (cons Class p t))
+                   (typed (form_parts B p t)
+                     (((ms_member_from_eq (DOPair (DunaevPr1 p) (DunaevPr2 p)) (Times B omega) p (snd (snd q))
+                          (thm_times_pair B omega (DunaevPr1 p) (DunaevPr2 p) (ms_restrict A B (DunaevPr1 p) s (fst q)) (fst (snd q)))),
+                        (snd (fst c))),
+                       (snd c)))))
+                (thm_times_member A omega p (fst (fst c)))))
+             (typed (form_parts A p t) h)))
+         l));
+
+# The sum of a normal form with exponents in B is less than omega ^ B.
+term theorem thm_cantor_sum_below :
+  (Pi (l : (List Class)) (B : Class) (_ : (In B ON)) (_ : (isCantorForm B l)) -> (In (CantorSum l) (OrdPower omega B)))
+  := (fn (l : (List Class)) =>
+       (list_rec Class (fn (m : (List Class)) => (Pi (B : Class) (_ : (In B ON)) (_ : (isCantorForm B m)) -> (In (CantorSum m) (omega_power B))))
+         (fn (B : Class) (hB : (In B ON)) (_ : (isCantorForm B (nil Class))) =>
+           (ms_member_from_eq EmptySet (omega_power B) (CantorSum (nil Class)) thm_cantor_sum_nil (thm_ordinal_power_positive omega B thm_omega_in_on hB)))
+         (fn (p : Class) (t : (List Class)) (ih : (Pi (B : Class) (_ : (In B ON)) (_ : (isCantorForm B t)) -> (In (CantorSum t) (omega_power B))))
+             (B : Class) (hB : (In B ON)) (h : (isCantorForm B (cons Class p t))) =>
+           ((fn (c : (form_parts B p t)) =>
+              ((fn (q : (splits B omega p)) =>
+                 ((fn (ob : (In (DunaevPr1 p) ON)) =>
+                    (ms_restrict (OrdProduct (omega_power (DunaevPr1 p)) omega) (omega_power B) (CantorSum (cons Class p t))
+                      (thm_ordinal_power_next_subset omega B (DunaevPr1 p) thm_omega_in_on hB (fst q))
+                      (ms_member_from_eq (OrdSum (term_value p) (CantorSum t)) (OrdProduct (omega_power (DunaevPr1 p)) omega) (CantorSum (cons Class p t)) (thm_cantor_sum_cons p t)
+                        (thm_ordinal_product_pair_member (omega_power (DunaevPr1 p)) omega (DunaevPr2 p) (CantorSum t) (thm_omega_power_is_ordinal (DunaevPr1 p) ob) thm_omega_in_on
+                          (fst (snd q)) (ih (DunaevPr1 p) ob (snd c))))))
+                   (on_below B (DunaevPr1 p) hB (fst q))))
+                (thm_times_member B omega p (fst (fst c)))))
+             (typed (form_parts B p t) h)))
+         l));
+
+# The first term decides the size: omega ^ b <= omega ^ b . k + d < omega ^ b . omega.
+abbrevFm led_by (b x : Class) := (And (Subclass (omega_power b) x) (In x (OrdProduct (omega_power b) omega)));
+# The exponent b and the coefficient k of the first term, and the sum of the other terms.
+abbrevFm first_term (b k d : Class) := (And (And (In b ON) (In k omega)) (And (In EmptySet k) (In d (omega_power b))));
+
+term theorem thm_cantor_first_term :
+  (Pi (B p : Class) (t : (List Class)) (_ : (Subclass B ON)) (_ : (isCantorForm B (cons Class p t))) -> (first_term (DunaevPr1 p) (DunaevPr2 p) (CantorSum t)))
+  := (fn (B p : Class) (t : (List Class)) (s : (Subclass B ON)) (h : (isCantorForm B (cons Class p t))) =>
+       ((fn (c : (form_parts B p t)) =>
+          ((fn (q : (splits B omega p)) =>
+             ((fn (ob : (In (DunaevPr1 p) ON)) =>
+                ((ob, (fst (snd q))), ((snd (fst c)), (thm_cantor_sum_below t (DunaevPr1 p) ob (snd c)))))
+               (ms_restrict B ON (DunaevPr1 p) s (fst q))))
+            (thm_times_member B omega p (fst (fst c)))))
+         (typed (form_parts B p t) h)));
+
+term theorem thm_first_term_leads :
+  (Pi (b k d : Class) (_ : (first_term b k d)) -> (led_by b (OrdSum (OrdProduct (omega_power b) k) d)))
+  := (fn (b k d : Class) (h : (first_term b k d)) =>
+       ((fn (op : (In (omega_power b) ON)) (ok : (In k ON)) =>
+          ((typed (Subclass (omega_power b) (OrdSum (OrdProduct (omega_power b) k) d))
+             (fn (x : Class) (hx : (In x (omega_power b))) =>
+               (ms_restrict (OrdProduct (omega_power b) k) (OrdSum (OrdProduct (omega_power b) k) d) x
+                 (thm_ordinal_sum_left_subset (OrdProduct (omega_power b) k) d (thm_ordinal_product_is_ordinal (omega_power b) k op ok)
+                   (on_below (omega_power b) d op (snd (snd h))))
+                 (ms_restrict (omega_power b) (OrdProduct (omega_power b) k) x (thm_ordinal_product_left_subset (omega_power b) k op ok (fst (snd h))) hx)))),
+            (thm_ordinal_product_pair_member (omega_power b) omega k d op thm_omega_in_on (snd (fst h)) (snd (snd h)))))
+         (thm_omega_power_is_ordinal b (fst (fst h)))
+         (on_below omega k thm_omega_in_on (snd (fst h)))));
+
+# A smaller first exponent gives a smaller sum.
+term theorem thm_leading_exponent_not_less :
+  (Pi (b c x : Class) (_ : (In c ON)) (_ : (led_by b x)) (_ : (led_by c x)) -> (Not (In b c)))
+  := (fn (b c x : Class) (hc : (In c ON)) (lb : (led_by b x)) (lc : (led_by c x)) (l : (In b c)) =>
+       (thm_no_class_in_itself x
+         (ms_restrict (omega_power c) x x (fst lc)
+           (ms_restrict (OrdProduct (omega_power b) omega) (omega_power c) x (thm_ordinal_power_next_subset omega c b thm_omega_in_on hc l) (snd lb)))));
+
+term theorem thm_leading_exponent_unique :
+  (Pi (b c x : Class) (_ : (In b ON)) (_ : (In c ON)) (_ : (led_by b x)) (_ : (led_by c x)) -> (Id Class b c))
+  := (fn (b c x : Class) (hb : (In b ON)) (hc : (In c ON)) (lb : (led_by b x)) (lc : (led_by c x)) =>
+       (or_elim (In b c) (Or (Id Class b c) (In c b)) (thm_ordinal_trichotomy b c hb hc) (Id Class b c)
+         (fn (l : (In b c)) => (false_elim (Id Class b c) (thm_leading_exponent_not_less b c x hc lb lc l)))
+         (fn (r : (Or (Id Class b c) (In c b))) =>
+           (or_elim (Id Class b c) (In c b) r (Id Class b c) (fn (e : (Id Class b c)) => e)
+             (fn (g : (In c b)) => (false_elim (Id Class b c) (thm_leading_exponent_not_less c b x hb lc lb g)))))));
+
+# The first term and the rest are determined by the sum.
+abbrevFm same_first_term (b k d c j e : Class) := (And (Id Class b c) (And (Id Class k j) (Id Class d e)));
+term theorem thm_first_term_unique :
+  (Pi (b k d c j e : Class) (_ : (first_term b k d)) (_ : (first_term c j e))
+    (_ : (Id Class (OrdSum (OrdProduct (omega_power b) k) d) (OrdSum (OrdProduct (omega_power c) j) e))) -> (same_first_term b k d c j e))
+  := (fn (b k d c j e : Class) (hb : (first_term b k d)) (hc : (first_term c j e))
+         (eq : (Id Class (OrdSum (OrdProduct (omega_power b) k) d) (OrdSum (OrdProduct (omega_power c) j) e))) =>
+       ((fn (bc : (Id Class b c)) =>
+          (bc,
+            (thm_ordinal_division_unique (omega_power b) k j d e (thm_omega_power_is_ordinal b (fst (fst hb)))
+              (on_below omega k thm_omega_in_on (snd (fst hb))) (on_below omega j thm_omega_in_on (snd (fst hc)))
+              (snd (snd hb))
+              (transport Class (fn (w : Class) => (In e (omega_power w))) c b (eq_sym b c bc) (snd (snd hc)))
+              (transport Class (fn (w : Class) => (Id Class (OrdSum (OrdProduct (omega_power b) k) d) (OrdSum (OrdProduct (omega_power w) j) e))) c b (eq_sym b c bc) eq))))
+         (thm_leading_exponent_unique b c (OrdSum (OrdProduct (omega_power b) k) d) (fst (fst hb)) (fst (fst hc)) (thm_first_term_leads b k d hb)
+           (transport Class (fn (w : Class) => (led_by c w)) (OrdSum (OrdProduct (omega_power c) j) e) (OrdSum (OrdProduct (omega_power b) k) d)
+             (eq_sym (OrdSum (OrdProduct (omega_power b) k) d) (OrdSum (OrdProduct (omega_power c) j) e) eq) (thm_first_term_leads c j e hc)))));
+
+term theorem thm_cantor_sum_not_empty :
+  (Pi (B p : Class) (t : (List Class)) (_ : (Subclass B ON)) (_ : (isCantorForm B (cons Class p t))) -> (Not (Id Class (CantorSum (cons Class p t)) EmptySet)))
+  := (fn (B p : Class) (t : (List Class)) (s : (Subclass B ON)) (h : (isCantorForm B (cons Class p t))) (e : (Id Class (CantorSum (cons Class p t)) EmptySet)) =>
+       ((fn (f : (first_term (DunaevPr1 p) (DunaevPr2 p) (CantorSum t))) =>
+          (thm_empty_no_elements EmptySet
+            (in_equal EmptySet (OrdSum (term_value p) (CantorSum t)) EmptySet
+              (ms_restrict (omega_power (DunaevPr1 p)) (OrdSum (term_value p) (CantorSum t)) EmptySet
+                (fst (thm_first_term_leads (DunaevPr1 p) (DunaevPr2 p) (CantorSum t) f))
+                (thm_ordinal_power_positive omega (DunaevPr1 p) thm_omega_in_on (fst (fst f))))
+              (eq_trans (OrdSum (term_value p) (CantorSum t)) (CantorSum (cons Class p t)) EmptySet (eq_sym (CantorSum (cons Class p t)) (OrdSum (term_value p) (CantorSum t)) (thm_cantor_sum_cons p t)) e))))
+         (thm_cantor_first_term B p t s h)));
+
+# Uniqueness: two normal forms with the same sum are the same list.
+abbrevFm only_form (B : Class) (l m : (List Class)) :=
+  (Pi (_ : (isCantorForm B l)) (_ : (isCantorForm B m)) (_ : (Id Class (CantorSum l) (CantorSum m))) -> (Id (List Class) l m));
+term theorem thm_cantor_form_unique :
+  (Pi (l m : (List Class)) (B : Class) (_ : (Subclass B ON)) (_ : (isCantorForm B l)) (_ : (isCantorForm B m)) (_ : (Id Class (CantorSum l) (CantorSum m))) -> (Id (List Class) l m))
+  := (fn (l : (List Class)) =>
+       (list_rec Class (fn (x : (List Class)) => (Pi (m : (List Class)) (B : Class) (_ : (Subclass B ON)) -> (only_form B x m)))
+         (fn (m : (List Class)) (B : Class) (s : (Subclass B ON)) =>
+           (list_rec Class (fn (y : (List Class)) => (only_form B (nil Class) y))
+             (fn (h : (isCantorForm B (nil Class))) (k : (isCantorForm B (nil Class))) (e : (Id Class (CantorSum (nil Class)) (CantorSum (nil Class)))) => (refl (nil Class)))
+             (fn (q : Class) (u : (List Class)) (_ : (only_form B (nil Class) u))
+                 (h : (isCantorForm B (nil Class))) (k : (isCantorForm B (cons Class q u))) (e : (Id Class (CantorSum (nil Class)) (CantorSum (cons Class q u)))) =>
+               (false_elim (Id (List Class) (nil Class) (cons Class q u)) (thm_cantor_sum_not_empty B q u s k (eq_trans (CantorSum (cons Class q u)) (CantorSum (nil Class)) EmptySet (eq_sym (CantorSum (nil Class)) (CantorSum (cons Class q u)) e) thm_cantor_sum_nil))))
+             m))
+         (fn (p : Class) (t : (List Class)) (ih : (Pi (m : (List Class)) (B : Class) (_ : (Subclass B ON)) -> (only_form B t m)))
+             (m : (List Class)) (B : Class) (s : (Subclass B ON)) =>
+           (list_rec Class (fn (y : (List Class)) => (only_form B (cons Class p t) y))
+             (fn (h : (isCantorForm B (cons Class p t))) (k : (isCantorForm B (nil Class))) (e : (Id Class (CantorSum (cons Class p t)) (CantorSum (nil Class)))) =>
+               (false_elim (Id (List Class) (cons Class p t) (nil Class)) (thm_cantor_sum_not_empty B p t s h (eq_trans (CantorSum (cons Class p t)) (CantorSum (nil Class)) EmptySet e thm_cantor_sum_nil))))
+             (fn (q : Class) (u : (List Class)) (_ : (only_form B (cons Class p t) u))
+                 (h : (isCantorForm B (cons Class p t))) (k : (isCantorForm B (cons Class q u))) (e : (Id Class (CantorSum (cons Class p t)) (CantorSum (cons Class q u)))) =>
+               ((fn (f : (first_term (DunaevPr1 p) (DunaevPr2 p) (CantorSum t))) (cp : (form_parts B p t)) (cq : (form_parts B q u)) =>
+                  ((fn (r : (same_first_term (DunaevPr1 p) (DunaevPr2 p) (CantorSum t) (DunaevPr1 q) (DunaevPr2 q) (CantorSum u))) =>
+                     (transport Class (fn (w : Class) => (Id (List Class) (cons Class p t) (cons Class w u))) p q
+                       (thm_pairs_with_equal_parts B omega B omega p q (fst (fst cp)) (fst (fst cq)) (fst r) (fst (snd r)))
+                       (transport (List Class) (fn (y : (List Class)) => (Id (List Class) (cons Class p t) (cons Class p y))) t u
+                         (ih u (DunaevPr1 p)
+                           (typed (Subclass (DunaevPr1 p) ON) (fn (x : Class) (hx : (In x (DunaevPr1 p))) => (on_below (DunaevPr1 p) x (fst (fst f)) hx)))
+                           (snd cp)
+                           (transport Class (fn (w : Class) => (isCantorForm w u)) (DunaevPr1 q) (DunaevPr1 p) (eq_sym (DunaevPr1 p) (DunaevPr1 q) (fst r)) (snd cq))
+                           (snd (snd r)))
+                         (refl (cons Class p t)))))
+                    (thm_first_term_unique (DunaevPr1 p) (DunaevPr2 p) (CantorSum t) (DunaevPr1 q) (DunaevPr2 q) (CantorSum u) f (thm_cantor_first_term B q u s k)
+                      (eq_trans (OrdSum (term_value p) (CantorSum t)) (CantorSum (cons Class p t)) (OrdSum (term_value q) (CantorSum u))
+                        (eq_sym (CantorSum (cons Class p t)) (OrdSum (term_value p) (CantorSum t)) (thm_cantor_sum_cons p t))
+                        (eq_trans (CantorSum (cons Class p t)) (CantorSum (cons Class q u)) (OrdSum (term_value q) (CantorSum u)) e (thm_cantor_sum_cons q u))))))
+                 (thm_cantor_first_term B p t s h)
+                 (typed (form_parts B p t) h)
+                 (typed (form_parts B q u) k)))
+             m))
+         l));
+
+# Existence below omega ^ B, by transfinite induction on B. If the coefficient is 0, the rest alone is the normal form.
+term theorem thm_cantor_form_extends :
+  (Pi (B c k d : Class) (_ : (In B ON)) (_ : (In c B)) (_ : (In k omega)) (_ : (In d (omega_power c))) (_ : (has_form c d)) ->
+    (has_form B (OrdSum (OrdProduct (omega_power c) k) d)))
+  := (fn (B c k d : Class) (hB : (In B ON)) (hc : (In c B)) (hk : (In k omega)) (hd : (In d (omega_power c))) (h : (has_form c d)) =>
+       ((fn (oc : (In c ON)) =>
+       ((fn (op : (In (omega_power c) ON)) (G : Prop) (give : (Pi (l : (List Class)) (_ : (form_of B (OrdSum (OrdProduct (omega_power c) k) d) l)) -> G)) =>
+          (h G
+            (fn (l : (List Class)) (hl : (form_of c d l)) =>
+              (or_elim (Subclass k EmptySet) (In EmptySet k) (thm_ordinals_comparable_by_inclusion k EmptySet (on_below omega k thm_omega_in_on hk) (fst thm_on_ind)) G
+                (fn (z : (Subclass k EmptySet)) =>
+                  (give l
+                    ((thm_cantor_form_in_larger c B l (thm_trans_member_subset B c (fst ((fst (def_ord B)) (snd hB))) hc) (fst hl)),
+                      (eq_trans (CantorSum l) d (OrdSum (OrdProduct (omega_power c) k) d) (snd hl)
+                        (transport Class (fn (w : Class) => (Id Class d (OrdSum (OrdProduct (omega_power c) w) d))) EmptySet k
+                          (thm_subset_antisym EmptySet k ((typed (Subclass EmptySet k) (fn (x : Class) (hx : (In x EmptySet)) => (false_elim (In x k) (thm_empty_no_elements x hx)))), z))
+                          (transport Class (fn (w : Class) => (Id Class d (OrdSum w d))) EmptySet (OrdProduct (omega_power c) EmptySet)
+                            (eq_sym (OrdProduct (omega_power c) EmptySet) EmptySet (thm_ordinal_product_zero (omega_power c) op))
+                            (eq_sym (OrdSum EmptySet d) d (thm_ordinal_sum_zero_left d (on_below (omega_power c) d op hd)))))))))
+                (fn (pos : (In EmptySet k)) =>
+                  ((fn (e1 : (Id Class c (DunaevPr1 (DOPair c k)))) (e2 : (Id Class k (DunaevPr2 (DOPair c k)))) =>
+                     (give (cons Class (DOPair c k) l)
+                       ((typed (isCantorForm B (cons Class (DOPair c k) l))
+                          (typed (form_parts B (DOPair c k) l)
+                            (((thm_times_pair B omega c k hc hk), (transport Class (fn (w : Class) => (In EmptySet w)) k (DunaevPr2 (DOPair c k)) e2 pos)),
+                              (transport Class (fn (w : Class) => (isCantorForm w l)) c (DunaevPr1 (DOPair c k)) e1 (fst hl))))),
+                         (eq_trans (CantorSum (cons Class (DOPair c k) l)) (OrdSum (term_value (DOPair c k)) (CantorSum l)) (OrdSum (OrdProduct (omega_power c) k) d) (thm_cantor_sum_cons (DOPair c k) l)
+                         (transport Class (fn (w : Class) => (Id Class (OrdSum (OrdProduct (omega_power w) (DunaevPr2 (DOPair c k))) (CantorSum l)) (OrdSum (OrdProduct (omega_power c) k) d))) c (DunaevPr1 (DOPair c k)) e1
+                           (transport Class (fn (w : Class) => (Id Class (OrdSum (OrdProduct (omega_power c) w) (CantorSum l)) (OrdSum (OrdProduct (omega_power c) k) d))) k (DunaevPr2 (DOPair c k)) e2
+                             (transport Class (fn (w : Class) => (Id Class (OrdSum (OrdProduct (omega_power c) k) (CantorSum l)) (OrdSum (OrdProduct (omega_power c) k) w))) (CantorSum l) d (snd hl)
+                               (refl (OrdSum (OrdProduct (omega_power c) k) (CantorSum l))))))))))
+                    (eq_sym (DunaevPr1 (DOPair c k)) c (thm_dunaev_pr1_derived c k))
+                    (eq_sym (DunaevPr2 (DOPair c k)) k (thm_dunaev_pr2_derived c k))))))))
+         (thm_omega_power_is_ordinal c oc)))
+         (on_below B c hB hc)));
+
+term theorem thm_cantor_form_below :
+  (Pi (B : Class) (_ : (In B ON)) (a : Class) (_ : (In a (OrdPower omega B))) -> (has_form B a))
+  := (thm_transfinite_induction (fn (B : Class) => (Pi (a : Class) (_ : (In a (omega_power B))) -> (has_form B a)))
+       (fn (B : Class) (hB : (In B ON)) (ih : (Pi (c : Class) (_ : (In c B)) (a : Class) (_ : (In a (omega_power c))) -> (has_form c a))) (a : Class) (ha : (In a (omega_power B))) =>
+         (or_elim (In a set1) (power_tail omega B a) ((fst (thm_ordinal_power_member omega B thm_omega_in_on hB a)) ha) (has_form B a)
+           (fn (z : (In a set1)) =>
+             (ex_intro (List Class) (fn (l : (List Class)) => (form_of B a l)) (nil Class)
+               ((typed (isCantorForm B (nil Class)) thm_true), (eq_trans (CantorSum (nil Class)) EmptySet a thm_cantor_sum_nil (eq_sym a EmptySet (thm_member_of_one a z))))))
+           (fn (r : (power_tail omega B a)) =>
+             (r (has_form B a)
+               (fn (c : Class) (hc : (And (In c B) (In a (OrdProduct (omega_power c) omega)))) =>
+                 ((fst (thm_ordinal_product_member (omega_power c) omega (thm_omega_power_is_ordinal c (on_below B c hB (fst hc))) thm_omega_in_on a)) (snd hc) (has_form B a)
+                   (fn (k : Class) (hk : (product_at (omega_power c) omega a k)) =>
+                     (hk (has_form B a)
+                       (fn (d : Class) (hd : (is_product (omega_power c) omega a k d)) =>
+                         (transport Class (fn (w : Class) => (has_form B w)) (OrdSum (OrdProduct (omega_power c) k) d) a
+                           (eq_sym a (OrdSum (OrdProduct (omega_power c) k) d) (snd (snd hd)))
+                           (thm_cantor_form_extends B c k d hB (fst hc) (fst hd) (fst (snd hd)) (ih c (fst hc) d (fst (snd hd)))))))))))))));
+
+# Each ordinal is the sum of exactly one normal form. The normal form of 0 is the empty list.
+term theorem thm_cantor_normal_form :
+  (Pi (a : Class) (_ : (In a ON)) ->
+    (And (Exists (List Class) (fn (l : (List Class)) => (And (isCantorForm ON l) (Id Class (CantorSum l) a))))
+      (Pi (l m : (List Class)) (_ : (And (isCantorForm ON l) (Id Class (CantorSum l) a))) (_ : (And (isCantorForm ON m) (Id Class (CantorSum m) a))) -> (Id (List Class) l m))))
+  := (fn (a : Class) (ha : (In a ON)) =>
+       ((fn (G : Prop) (give : (Pi (l : (List Class)) (_ : (form_of ON a l)) -> G)) =>
+          (thm_cantor_form_below (Succ a) (thm_successor_is_ordinal a ha) a
+            (thm_ordinal_subset_then_member a (omega_power a) (omega_power (Succ a)) ha (thm_omega_power_is_ordinal (Succ a) (thm_successor_is_ordinal a ha))
+              (thm_increasing_is_expanding (fn (b : Class) => (omega_power b)) (fst (thm_power_is_normal omega thm_omega_in_on thm_one_in_omega)) (fst (snd (thm_power_is_normal omega thm_omega_in_on thm_one_in_omega))) a ha)
+              (thm_ordinal_power_strictly_monotone omega (Succ a) a thm_omega_in_on thm_one_in_omega (thm_successor_is_ordinal a ha) (thm_member_of_successor a (fst ha))))
+            G
+            (fn (l : (List Class)) (hl : (form_of (Succ a) a l)) =>
+              (give l
+                ((thm_cantor_form_in_larger (Succ a) ON l (typed (Subclass (Succ a) ON) (fn (x : Class) (hx : (In x (Succ a))) => (on_below (Succ a) x (thm_successor_is_ordinal a ha) hx))) (fst hl)),
+                  (snd hl)))))),
+         (fn (l m : (List Class)) (hl : (form_of ON a l)) (hm : (form_of ON a m)) =>
+           (thm_cantor_form_unique l m ON (thm_subset_refl ON) (fst hl) (fst hm) (eq_trans (CantorSum l) a (CantorSum m) (snd hl) (eq_sym (CantorSum m) a (snd hm)))))));

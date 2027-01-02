@@ -1,5 +1,5 @@
 theory MKTD3;
-use "cardinal_arithmetic.mktd3";
+use "cantor_normal_form.mktd3";
 
 section "The square of an infinite cardinal";
 # [WHY] Hessenberg's theorem without order types: the pairs (x,y) with the same maximum m = x u y form
