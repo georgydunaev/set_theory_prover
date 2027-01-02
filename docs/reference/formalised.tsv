@@ -1,14 +1,17 @@
 # Which system has formalised a part of which PDF of the site. Read by tools/formalised.py, which prints the labels [.mktd3] beside the links.
 # Document (the path on the site without .pdf, or textbooks/KEY)	System (key of tools/site_sections.py)	Where (a path on the site)	What is formalised
 # A row says that a pedestal or the checker of theory files has accepted this part. A document without a row is proved on paper only.
+papers/math/class_theory	mktd1	MKTD1A/theorems/thm_tightness_implies_union.html	that the class of all sets is tight implies the union axiom; class universes are closed under unions
+papers/math/class_theory	mktd3	MKTD3/theorems/thm_universe_union_closed.html	universes are closed under unions; replacement
 papers/math/basic_theorems	mktd1	papers/mktd1/ordinals_and_cardinals.pdf	Cantor's theorem and that the class of all ordinals is proper
 papers/math/basic_theorems	mktd2	papers/mktd2/equality_and_definitions.pdf	Russell's class is proper, the diagonal step of Cantor's theorem, one step of Burali-Forti
 papers/math/basic_theorems	mktd3	papers/mktd3/classes_without_replacement.pdf	Russell's class is proper, the diagonal step of Cantor's theorem, induction on omega
 papers/math/basic_theorems	nbgt	NBGT/theorems/universal_class_is_proper.html	the universal class is proper
 papers/math/basic_theorems	base	BASE/theorems/russell_class_is_proper.html	Russell's class is proper
 papers/math/cardinal_arithmetic	mktd1	papers/mktd1/ordinals_and_cardinals.pdf	most of the statements; the linked paper names the theorem for each of them and what is proved on paper only
-papers/math/cardinal_arithmetic	mktd3	MKTD3/theorems/thm_cardinal_induction.html	strong induction on the cardinals that are ordinals
+papers/math/cardinal_arithmetic	mktd3	MKTD3/theorems/thm_every_infinite_cardinal_is_aleph.html	strong induction, the laws of sum, product and power, the squares of infinite cardinals, and the alephs; not cofinality, the inequality of König and the formula of Hausdorff
 papers/math/ordinal_arithmetic	mktd1	papers/mktd1/ordinals_and_cardinals.pdf	the laws of sum, product and power and division with remainder; not the Cantor normal form and the order types
+papers/math/ordinal_arithmetic	mktd3	MKTD3/theorems/thm_ordinal_division.html	transfinite recursion, the laws of sum, product and power and division with remainder; not the Cantor normal form
 papers/math/union_and_size	mktd1	papers/mktd1/limitation_of_size.pdf	the union axiom is equivalent to the strong form of limitation of size; not the countermodel
 papers/math/inference_of_mkt	base	papers/base/pedestal_proofs.pdf	started: the deduction theorem for another, smaller coded logic, not for the coding of the paper
 papers/nbgt/basic_theorems	nbgt	NBGT/theorems/universal_class_is_proper.html	the universal class is proper
