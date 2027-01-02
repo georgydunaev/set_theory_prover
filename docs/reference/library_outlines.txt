@@ -14,6 +14,7 @@ A structure such as OrderedField is a Type block whose rules are assumed; the la
 common/logic | Negation, conjunction, disjunction
 common/equality | Equality
 common/classical | Principles beyond the core, as premises
+common/excluded_middle | The axiom of the excluded middle
 common/choice_on_set | Unique choice on a set
 common/logic_examples | Examples for negation, conjunction and disjunction
 # Algebra
@@ -38,6 +39,7 @@ common/natural_successor | The successor of a natural number
 common/natural_number_examples | Examples for the natural numbers
 common/dependent_choice | Dependent choice, as a premise
 common/zorn | The lemma of Zorn, as a premise
+common/choice_axioms | The principles of choice as axioms
 numbers/naturals | The semiring of the natural numbers
 numbers/division | Division with remainder
 numbers/representatives | Laws of operations on representatives
