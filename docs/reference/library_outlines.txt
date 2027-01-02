@@ -1201,6 +1201,7 @@ schroedinger/gauss_scaling | Gauss scaling
 schroedinger/heat_average | Heat average
 schroedinger/heat_kernel | Heat kernel
 schroedinger/heat_family | Heat family
+schroedinger/the_square_integrable_functions | The square integrable functions and the heat semigroup as constants
 schroedinger/joint_products | Joint products
 schroedinger/gauss_convolution | Gauss convolution
 schroedinger/two_time_convolution | Two time convolution
