@@ -22,6 +22,7 @@ import unicodedata
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
+from tools import admissible  # noqa: E402
 from tools.obt_places import Places  # noqa: E402
 
 # A string is one piece: the \n in it is no Greek letter.
@@ -30,7 +31,7 @@ TOKEN = re.compile(r'(?P<comment>#[^\n]*)|(?P<string>"(?:[^"\\\n]|\\.)*")' r"|(?
 SECTIONS = ("Formation", "Introduction", "Elimination", "Computation", "Uniqueness")
 # the first word of a block, and its colour; an abbreviation of a proof is proved as a theorem
 BLOCK_WORDS = {"Type": "keyword", "Const": "keyword", "Schema": "theorem", "Thm": "theorem", "Axm": "axiom",
-               "Example": "theorem", "Counterexample": "theorem",
+               "Example": "theorem", "Counterexample": "theorem", "AdmissibleConst": "keyword", "AdmissibleAxiom": "theorem",
                "abbrevType": "keyword", "abbrevFm": "keyword", "abbrevTerm": "keyword", "abbrevPrf": "theorem",
                "discouraged": "comment", "checked": "comment",
                "Section": "keyword", "Notation": "keyword", "let": "keyword", "open": "keyword", "End": "keyword"}
@@ -147,7 +148,7 @@ def is_premise(code, i):
     return word(k) == ":"
 
 
-USE = re.compile(r'\s*use\s+"([^"\n]+\.obt)"\s*;')
+USE = re.compile(r'\s*(?:use|model)\s+"([^"\n]+\.obt)"\s*;')
 
 
 @functools.lru_cache(maxsize=None)
@@ -174,6 +175,8 @@ def declarations(text):
             if head and head[0][0] in ("word", "num") and head[0][2] not in ("bound", "keyword", "name"):
                 places.setdefault(head[0][1], head[0][3])
             start = i + 1
+    for name, line in admissible.lines(text).items():
+        places.setdefault(name, line)
     return places
 
 

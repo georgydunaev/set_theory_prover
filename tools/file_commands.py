@@ -183,10 +183,8 @@ def check_obt(path: str, as_json: bool = False, fresh: bool = False) -> int:
     status = "FAIL" if failed else "PASS"
     # [WHY] A proof may use the rules of the used files too, so an axiom there must be shown here.
     used = [] if any(b["kind"] == "file" for b in blocks) else files.rules_of_used(abs_path)
-    refused = {b["block"] for b in failed}
-    own = {"file": abs_path, "axioms": [b["block"] for b in blocks if b["kind"] == "rule" and b["part"] == "Axiom" and not b["problem"]],
-           "constants": [] if any(b["kind"] == "file" for b in blocks) else
-           [c for c in theory_files.assumed_constants(files.texts[os.path.realpath(abs_path)]) if c not in refused]}
+    axioms, constants = ([], []) if any(b["kind"] == "file" for b in blocks) else files.assumed(abs_path, blocks)
+    own = {"file": abs_path, "axioms": axioms, "constants": constants}
     assumptions = [{"name": name, "kind": kind, "file": f["file"]} for f in [own] + used
                    for kind, names in (("axiom", f["axioms"]), ("constant", f["constants"])) for name in names]
     warnings = [] if failed else obt_warnings(abs_path, files)
@@ -211,9 +209,10 @@ def check_obt(path: str, as_json: bool = False, fresh: bool = False) -> int:
                   [("this file", own, accepted("rule"))]
                   + [(os.path.relpath(u["file"], os.path.dirname(abs_path)), u, u["rules"]) for u in used] if has_rules]
         print(f"  theory: the rules of {', '.join(theory)}" if theory else "  theory: no rules are declared")
+        shown_by_proof = files.admitted.get(os.path.realpath(abs_path), {})    # an admissible constant or axiom
         marks = {"theorem": "proved", "definition": "defined", "rule": "rule"}
         for b in blocks:
-            mark = "rejected" if b["problem"] else marks[b["kind"]]
+            mark = "rejected" if b["problem"] else "admitted" if b["kind"] == "rule" and b["block"] in shown_by_proof else marks[b["kind"]]
             print(f"  {mark:<9} {b['block']}" + (f" {b['part']}" if b["kind"] == "rule" else "")
                   + (f": {b['problem']}" if b["problem"] else ""))
         for w in warnings:
@@ -256,7 +255,7 @@ def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], qui
     if failed:
         print(f"obelisk extract: the type checker rejects {len(failed)} blocks of '{abs_path}'; nothing is extracted", file=sys.stderr)
         return 1
-    used = [files.texts[p] for p in files.closure(abs_path)]
+    used = files.parts(abs_path)
     key = None if load or fresh else kept_programs.key("text", entry or "", *(theory_files.content(os.path.join(PROGRAM_DIR, part)) for part in EXTRACTOR),
                                                        theory_files.content(__file__), theory_files.content(theory_files.DRIVER), poly_version(), *used)
     kept = kept_programs.read(key) if key else None

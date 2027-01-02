@@ -83,9 +83,8 @@ def check(texts, fresh, lane):
         else:
             problems = [f"{b['block']}: {b['problem']}" for b in blocks if b["problem"]]
         proved = [b["block"] for b in blocks or [] if b["kind"] == "theorem" and not b["problem"]]
-        axioms = [b["block"] for b in blocks or [] if b["kind"] == "rule" and b["part"] == "Axiom" and not b["problem"]]
         real = os.path.realpath(path)
-        constants = theory_files.assumed_constants(files.texts[real]) if blocks and not problems else []
+        axioms, constants = files.assumed(real, blocks) if blocks and not problems else ([], [])
         spent = f"{files.seconds[real]:.1f} s" if real in files.checked else "not changed"
         rows.append(f"{'FAIL' if problems else 'PASS'} {shown}: {len(proved)} theorems, "
                     f"{len(axioms)} axioms{' (' + ', '.join(axioms) + ')' if axioms else ''}"
