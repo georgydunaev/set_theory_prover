@@ -12,7 +12,7 @@ proof
     take x; assume o;
     show by in_set (lem_ordinal_successor [x] o);
   qed;
-  show by values_of_pairs [OrdSuccessorMap, x u+ {x}] (unfold def_ordinal_successor_map []) t;
+  show by andE2 (andE2 (map_on [OrdSuccessorMap, ON, x => x u+ {x}] (unfold def_ordinal_successor_map []) t));
 qed;
 
 lemma lem_ordinal_successor_map_closed : forall x. x in ON --> (OrdSuccessorMap)(x) in ON

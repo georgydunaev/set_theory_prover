@@ -2,6 +2,14 @@
 # tools/library_outlines.py puts the comment under the name in the outline; a name of another row in it becomes a link.
 # A new definition gets a line here: what the thing is or what the predicate says, with the letters of the definition, one sentence, at most
 # about 25 words. " | Example: ..." and " | Counterexample: ..." may follow in the same line; each gets its own line in the outline. The tool prints the definitions that have none.
+# "@ PATTERN | text": definitions whose names match PATTERN are made alike by a program. Four or more of them in a row are a closed section with this text.
+@ quoted_\w+|definition_of_\w+ | quoted_s(a, b) is the code of s(t, u), where a and b are the codes of t and u; definition_of_s is the code of the sentence that defines s
+@ (?:number|rule|code_some|code_place)_\w+ | number_f(a, b) is a term of PA for the number of f(x, y), where a and b are terms for the numbers of x and y; rule_r is the formula of PA for the rule r
+@ program_of_\w+ | program_of_f computes f
+@ true_says_\w+ | true_says_k has the true judgements of the kind k
+@ (?:is\w+RunClosed) | the ways in which a program runs; tree_runs, below them, has all runs
+@ is(?:RecursionStep|PairProgram|Composition|RecursionBase|Constant|LeftOfLeaf|LeftOfPair|RightOfLeaf|RightOfPair)Closed | the ways in which a program computes; tree_computations, below them, has all computations
+@ (?:sum|product|meaning|tree|stage|truth|level|formula_levels|move_name|both_moves|both_prefixes|both_wins|consistency|iterated|values|letter)_(?:step|value|rows)|is\w+Attempt | a definition by recursion: the step, the partial solutions, the value at each place, and the same as a class of pairs
 code_bot | the code of falsity ⊥: the constant with the name "Bot"
 implication_sign | the code of the sign of implication: the constant with the name "Imp"
 code_imp | the code of the formula a ⟶ b, where a and b are the codes of its parts
@@ -254,7 +262,6 @@ isSetAxiomClosed | the class r contains set_axiom, the logical, induction, separ
 set_axioms | the class of the axioms for numbers and sets in set theory, under any universal quantifiers, as the least class with isSetAxiomClosed
 coded_set_axioms | the class of those members of set_axioms that are trees
 set_theory | the coded theory ZF with the numbers of PA: peano_arithmetic with coded_set_axioms as further axioms
-isSetProof | w codes a proof of c in set_theory: a pair of a proof u in PA and a conjunction k of coded_set_axioms, where u proves "k ⟶ c"
 isTreeQuotationClosed | the class r contains ⟨0, ∅⟩ and ⟨S(0), {∅}⟩, and with ⟨p, a⟩ and ⟨q, b⟩ the pair ⟨pa_pair(p, q), ⟨a, b⟩⟩
 tree_quotations | the class of pairs ⟨q, c⟩ where the closed term q names the tree c, built as c is, as the least class with isTreeQuotationClosed
 isDiagonal | w is a pair ⟨e, q⟩ where q is a quotation of c, and e is c with q put for the variable with the name ∅ | Example: for a formula c without free variables, e is c itself
@@ -269,8 +276,6 @@ says_axiom | the judgement "a is an axiom of PA", as a tree; repeated parts make
 says_proof | the judgement "a is a proof of b in PA", as a tree; repeated parts make its number large enough for the rules
 says_diagonal | the judgement "isDiagonal(a, b)", as a tree; repeated parts make its number large enough for the rules
 says_set_axiom | the judgement "a is a member of set_axioms", as a tree; repeated parts make its number large enough for the rules
-says_assumption | the judgement "a is a conjunction of coded_set_axioms", as a tree; repeated parts make its number large enough for the rules
-says_set_proof | the judgement "isSetProof(a, b)", as a tree; repeated parts make its number large enough for the rules
 says_run | the judgement "a is a run of the program b for the input c with the result d", as a tree
 says_listed | the judgement "a is a listing of the conjunction c for the program b", as a tree
 says_listed_proof | the judgement "isListedProof(a, b, c)", as a tree; repeated parts make its number large enough for the rules
@@ -285,8 +290,6 @@ true_says_axiom | z is the judgement says_axiom(a) for a tree a that is an axiom
 true_says_proof | z is the judgement says_proof(a, b) for trees a and b where a is a proof of b in PA
 true_says_diagonal | z is the judgement says_diagonal(a, b) for trees a and b with isDiagonal(a, b)
 true_says_set_axiom | z is the judgement says_set_axiom(a) for a tree a in set_axioms
-true_says_assumption | z is the judgement says_assumption(a) for a tree a that is a conjunction of coded_set_axioms
-true_says_set_proof | z is the judgement says_set_proof(a, b) for trees a and b with isSetProof(a, b)
 true_says_run | z is the judgement says_run(a, b, c, d) for trees a, b, c and d with ⟨a, ⟨b, ⟨c, d⟩⟩⟩ in tree_runs
 true_says_listed | z is the judgement says_listed(a, b, c) for trees a, b and c with ⟨a, ⟨b, c⟩⟩ in axiom_listings
 true_says_listed_proof | z is the judgement says_listed_proof(a, b, c) for trees a, b and c with isListedProof(a, b, c)
@@ -457,13 +460,7 @@ number_set_axiom | the code of a PA term for the number of set_axiom, the conjun
 rule_set_single | the code of the PA formula of the rule: set_axiom is in set_axioms
 rule_set_general_numbers | the code of the PA formula of the rule: if φ is in set_axioms and x is a name, ∀x φ is in set_axioms; ∀x is the quantifier for numbers
 rule_set_general | the code of the PA formula of the rule: if φ is in set_axioms and x is a name, ∀x φ is in set_axioms; ∀x is the quantifier for sets
-number_says_assumption | the code of a PA term for the number of the judgement says_assumption(φ), "φ is in conjunctions(coded_set_axioms)", given the number a of φ
 number_code_true | the code of a PA term for the number of code_true, the code of ⊥ ⟶ ⊥
-rule_assumption_true | the code of the PA formula of the rule: code_true is a conjunction of set axioms
-rule_assumption_axiom | the code of the PA formula of the rule: if φ is in set_axioms, φ is a conjunction of set axioms
-rule_assumption_two | the code of the PA formula of the rule: if φ and ψ are conjunctions of set axioms, φ ∧ ψ is a conjunction of set axioms
-number_says_set_proof | the code of a PA term for the number of the judgement says_set_proof(w, φ), "isSetProof(w, φ)", given the numbers a, b of w, φ
-rule_set_proof | the code of the PA formula of the rule: if κ is a conjunction of set axioms and u proves κ ⟶ φ in PA, then isSetProof(⟨u, κ⟩, φ)
 number_program_constant | the code of a PA term for the number of program_constant(t), given the number a of t
 number_program_identity | the code of a PA term for the number of program_identity
 number_program_left | the code of a PA term for the number of program_left
@@ -589,10 +586,6 @@ formulas_of_level | for n ∈ ω, the class of the codes of formulas of PA over 
 no_assignment | the term (1, (1, 0)) of PA for the assignment without entries, which gives each variable the value 0
 code_says_true | the code of the formula "the formula with the number r is true by the truth formula t, at the assignment without entries"
 code_proves_truth | the code of the formula "each formula of which r is a proof in PA is true by the truth formula t"
-code_set_proof_of | the code of the formula "n is a proof in set_theory of the formula with the number r", where n is the variable '00'b
-code_set_provable | the code of the formula "the formula with the number c is provable in set_theory"
-code_set_provable_at | the code of the formula "the formula with the number r is provable in set_theory, with the numeral of n put for the variable n"
-isSetProvableAtNumeral | in the complete extension h, the formula with the number a is provable in set_theory with the numeral of n put for the variable '00'b
 code_listed_proof_of | the code of the formula "n is a proof in theory_listed_by(p) of the formula with the number r", where s is the number of p
 code_listed_provable | the code of the formula "the formula with the number c is provable in theory_listed_by(p)", where s is the number of p
 code_listed_provable_at | the code of the formula "the formula with the number r is provable in theory_listed_by(p), with the numeral of n put for the variable n"

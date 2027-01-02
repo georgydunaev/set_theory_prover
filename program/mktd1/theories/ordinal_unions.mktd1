@@ -4,6 +4,7 @@ use "mktd1/library/limit_ordinals.ML";
 use "mktd1/theories/class_of_ordinals.mktd1";
 use "mktd1/theories/ordinal_comparison.mktd1";
 use "mktd1/theories/ordinal_successor.mktd1";
+use "mktd1/theories/unordered_pair_members.mktd1";
 # Members of ordinals, successors and unions. An ordinal class is an ordinal or the class of all ordinals.
 section "Ordinals, successors and unions";
 
@@ -53,13 +54,13 @@ proof
   take a x; assume m;
   cases andE2 (fwd (elem def_binary_union [a, {a}] [x]) m);
   case h by orI1 h;
-  case h by orI2 (andE2 (fwd (elem def_singleton [a] [x]) h));
+  case h by orI2 (lem_member_of_singleton [a, x] h);
 qed;
 
 lemma thm_limit_ordinal_successor : forall b c. isLimitOrd(b) --> c in b --> (c u+ {c}) in b
 proof
   take b c; assume h m;
-  show by use (andE2 (fwd (lem_limit_ordinal_expanded [b]) h)) [c] m;
+  show by use (andE2 (fwd (unfold def_limit_ordinal [b]) h)) [c] m;
 qed;
 
 lemma lem_ordinal_class_cases : forall A. isOrdClass(A) --> A in ON \/ A = ON

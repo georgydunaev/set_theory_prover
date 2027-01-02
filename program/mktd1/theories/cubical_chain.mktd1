@@ -569,22 +569,10 @@ abbrevTerm At (l k) := (PathAction(FreeAction(ChainAction)))((ChainSquare(l, (Ch
 
 lemma lem_chain_contraction : forall l k. (l, k) in Chain --> (ChainContraction)((l, k)) = At(l, k) /\ At(l, k) in Ys
 proof
-  take l0 k0; assume h : (l0, k0) in Chain;
+  take l0 k0; assume h;
   note p = lem_chain_member [l0, k0] h;
   note m = andE1 (lem_square_start [l0, (ChainPaths)(l0), k0] (andE1 (thm_chain_paths [l0] (andE1 p))) (andE2 p));
-  have u : forall x y z. (x, y) in ChainContraction /\ (x, z) in ChainContraction --> y = z proof
-    take x y z; assume q;
-    obtain l1 k1 where i : (x, y) = ((l1, k1), At(l1, k1)) by andE2 (fwd (elem def_chain_contraction [] [(x, y)]) (andE1 q));
-    obtain l2 k2 where j : (x, z) = ((l2, k2), At(l2, k2)) by andE2 (fwd (elem def_chain_contraction [] [(x, z)]) (andE2 q));
-    note e1 = thm_dunaev_opair_injective [x, y, (l1, k1), At(l1, k1)] i;
-    note e2 = thm_dunaev_opair_injective [x, z, (l2, k2), At(l2, k2)] j;
-    note e3 = thm_dunaev_opair_injective [l1, k1, l2, k2] (eqTrans (eqSym (andE1 e1)) (andE1 e2));
-    have e4 : At(l1, k1) = At(l2, k2) by rewrite [andE1 e3, andE2 e3] (refl [At(l2, k2)]);
-    show by eqTrans (andE2 e1) (eqTrans e4 (eqSym (andE2 e2)));
-  qed;
-  have t : ((l0, k0), At(l0, k0)) set by lem_dunaev_pair_set [(l0, k0), At(l0, k0)] (andI (in_set h) (in_set m));
-  have i : ((l0, k0), At(l0, k0)) in ChainContraction by bwd (elem def_chain_contraction [] [((l0, k0), At(l0, k0))]) (andI t (exI [l0] (exI [k0] (refl [((l0, k0), At(l0, k0))]))));
-  show (ChainContraction)((l0, k0)) = At(l0, k0) /\ At(l0, k0) in Ys by andI (lem_single_valued_graph_value [ChainContraction, (l0, k0), At(l0, k0)] (bwd (unfold def_single_valued [ChainContraction]) u) i) m;
+  show by andI (use (map_on_pairs [ChainContraction, x y => At(x, y)] (unfold def_chain_contraction [])) [l0, k0] (in_set (andE1 p)) (in_set (andE2 p)) (in_set m)) m;
 qed;
 
 # Also at the end of the path l, which is the start of the path l + 1.

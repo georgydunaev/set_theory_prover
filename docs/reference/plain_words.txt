@@ -1073,13 +1073,10 @@ A relation on states is a set of pairs (s, t) of states in S.
 A label says which construct stands at a node of a program: an atomic step r, a sequence, an if with the condition b, or a while with the condition b. A condition is a set of states.
 
 @ def_label_branches
-An atomic step has no branches, a while has one, and a sequence and an if have two.
-
-@ def_program_signature
-The signature lists every label of a program together with its branches.
+The first component of the label gives the number of branches: 0 means none, 3 means one, every other value means two. So an atomic step has no branches, a while has one, and a sequence and an if have two.
 
 @ def_programs
-Programs are the well-founded trees over the signature of programs. They are syntax: different programs are different trees, also when they do the same.
+Programs are the trees whose labels are the labels of programs. They are syntax: different programs are different trees, also when they do the same.
 
 @ def_step_program
 StepProgram(r) is the program that makes one step: from s it goes to a state t with (s, t) in r.
@@ -1118,7 +1115,7 @@ The relation of an atomic step is the step itself; the relation of a sequence is
 The algebra collects the step of every construct into one function, as recursion on trees needs it.
 
 @ def_program_semantics
-Sem(S) is the function on programs given by recursion with the algebra of meanings. Sem(S)(c) contains (s, t) when c, started in s, can end in t. The definition takes the intersection of all such functions; if S is a set, there is exactly one.
+Sem(S) is the function on programs given by recursion with the algebra of meanings. Sem(S)(c) contains (s, t) when c, started in s, can end in t. If S is a set, there is exactly one such function.
 
 @ def_skip_program
 SkipProgram(S) is the atomic step that leaves every state as it is.
