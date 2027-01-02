@@ -10,6 +10,7 @@ use "heat_rows.obt";
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
 use "../integration/the_complex_numbers.obt" ;
+use "the_square_integrable_functions.obt" ;
 
 Section (K : OrderedField) (W : (LargeType 0)) (w0 : W) (A : (Pi (t : (rel (ring K))) (w : W) -> prop))
   (ex : (Forall (t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) -> (Exists (w : W) * (A t w)))) (un : (Forall (t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) (w w' : W) (a : (A t w)) (a' : (A t w')) -> (Id W w w'))) ;
@@ -43,13 +44,9 @@ End ;
 
 Section ;
 open the_complex_numbers ;
-Section (r : Nat) 
-  (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs (normedPower (cf_reals Z) r))))) (v : (el G)) -> prop))
-  (s : (IsL2Space Z (el (vecs (normedPower (cf_reals Z) r))) (fn (f : (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))))) => (IsBump (cf_reals Z) (normedPower (cf_reals Z) r) f)) (powerIntegral (cf_reals Z) J r) rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q))
-  (hE : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n))
-  (d : (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (i : IsDecay (cf_reals Z) (rone (ring (cf_reals Z))) d)
-  (V : (Pi (c : (el (vecs (normedPower (cf_reals Z) r)))) -> (Map G G))) (jV : (AreTranslations Z (normedPower (cf_reals Z) r) (powerIntegral (cf_reals Z) J r) rpart ipart G R V))
-  (D : (Pi (j : Nat) -> (Pi (y : (rel (ring (cf_reals Z)))) -> (Map G G)))) (h : (IsHeatOf Z (normedPower (cf_reals Z) r) (powerIntegral (cf_reals Z) J r) rpart ipart G m B Q R q n nq d J (fn (j : Nat) => (gadd (vecs (normedPower (cf_reals Z) r)) (axis (cf_reals Z) r j) (axis (cf_reals Z) r j))) D)) ;
+Section ;
+open the_square_integrable_functions ;
+open the_heat_semigroup ;
 let cp := (countable_choice (Pi (n : Nat) -> (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r)))))) ;
 let un := (unique_choice Nat (rel (ring (cf_reals Z)))) ;
 let uc := (unique_choice (el (vecs (normedPower (cf_reals Z) r))) (rel (ring (cf_reals Z)))) ;
@@ -73,21 +70,21 @@ Schema masses_exist : (Exists (a : (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (
     (fn (t : (rel (ring (cf_reals Z)))) (t0 : (flt K (rzero (ring K)) t)) (c c' : (rel (ring (cf_reals Z)))) (j : (IntegralIs K (rel (ring (cf_reals Z))) (fn (f : (NumFun K (rel (ring (cf_reals Z))))) => (IsBump K (fieldNormed K) f)) J (bell K d (heatRate K t)) c)) (k : (IntegralIs K (rel (ring (cf_reals Z))) (fn (f : (NumFun K (rel (ring (cf_reals Z))))) => (IsBump K (fieldNormed K) f)) J (bell K d (heatRate K t)) c')) => (one_integral_value K complete (rel (ring (cf_reals Z))) (fn (f : (NumFun K (rel (ring (cf_reals Z))))) => (IsBump K (fieldNormed K) f)) J line (bell K d (heatRate K t)) c c' j k))) ;
 Section (a : (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (ja : (Forall (t : (rel (ring (cf_reals Z)))) (t0 : (flt (cf_reals Z) (rzero (ring (cf_reals Z))) t)) -> (IntegralIs (cf_reals Z) (rel (ring (cf_reals Z))) (fn (f : (NumFun (cf_reals Z) (rel (ring (cf_reals Z))))) => (IsBump (cf_reals Z) (fieldNormed (cf_reals Z)) f)) J (bell (cf_reals Z) d (heatRate (cf_reals Z) t)) (a t)))) ;
 Schema heat_weight_in (t : (rel (ring (cf_reals Z)))) (t0 : (flt K (rzero (ring K)) t)) : ((IsL2 Z (el (vecs F)) Bump Whole rpart ipart) (fn (x : (el (vecs F))) => ((cf_real Z) ((powerWeight K (gaussWeight K d (a t) (heatRate K t)) r) x)))) :=
-  (exists_elim (C. b. (weight_in F Whole simple (powerWeight K (gaussWeight K d (a t) (heatRate K t)) r) (fn (x : (el (vecs F))) => (heat_weight_nonneg r G m B Q R s q hE n nq d i V jV D h t t0 (a t) (ja t t0) x)) C (snd b) (heat_weight_continuous r G m B Q R s q hE n nq d i V jV D h t t0 (a t) (ja t t0)) (heat_weight_total r G m B Q R s q hE n nq d i V jV D h t t0 (a t) (ja t t0)))) (heat_weight_bounded r G m B Q R s q hE n nq d i V jV D h t t0 (a t) (ja t t0))) ;
+  (exists_elim (C. b. (weight_in F Whole simple (powerWeight K (gaussWeight K d (a t) (heatRate K t)) r) (fn (x : (el (vecs F))) => (heat_weight_nonneg t t0 (a t) (ja t t0) x)) C (snd b) (heat_weight_continuous t t0 (a t) (ja t t0)) (heat_weight_total t t0 (a t) (ja t t0)))) (heat_weight_bounded t t0 (a t) (ja t t0))) ;
 Schema one_class (f : (ComplexFun Z (el (vecs F)))) (o : ((IsL2 Z (el (vecs F)) Bump Whole rpart ipart) f)) (x y : (el G)) (k : (R f x)) (l : (R f y)) : (Id (el G) x y) :=
   (related_same_vector Z (ComplexFun Z (el (vecs F))) (IsL2 Z (el (vecs F)) Bump Whole rpart ipart) (SameOutside Z (el (vecs F)) Bump Whole) (fst laws) (funSum Z (el (vecs F))) (funZero Z (el (vecs F))) (funNeg Z (el (vecs F))) (funScale Z (el (vecs F))) (fst (snd laws)) G m R (fst s) f f o o x y k l
     (same_everywhere Z (el (vecs F)) Bump Whole simple f f (fn (x : (el (vecs F))) => (refl (f x))))) ;
 Schema heat_classes_exist : (Exists (rho : (Pi (t : (rel (ring (cf_reals Z)))) -> (el G))) * (Forall (t : (rel (ring (cf_reals Z)))) (t0 : (flt K (rzero (ring K)) t)) -> (R (fn (x : (el (vecs F))) => ((cf_real Z) ((powerWeight K (gaussWeight K d (a t) (heatRate K t)) r) x))) (rho t)))) :=
-  (positive_choice K (el G) (gzero G) (fn (t : (rel (ring (cf_reals Z)))) (y : (el G)) => (R (fn (x : (el (vecs F))) => ((cf_real Z) ((powerWeight K (gaussWeight K d (a t) (heatRate K t)) r) x))) y)) (fn (t : (rel (ring (cf_reals Z)))) (t0 : (flt K (rzero (ring K)) t)) => ((fst (snd (fst s))) (fn (x : (el (vecs F))) => ((cf_real Z) ((powerWeight K (gaussWeight K d (a t) (heatRate K t)) r) x))) (heat_weight_in r G m B Q R s q hE n nq d i V jV D h a ja t t0)))
-    (fn (t : (rel (ring (cf_reals Z)))) (t0 : (flt K (rzero (ring K)) t)) (x y : (el G)) (k : (R (fn (x : (el (vecs F))) => ((cf_real Z) ((powerWeight K (gaussWeight K d (a t) (heatRate K t)) r) x))) x)) (l : (R (fn (x : (el (vecs F))) => ((cf_real Z) ((powerWeight K (gaussWeight K d (a t) (heatRate K t)) r) x))) y)) => (one_class r G m B Q R s q hE n nq d i V jV D h a ja (fn (x : (el (vecs F))) => ((cf_real Z) ((powerWeight K (gaussWeight K d (a t) (heatRate K t)) r) x))) (heat_weight_in r G m B Q R s q hE n nq d i V jV D h a ja t t0) x y k l))) ;
+  (positive_choice K (el G) (gzero G) (fn (t : (rel (ring (cf_reals Z)))) (y : (el G)) => (R (fn (x : (el (vecs F))) => ((cf_real Z) ((powerWeight K (gaussWeight K d (a t) (heatRate K t)) r) x))) y)) (fn (t : (rel (ring (cf_reals Z)))) (t0 : (flt K (rzero (ring K)) t)) => ((fst (snd (fst s))) (fn (x : (el (vecs F))) => ((cf_real Z) ((powerWeight K (gaussWeight K d (a t) (heatRate K t)) r) x))) (heat_weight_in a ja t t0)))
+    (fn (t : (rel (ring (cf_reals Z)))) (t0 : (flt K (rzero (ring K)) t)) (x y : (el G)) (k : (R (fn (x : (el (vecs F))) => ((cf_real Z) ((powerWeight K (gaussWeight K d (a t) (heatRate K t)) r) x))) x)) (l : (R (fn (x : (el (vecs F))) => ((cf_real Z) ((powerWeight K (gaussWeight K d (a t) (heatRate K t)) r) x))) y)) => (one_class a ja (fn (x : (el (vecs F))) => ((cf_real Z) ((powerWeight K (gaussWeight K d (a t) (heatRate K t)) r) x))) (heat_weight_in a ja t t0) x y k l))) ;
 Section (rho : (Pi (t : (rel (ring (cf_reals Z)))) -> (el G))) (jr : (Forall (t : (rel (ring (cf_reals Z)))) (t0 : (flt K (rzero (ring K)) t)) -> (R (fn (x : (el (vecs F))) => ((cf_real Z) ((powerWeight K (gaussWeight K d (a t) (heatRate K t)) r) x))) (rho t)))) ;
 Schema heat_rows_hold (t : (rel (ring (cf_reals Z)))) (t0 : (flt K (rzero (ring K)) t)) : (IsHeatRow Z F Whole rpart ipart G m B Q R q n nq V ((familyProduct Space n nq D r) t) (powerWeight K (gaussWeight K d (a t) (heatRate K t)) r) (rho t)) :=
-  (heat_row_intro Z F Whole rpart ipart G m B Q R q n nq V ((familyProduct Space n nq D r) t) (powerWeight K (gaussWeight K d (a t) (heatRate K t)) r) (rho t) (fn (x : (el (vecs F))) => (heat_weight_nonneg r G m B Q R s q hE n nq d i V jV D h t t0 (a t) (ja t t0) x)) (heat_weight_in r G m B Q R s q hE n nq d i V jV D h a ja t t0) (jr t t0) (heat_product_average r G m B Q R s q hE n nq d i V jV D h t t0 (a t) (ja t t0)) (fn (y : (el G)) => (heat_kernel r G m B Q R s q hE n nq d i V jV D h t t0 (a t) (ja t t0) (rho t) (jr t t0) y))) ;
+  (heat_row_intro Z F Whole rpart ipart G m B Q R q n nq V ((familyProduct Space n nq D r) t) (powerWeight K (gaussWeight K d (a t) (heatRate K t)) r) (rho t) (fn (x : (el (vecs F))) => (heat_weight_nonneg t t0 (a t) (ja t t0) x)) (heat_weight_in a ja t t0) (jr t t0) (heat_product_average t t0 (a t) (ja t t0)) (fn (y : (el G)) => (heat_kernel t t0 (a t) (ja t t0) (rho t) (jr t t0) y))) ;
 End ;
 End ;
 Schema heat_rows_exist : (Exists (wts : (Pi (t : (rel (ring (cf_reals Z)))) -> (NumFun K (el (vecs F))))) (rho : (Pi (t : (rel (ring (cf_reals Z)))) -> (el G))) * (Forall (t : (rel (ring (cf_reals Z)))) (t0 : (flt K (rzero (ring K)) t)) -> (IsHeatRow Z F Whole rpart ipart G m B Q R q n nq V ((familyProduct Space n nq D r) t) (wts t) (rho t)))) :=
   (exists_elim (a. ja. (exists_elim (rho. jr. (exists_intro (wts. (Exists (rho : (Pi (t : (rel (ring (cf_reals Z)))) -> (el G))) * (Forall (t : (rel (ring (cf_reals Z)))) (t0 : (flt K (rzero (ring K)) t)) -> (IsHeatRow Z F Whole rpart ipart G m B Q R q n nq V ((familyProduct Space n nq D r) t) (wts t) (rho t))))) (fn (t : (rel (ring (cf_reals Z)))) => (powerWeight K (gaussWeight K d (a t) (heatRate K t)) r))
-      (exists_intro (rho. (Forall (t : (rel (ring (cf_reals Z)))) (t0 : (flt K (rzero (ring K)) t)) -> (IsHeatRow Z F Whole rpart ipart G m B Q R q n nq V ((familyProduct Space n nq D r) t) (powerWeight K (gaussWeight K d (a t) (heatRate K t)) r) (rho t)))) rho (fn (t : (rel (ring (cf_reals Z)))) (t0 : (flt K (rzero (ring K)) t)) => (heat_rows_hold r G m B Q R s q hE n nq d i V jV D h a ja rho jr t t0)))))
-    (heat_classes_exist r G m B Q R s q hE n nq d i V jV D h a ja))) (masses_exist r G m B Q R s q hE n nq d i V jV D h)) ;
+      (exists_intro (rho. (Forall (t : (rel (ring (cf_reals Z)))) (t0 : (flt K (rzero (ring K)) t)) -> (IsHeatRow Z F Whole rpart ipart G m B Q R q n nq V ((familyProduct Space n nq D r) t) (powerWeight K (gaussWeight K d (a t) (heatRate K t)) r) (rho t)))) rho (fn (t : (rel (ring (cf_reals Z)))) (t0 : (flt K (rzero (ring K)) t)) => (heat_rows_hold a ja rho jr t t0)))))
+    (heat_classes_exist a ja))) (masses_exist)) ;
 End ;
 End ;

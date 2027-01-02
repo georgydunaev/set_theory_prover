@@ -16,6 +16,7 @@ use "../integration/power_orders.obt";
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
 use "../integration/the_complex_numbers.obt" ;
+use "the_square_integrable_functions.obt" ;
 
 # ---- the two notations for a product of operators ----
 Section (E : InnerProductSpace) (n : (Map (vectors E) (Rx E))) (nq : (NormOf E n)) (D : (Pi (j : Nat) -> (Pi (t : (el (Rx E))) -> (Operator E)))) (t : (el (Rx E))) ;
@@ -25,13 +26,9 @@ End ;
 
 Section ;
 open the_complex_numbers ;
-Section (r : Nat) 
-  (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs (normedPower (cf_reals Z) r))))) (v : (el G)) -> prop))
-  (s : (IsL2Space Z (el (vecs (normedPower (cf_reals Z) r))) (fn (f : (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))))) => (IsBump (cf_reals Z) (normedPower (cf_reals Z) r) f)) (powerIntegral (cf_reals Z) J r) rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q))
-  (hE : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n))
-  (d : (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (i : IsDecay (cf_reals Z) (rone (ring (cf_reals Z))) d)
-  (V : (Pi (c : (el (vecs (normedPower (cf_reals Z) r)))) -> (Map G G))) (jV : (AreTranslations Z (normedPower (cf_reals Z) r) (powerIntegral (cf_reals Z) J r) rpart ipart G R V))
-  (D : (Pi (j : Nat) -> (Pi (y : (rel (ring (cf_reals Z)))) -> (Map G G)))) (h : (IsHeatOf Z (normedPower (cf_reals Z) r) (powerIntegral (cf_reals Z) J r) rpart ipart G m B Q R q n nq d J (fn (j : Nat) => (gadd (vecs (normedPower (cf_reals Z) r)) (axis (cf_reals Z) r j) (axis (cf_reals Z) r j))) D)) ;
+Section ;
+open the_square_integrable_functions ;
+open the_heat_semigroup ;
 let cp := (countable_choice (Pi (n : Nat) -> (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r)))))) ;
 let un := (unique_choice Nat (rel (ring (cf_reals Z)))) ;
 let uc := (unique_choice (el (vecs (normedPower (cf_reals Z) r))) (rel (ring (cf_reals Z)))) ;
@@ -61,10 +58,10 @@ let q1 := (gaussWeight K d A (heatRate K t)) ;
 let wt := (powerWeight K q1 r) ;
 let action := (translations_action F Whole simple moves G m B Q R s q laws V jV n nq) ;
 Schema heat_several_average : (IsAverageOf K H (x. y. (rpart (ip Space x y))) (el (vecs (normedPower (cf_reals Z) r))) Bump Whole wt V (severalOperators K H (fn (j : Nat) => (D j) t) r)) :=
-  (heat_is_power_average K complete d i J v H (x. y. (rpart (ip Space x y))) ig r V action D (fn (j : Nat) => (axis_is_doubled r G m B Q R s q hE n nq d i V jV D h j)) (fn (j k : Nat) (t : (rel (ring (cf_reals Z)))) (x : (el G)) => (axes_commute r G m B Q R s q hE n nq d i V jV D h j k t x)) t t0 A jA) ;
+  (heat_is_power_average K complete d i J v H (x. y. (rpart (ip Space x y))) ig r V action D (fn (j : Nat) => (axis_is_doubled j)) (fn (j k : Nat) (t : (rel (ring (cf_reals Z)))) (x : (el G)) => (axes_commute j k t x)) t t0 A jA) ;
 Schema heat_product_average : (IsAverageOf K H (x. y. (rpart (ip Space x y))) (el (vecs (normedPower (cf_reals Z) r))) Bump Whole wt V ((familyProduct Space n nq D r) t)) :=
   (average_same_operator K complete H (x. y. (rpart (ip Space x y))) (el (vecs (normedPower (cf_reals Z) r))) Bump Whole simple wt V (severalOperators K H (fn (j : Nat) => (D j) t) r) ((familyProduct Space n nq D r) t) (family_product_steps Space n nq D t r)
-    (heat_several_average r G m B Q R s q hE n nq d i V jV D h t t0 A jA)) ;
+    (heat_several_average t t0 A jA)) ;
 let k0 := (heat_rate_positive K t t0) ;
 Schema heat_weight_nonneg (x : (el (vecs (normedPower (cf_reals Z) r)))) : (fle K (rzero (ring K)) (wt x)) := ((power_weight_nonneg K q1 (fn (y : (rel (ring (cf_reals Z)))) => (gauss_weight_nonneg K complete d i J v (heatRate K t) A k0 jA y)) r) x) ;
 Schema heat_weight_bounded : (Exists (C : (rel (ring (cf_reals Z)))) * (Both (fle K (rzero (ring K)) C) (Forall (x : (el (vecs (normedPower (cf_reals Z) r)))) -> (fle K (fabs K (wt x)) C)))) :=
@@ -77,8 +74,8 @@ Section (rho : (el G)) (jr : (R (fn (x : (el (vecs (normedPower (cf_reals Z) r))
 let uf := (unique_choice (XYPairs (rel (ring (cf_reals Z))) (el (vecs (normedPower (cf_reals Z) r)))) (rel (ring (cf_reals Z)))) ;
 Schema heat_kernel (x : (el G)) : (Both ((IsL2 Z (el (vecs (normedPower (cf_reals Z) r))) Bump Whole rpart ipart) (fn (y : (el (vecs (normedPower (cf_reals Z) r)))) => (B rho (V y x)))) (R (fn (y : (el (vecs (normedPower (cf_reals Z) r)))) => (B rho (V y x))) (((familyProduct Space n nq D r) t) x))) :=
   (exists_elim (C. b. (averaged_class F Whole simple moves
-      (fn (f : (NumFun K (XYPairs (el (vecs (normedPower (cf_reals Z) r))) (el (vecs (normedPower (cf_reals Z) r)))))) (o : (rel (ring (cf_reals Z)))) (j : (IntegralIs K (XYPairs (el (vecs (normedPower (cf_reals Z) r))) (el (vecs (normedPower (cf_reals Z) r)))) (fn (f : (NumFun K (XYPairs (el (vecs (normedPower (cf_reals Z) r))) (el (vecs (normedPower (cf_reals Z) r)))))) => (IsBump K (normedProduct K F F) f)) (fn (f : (NumFun K (XYPairs (el (vecs (normedPower (cf_reals Z) r))) (el (vecs (normedPower (cf_reals Z) r)))))) => (iterated K (el (vecs (normedPower (cf_reals Z) r))) (el (vecs (normedPower (cf_reals Z) r))) Whole Whole f)) f o)) => (snd (fubini_powers excluded_middle K complete J v r r up uf f o j))) wt (fn (x : (el (vecs (normedPower (cf_reals Z) r)))) => (heat_weight_nonneg r G m B Q R s q hE n nq d i V jV D h t t0 A jA x)) C (snd b) (heat_weight_continuous r G m B Q R s q hE n nq d i V jV D h t t0 A jA) (heat_weight_total r G m B Q R s q hE n nq d i V jV D h t t0 A jA) G m B Q R s q laws n nq V jV rho jr ((familyProduct Space n nq D r) t) (heat_product_average r G m B Q R s q hE n nq d i V jV D h t t0 A jA) x))
-    (heat_weight_bounded r G m B Q R s q hE n nq d i V jV D h t t0 A jA)) ;
+      (fn (f : (NumFun K (XYPairs (el (vecs (normedPower (cf_reals Z) r))) (el (vecs (normedPower (cf_reals Z) r)))))) (o : (rel (ring (cf_reals Z)))) (j : (IntegralIs K (XYPairs (el (vecs (normedPower (cf_reals Z) r))) (el (vecs (normedPower (cf_reals Z) r)))) (fn (f : (NumFun K (XYPairs (el (vecs (normedPower (cf_reals Z) r))) (el (vecs (normedPower (cf_reals Z) r)))))) => (IsBump K (normedProduct K F F) f)) (fn (f : (NumFun K (XYPairs (el (vecs (normedPower (cf_reals Z) r))) (el (vecs (normedPower (cf_reals Z) r)))))) => (iterated K (el (vecs (normedPower (cf_reals Z) r))) (el (vecs (normedPower (cf_reals Z) r))) Whole Whole f)) f o)) => (snd (fubini_powers excluded_middle K complete J v r r up uf f o j))) wt (fn (x : (el (vecs (normedPower (cf_reals Z) r)))) => (heat_weight_nonneg t t0 A jA x)) C (snd b) (heat_weight_continuous t t0 A jA) (heat_weight_total t t0 A jA) G m B Q R s q laws n nq V jV rho jr ((familyProduct Space n nq D r) t) (heat_product_average t t0 A jA) x))
+    (heat_weight_bounded t t0 A jA)) ;
 End ;
 End ;
 End ;
