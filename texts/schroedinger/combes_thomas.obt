@@ -13,6 +13,7 @@ use "davies_gaffney.obt";
 use "cut_off_near.obt";
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
 # the bound for squares gives the bound for norms
 Section (E : InnerProductSpace) (n : (Map (vectors E) (Rx E))) (nq : NormOf E n) (T : Operator E) (g e : (rel (ring (RealField E)))) (g0 : (fle (RealField E) (rzero (ring (RealField E))) g)) (e0 : (fle (RealField E) (rzero (ring (RealField E))) e)) ;
@@ -21,8 +22,9 @@ Schema norm_from_product (h : OperatorSquaresBelow E T (g * e)) (x : (el (vector
   (transport Scalar (z. n (T x) <= z) ((g * e) * n x) (g * (e * n x)) (calc (g * e) * n x = g * (e * n x) by algebra) ((norm_bound_of_squares E n nq T (g * e) (fmul_nonneg (RealField E) g e g0 e0) h) x)) ;
 End ;
 
-Section (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
-  (r : Nat) (J : (Pi (f : NumFun (cf_reals Z) (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (v : GivesLineValues (cf_reals Z) J) (complete : (SupremumLaw (cf_reals Z)))
+Section ;
+open the_complex_numbers ;
+Section (r : Nat) 
   (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs (normedPower (cf_reals Z) r))))) (v : (el G)) -> prop))
   (s : (IsL2Space Z (el (vecs (normedPower (cf_reals Z) r))) (fn (f : (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))))) => (IsBump (cf_reals Z) (normedPower (cf_reals Z) r) f)) (powerIntegral (cf_reals Z) J r) rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q))
   (hE : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n))
@@ -57,11 +59,12 @@ Schema semigroup_between (x : (el G)) (t : Scalar) (t0 : 0 < t) : n (W ((S t) (W
   (transport Scalar (y. n (W ((S t) (W1 x))) <= inv (dm t) * (d (heatRate K t * y) * n x)) (Len b) (D * D) (eq_sym Scalar (D * D) (Len b) e)
     (norm_from_product Space n nq (fn (y : (el G)) => W ((S t) (W1 y))) (inv (dm t)) (d (heatRate K t * Len b)) (fst (finv_pos K (dm t) (fst ((fst (snd im)) t (fst t0)))))
       (decay_nonneg K d i (heatRate K t * Len b) (fmul_nonneg K (heatRate K t) (Len b) (fst (heat_rate_positive K t t0)) ((squared_length_nonneg K d i r) b)))
-      (fn (y : (el G)) => (gaffney_beyond_slab Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV a ja P rho rows M dm im S kk pk t t0 W chi mc cb jW W1 psi mp pb jP b sep y)) x)) ;
+      (fn (y : (el G)) => (gaffney_beyond_slab r G m B Q R s q hE n nq d i V jV a ja P rho rows M dm im S kk pk t t0 W chi mc cb jW W1 psi mp pb jP b sep y)) x)) ;
 Schema combes_thomas (M0 : 0 <= M) (Gr(x : (el G))(y : (el G)) : prop) (gS : IsGrowingSemigroup K N (x. y. Gr x y) dm S) (a1 k : Scalar) (a0 : 0 <= a1) (k0 : 0 < k) (x y z : (el G)) (h : Gr y z)
     (o : z +_N M \Scaling_N y +_N (k + a1 * a1) \Scaling_N y =_N W1 x) : n (W y) <= (d (a1 * D) * n x) * inv k :=
-  (resolvent_between K complete N (x. y. Gr x y) M M0 dm im S gS d i a1 D k a0 D0 k0 W (cut_is_linear Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV a ja P rho rows M dm im S kk pk W chi mc cb jW W1 psi mp pb jP) 1 (fst (fzero_lt_one K)) (cut_below_one Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV a ja P rho rows M dm im S kk pk W chi mc cb jW W1 psi mp pb jP) (W1 x) (n x) (snd (nq x))
-    (fn (t : Scalar) (t0 : 0 < t) => (semigroup_between Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV a ja P rho rows M dm im S kk pk W chi mc cb jW W1 psi mp pb jP b D D0 e sep x t t0)) y z h o) ;
+  (resolvent_between K complete N (x. y. Gr x y) M M0 dm im S gS d i a1 D k a0 D0 k0 W (cut_is_linear r G m B Q R s q hE n nq d i V jV a ja P rho rows M dm im S kk pk W chi mc cb jW W1 psi mp pb jP) 1 (fst (fzero_lt_one K)) (cut_below_one r G m B Q R s q hE n nq d i V jV a ja P rho rows M dm im S kk pk W chi mc cb jW W1 psi mp pb jP) (W1 x) (n x) (snd (nq x))
+    (fn (t : Scalar) (t0 : 0 < t) => (semigroup_between r G m B Q R s q hE n nq d i V jV a ja P rho rows M dm im S kk pk W chi mc cb jW W1 psi mp pb jP b D D0 e sep x t t0)) y z h o) ;
+End ;
 End ;
 End ;
 End ;

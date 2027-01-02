@@ -13,9 +13,11 @@ use "kernel_smooth_in_potential.obt" ;
 use "../functional_analysis/sharp_forms.obt" ;
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
-Section (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
-  (r : Nat) (J : (Pi (f : NumFun (cf_reals Z) (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (v : GivesLineValues (cf_reals Z) J) (complete : (SupremumLaw (cf_reals Z)))
+Section ;
+open the_complex_numbers ;
+Section (r : Nat) 
   (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs (normedPower (cf_reals Z) r))))) (v : (el G)) -> prop))
   (s : (IsL2Space Z (el (vecs (normedPower (cf_reals Z) r))) (fn (f : (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))))) => (IsBump (cf_reals Z) (normedPower (cf_reals Z) r) f)) (powerIntegral (cf_reals Z) J r) rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q))
   (hE : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n))
@@ -57,20 +59,21 @@ Section (a : (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) 
   (I : (Pi (u : (Path (cf_reals Z) (powerHilbert Z rpart ipart join r J G m B Q R q n nq))) -> (el G))) (z : (IsUnitIntegral excluded_middle (cf_reals Z) (powerHilbert Z rpart ipart join r J G m B Q R q n nq) I)) (t : (rel (ring (cf_reals Z)))) (t0 : (flt (cf_reals Z) (rzero (ring (cf_reals Z))) t)) (x y : (el (vecs (normedPower (cf_reals Z) r)))) ;
 let kernel_ w := (rpart (kernelOf Z X G B (kk w) t x y)) ;
 let growth := (fn (b : Scalar) => inv ((dmf b) t)) ;
-let zeroB := (zero_potential_below p v complete s hE i jV h null mw bw aw cw jU im gS) ;
-Schema kernel_monotone_in_potential : IsAbsolutelyMonotone K W Below (fn (w : Vec W) => kernel_ w) := (fn (b : Vec W) (k : Nat) => (kernel_absolutely_monotone p v complete s hE i jV h null mw bw aw cw jU im gS ja rows fam b k t0 x y)) ;
-Schema kernel_scaled_by_constants : IsScaledByConstants K W Below (fn (w : Vec W) => kernel_ w) top growth (fn (w : Vec W) => kernel_ w) := (fn (b : Scalar) (b0 : 0 <= b) (w : Vec W) => (kernel_of_step p v complete s hE i jV h null mw bw aw cw jU im gS eT w b0 ja rows fam t0 x y)) ;
-Schema kernel_has_growth : HasGrowth K W Below (fn (w : Vec W) => kernel_ w) top growth := (fn (b : Scalar) (b0 : 0 <= b) => (both (finv_pos (fst ((fst (snd (im b b0))) t (fst t0)))) (fn (h1 : Vec W) (l : |h1|_W <= b) => (constant_step_below p v complete s hE i jV h null mw bw aw cw jU im gS eT l)))) ;
+let zeroB := (zero_potential_below s hE i jV h null mw bw aw cw jU im gS) ;
+Schema kernel_monotone_in_potential : IsAbsolutelyMonotone K W Below (fn (w : Vec W) => kernel_ w) := (fn (b : Vec W) (k : Nat) => (kernel_absolutely_monotone s hE i jV h null mw bw aw cw jU im gS ja rows fam b k t0 x y)) ;
+Schema kernel_scaled_by_constants : IsScaledByConstants K W Below (fn (w : Vec W) => kernel_ w) top growth (fn (w : Vec W) => kernel_ w) := (fn (b : Scalar) (b0 : 0 <= b) (w : Vec W) => (kernel_of_step s hE i jV h null mw bw aw cw jU im gS eT w b0 ja rows fam t0 x y)) ;
+Schema kernel_has_growth : HasGrowth K W Below (fn (w : Vec W) => kernel_ w) top growth := (fn (b : Scalar) (b0 : 0 <= b) => (both (finv_pos (fst ((fst (snd (im b b0))) t (fst t0)))) (fn (h1 : Vec W) (l : |h1|_W <= b) => (constant_step_below s hE i jV h null mw bw aw cw jU im gS eT l)))) ;
 Section (w0 : (el (vecs W))) (c : (Pi (m : Nat) (w : (el (vecs W))) -> (rel (ring (cf_reals Z))))) ;
 let sizes n hs := (productBelow K W (fn (k : Nat) => t * |hs k|_W) n) ;
 Schema one_kernel_form_sharp (b : (Pi (k : Nat) -> Scalar)) (e : IsFormExpansion K W (fn (w : Vec W) => kernel_ (w0 +_W w)) c b) (n9 : Nat) (b0 : 0 <= b (succ n9)) (hs : (Pi (k : Nat) -> Vec W)) : |(differencesAlong K W hs n9 (c n9)) 0_W| <= sizes n9 hs * kernel_ w0 :=
-  (sharp_form_bound_at excluded_middle K complete W Below (nonpositive_sums aw) zeroB (fn (w : Vec W) => kernel_ w) (kernel_monotone_in_potential p v complete s hE i jV h null mw bw aw cw jU im gS eT ja rows fam pk z t0) top growth (kernel_has_growth p v complete s hE i jV h null mw bw aw cw jU im gS eT ja rows fam pk z t0) (kernel_scaled_by_constants p v complete s hE i jV h null mw bw aw cw jU im gS eT ja rows fam pk z t0) w0 t (t + t) (fst t0) (fadd_nonneg (fst t0) (fst t0)) (decay_growth_exponential im) c b e hs n9 b0) ;
+  (sharp_form_bound_at excluded_middle K complete W Below (nonpositive_sums aw) zeroB (fn (w : Vec W) => kernel_ w) (kernel_monotone_in_potential s hE i jV h null mw bw aw cw jU im gS eT ja rows fam pk z t0) top growth (kernel_has_growth s hE i jV h null mw bw aw cw jU im gS eT ja rows fam pk z t0) (kernel_scaled_by_constants s hE i jV h null mw bw aw cw jU im gS eT ja rows fam pk z t0) w0 t (t + t) (fst t0) (fadd_nonneg (fst t0) (fst t0)) (decay_growth_exponential im) c b e hs n9 b0) ;
 End ;
 let errors w0 := (fn (k : Nat) => expTerm K (1 * t) k * (inv ((dmf 1) t) * kernel_ w0)) ;
-Schema kernel_errors_nonneg (w0 : Vec W) (k : Nat) : 0 <= (errors w0) k := (fmul_nonneg (exp_term_nonneg (fmul_nonneg (fst (fzero_lt_one K)) (fst t0))) (fmul_nonneg (damping_factor_nonneg p v complete s hE i jV h null mw bw aw cw jU im gS ja rows fam pk z t0 x y (fst (fzero_lt_one K))) (kernel_at_potential_nonneg p v complete s hE i jV h null mw bw aw cw jU im gS ja rows fam pk z t0 x y w0))) ;
+Schema kernel_errors_nonneg (w0 : Vec W) (k : Nat) : 0 <= (errors w0) k := (fmul_nonneg (exp_term_nonneg (fmul_nonneg (fst (fzero_lt_one K)) (fst t0))) (fmul_nonneg (damping_factor_nonneg s hE i jV h null mw bw aw cw jU im gS ja rows fam pk z t0 x y (fst (fzero_lt_one K))) (kernel_at_potential_nonneg s hE i jV h null mw bw aw cw jU im gS ja rows fam pk z t0 x y w0))) ;
 Schema kernel_forms_sharp (w0 : Vec W) : (Exists (c : (Pi (m : Nat) (w : Vec W) -> Scalar)) * Both (IsFormExpansion K W (fn (w : Vec W) => kernel_ (w0 +_W w)) c (errors w0)) (Forall (n9 : Nat) (hs : (Pi (k : Nat) -> Vec W)) -> |(differencesAlong K W hs n9 (c n9)) 0_W| <= (productBelow K W (fn (k : Nat) => t * |hs k|_W) n9) * kernel_ w0)) :=
-  (exists_elim (c. e. (exists_intro c (both e (fn (n9 : Nat) (hs : (Pi (k : Nat) -> Vec W)) => (one_kernel_form_sharp p v complete s hE i jV h null mw bw aw cw jU im gS eT ja rows fam pk z t0 e (kernel_errors_nonneg p v complete s hE i jV h null mw bw aw cw jU im gS eT ja rows fam pk z t0 x y w0 (succ n9)))))))
-    (kernel_has_forms p v complete s hE i jV h null mw bw aw cw jU im gS ja rows fam pk z t0 x y (fadd_nonneg (norm_nonneg w0) (fst (fzero_lt_one K))) (fle_refl (|w0|_W + 1)))) ;
+  (exists_elim (c. e. (exists_intro c (both e (fn (n9 : Nat) (hs : (Pi (k : Nat) -> Vec W)) => (one_kernel_form_sharp s hE i jV h null mw bw aw cw jU im gS eT ja rows fam pk z t0 e (kernel_errors_nonneg s hE i jV h null mw bw aw cw jU im gS eT ja rows fam pk z t0 x y w0 (succ n9)))))))
+    (kernel_has_forms s hE i jV h null mw bw aw cw jU im gS ja rows fam pk z t0 x y (fadd_nonneg (norm_nonneg w0) (fst (fzero_lt_one K))) (fle_refl (|w0|_W + 1)))) ;
+End ;
 End ;
 End ;
 End ;

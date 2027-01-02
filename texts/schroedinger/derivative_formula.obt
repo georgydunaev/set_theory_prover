@@ -17,6 +17,7 @@ use "kernel_smooth_in_potential.obt" ;
 use "../functional_analysis/form_from_differences.obt" ;
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
 Section (K : OrderedField) (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (W : NormedSpace K) ;
 open normed_signs K ;
@@ -101,8 +102,9 @@ End ;
 End ;
 End ;
 
-Section (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
-  (r : Nat) (J : (Pi (f : NumFun (cf_reals Z) (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (v : GivesLineValues (cf_reals Z) J) (complete : (SupremumLaw (cf_reals Z)))
+Section ;
+open the_complex_numbers ;
+Section (r : Nat) 
   (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs (normedPower (cf_reals Z) r))))) (v : (el G)) -> prop))
   (s : (IsL2Space Z (el (vecs (normedPower (cf_reals Z) r))) (fn (f : (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))))) => (IsBump (cf_reals Z) (normedPower (cf_reals Z) r) f)) (powerIntegral (cf_reals Z) J r) rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q))
   (hE : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n))
@@ -143,7 +145,8 @@ Section (a : (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) 
 let kernel_ w := (rpart (kernelOf Z X G B (kk w) t x y)) ;
 Section (M : (rel (ring (cf_reals Z)))) (M0 : (fle (cf_reals Z) (rzero (ring (cf_reals Z))) M)) (w0 : (el (vecs W))) (l0 : (fle (cf_reals Z) (radd (ring (cf_reals Z)) (norm W w0) (rone (ring (cf_reals Z)))) M)) ;
 Schema kernel_derivative_formula : HasDerivativeFormula K H (x. y. val x y) W (dmf M) (S w0) U (fn (s : Scalar) => ((kk w0) s) x) (fn (s : Scalar) => ((kk w0) s) y) t (fn (w : Vec W) => kernel_ (w0 +_W w)) (fn (k : Nat) => expTerm K (1 * t) k * (inv ((dmf 1) t) * kernel_ w0)) :=
-  (power_derivative_formula complete (start_has_rows p v complete s hE i jV h null mw bw aw cw jU im gS ja rows fam pk z t0 x y M0 l0) (start_strongly_continuous p v complete s hE i jV h null mw bw aw cw jU im gS ja rows fam pk z t0 x y M0 l0) t0 (hilbert_is_banach nq hE) z (fn (w : Vec W) => (multiplication_by_linear p v complete s hE i jV h null mw bw aw cw jU im gS w)) (fn (w : Vec W) => (multiplication_by_bounded p v complete s hE i jV h null mw bw aw cw jU im gS w)) (fn (w b1 : Vec W) (x1 : (el G)) => (potential_multiplied_sum p v complete s hE i jV h null mw bw aw cw jU im gS w b1 x1)) (fn (c : Scalar) (w : Vec W) (x1 : (el G)) => (potential_multiplied_scale p v complete s hE i jV h null mw bw aw cw jU im gS c w x1)) (damping_factor_nonneg p v complete s hE i jV h null mw bw aw cw jU im gS ja rows fam pk z t0 x y (fst (fzero_lt_one K))) (kernel_at_potential_nonneg p v complete s hE i jV h null mw bw aw cw jU im gS ja rows fam pk z t0 x y w0) (fn (w : Vec W) (l : |w|_W <= 1) => (moved_kernel_series p v complete s hE i jV h null mw bw aw cw jU im gS ja rows fam pk z t0 x y M0 l0 l))) ;
+  (power_derivative_formula complete (start_has_rows s hE i jV h null mw bw aw cw jU im gS ja rows fam pk z t0 x y M0 l0) (start_strongly_continuous s hE i jV h null mw bw aw cw jU im gS ja rows fam pk z t0 x y M0 l0) t0 (hilbert_is_banach nq hE) z (fn (w : Vec W) => (multiplication_by_linear s hE i jV h null mw bw aw cw jU im gS w)) (fn (w : Vec W) => (multiplication_by_bounded s hE i jV h null mw bw aw cw jU im gS w)) (fn (w b1 : Vec W) (x1 : (el G)) => (potential_multiplied_sum s hE i jV h null mw bw aw cw jU im gS w b1 x1)) (fn (c : Scalar) (w : Vec W) (x1 : (el G)) => (potential_multiplied_scale s hE i jV h null mw bw aw cw jU im gS c w x1)) (damping_factor_nonneg s hE i jV h null mw bw aw cw jU im gS ja rows fam pk z t0 x y (fst (fzero_lt_one K))) (kernel_at_potential_nonneg s hE i jV h null mw bw aw cw jU im gS ja rows fam pk z t0 x y w0) (fn (w : Vec W) (l : |w|_W <= 1) => (moved_kernel_series s hE i jV h null mw bw aw cw jU im gS ja rows fam pk z t0 x y M0 l0 l))) ;
+End ;
 End ;
 End ;
 End ;

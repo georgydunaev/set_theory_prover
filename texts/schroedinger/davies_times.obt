@@ -11,6 +11,7 @@ use "davies_sector.obt" ;
 use "davies_operator.obt" ;
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -163,8 +164,9 @@ Schema conjugated_sector (P Y : TimeFamily Reals N) (c : Real) (drifts : IsDrift
   (exists_elim (S. h. exists_intro S (both h (drift_pair_in_sector drifts (snd (snd (snd (snd heat)))) lV M0 bV m0 one u (product_is_decay j j' M0 m0) jl (fst h)))) some) ;
 End ;
 
-Section (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
-  (r : Nat) (J : (Pi (f : NumFun (cf_reals Z) (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (v : GivesLineValues (cf_reals Z) J) (complete : (SupremumLaw (cf_reals Z)))
+Section ;
+open the_complex_numbers ;
+Section (r : Nat) 
   (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs (normedPower (cf_reals Z) r))))) (v : (el G)) -> prop))
   (s : (IsL2Space Z (el (vecs (normedPower (cf_reals Z) r))) (fn (f : (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))))) => (IsBump (cf_reals Z) (normedPower (cf_reals Z) r) f)) (powerIntegral (cf_reals Z) J r) rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q))
   (hE : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n))
@@ -201,7 +203,8 @@ Schema davies_semigroup_holomorphic (one : (Id (rel (cf_ring Z)) (creal Space (r
   (T1 : TimeFamily (cf_reals Z) N) (g1 : IsGrowingSemigroup (cf_reals Z) N (x. y. (sumGraph (cf_reals Z) N (x. y. (slopeGraph Space n nq T) x y) W) x y) d1 T1) :
   HasConjugatedSector Space n nq T Y W ((squaredLength (cf_reals Z) r) b) d1 (fn (t : (rel (ring (cf_reals Z)))) => d (t * (squaredLength (cf_reals Z) r) b)) Tilted T1 im1
     (sectorGrowth (cf_reals Z) d1 (fn (t : (rel (ring (cf_reals Z)))) => d (t * (squaredLength (cf_reals Z) r) b)) (fn (t : (rel (ring (cf_reals Z)))) => d (t * driftLift (cf_reals Z) M1 c))) :=
-  (conjugated_sector Space hE n nq T Y c (tilt_drift p v complete s hE i jV ex hT rows sl lW M0 bW i1) hT W lW M1 M0 bW ((squaredLength (cf_reals Z) r) b) ((length_square_nonneg (cf_reals Z) r) b) one im1 u
+  (conjugated_sector Space hE n nq T Y c (tilt_drift s hE i jV ex hT rows sl lW M0 bW i1) hT W lW M1 M0 bW ((squaredLength (cf_reals Z) r) b) ((length_square_nonneg (cf_reals Z) r) b) one im1 u
     d1 (fn (t : (rel (ring (cf_reals Z)))) => d (t * (squaredLength (cf_reals Z) r) b)) (fn (t : (rel (ring (cf_reals Z)))) => d (t * driftLift (cf_reals Z) M1 c)) i1 (rescaled_decay i ((length_square_nonneg (cf_reals Z) r) b)) (rescaled_decay i (drift_lift_nonneg M0)) Tilted T1
-    (davies_conjugated_semigroup p v complete s hE i jV ex hT rows sl lW M0 bW i1 bi jW g1)) ;
+    (davies_conjugated_semigroup s hE i jV ex hT rows sl lW M0 bW i1 bi jW g1)) ;
+End ;
 End ;

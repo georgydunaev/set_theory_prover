@@ -14,6 +14,7 @@ use "young_on_space.obt" ;
 use "gauss_exponents.obt" ;
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
 Section (K : OrderedField) (complete : SupremumLaw K) (I : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (v : GivesLineValues K I) (n : Nat)
   (w : NumFun K (el (vecs (normedPower K n)))) (w0 : (Forall (x : (el (vecs (normedPower K n)))) -> (fle K (rzero (ring K)) (w x)))) (Cw : (rel (ring K))) (wb : (Forall (x : (el (vecs (normedPower K n)))) -> (fle K (fabs K (w x)) Cw))) (wc : IsContinuousMap K (normedPower K n) (fieldNormed K) w)
@@ -86,8 +87,9 @@ End ;
 End ;
 End ;
 
-Section (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
-  (r : Nat) (J : (Pi (f : NumFun (cf_reals Z) (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (v : GivesLineValues (cf_reals Z) J) (complete : (SupremumLaw (cf_reals Z)))
+Section ;
+open the_complex_numbers ;
+Section (r : Nat) 
   (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs (normedPower (cf_reals Z) r))))) (v : (el G)) -> prop))
   (s : (IsL2Space Z (el (vecs (normedPower (cf_reals Z) r))) (fn (f : (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))))) => (IsBump (cf_reals Z) (normedPower (cf_reals Z) r) f)) (powerIntegral (cf_reals Z) J r) rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q))
   (hE : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n))
@@ -128,7 +130,8 @@ let Norm a f A := (IsNormBelow excluded_middle K complete Xe ex pw po X Bump Who
 # 1 <= p <= q <= infinity with 1/p = a', 1/q = b and 1/r = c > 0: if the norm of f in L^p is at most A, then e^(-tH) f has in L^q at most the norm (1/d(t)) times the norm of g_t in L^r times A.
 Schema schroedinger_from_p_to_q (t c a' b A : Scalar) (t0 : 0 < t) (c0 : 0 < c) (b0 : 0 <= b) (a1 : a' <= 1) (c1 : c <= 1) (e : c + a' = 1 + b) (f : NumFun K X) (mf : IsMeasurable K X Bump Whole f) (nf : Norm a' (fn (y : X) => |f y|) A) :
     (Exists (u : NumFun K X) * Both (Forall (x : X) -> IntegralIs K X Bump Whole (fn (y : X) => entry t x y * f y) (u x)) (Norm b (fn (x : X) => |u x|) ((inv (dm t) * heatNorm K Xe ex complete d i pw po J v a ja c t r) * A))) :=
-  (evolution_between (entries_between_gaussians p s hE jV rows pk) (entries_continuous_at_times p s hE jV rows pk) (entries_composed_at_times p v complete s hE i jV ja rows im pk M0) t0 c0 b0 a1 c1 e mf nf) ;
+  (evolution_between (entries_between_gaussians s hE jV rows pk) (entries_continuous_at_times s hE jV rows pk) (entries_composed_at_times s hE i jV ja rows im pk M0) t0 c0 b0 a1 c1 e mf nf) ;
+End ;
 End ;
 End ;
 End ;

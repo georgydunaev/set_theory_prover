@@ -16,6 +16,7 @@ use "euclidean_local_operator.obt" ;
 use "ordered_kernel_derivatives.obt" ;
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
 Section (K : OrderedField) (q : NumFun K (rel (ring K))) (e : (Forall (y : (rel (ring K))) -> (Id (rel (ring K)) (q (gneg (additive (ring K)) y)) (q y)))) ;
 open normed_signs K ;
@@ -42,8 +43,9 @@ Schema gauss_square_moment : Both (Exists (B : Scalar) * (Forall (z : Vec F) -> 
   (power_square_moment complete (line_integral_laws excluded_middle complete v) (fn (y : Scalar) => (gauss_weight_nonneg complete i v k0 jD y)) (fn (y : Scalar) => (gauss_weight_bounded complete i v k0 jD y)) (fn (y : Scalar) => square_gauss_bounded complete i v k0 jD y) (gauss_weight_continuous complete i v k0 jD) (gauss_weight_total complete i v k0 jD) (square_gauss_total complete i v k0 jD) n) ;
 End ;
 
-Section (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
-  (r : Nat) (J : (Pi (f : NumFun (cf_reals Z) (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (v : GivesLineValues (cf_reals Z) J) (complete : (SupremumLaw (cf_reals Z)))
+Section ;
+open the_complex_numbers ;
+Section (r : Nat) 
   (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs (normedPower (cf_reals Z) r))))) (v : (el G)) -> prop))
   (s : (IsL2Space Z (el (vecs (normedPower (cf_reals Z) r))) (fn (f : (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))))) => (IsBump (cf_reals Z) (normedPower (cf_reals Z) r) f)) (powerIntegral (cf_reals Z) J r) rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q))
   (hE : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n))
@@ -110,17 +112,18 @@ let PlaceOf e v9 := (Exists (a9 : X) * HasNearCut Z rpart ipart F Whole G m B Q 
 Schema wide_cut_shape : IsCutShape K F Whole s2 (b * b) G9 wide :=
   (exists_elim (k. o. (shape_stretched complete (power_integral (line_integral_laws excluded_middle complete v)) (fn (x : X) => (length_of_scaled b r) x) b0 (fst o) (snd o) shape)) (power_stretched excluded_middle complete v b0 r)) ;
 Schema semigroup_row_size (x : X) : n (((kz z) t) x) <= rowBound K H dm rho t :=
-  (ordered_row_size complete (schroedinger_has_rows Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV D h (potz z) Never never (mz z) M (fn (x : X) (o : (Not False)) => (bv ((act x) z))) (Wz z) (jz z) M0 dm im (Sz z) (gz z) (fn (t : Scalar) => gauss t) rho rows)
+  (ordered_row_size complete (schroedinger_has_rows r G m B Q R s q hE n nq d i V jV D h (potz z) Never never (mz z) M (fn (x : X) (o : (Not False)) => (bv ((act x) z))) (Wz z) (jz z) M0 dm im (Sz z) (gz z) (fn (t : Scalar) => gauss t) rho rows)
     (growing_continuous (gz z)) (fz z) t0 x) ;
 Schema semigroup_localized_by (Cw : Scalar) (wb : (Forall (x : X) -> |wgt x| <= Cw)) (e : Scalar) (e0 : 0 < e) : (Exists (v9 : (el G)) * PlaceOf e v9) :=
-  (localized_at_width Z complete rpart ipart join p F Whole simple moves orders G m B Q R s q laws n nq V jV hE ((Sz z) t) ((kz z) t) (fn (y x : X) => KerOf y x) (fn (y x : X) => (snd ((fst (snd (snd (snd (pz z))))) t t0 y x))) ((fst (pz z)) t t0) wgt (fn (x : X) => width_weight_nonneg p v complete s hE i jV h bv M0 im mz jz gz ja rows fz pz t0 sp) Cw wb
+  (localized_at_width F Whole simple moves orders G m B Q R s q laws n nq V jV hE ((Sz z) t) ((kz z) t) (fn (y x : X) => KerOf y x) (fn (y x : X) => (snd ((fst (snd (snd (snd (pz z))))) t t0 y x))) ((fst (pz z)) t t0) wgt (fn (x : X) => width_weight_nonneg s hE i jV h bv M0 im mz jz gz ja rows fz pz t0 sp) Cw wb
     (power_weight_continuous (gauss_weight_continuous complete i v (heat_rate_positive t0) (ja t t0)))
-    (centred_total_at p v complete s hE i jV h bv M0 im mz jz gz ja rows fz pz t0 sp) (fn (x : X) => width_weight_even p v complete s hE i jV h bv M0 im mz jz gz ja rows fz pz t0 sp) (fn (g : NumFun K X) (R1 : Scalar) (j : Has g R1) => power_reflected_integral p v complete s hE i jV h bv M0 im mz jz gz ja rows fz pz t0 sp j) grow (finv_pos (fst ((fst (snd im)) t (fst t0)))) (fn (x u : X) => semigroup_kernel_below p v complete s hE i jV ja rows im (pz z) t0)
-    s2 M2 (heat_square_total p v complete s hE i jV h bv M0 im mz jz gz ja rows fz pz t0 sp) (b * b) G9 wide (wide_cut_shape p v complete s hE i jV h bv M0 im mz jz gz ja rows fz pz t0 sp b0 shape B0 root)
-    (orbit_linear p v complete s hE i jV h bv M0 im mz jz gz ja rows fz pz t0) (grow * grow) (orbit_square_bound p v complete s hE i jV h bv M0 im mz jz gz ja rows fz pz t0) (orbit_symmetric p v complete s hE i jV h bv M0 im mz jz gz ja rows fz pz t0) l1 sp ((fst (snd (snd (pz z)))) t t0) (rowBound K H dm rho t) (fn (x : X) => semigroup_row_size p v complete s hE i jV h bv M0 im mz jz gz ja rows fz pz t0 sp b0 shape B0 root)
+    (centred_total_at s hE i jV h bv M0 im mz jz gz ja rows fz pz t0 sp) (fn (x : X) => width_weight_even s hE i jV h bv M0 im mz jz gz ja rows fz pz t0 sp) (fn (g : NumFun K X) (R1 : Scalar) (j : Has g R1) => power_reflected_integral s hE i jV h bv M0 im mz jz gz ja rows fz pz t0 sp j) grow (finv_pos (fst ((fst (snd im)) t (fst t0)))) (fn (x u : X) => semigroup_kernel_below s hE i jV ja rows im (pz z) t0)
+    s2 M2 (heat_square_total s hE i jV h bv M0 im mz jz gz ja rows fz pz t0 sp) (b * b) G9 wide (wide_cut_shape s hE i jV h bv M0 im mz jz gz ja rows fz pz t0 sp b0 shape B0 root)
+    (orbit_linear s hE i jV h bv M0 im mz jz gz ja rows fz pz t0) (grow * grow) (orbit_square_bound s hE i jV h bv M0 im mz jz gz ja rows fz pz t0) (orbit_symmetric s hE i jV h bv M0 im mz jz gz ja rows fz pz t0) l1 sp ((fst (snd (snd (pz z)))) t t0) (rowBound K H dm rho t) (fn (x : X) => semigroup_row_size s hE i jV h bv M0 im mz jz gz ja rows fz pz t0 sp b0 shape B0 root)
     (B1 * b) (fmul_nonneg B0 (fst b0)) (width_root root) e e0) ;
 Schema semigroup_localized (e : Scalar) (e0 : 0 < e) : (Exists (v9 : (el G)) * PlaceOf e v9) :=
-  (exists_elim (Cw. o. (semigroup_localized_by p v complete s hE i jV h bv M0 im mz jz gz ja rows fz pz t0 sp b0 shape B0 root (snd o) e0)) (power_weight_bounded (fn (y : Scalar) => (gauss_weight_bounded complete i v (heat_rate_positive t0) (ja t t0) y)) r)) ;
+  (exists_elim (Cw. o. (semigroup_localized_by s hE i jV h bv M0 im mz jz gz ja rows fz pz t0 sp b0 shape B0 root (snd o) e0)) (power_weight_bounded (fn (y : Scalar) => (gauss_weight_bounded complete i v (heat_rate_positive t0) (ja t t0) y)) r)) ;
+End ;
 End ;
 End ;
 End ;

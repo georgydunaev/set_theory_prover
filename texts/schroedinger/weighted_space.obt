@@ -14,6 +14,7 @@ use "first_step_formula.obt";
 use "../analysis/contraction.obt";
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -132,8 +133,9 @@ open normed_signs K ;
 abbrevFm HasWeightedBound (f : NumFun K (Vec F)) (N : Scalar) := (Forall (y : Vec F) -> |f y| <= N * d (b * |y|_F)) ;
 End ;
 
-Section (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
-  (r : Nat) (J : (Pi (f : NumFun (cf_reals Z) (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (v : GivesLineValues (cf_reals Z) J) (complete : (SupremumLaw (cf_reals Z)))
+Section ;
+open the_complex_numbers ;
+Section (r : Nat) 
   (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs (normedPower (cf_reals Z) r))))) (v : (el G)) -> prop))
   (s : (IsL2Space Z (el (vecs (normedPower (cf_reals Z) r))) (fn (f : (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))))) => (IsBump (cf_reals Z) (normedPower (cf_reals Z) r) f)) (powerIntegral (cf_reals Z) J r) rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q))
   (hE : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n))
@@ -184,18 +186,20 @@ Schema spread_nonneg_here : 0 <= 1 + far :=
   (fadd_nonneg K 1 far (fst (fzero_lt_one K)) (fmul_nonneg K (half * hh + half * (inv hh * (half * t))) (fnat K r) (fadd_nonneg K (half * hh) (half * (inv hh * (half * t))) (fmul_nonneg K half hh (fst (fhalf_pos K)) (fst hh0))
     (fmul_nonneg K half (inv hh * (half * t)) (fst (fhalf_pos K)) (fmul_nonneg K (inv hh) (half * t) (fst (finv_pos K hh hh0)) (fmul_nonneg K half t (fst (fhalf_pos K)) (fst t0))))) (fnat_nonneg K r))) ;
 Schema gauss_part_weighted (y : (Vec F)) : ((1 + far) + |y|_F) * (gauss t) (less O1 y) <= front * d (bb * |y|_F) :=
-  (transport Scalar (z. ((1 + far) + z) * (gauss t) (less O1 y) <= front * d (bb * z)) (|less O1 y|_F) (|y|_F) (origin_gap_size Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV D h pot T null mV M b W jW M0 dm im S gS pot' T' null' mV' b' W' jW' S' gS' a ja rho rows kk kk' fam fam' c c0 To nullo below hh hh0 t t0 bb c9 bb0 c90 y)
-    (linear_gauss_below K complete d i (heatRate K t) Jt (inverse_rate_nonneg K t t0) (fst (heat_rate_positive K t t0)) (heat_rate_inverse K t t0) (a t) massAt bb c9 bb0 c90 r (1 + far) (spread_nonneg_here Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV D h pot T null mV M b W jW M0 dm im S gS pot' T' null' mV' b' W' jW' S' gS' a ja rho rows kk kk' fam fam' c c0 To nullo below hh hh0 t t0 bb c9 bb0 c90) (less O1 y))) ;
+  (transport Scalar (z. ((1 + far) + z) * (gauss t) (less O1 y) <= front * d (bb * z)) (|less O1 y|_F) (|y|_F) (origin_gap_size r G m B Q R s q hE n nq d i V jV D h pot T null mV M b W jW M0 dm im S gS pot' T' null' mV' b' W' jW' S' gS' a ja rho rows kk kk' fam fam' c c0 To nullo below hh hh0 t t0 bb c9 bb0 c90 y)
+    (linear_gauss_below K complete d i (heatRate K t) Jt (inverse_rate_nonneg K t t0) (fst (heat_rate_positive K t t0)) (heat_rate_inverse K t t0) (a t) massAt bb c9 bb0 c90 r (1 + far) (spread_nonneg_here r G m B Q R s q hE n nq d i V jV D h pot T null mV M b W jW M0 dm im S gS pot' T' null' mV' b' W' jW' S' gS' a ja rho rows kk kk' fam fam' c c0 To nullo below hh hh0 t t0 bb c9 bb0 c90) (less O1 y))) ;
 Schema gain_nonneg_here : 0 <= gain := (fmul_nonneg K (t * inv (dm t)) c (fmul_nonneg K t (inv (dm t)) (fst t0) (fst (finv_pos K (dm t) (fst ((fst (snd im)) t (fst t0)))))) c0) ;
 Schema kernel_gap_weighted : (HasWeightedBound K F d bb (fn (y : (Vec F)) => rpart (kernelOf Z X G B kk' t O1 y) - rpart (kernelOf Z X G B kk t O1 y)) (gain * front)) :=
-  (fn (y : (Vec F)) => (bound_with_size K t t0 (|rpart (kernelOf Z X G B kk' t O1 y) - rpart (kernelOf Z X G B kk t O1 y)|) gain (|y|_F) far ((gauss t) (less O1 y)) front (d (bb * |y|_F)) (gain_nonneg_here Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV D h pot T null mV M b W jW M0 dm im S gS pot' T' null' mV' b' W' jW' S' gS' a ja rho rows kk kk' fam fam' c c0 To nullo below hh hh0 t t0 bb c9 bb0 c90) (dynamic_kernel_lipschitz Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV D h pot T null mV M b W jW M0 dm im S gS pot' T' null' mV' b' W' jW' S' gS' a ja rho rows kk kk' fam fam' 1 c c0 To nullo below hh hh0 t t0 O1 y (|y|_F)
-    (transport Scalar (z. z <= |y|_F) 0 (|O1|_F) (eq_sym Scalar (|O1|_F) 0 (norm_zero K F)) (norm_nonneg K F y)) (fle_refl K (|y|_F))) (gauss_part_weighted Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV D h pot T null mV M b W jW M0 dm im S gS pot' T' null' mV' b' W' jW' S' gS' a ja rho rows kk kk' fam fam' c c0 To nullo below hh hh0 t t0 bb c9 bb0 c90 y))) ;
+  (fn (y : (Vec F)) => (bound_with_size K t t0 (|rpart (kernelOf Z X G B kk' t O1 y) - rpart (kernelOf Z X G B kk t O1 y)|) gain (|y|_F) far ((gauss t) (less O1 y)) front (d (bb * |y|_F)) (gain_nonneg_here r G m B Q R s q hE n nq d i V jV D h pot T null mV M b W jW M0 dm im S gS pot' T' null' mV' b' W' jW' S' gS' a ja rho rows kk kk' fam fam' c c0 To nullo below hh hh0 t t0 bb c9 bb0 c90) (dynamic_kernel_lipschitz r G m B Q R s q hE n nq d i V jV D h pot T null mV M b W jW M0 dm im S gS pot' T' null' mV' b' W' jW' S' gS' a ja rho rows kk kk' fam fam' 1 c c0 To nullo below hh hh0 t t0 O1 y (|y|_F)
+    (transport Scalar (z. z <= |y|_F) 0 (|O1|_F) (eq_sym Scalar (|O1|_F) 0 (norm_zero K F)) (norm_nonneg K F y)) (fle_refl K (|y|_F))) (gauss_part_weighted r G m B Q R s q hE n nq d i V jV D h pot T null mV M b W jW M0 dm im S gS pot' T' null' mV' b' W' jW' S' gS' a ja rho rows kk kk' fam fam' c c0 To nullo below hh hh0 t t0 bb c9 bb0 c90 y))) ;
+End ;
 End ;
 End ;
 End ;
 
-Section (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
-  (r : Nat) (J : (Pi (f : NumFun (cf_reals Z) (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (v : GivesLineValues (cf_reals Z) J) (complete : (SupremumLaw (cf_reals Z)))
+Section ;
+open the_complex_numbers ;
+Section (r : Nat) 
   (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs (normedPower (cf_reals Z) r))))) (v : (el G)) -> prop))
   (s : (IsL2Space Z (el (vecs (normedPower (cf_reals Z) r))) (fn (f : (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))))) => (IsBump (cf_reals Z) (normedPower (cf_reals Z) r) f)) (powerIntegral (cf_reals Z) J r) rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q))
   (hE : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n))
@@ -245,7 +249,8 @@ let massAt := (bell_total_positive excluded_middle K complete d i J v cl un ux (
 let line9 := (lineConstant K complete d i (heatRate K t) Jt (inverse_rate_nonneg K t t0) (fst (heat_rate_positive K t t0)) (heat_rate_inverse K t t0) (a t) massAt (bb + c9) (fadd_nonneg K bb c9 bb0 (fst c90))) ;
 let front := (((1 + far) + inv c9) * powered K line9 (rone (ring K)) r) ;
 Schema reduced_kernel_weighted : (HasWeightedBound K F d bb (fn (y : (Vec F)) => rpart (kernelOf Z X G B kk' t O1 y) - rpart (kernelOf Z X G B kk t O1 y)) (gain * front)) :=
-  (kernel_gap_weighted Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV D h pot T null mV M b W jW M0 dm im S gS pot' T' null' mV' b' W' jW' S' gS' a ja rho rows kk kk' fam fam' (L1 * (C1 * dist z2 z1)) cc0 (fn (x : X) => False) (null_empty K X (fn (f : (NumFun (cf_reals Z) (el (vecs F)))) => (IsBump (cf_reals Z) F f)) Whole simple) (fn (x : X) (o : (Not False)) => (orbit_potentials_near Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV D h pot T null mV M b W jW M0 dm im S gS pot' T' null' mV' b' W' jW' S' gS' a ja rho rows kk kk' fam fam' Om dist act v1 z1 z2 pz pw L1 C1 L0 lv la x)) hh hh0 t t0 bb c9 bb0 c90) ;
+  (kernel_gap_weighted r G m B Q R s q hE n nq d i V jV D h pot T null mV M b W jW M0 dm im S gS pot' T' null' mV' b' W' jW' S' gS' a ja rho rows kk kk' fam fam' (L1 * (C1 * dist z2 z1)) cc0 (fn (x : X) => False) (null_empty K X (fn (f : (NumFun (cf_reals Z) (el (vecs F)))) => (IsBump (cf_reals Z) F f)) Whole simple) (fn (x : X) (o : (Not False)) => (orbit_potentials_near r G m B Q R s q hE n nq d i V jV D h pot T null mV M b W jW M0 dm im S gS pot' T' null' mV' b' W' jW' S' gS' a ja rho rows kk kk' fam fam' Om dist act v1 z1 z2 pz pw L1 C1 L0 lv la x)) hh hh0 t t0 bb c9 bb0 c90) ;
+End ;
 End ;
 End ;
 End ;

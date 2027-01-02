@@ -12,6 +12,7 @@ use "dynamic_kernel.obt" ;
 use "../functional_analysis/rate_totals.obt" ;
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
 Section (K : OrderedField) (f0 c a b r g t : (rel (ring K))) ;
 open normed_signs K ;
@@ -47,8 +48,9 @@ Schema bridge_rate_total : IsTotalOfRate K (fn (s : Scalar) => (c * (f0 + ((1 - 
       (mixed_rate_total excluded_middle complete cT iT (fn (s : Scalar) (s0 : 0 <= s) (l : s <= t) => (fle_trans (bridge_rate_nonneg complete t0 f1 c0 a0 b0 r0 g0 cT iT qn s0 l) (fle_of_eq (eq_sym (bridge_rate_opened f0 c a b r g t (inv t) s (q s))))))))) ;
 End ;
 
-Section (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
-  (r : Nat) (J : (Pi (f : NumFun (cf_reals Z) (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (v : GivesLineValues (cf_reals Z) J) (complete : (SupremumLaw (cf_reals Z)))
+Section ;
+open the_complex_numbers ;
+Section (r : Nat) 
   (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs (normedPower (cf_reals Z) r))))) (v : (el G)) -> prop))
   (s : (IsL2Space Z (el (vecs (normedPower (cf_reals Z) r))) (fn (f : (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))))) => (IsBump (cf_reals Z) (normedPower (cf_reals Z) r) f)) (powerIntegral (cf_reals Z) J r) rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q))
   (hE : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n))
@@ -95,12 +97,13 @@ let weight9 := (fn (u1 : Scalar) => (c * (f0 + ((1 - u1 * inv t) * |x|_F + (u1 *
 let total9 := ((c * (t * (f0 + half * (|x|_F + |y|_F)) + fnat K r * T9)) * gxy) ;
 Schema gaussian_value_nonneg : 0 <= gxy := ((fst (fst (rows t t0))) (less x y)) ;
 Schema weight_has_total : IsTotalOfRate K weight9 t total9 :=
-  (bridge_rate_total complete t0 f1 c0 (norm_nonneg x) (norm_nonneg y) fnat_nonneg (gaussian_value_nonneg p v complete s hE i jV h null mV b jW M0 im gS null' mV' b' jW' gS' ja rows fam fam' c0 nullo below f1 t0 cT iT qn qv) cT iT qn) ;
+  (bridge_rate_total complete t0 f1 c0 (norm_nonneg x) (norm_nonneg y) fnat_nonneg (gaussian_value_nonneg s hE i jV h null mV b jW M0 im gS null' mV' b' jW' gS' ja rows fam fam' c0 nullo below f1 t0 cT iT qn qv) cT iT qn) ;
 Schema root_weight_named (N : (Map G G)) (jN : (MapsVectors (ComplexFun Z (el (vecs (normedPower (cf_reals Z) r)))) (IsL2 Z (el (vecs (normedPower (cf_reals Z) r))) (fn (f : (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))))) => (IsBump (cf_reals Z) (normedPower (cf_reals Z) r) f)) (powerIntegral (cf_reals Z) J r) rpart ipart) G R (mulReal Z (el (vecs (normedPower (cf_reals Z) r))) (fn (x : (el (vecs (normedPower (cf_reals Z) r)))) => (fabs (cf_reals Z) (rsub (ring (cf_reals Z)) (pot' x) (pot x))))) N)) : (IsPowerWeight Z rpart ipart join r J G m B Q R q n nq V rho N t x y weight9) :=
-  (fn (u1 : Scalar) (z0 : 0 < u1) (z1 : u1 < t) => (weighted_rows_root p v complete s hE i jV ja rows jN (fn (f : (ComplexFun Z X)) (i9 : ((IsL2 Z X Bump Whole rpart ipart) f)) => (size_in_l2 p v complete s hE i jV h null mV b jW M0 im gS null' mV' b' jW' gS' jN i9)) nullo c0 below (bridge_root_positive z0 z1 (qn u1 (fst z0) (fst z1)) (qv u1 z0 z1)) z0 (fsub_pos z1) (qv u1 z0 z1))) ;
+  (fn (u1 : Scalar) (z0 : 0 < u1) (z1 : u1 < t) => (weighted_rows_root s hE i jV ja rows jN (fn (f : (ComplexFun Z X)) (i9 : ((IsL2 Z X Bump Whole rpart ipart) f)) => (size_in_l2 s hE i jV h null mV b jW M0 im gS null' mV' b' jW' gS' jN i9)) nullo c0 below (bridge_root_positive z0 z1 (qn u1 (fst z0) (fst z1)) (qv u1 z0 z1)) z0 (fsub_pos z1) (qv u1 z0 z1))) ;
 Schema dynamic_kernel_sharp : |rpart (kernelOf Z X G B kk' t x y) - rpart (kernelOf Z X G B kk t x y)| <= inv (dm t) * total9 :=
-  (exists_elim (N. jN. (transport (z. z <= inv (dm t) * total9) (gap_turned_round p v complete s hE i jV h null mV b jW M0 im gS null' mV' b' jW' gS' ja rows fam fam' t x y) (kernel_gap_from_rows p v complete s hE i jV h null mV b jW M0 im gS null' mV' b' jW' gS' ja rows fam fam' jN t0 (weight_has_total p v complete s hE i jV h null mV b jW M0 im gS null' mV' b' jW' gS' ja rows fam fam' c0 nullo below f1 t0 cT iT qn qv) (root_weight_named p v complete s hE i jV h null mV b jW M0 im gS null' mV' b' jW' gS' ja rows fam fam' c0 nullo below f1 t0 x y cT iT qn qv jN))))
-    (size_operator_exists complete simple p laws s bump_products q null mV b jW null' mV' b' jW')) ;
+  (exists_elim (N. jN. (transport (z. z <= inv (dm t) * total9) (gap_turned_round s hE i jV h null mV b jW M0 im gS null' mV' b' jW' gS' ja rows fam fam' t x y) (kernel_gap_from_rows s hE i jV h null mV b jW M0 im gS null' mV' b' jW' gS' ja rows fam fam' jN t0 (weight_has_total s hE i jV h null mV b jW M0 im gS null' mV' b' jW' gS' ja rows fam fam' c0 nullo below f1 t0 cT iT qn qv) (root_weight_named s hE i jV h null mV b jW M0 im gS null' mV' b' jW' gS' ja rows fam fam' c0 nullo below f1 t0 x y cT iT qn qv jN))))
+    (size_operator_exists simple laws s bump_products q null mV b jW null' mV' b' jW')) ;
+End ;
 End ;
 End ;
 End ;

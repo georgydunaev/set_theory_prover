@@ -10,6 +10,7 @@
 use "young_kernel.obt";
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
 Section (E : InnerProductSpace) (S S' W : Operator E) (sS : (SymmetricOperator E S)) (sS' : (SymmetricOperator E S')) (sW : (SymmetricOperator E W)) ;
 open inner_signs E ;
@@ -32,9 +33,11 @@ open l2_signs Z X L I rpart ipart ;
 abbrevFm ActsByKernel := (Forall (v : (el G)) (f : Fun) (a : (InL2 f)) (r : (R f v)) -> (Both (Forall (x : X) -> (Inner (fn (y : X) => (ker y x)) f (B (ra x) v))) (Both (InL2 (fn (x : X) => (B (ra x) v))) (R (fn (x : X) => (B (ra x) v)) (S v))))) ;
 End ;
 
-Section (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (X : (LargeType 0)) (L : (Pi (f : (NumFun (cf_reals Z) X)) -> prop))
-  (I : (Pi (f : (NumFun (cf_reals Z) X)) -> (rel (ring (cf_reals Z))))) (w : (IsSimpleIntegral (cf_reals Z) X L I)) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
-  (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join)) (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G))
+Section ;
+open the_complex_numbers ;
+Section (X : (LargeType 0)) (L : (Pi (f : (NumFun (cf_reals Z) X)) -> prop))
+  (I : (Pi (f : (NumFun (cf_reals Z) X)) -> (rel (ring (cf_reals Z))))) (w : (IsSimpleIntegral (cf_reals Z) X L I)) 
+  (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G))
   (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z X)) (v : (el G)) -> prop)) (s : (IsL2Space Z X L I rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q)) ;
 open l2_signs Z X L I rpart ipart ;
 open normed_signs (cf_reals Z) ;
@@ -68,9 +71,9 @@ let null := (null_empty K X L I w) ;
 let off := (fn (x : X) => False) ;
 let chiB := (fn (x : X) (o : (Not False)) => (cb x)) ;
 Schema kernel_gap_in : (InL2 gap) := (l2_sum excluded_middle Z complete X L I w rpart ipart join p cc un uc pr value' (fst (snd (acts' v f fin rf))) (Neg value) (l2_neg excluded_middle Z complete X L I w rpart ipart join p cc un uc pr value (fst (snd (acts v f fin rf))))) ;
-Schema cut_gap_in : (InL2 cutGap) := (l2_multiplied_in excluded_middle Z complete X L I w rpart ipart join p chi off null cc un uc pr mc 1 chiB gap (kernel_gap_in Z complete X L I w rpart ipart join p G m B Q R s q S S' ra ra' ker ker' real real' acts acts' W chi mc cb jW pr l f fin v rf)) ;
+Schema cut_gap_in : (InL2 cutGap) := (l2_multiplied_in excluded_middle Z complete X L I w rpart ipart join p chi off null cc un uc pr mc 1 chiB gap (kernel_gap_in X L I w G m B Q R s q S S' ra ra' ker ker' real real' acts acts' W chi mc cb jW pr l f fin v rf)) ;
 Schema kernel_gap_class : (R gap (gadd G (S' v) (gneg G (S v)))) := ((fst (snd (snd (snd (snd (fst s)))))) value' (Neg value) (fst (snd (acts' v f fin rf))) (l2_neg excluded_middle Z complete X L I w rpart ipart join p cc un uc pr value (fst (snd (acts v f fin rf)))) (S' v) (gneg G (S v)) (snd (snd (acts' v f fin rf))) ((fst (snd (snd (snd (snd (snd (fst s))))))) value (fst (snd (acts v f fin rf))) (S v) (snd (snd (acts v f fin rf))))) ;
-Schema cut_gap_class : (R cutGap (W (gadd G (S' v) (gneg G (S v))))) := (jW gap (kernel_gap_in Z complete X L I w rpart ipart join p G m B Q R s q S S' ra ra' ker ker' real real' acts acts' W chi mc cb jW pr l f fin v rf) (gadd G (S' v) (gneg G (S v))) (kernel_gap_class Z complete X L I w rpart ipart join p G m B Q R s q S S' ra ra' ker ker' real real' acts acts' W chi mc cb jW pr l f fin v rf)) ;
+Schema cut_gap_class : (R cutGap (W (gadd G (S' v) (gneg G (S v))))) := (jW gap (kernel_gap_in X L I w G m B Q R s q S S' ra ra' ker ker' real real' acts acts' W chi mc cb jW pr l f fin v rf) (gadd G (S' v) (gneg G (S v))) (kernel_gap_class X L I w G m B Q R s q S S' ra ra' ker ker' real real' acts acts' W chi mc cb jW pr l f fin v rf)) ;
 Schema cut_row (g : (NumFun K X)) (x : X) (r r' : Scalar) (j : (Integral (fn (y : X) => (rpart (ker y x)) * g y) r)) (j' : (Integral (fn (y : X) => (rpart (ker' y x)) * g y) r')) : (Integral (fn (y : X) => D x y * g y) (chi x * (r' - r))) :=
   (integral_is_same excluded_middle K complete X L I w (fn (y : X) => chi x * ((rpart (ker' y x)) * g y - (rpart (ker y x)) * g y)) (chi x * (r' - r))
     (integral_is_multiple excluded_middle K complete X L I w (chi x) (fn (y : X) => (rpart (ker' y x)) * g y - (rpart (ker y x)) * g y) (r' - r) (integral_is_difference excluded_middle K complete X L I w (fn (y : X) => (rpart (ker' y x)) * g y) r' j' (fn (y : X) => (rpart (ker y x)) * g y) r j))
@@ -85,20 +88,18 @@ Schema cut_imaginary_value (x : X) : chi x * ((ipart (B (ra' x) v)) - (ipart (B 
       (eq_map Scalar Scalar (z. (ipart (B (ra' x) v)) + z) (ipart ((Neg value) x)) (-(ipart (B (ra x) v))) (neg_imag_part Z rpart ipart join p (value x))))))) ;
 Schema difference_row (x : X) : (Both (Integral (fn (y : X) => D x y * (rpart (f y))) (rpart (cutGap x))) (Integral (fn (y : X) => D x y * (ipart (f y))) (ipart (cutGap x)))) :=
   (both (Integral (fn (y : X) => D x y * (rpart (f y))) (rpart (cutGap x))) (Integral (fn (y : X) => D x y * (ipart (f y))) (ipart (cutGap x)))
-    (transport Scalar (z. (Integral (fn (y : X) => D x y * (rpart (f y))) z)) (chi x * ((rpart (B (ra' x) v)) - (rpart (B (ra x) v)))) (rpart (cutGap x)) (cut_real_value Z complete X L I w rpart ipart join p G m B Q R s q S S' ra ra' ker ker' real real' acts acts' W chi mc cb jW pr l f fin v rf x)
-      (cut_row Z complete X L I w rpart ipart join p G m B Q R s q S S' ra ra' ker ker' real real' acts acts' W chi mc cb jW pr l f fin v rf (fn (y : X) => (rpart (f y))) x (rpart (B (ra x) v)) (rpart (B (ra' x) v)) (real_row Z complete X L I w rpart ipart join p G m B Q R s q S S' ra ra' ker ker' real real' acts acts' W chi mc cb jW pr l f fin v rf S ra ker real acts x) (real_row Z complete X L I w rpart ipart join p G m B Q R s q S S' ra ra' ker ker' real real' acts acts' W chi mc cb jW pr l f fin v rf S' ra' ker' real' acts' x)))
-    (transport Scalar (z. (Integral (fn (y : X) => D x y * (ipart (f y))) z)) (chi x * ((ipart (B (ra' x) v)) - (ipart (B (ra x) v)))) (ipart (cutGap x)) (cut_imaginary_value Z complete X L I w rpart ipart join p G m B Q R s q S S' ra ra' ker ker' real real' acts acts' W chi mc cb jW pr l f fin v rf x)
-      (cut_row Z complete X L I w rpart ipart join p G m B Q R s q S S' ra ra' ker ker' real real' acts acts' W chi mc cb jW pr l f fin v rf (fn (y : X) => (ipart (f y))) x (ipart (B (ra x) v)) (ipart (B (ra' x) v)) (imaginary_row Z complete X L I w rpart ipart join p G m B Q R s q S S' ra ra' ker ker' real real' acts acts' W chi mc cb jW pr l f fin v rf S ra ker real acts x) (imaginary_row Z complete X L I w rpart ipart join p G m B Q R s q S S' ra ra' ker ker' real real' acts acts' W chi mc cb jW pr l f fin v rf S' ra' ker' real' acts' x)))) ;
+    (transport Scalar (z. (Integral (fn (y : X) => D x y * (rpart (f y))) z)) (chi x * ((rpart (B (ra' x) v)) - (rpart (B (ra x) v)))) (rpart (cutGap x)) (cut_real_value X L I w G m B Q R s q S S' ra ra' ker ker' real real' acts acts' W chi mc cb jW pr l f fin v rf x)
+      (cut_row X L I w G m B Q R s q S S' ra ra' ker ker' real real' acts acts' W chi mc cb jW pr l f fin v rf (fn (y : X) => (rpart (f y))) x (rpart (B (ra x) v)) (rpart (B (ra' x) v)) (real_row X L I w G m B Q R s q S S' ra ra' ker ker' real real' acts acts' W chi mc cb jW pr l f fin v rf S ra ker real acts x) (real_row X L I w G m B Q R s q S S' ra ra' ker ker' real real' acts acts' W chi mc cb jW pr l f fin v rf S' ra' ker' real' acts' x)))
+    (transport Scalar (z. (Integral (fn (y : X) => D x y * (ipart (f y))) z)) (chi x * ((ipart (B (ra' x) v)) - (ipart (B (ra x) v)))) (ipart (cutGap x)) (cut_imaginary_value X L I w G m B Q R s q S S' ra ra' ker ker' real real' acts acts' W chi mc cb jW pr l f fin v rf x)
+      (cut_row X L I w G m B Q R s q S S' ra ra' ker ker' real real' acts acts' W chi mc cb jW pr l f fin v rf (fn (y : X) => (ipart (f y))) x (ipart (B (ra x) v)) (ipart (B (ra' x) v)) (imaginary_row X L I w G m B Q R s q S S' ra ra' ker ker' real real' acts acts' W chi mc cb jW pr l f fin v rf S ra ker real acts x) (imaginary_row X L I w G m B Q R s q S S' ra ra' ker ker' real real' acts acts' W chi mc cb jW pr l f fin v rf S' ra' ker' real' acts' x)))) ;
+End ;
 End ;
 End ;
 End ;
 
-Section (Z : ComplexField)
-  (complete : (SupremumLaw (cf_reals Z)))
-  (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
-  (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z))))
-  (p : (HasRealParts Z rpart ipart join))
-  (E : NormedSpace (cf_reals Z))
+Section ;
+open the_complex_numbers ;
+Section (E : NormedSpace (cf_reals Z))
   (J : (Pi (f : (NumFun (cf_reals Z) (el (vecs E)))) -> (rel (ring (cf_reals Z)))))
   (w : BumpIntegral (cf_reals Z) E J)
   (iv : TranslationInvariant (cf_reals Z) E J)
@@ -132,7 +133,8 @@ Section (S S' : (Map G G)) (ra ra' : (Pi (x : (el (vecs E))) -> (el G))) (ker ke
   (jW : (MapsVectors (ComplexFun Z (el (vecs E))) (IsL2 Z (el (vecs E)) (fn (f : (NumFun (cf_reals Z) (el (vecs E)))) => (IsBump (cf_reals Z) E f)) J rpart ipart) G R (mulReal Z (el (vecs E)) chi) W))
   (wt : (NumFun (cf_reals Z) (el (vecs E)))) (unit : IsUnitWeight (cf_reals Z) E J wt) (k : (rel (ring (cf_reals Z)))) (db : (Forall (x z : (el (vecs E))) -> |chi x * (rpart (ker' (x +_E z) x) - rpart (ker (x +_E z) x))| <= k * wt z)) ;
 Schema young_for_kernels (v : (el G)) : (Q (W (gadd G (S' v) (gneg G (S v))))) <= (k * k) * (Q v) :=
-  (exists_elim (f. o. (young_inequality Z complete rpart ipart join p E J w iv orders G m B Q R s q l n nq V jV hE wt unit (x. y. chi x * (rpart (ker' y x) - rpart (ker y x))) k db f ((mulReal Z X chi) (Sum (fn (x : X) => (B (ra' x) v)) (Neg (fn (x : X) => (B (ra x) v))))) (fst o) (cut_gap_in Z complete X Bump J w rpart ipart join p G m B Q R s q S S' ra ra' ker ker' real real' acts acts' W chi mc cb jW (bump_products K E) l f (fst o) v (snd o)) v (W (gadd G (S' v) (gneg G (S v)))) (snd o) (cut_gap_class Z complete X Bump J w rpart ipart join p G m B Q R s q S S' ra ra' ker ker' real real' acts acts' W chi mc cb jW (bump_products K E) l f (fst o) v (snd o))
-      (fn (x : X) => (fst (difference_row Z complete X Bump J w rpart ipart join p G m B Q R s q S S' ra ra' ker ker' real real' acts acts' W chi mc cb jW (bump_products K E) l f (fst o) v (snd o) x))) (fn (x : X) => (snd (difference_row Z complete X Bump J w rpart ipart join p G m B Q R s q S S' ra ra' ker ker' real real' acts acts' W chi mc cb jW (bump_products K E) l f (fst o) v (snd o) x))))) ((fst (fst s)) v)) ;
+  (exists_elim (f. o. (young_inequality E J w iv orders G m B Q R s q l n nq V jV hE wt unit (x. y. chi x * (rpart (ker' y x) - rpart (ker y x))) k db f ((mulReal Z X chi) (Sum (fn (x : X) => (B (ra' x) v)) (Neg (fn (x : X) => (B (ra x) v))))) (fst o) (cut_gap_in X Bump J w G m B Q R s q S S' ra ra' ker ker' real real' acts acts' W chi mc cb jW (bump_products K E) l f (fst o) v (snd o)) v (W (gadd G (S' v) (gneg G (S v)))) (snd o) (cut_gap_class X Bump J w G m B Q R s q S S' ra ra' ker ker' real real' acts acts' W chi mc cb jW (bump_products K E) l f (fst o) v (snd o))
+      (fn (x : X) => (fst (difference_row X Bump J w G m B Q R s q S S' ra ra' ker ker' real real' acts acts' W chi mc cb jW (bump_products K E) l f (fst o) v (snd o) x))) (fn (x : X) => (snd (difference_row X Bump J w G m B Q R s q S S' ra ra' ker ker' real real' acts acts' W chi mc cb jW (bump_products K E) l f (fst o) v (snd o) x))))) ((fst (fst s)) v)) ;
+End ;
 End ;
 End ;

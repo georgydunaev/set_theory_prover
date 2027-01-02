@@ -13,6 +13,7 @@ use "complex_dyson.obt";
 use "shifted_group.obt";
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -89,7 +90,9 @@ Schema complex_dyson_sum : (Exists (F : (Pi (s t : Real) -> Operator E)) * Both 
 End ;
 End ;
 End ;
-Section (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join)) (J : (Pi (f : (NumFun (cf_reals Z) (rel (ring (cf_reals Z))))) -> (rel (ring (cf_reals Z))))) (v : (GivesLineValues (cf_reals Z) J)) (r : Nat) ;
+Section ;
+open the_complex_numbers ;
+Section (r : Nat) ;
 let K := (cf_reals Z) ;
 open power_signs K J r ;
 open l2_signs Z Points Simple Power rpart ipart ;
@@ -105,9 +108,10 @@ Section ;
 # F(z) = e^(-z(-Laplacian + V)) for Re z > 0 is holomorphic and the sum of the Dyson series, whose terms are at most (M|z|)^k/k! in the operator norm
 Schema schroedinger_dyson_sum (S : (Pi (t : Real) -> (Map G G))) (gS : (IsSymmetricGrowing (mkInnerProductSpace Z G m B Q q) n nq (SumWith (mkInnerProductSpace Z G m B Q q) (slopeGraph (mkInnerProductSpace Z G m B Q q) n nq P) W) d S))
   : (Exists (F : (Pi (s : Real) (t : Real) -> (Map G G))) * (Both (IsComplexExtension (mkInnerProductSpace Z G m B Q q) n nq im1 (fn (s : Real) => (finv K (d s))) S F)
-      (Exists (UG : (Pi (t : Real) -> (Map G G))) * (Both (IsGroupOf (mkInnerProductSpace Z G m B Q q) one (slopeGraph (mkInnerProductSpace Z G m B Q q) n nq P) (laplace_selfadjoint Z complete rpart ipart join p J v r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i) im1 u n nq UG)
+      (Exists (UG : (Pi (t : Real) -> (Map G G))) * (Both (IsGroupOf (mkInnerProductSpace Z G m B Q q) one (slopeGraph (mkInnerProductSpace Z G m B Q q) n nq P) (laplace_selfadjoint r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i) im1 u n nq UG)
         (Forall (s : Real) (t : Real) (s0 : (Positive K s)) -> (HasDysonSum (mkInnerProductSpace Z G m B Q q) n nq im1 P UG W M (fn (s : Real) => (finv K (d s))) F s t)))))) :=
-  (complex_dyson_sum (mkInnerProductSpace Z G m B Q q) n nq im1 one u h (slopeGraph (mkInnerProductSpace Z G m B Q q) n nq P) (laplace_selfadjoint Z complete rpart ipart join p J v r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i) (laplace_dense Z complete rpart ipart join p J v r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i) (laplace_positive Z complete rpart ipart join p J v r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i) W (laplace_potential_symmetric Z complete rpart ipart join p J v r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i) M M0 (laplace_potential_bounded Z complete rpart ipart join p J v r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i) d i P (laplace_generates Z complete rpart ipart join p J v r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i) S gS) ;
+  (complex_dyson_sum (mkInnerProductSpace Z G m B Q q) n nq im1 one u h (slopeGraph (mkInnerProductSpace Z G m B Q q) n nq P) (laplace_selfadjoint r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i) (laplace_dense r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i) (laplace_positive r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i) W (laplace_potential_symmetric r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i) M M0 (laplace_potential_bounded r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i) d i P (laplace_generates r V T null mV M b G m B Q R s q W jW h n nq P hP M0 d i) S gS) ;
+End ;
 End ;
 End ;
 End ;

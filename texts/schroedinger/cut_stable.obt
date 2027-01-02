@@ -9,6 +9,7 @@ use "cut_error.obt";
 use "cut_place.obt";
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -24,12 +25,9 @@ abbrevFm IsCutStable (T : (Map G G)) (k : Scalar) := (Forall (f : (NumFun (cf_re
   (Q (gadd G (gadd G (C (T (C v))) (H (T (H v)))) (gneg G (T v)))) <= ((k * (e * e)) * (k * (e * e))) * (Q v)) ;
 End ;
 
-Section (Z : ComplexField)
-  (complete : (SupremumLaw (cf_reals Z)))
-  (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
-  (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z))))
-  (p : (HasRealParts Z rpart ipart join))
-  (E : NormedSpace (cf_reals Z))
+Section ;
+open the_complex_numbers ;
+Section (E : NormedSpace (cf_reals Z))
   (J : (Pi (f : (NumFun (cf_reals Z) (el (vecs E)))) -> (rel (ring (cf_reals Z)))))
   (w : BumpIntegral (cf_reals Z) E J)
   (iv : TranslationInvariant (cf_reals Z) E J)
@@ -72,10 +70,11 @@ Section (T : (Map G G)) (ra : (Pi (x : (el (vecs E))) -> (el G))) (ker : (Pi (y 
   (below : (Forall (x z : (el (vecs E))) -> |rpart (ker (x +_E z) x)| <= v1 * g1 z)) (square : (Forall (z : (el (vecs E))) -> (|z|_E * |z|_E) * g1 z <= C1 * wt z)) ;
 Schema kernel_cut_stable : IsCutStable Z rpart ipart E J G B Q R T (v1 * C1 + v1 * C1) :=
   (fn (f : (NumFun K X)) (slow : (Forall (x y : X) -> |f x - f y| <= |x -_E y|_E)) (e : Scalar) (e1 : 0 < e) (a : Scalar) (C H : (Map G G)) (jC : (MapsVectors Fun InL2 G R (mulReal Z X (fn (x : X) => lowCut K (e * (f x - a)))) C)) (jH : (MapsVectors Fun InL2 G R (mulReal Z X (fn (x : X) => highCut K (e * (f x - a)))) H)) (v : (el G)) =>
-    (cut_error_below Z complete rpart ipart join p E J w iv orders G m B Q R s q l n nq V jV hE (fn (x : X) => lowCut K (e * (f x - a))) (low_cut_measurable Z complete rpart ipart join p E J w iv orders G m B Q R s q l n nq V jV hE f slow e e1 a) (fn (x : X) => (fst (cuts_below_one K (e * (f x - a))))) C jC (fn (x : X) => highCut K (e * (f x - a))) (high_cut_measurable Z complete rpart ipart join p E J w iv orders G m B Q R s q l n nq V jV hE f slow e e1 a) (fn (x : X) => (snd (cuts_below_one K (e * (f x - a))))) H jH
+    (cut_error_below E J w iv orders G m B Q R s q l n nq V jV hE (fn (x : X) => lowCut K (e * (f x - a))) (low_cut_measurable E J w iv orders G m B Q R s q l n nq V jV hE f slow e e1 a) (fn (x : X) => (fst (cuts_below_one K (e * (f x - a))))) C jC (fn (x : X) => highCut K (e * (f x - a))) (high_cut_measurable E J w iv orders G m B Q R s q l n nq V jV hE f slow e e1 a) (fn (x : X) => (snd (cuts_below_one K (e * (f x - a))))) H jH
       T ra ker acts real ((v1 * C1 + v1 * C1) * (e * e)) wt unit
       (fn (x z : X) => (transport Scalar (y. |(lowCut K (e * (f x - a)) * lowCut K (e * (f (x +_E z) - a)) + highCut K (e * (f x - a)) * highCut K (e * (f (x +_E z) - a))) - 1| * |rpart (ker (x +_E z) x)| <= y) (((e * e + e * e) * (v1 * C1)) * wt z) (((v1 * C1 + v1 * C1) * (e * e)) * wt z)
         (constant_moved K e v1 C1 (wt z))
         (cut_kernel_small K E f slow e (fst e1) a x z (rpart (ker (x +_E z) x)) v1 (g1 z) C1 (wt z) v0 (g0 z) (below x z) (square z)))) v)) ;
+End ;
 End ;
 End ;

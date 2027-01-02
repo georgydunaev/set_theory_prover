@@ -12,6 +12,7 @@ use "resolvent_between.obt" ;
 use "gauss_exponents.obt" ;
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
 Section (K : OrderedField) (X : (Pi (t : rel (ring K)) -> rel (ring K))) (ex : IsRealExponential K X) ;
 open normed_signs K ;
@@ -25,7 +26,9 @@ Schema growth_and_distance (complete : SupremumLaw K) (M : Scalar) (M0 : 0 <= M)
       (eq_map (z. inv z) (eq_trans (eq_map (z. X (-z)) (calc M * t = t * M by algebra)) (decay_unique excluded_middle complete (rescaled_decay one M0) i t0)))))) ;
 End ;
 
-Section (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join)) (J : (Pi (f : (NumFun (cf_reals Z) (rel (ring (cf_reals Z))))) -> (rel (ring (cf_reals Z))))) (v : (GivesLineValues (cf_reals Z) J)) (r : Nat) ;
+Section ;
+open the_complex_numbers ;
+Section (r : Nat) ;
 let K := (cf_reals Z) ;
 open power_signs K J r ;
 open l2_signs Z Points Simple Power rpart ipart ;
@@ -56,14 +59,15 @@ Schema chi_linear : IsLinear K HN HN Wc := (real_linear_operator nq (multiplier_
 Schema chi_below_one : BoundedBy K HN HN Wc (rone (ring K)) := (norm_bound_of_squares Space n nq Wc (rone (ring K)) (fst (fzero_lt_one K)) (snd (multiplier_operator_bounded excluded_middle Z complete Points Simple Power simple rpart ipart join p chi T null cc un uc products mc (rone (ring K)) (fn (x : Points) (t : Not (T x)) => cb x) laws G m B Q R s q Wc jc))) ;
 Schema semigroup_between_sets (x : (el G)) (t : Real) (t0 : flt K (rzero (ring K)) t) : fle K (n (Wc ((S t) (Wd x)))) (rmul (ring K) (finv K (d t)) (rmul (ring K) (falling (rmul (ring K) (heatRate K t) (rmul (ring K) Dist Dist))) (n x))) :=
   (fle_trans
-    ((norm_bound_of_squares Space n nq (fn (y : (el G)) => Wc ((S t) (Wd y))) (X (growthAt t)) (fst ((snd (fst ex)) (growthAt t))) (fn (y : (el G)) => davies_gaffney_for_sets complete p v null mV b s jW h hP M0 i gS core ex jc jd mc mp cb pb Dist0 sep t0)) x)
+    ((norm_bound_of_squares Space n nq (fn (y : (el G)) => Wc ((S t) (Wd y))) (X (growthAt t)) (fst ((snd (fst ex)) (growthAt t))) (fn (y : (el G)) => davies_gaffney_for_sets null mV b s jW h hP M0 i gS core ex jc jd mc mp cb pb Dist0 sep t0)) x)
     (fle_of_eq
       (growth_moved_out ex (growth_and_distance ex complete M0 i Dist (fst t0))))) ;
 # See the head of the file.
 Schema combes_thomas_for_sets (a k : Real) (a0 : fle K (rzero (ring K)) a) (k0 : flt K (rzero (ring K)) k) (x y z : (el G)) (g : (SumWith (mkInnerProductSpace Z G m B Q q) (slopeGraph (mkInnerProductSpace Z G m B Q q) n nq P) W) y z)
     (o : Id (el G) (gadd G (gadd G z (scaled (normedFrom (mkInnerProductSpace Z G m B Q q) n nq) M y)) (scaled (normedFrom (mkInnerProductSpace Z G m B Q q) n nq) (radd (ring K) k (rmul (ring K) a a)) y)) (Wd x)) : fle K (n (Wc y)) (rmul (ring K) (rmul (ring K) (X (rneg (ring K) (rmul (ring K) a Dist))) (n x)) (finv K k)) :=
-  (resolvent_between K complete HN (x. y. (SumWith (mkInnerProductSpace Z G m B Q q) (slopeGraph (mkInnerProductSpace Z G m B Q q) n nq P) W) x y) M M0 d i S (fst gS) falling (exponential_is_decay ex) a Dist k a0 (fst Dist0) k0 Wc (chi_linear complete p v null mV b s jW h hP M0 i gS core ex jc jd mc mp cb pb Dist0 sep) (rone (ring K)) (fst (fzero_lt_one K)) (chi_below_one complete p v null mV b s jW h hP M0 i gS core ex jc jd mc mp cb pb Dist0 sep) (Wd x) (n x) (snd (nq x))
-    (fn (t : Real) (t0 : flt K (rzero (ring K)) t) => semigroup_between_sets complete p v null mV b s jW h hP M0 i gS core ex jc jd mc mp cb pb Dist0 sep t0) y z g o) ;
+  (resolvent_between K complete HN (x. y. (SumWith (mkInnerProductSpace Z G m B Q q) (slopeGraph (mkInnerProductSpace Z G m B Q q) n nq P) W) x y) M M0 d i S (fst gS) falling (exponential_is_decay ex) a Dist k a0 (fst Dist0) k0 Wc (chi_linear null mV b s jW h hP M0 i gS core ex jc jd mc mp cb pb Dist0 sep) (rone (ring K)) (fst (fzero_lt_one K)) (chi_below_one null mV b s jW h hP M0 i gS core ex jc jd mc mp cb pb Dist0 sep) (Wd x) (n x) (snd (nq x))
+    (fn (t : Real) (t0 : flt K (rzero (ring K)) t) => semigroup_between_sets null mV b s jW h hP M0 i gS core ex jc jd mc mp cb pb Dist0 sep t0) y z g o) ;
+End ;
 End ;
 End ;
 End ;

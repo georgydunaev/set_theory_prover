@@ -11,9 +11,11 @@ use "heat_trace.obt";
 use "cut_trace.obt";
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
-Section (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
-  (r : Nat) (J : (Pi (f : NumFun (cf_reals Z) (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (v : GivesLineValues (cf_reals Z) J) (complete : (SupremumLaw (cf_reals Z)))
+Section ;
+open the_complex_numbers ;
+Section (r : Nat) 
   (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs (normedPower (cf_reals Z) r))))) (v : (el G)) -> prop))
   (s : (IsL2Space Z (el (vecs (normedPower (cf_reals Z) r))) (fn (f : (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))))) => (IsBump (cf_reals Z) (normedPower (cf_reals Z) r) f)) (powerIntegral (cf_reals Z) J r) rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q))
   (hE : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n))
@@ -74,9 +76,9 @@ Schema halves_give_whole (xi : (el G)) : (Id (el G) ((Sz z (half * t)) ((Sz z (h
     (eq_map (y. ((Sz z y) xi)) (fhalf_sum t))) ;
 # See the head of the file.
 Schema heat_trace_sum (T : Scalar) (j : (IntegralIs K X Bump Whole (fn (g : X) => b g * b g * diag z t g) T)) : (HasTrace Space (fn (xi : (el G)) => (C ((Sz z t) (C xi)))) e T) :=
-  (cut_trace complete simple p s hE prods laws (fst (pz z)) t0 jC (fn (f : (ComplexFun Z X)) (fa : (InSpace f)) => (cut_kept p v complete s hE i jV h bv M0 im mz jz gz ja rows fz pz z t0 mb bb jC we fa)) (weight_operator_symmetric p v complete s hE i jV h bv M0 im mz jz gz ja rows fz pz z t0 mb bb jC we) (half_operator_symmetric p v complete s hE i jV h bv M0 im mz jz gz ja rows fz pz t0 mb bb jC we) (fn (xi : (el G)) => (halves_give_whole p v complete s hE i jV h bv M0 im mz jz gz ja rows fz pz t0 mb bb jC we)) we j) ;
+  (cut_trace simple s hE prods laws (fst (pz z)) t0 jC (fn (f : (ComplexFun Z X)) (fa : (InSpace f)) => (cut_kept s hE i jV h bv M0 im mz jz gz ja rows fz pz z t0 mb bb jC we fa)) (weight_operator_symmetric s hE i jV h bv M0 im mz jz gz ja rows fz pz z t0 mb bb jC we) (half_operator_symmetric s hE i jV h bv M0 im mz jz gz ja rows fz pz t0 mb bb jC we) (fn (xi : (el G)) => (halves_give_whole s hE i jV h bv M0 im mz jz gz ja rows fz pz t0 mb bb jC we)) we j) ;
 Schema heat_trace_integral (T : Scalar) (o : (HasTrace Space (fn (xi : (el G)) => (C ((Sz z t) (C xi)))) e T)) : (IntegralIs K X Bump Whole (fn (g : X) => b g * b g * diag z t g) T) :=
-  (cut_trace_integral complete simple p s hE prods laws (fst (pz z)) t0 jC (fn (f : (ComplexFun Z X)) (fa : (InSpace f)) => (cut_kept p v complete s hE i jV h bv M0 im mz jz gz ja rows fz pz z t0 mb bb jC we fa)) (weight_operator_symmetric p v complete s hE i jV h bv M0 im mz jz gz ja rows fz pz z t0 mb bb jC we) (half_operator_symmetric p v complete s hE i jV h bv M0 im mz jz gz ja rows fz pz t0 mb bb jC we) (fn (xi : (el G)) => (halves_give_whole p v complete s hE i jV h bv M0 im mz jz gz ja rows fz pz t0 mb bb jC we)) we o) ;
+  (cut_trace_integral simple s hE prods laws (fst (pz z)) t0 jC (fn (f : (ComplexFun Z X)) (fa : (InSpace f)) => (cut_kept s hE i jV h bv M0 im mz jz gz ja rows fz pz z t0 mb bb jC we fa)) (weight_operator_symmetric s hE i jV h bv M0 im mz jz gz ja rows fz pz z t0 mb bb jC we) (half_operator_symmetric s hE i jV h bv M0 im mz jz gz ja rows fz pz t0 mb bb jC we) (fn (xi : (el G)) => (halves_give_whole s hE i jV h bv M0 im mz jz gz ja rows fz pz t0 mb bb jC we)) we o) ;
 End ;
 Section (t : (rel (ring (cf_reals Z)))) (t0 : (flt (cf_reals Z) (rzero (ring (cf_reals Z))) t))
   (law : (Forall (u u' : (el (vecs (normedPower (cf_reals Z) r)))) (z : Om) -> (Id Om ((act (gadd (vecs (normedPower (cf_reals Z) r)) u u')) z) ((act u) ((act u') z)))))
@@ -92,8 +94,9 @@ Section (t : (rel (ring (cf_reals Z)))) (t0 : (flt (cf_reals Z) (rzero (ring (cf
 # See the head of the file.
 Schema heat_trace_from_traces (Lt : Scalar) (iL : IntegralIs K Om LO E (fn (z : Om) => diag z t 0_F) Lt) (T : Scalar) (j : IntegralIs K X Bump Whole (fn (g : X) => b g * b g) T)
   (tr : NumFun K Om) (o : (Forall (z : Om) -> (HasTrace Space (fn (xi : (el G)) => (C ((Sz z t) (C xi)))) e (tr z)))) : IntegralIs K Om LO E tr (T * Lt) :=
-  (heat_trace_mean p v complete s hE i jV h bv M0 im mz jz gz ja rows fz pz law t0 dn L0 C0 lv la SO unit keeps even iL j
-    (fn (z : Om) => heat_trace_integral p v complete s hE i jV h bv M0 im mz jz gz ja rows fz pz t0 mb bb jC we (o z))) ;
+  (heat_trace_mean s hE i jV h bv M0 im mz jz gz ja rows fz pz law t0 dn L0 C0 lv la SO unit keeps even iL j
+    (fn (z : Om) => heat_trace_integral s hE i jV h bv M0 im mz jz gz ja rows fz pz t0 mb bb jC we (o z))) ;
+End ;
 End ;
 End ;
 End ;

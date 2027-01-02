@@ -12,6 +12,7 @@ use "commuting_semigroups.obt" ;
 use "../integration/l2_unbounded_multiplier.obt" ;
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
@@ -37,9 +38,11 @@ abbrevFm IsSlopeOnCuts (T : (Pi (t : (rel (ring (cf_reals Z)))) -> (Map G G))) :
   (j : ((R ((mulReal Z X (fn (x : X) => ((cut (cf_reals Z) N (V x)) * (V x)))) g)) z)) -> ((slopeGraph (mkInnerProductSpace Z G m B Q q) n nq T) y z)) ;
 End ;
 
-Section (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (X : (LargeType 0)) (L : (Pi (f : (NumFun (cf_reals Z) X)) -> prop))
-  (I : (Pi (f : (NumFun (cf_reals Z) X)) -> (rel (ring (cf_reals Z))))) (w : (IsSimpleIntegral (cf_reals Z) X L I)) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
-  (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join)) (l : (L2Laws Z X L I rpart ipart)) (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G))
+Section ;
+open the_complex_numbers ;
+Section (X : (LargeType 0)) (L : (Pi (f : (NumFun (cf_reals Z) X)) -> prop))
+  (I : (Pi (f : (NumFun (cf_reals Z) X)) -> (rel (ring (cf_reals Z))))) (w : (IsSimpleIntegral (cf_reals Z) X L I)) 
+  (l : (L2Laws Z X L I rpart ipart)) (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G))
   (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z X)) (v : (el G)) -> prop)) (s : (IsL2Space Z X L I rpart ipart G m B Q R))
   (pr : (SimpleProducts (cf_reals Z) X L)) (q : (SpaceLaws Z G m B Q)) ;
 let cc := (countable_choice (Pi (n : Nat) -> (NumFun (cf_reals Z) X))) ;
@@ -67,13 +70,14 @@ Schema generator_from_cuts (x z : (el G)) : Both (Forall (g : A x z) -> Multiple
   (both (fn (g : A x z) => slope_gives_multiple co mV h c g) (fn (g : Multiple x z) => multiple_gives_slope co mV h c g)) ;
 End ;
 Section (S T : Motion) (h : IsHeatSemigroup Space n nq S) (k : IsHeatSemigroup Space n nq T) (c : (IsSlopeOnCuts Z X L I rpart ipart G m B Q R q V n nq S)) (d : (IsSlopeOnCuts Z X L I rpart ipart G m B Q R q V n nq T)) ;
-Schema cuts_same_slopes (x z : (el G)) (g : (slopeGraph Space n nq S) x z) : (slopeGraph Space n nq T) x z := (multiple_gives_slope co mV k d (slope_gives_multiple complete w p l s pr co mV h c g)) ;
+Schema cuts_same_slopes (x z : (el G)) (g : (slopeGraph Space n nq S) x z) : (slopeGraph Space n nq T) x z := (multiple_gives_slope co mV k d (slope_gives_multiple w l s pr co mV h c g)) ;
 End ;
 Section (S T : Motion) (h : IsHeatSemigroup Space n nq S) (k : IsHeatSemigroup Space n nq T) (c : (IsSlopeOnCuts Z X L I rpart ipart G m B Q R q V n nq S)) (d : (IsSlopeOnCuts Z X L I rpart ipart G m B Q R q V n nq T)) ;
 # See the head of the file.
 Schema cuts_determine (hs : HilbertSpace Space) (t : Scalar) (t0 : 0 <= t) (x : (el G)) : Id (el G) ((S t) x) ((T t) x) :=
-  (equal_by_slopes Space hs n nq S T h k (fn (x z : (el G)) (g : (slopeGraph Space n nq S) x z) => cuts_same_slopes complete w p l s pr co mV h k c d g)
-    (fn (x z : (el G)) (g : (slopeGraph Space n nq T) x z) => cuts_same_slopes complete w p l s pr co mV k h d c g) t t0 x) ;
+  (equal_by_slopes Space hs n nq S T h k (fn (x z : (el G)) (g : (slopeGraph Space n nq S) x z) => cuts_same_slopes w l s pr co mV h k c d g)
+    (fn (x z : (el G)) (g : (slopeGraph Space n nq T) x z) => cuts_same_slopes w l s pr co mV k h d c g) t t0 x) ;
+End ;
 End ;
 End ;
 End ;

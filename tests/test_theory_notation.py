@@ -132,6 +132,10 @@ class TestTheoryNotation(unittest.TestCase):
         self.refuses("Schema a (x : A) (y : (P b)) (z : A) : B := c where b := (f z) ;", "z has another meaning here")
         self.refuses("Schema a (x : A) : B := c where x := y ;", "parameter")
 
+    def test_a_constant_that_is_a_function(self):
+        text = "Section ;\nlet f := (c) ;\nlet g := c ;\nThm a : (P (f x) f (g x)) := (q (f x)) ;\nEnd ;\n"
+        self.assertIn("Thm a : (P ((c) x) c (c x)) := (q ((c) x)) ;", theory_notation.written_out(text, {}, "a.obt")[0])
+
     def test_a_local_name_is_no_declared_name(self):
         """GitHub #348: `bad : False where False := T` would show a proof of False."""
         said = "False is declared as a symbol or a theorem"

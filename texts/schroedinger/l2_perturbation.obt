@@ -16,12 +16,13 @@ use "bounded_perturbation.obt";
 use "../integration/l2_multiplier.obt";
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
-Section (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (X : (LargeType 0))
+Section ;
+open the_complex_numbers ;
+Section (X : (LargeType 0))
   (L : (Pi (f : (NumFun (cf_reals Z) X)) -> prop))
-  (I : (Pi (f : (NumFun (cf_reals Z) X)) -> (rel (ring (cf_reals Z))))) (w : (IsSimpleIntegral (cf_reals Z) X L I))
-  (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
-  (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join)) ;
+  (I : (Pi (f : (NumFun (cf_reals Z) X)) -> (rel (ring (cf_reals Z))))) (w : (IsSimpleIntegral (cf_reals Z) X L I)) ;
 open l2_signs Z X L I rpart ipart ;
 let K := (cf_reals Z) ;
 Section (V : (NumFun K X)) (T : (Pi (x : X) -> prop)) (null : (IsNull K X L I T))
@@ -47,8 +48,9 @@ Schema potential_above (a : Real) (h : (IsBoundedBelow Space A a)) (y : Real)
         j y k)) ;
 Schema potential_above_bound (a : Real) (h : (IsBoundedBelow Space A a)) :
   (IsBoundedBelow Space (perturbedGraph Space A U) (radd (ring K) a (rneg (ring K) M))) :=
-  (potential_above Z complete X L I w rpart ipart join p V T null pr mV M b l G m B Q R s q U j A a h (rneg (ring K) M)
+  (potential_above X L I w V T null pr mV M b l G m B Q R s q U j A a h (rneg (ring K) M)
     (fn (x : X) (n : (Not (T x))) => (bounded_from_below K (V x) M ((b x) n)))) ;
+End ;
 End ;
 End ;
 End ;

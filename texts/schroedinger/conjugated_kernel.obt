@@ -11,6 +11,7 @@ use "kernel_function.obt" ;
 use "l2_order.obt" ;
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
 Section (Z : ComplexField) ;
 open normed_signs (cf_reals Z) ;
@@ -18,8 +19,9 @@ open complex_signs Z ;
 Schema factors_collected (r c b a f : Complex) (e : r =_Z c *_Z b) : c *_Z (a *_Z (b *_Z f)) =_Z (r *_Z a) *_Z f := (eq_trans (calc c *_Z (a *_Z (b *_Z f)) =_Z ((c *_Z b) *_Z a) *_Z f by algebra) (eq_map (z. (z *_Z a) *_Z f) (eq_sym e))) ;
 End ;
 
-Section (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
-  (E : NormedSpace (cf_reals Z)) (J : (Pi (f : (NumFun (cf_reals Z) (el (vecs E)))) -> (rel (ring (cf_reals Z))))) (w : BumpIntegral (cf_reals Z) E J) (iv : TranslationInvariant (cf_reals Z) E J)
+Section ;
+open the_complex_numbers ;
+Section (E : NormedSpace (cf_reals Z)) (J : (Pi (f : (NumFun (cf_reals Z) (el (vecs E)))) -> (rel (ring (cf_reals Z))))) (w : BumpIntegral (cf_reals Z) E J) (iv : TranslationInvariant (cf_reals Z) E J)
   (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs E)))) (v : (el G)) -> prop))
   (s : (IsL2Space Z (el (vecs E)) (fn (f : (NumFun (cf_reals Z) (el (vecs E)))) => (IsBump (cf_reals Z) E f)) J rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q)) (l : (L2Laws Z (el (vecs E)) (fn (f : (NumFun (cf_reals Z) (el (vecs E)))) => (IsBump (cf_reals Z) E f)) J rpart ipart))
   (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n)) (V : (Pi (c : (el (vecs E))) -> (Map G G))) (jV : (AreTranslations Z E J rpart ipart G R V))
@@ -37,14 +39,14 @@ let Space := (mkInnerProductSpace Z G m B Q q) ;
 let Carried := (MultiplierGraph excluded_middle Z complete X Bump J w rpart ipart join p cp un ux (bump_products K E) l G m B Q R s M) ;
 let less x := (gneg (vecs E) x) ;
 Schema weight_removed (x : X) (z : (rel (cf_ring Z))) : complex (M (less x)) *_Z (complex (M x) *_Z z) =_Z z :=
-  (eq_sym (cancelled_factor p refl (eq_trans (calc M (less x) * M x = M x * M (less x) by algebra) (weight_undone complete p w iv s l nq jV mult atzero x)))) ;
+  (eq_sym (cancelled_factor refl (eq_trans (calc M (less x) * M x = M x * M (less x) by algebra) (weight_undone w iv s l nq jV mult atzero x)))) ;
 Schema unweighted_same (h g : Fun) (e : ((Same ((mulReal Z X M) h)) g)) : ((Same h) (fn (x : X) => complex (M (less x)) *_Z g x)) :=
   (null_subset e
-      (fn (x : X) (o' : Not (Id Number (h x) (complex (M (less x)) *_Z g x))) => (fn (e : Id Number (((mulReal Z X M) h) x) (g x)) => o' (eq_trans (eq_sym (weight_removed complete p w iv s l nq jV mult atzero)) (eq_map (z. complex (M (less x)) *_Z z) e))))) ;
+      (fn (x : X) (o' : Not (Id Number (h x) (complex (M (less x)) *_Z g x))) => (fn (e : Id Number (((mulReal Z X M) h) x) (g x)) => o' (eq_trans (eq_sym (weight_removed w iv s l nq jV mult atzero)) (eq_map (z. complex (M (less x)) *_Z z) e))))) ;
 Schema moved_to_same (h g : Fun) (a : (InL2 h)) (e : ((Same h) g)) (y : (el G)) (r : (R h y)) : Both (InL2 g) (R g y) :=
-  (both (l2_same_outside excluded_middle complete w p a e) (class_of_same complete w p l s a (l2_same_outside excluded_middle complete w p a e) e r)) ;
+  (both (l2_same_outside excluded_middle complete w p a e) (class_of_same w l s a (l2_same_outside excluded_middle complete w p a e) e r)) ;
 Schema unweighted_class (y u : (el G)) (c : Carried y u) (g : Fun) (a : (InL2 g)) (r : (R g u)) : Both (InL2 (fn (x : X) => complex (M (less x)) *_Z g x)) (R (fn (x : X) => complex (M (less x)) *_Z g x) y) :=
-  (exists_elim (h. o. (moved_to_same complete p w iv s l nq jV mult atzero (fst (fst o)) (unweighted_same complete p w iv s l nq jV mult atzero ((fst (snd (snd (fst s)))) ((mulReal Z X M) h) g (snd (fst o)) a u (snd (snd o)) r)) (fst (snd o)))) c) ;
+  (exists_elim (h. o. (moved_to_same w iv s l nq jV mult atzero (fst (fst o)) (unweighted_same w iv s l nq jV mult atzero ((fst (snd (snd (fst s)))) ((mulReal Z X M) h) g (snd (fst o)) a u (snd (snd o)) r)) (fst (snd o)))) c) ;
 Schema weighted_kernel_integral (k f : Fun) (x : X) (c : Number) (i : (Inner k ((mulReal Z X M) f) c)) : (Inner (fn (y : X) => complex (M (y +_E less x)) *_Z k y) f (complex (M (less x)) *_Z c)) :=
   (complex_integral_same excluded_middle complete w p
     (complex_integral_multiple excluded_middle complete w p (complex (M (less x))) i)
@@ -56,9 +58,10 @@ let values := (fn (x : X) => (B ((kk t) x) u)) ;
 Schema kernel_data : Both (Forall (x : X) -> (Inner (fn (y : X) => (kernelOf Z X G B kk t y x)) ((mulReal Z X M) f) (values x))) (Both (InL2 values) (R values ((S t) u))) := (kg t t0 u ((mulReal Z X M) f) b r) ;
 # The value at x of the function below is the integral of p(t, x, y) M(y - x) f(y) dy.
 Schema conjugated_kernel_integral (x : X) : (Inner (fn (y : X) => complex (M (y +_E less x)) *_Z (kernelOf Z X G B kk t y x)) f (complex (M (less x)) *_Z (values x))) :=
-  (weighted_kernel_integral complete p w iv s l nq jV mult atzero x ((fst (kernel_data complete p w iv s l nq jV mult atzero kg t0 b r)) x)) ;
+  (weighted_kernel_integral w iv s l nq jV mult atzero x ((fst (kernel_data w iv s l nq jV mult atzero kg t0 b r)) x)) ;
 # y is the value of the conjugated operator at v, for the class v of f: see the head of the file.
 Schema conjugated_kernel_gives (y : (el G)) (c : Carried y ((S t) u)) : (Both (InL2 (fn (x : X) => complex (M (less x)) *_Z (values x))) (R (fn (x : X) => complex (M (less x)) *_Z (values x)) y)) :=
-  (unweighted_class iv nq jV mult atzero c (fst (snd (kernel_data complete p w iv s l nq jV mult atzero kg t0 b r))) (snd (snd (kernel_data complete p w iv s l nq jV mult atzero kg t0 b r)))) ;
+  (unweighted_class iv nq jV mult atzero c (fst (snd (kernel_data w iv s l nq jV mult atzero kg t0 b r))) (snd (snd (kernel_data w iv s l nq jV mult atzero kg t0 b r)))) ;
+End ;
 End ;
 End ;

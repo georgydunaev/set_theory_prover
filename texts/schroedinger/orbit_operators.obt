@@ -10,9 +10,11 @@ use "../functional_analysis/compact_spectrum.obt";
 use "spectrum_compare.obt";
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../integration/the_complex_numbers.obt" ;
 
-Section (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
-  (r : Nat) (J : (Pi (f : NumFun (cf_reals Z) (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (v : GivesLineValues (cf_reals Z) J) (complete : (SupremumLaw (cf_reals Z)))
+Section ;
+open the_complex_numbers ;
+Section (r : Nat) 
   (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs (normedPower (cf_reals Z) r))))) (v : (el G)) -> prop))
   (s : (IsL2Space Z (el (vecs (normedPower (cf_reals Z) r))) (fn (f : (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))))) => (IsBump (cf_reals Z) (normedPower (cf_reals Z) r) f)) (powerIntegral (cf_reals Z) J r) rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q))
   (hE : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n))
@@ -61,21 +63,21 @@ Section (z1 z2 : Om) (c : (el (vecs (normedPower (cf_reals Z) r)))) (e9 : (Foral
 let movedPot := (fn (u : X) => (v1 ((act (gadd (vecs F) u c)) z1))) ;
 Schema orbit_moved_multiplier : (MapsVectors (ComplexFun Z X) InSpace G R (mulReal Z X movedPot) (Wz z2)) :=
   (fn (f : (ComplexFun Z X)) (a : (InSpace f)) (u : (el G)) (k : (R f u)) =>
-    (vector_of_same Z complete X Bump Whole simple rpart ipart join p (bump_products K F) laws G m B Q R s ((mulReal Z X (potz z2)) f)
+    (vector_of_same X Bump Whole simple (bump_products K F) laws G m B Q R s ((mulReal Z X (potz z2)) f)
       (l2_multiplied_in excluded_middle Z complete X Bump Whole simple rpart ipart join p (potz z2) Never never cp un uc (bump_products K F) (mz z2) M (fn (x : X) (o : (Not False)) => (bv ((act x) z2))) f a)
       ((mulReal Z X movedPot) f)
       (l2_multiplied_in excluded_middle Z complete X Bump Whole simple rpart ipart join p movedPot Never never cp un uc (bump_products K F) (measurable_same excluded_middle K complete X Bump Whole simple (potz z2) (mz z2) movedPot (fn (x : X) => (e9 x))) M (fn (x : X) (o : (Not False)) => (bv ((act (gadd (vecs F) x c)) z1))) f a)
       (same_everywhere Z X Bump Whole simple ((mulReal Z X (potz z2)) f) ((mulReal Z X movedPot) f) (fn (x : X) => (eq_map Scalar (rel (cf_ring Z)) (y. (rmul (cf_ring Z) ((cf_real Z) y) (f x))) (v1 ((act x) z2)) (movedPot x) (e9 x))))
       ((Wz z2) u) ((((jz z2) f) a) u k))) ;
 Schema orbit_semigroup_carried (t : Scalar) (t0 : 0 <= t) (f : (el G)) : (Id (el G) (((Sz z2) t) ((V c) f)) ((V c) (((Sz z1) t) f))) :=
-  (((schroedinger_semigroup_moved Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV D h (potz z1) Never never (mz z1) M (fn (x : X) (o : (Not False)) => (bv ((act x) z1))) (Wz z1) (jz z1) M0 dm im (Sz z1) (gz z1) rho c (Wz z2) (orbit_moved_multiplier Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV D h Om act v1 M bv M0 dm im mz Wz jz Sz gz a ja rho rows kz fz pz z1 z2 c e9) (Sz z2) (gz z2) (kz z1) (kz z2) (fz z1) (fz z2)) t t0) f) ;
+  (((schroedinger_semigroup_moved r G m B Q R s q hE n nq d i V jV D h (potz z1) Never never (mz z1) M (fn (x : X) (o : (Not False)) => (bv ((act x) z1))) (Wz z1) (jz z1) M0 dm im (Sz z1) (gz z1) rho c (Wz z2) (orbit_moved_multiplier r G m B Q R s q hE n nq d i V jV D h Om act v1 M bv M0 dm im mz Wz jz Sz gz a ja rho rows kz fz pz z1 z2 c e9) (Sz z2) (gz z2) (kz z1) (kz z2) (fz z1) (fz z2)) t t0) f) ;
 End ;
 Schema translation_isometric (c : X) (f : (el G)) : n ((V c) f) = n f :=
-  (unitary_operator_norm Space n nq (V c) (fst (each_translation_unitary Z complete rpart ipart join p F Whole simple moves G m B Q R s q laws V jV c)) (snd (each_translation_unitary Z complete rpart ipart join p F Whole simple moves G m B Q R s q laws V jV c)) f) ;
-Schema orbit_translation_linear (c : X) : IsLinear K N N (V c) := (real_linear_operator Space n nq (V c) (fst (each_translation_unitary Z complete rpart ipart join p F Whole simple moves G m B Q R s q laws V jV c))) ;
+  (unitary_operator_norm Space n nq (V c) (fst (each_translation_unitary F Whole simple moves G m B Q R s q laws V jV c)) (snd (each_translation_unitary F Whole simple moves G m B Q R s q laws V jV c)) f) ;
+Schema orbit_translation_linear (c : X) : IsLinear K N N (V c) := (real_linear_operator Space n nq (V c) (fst (each_translation_unitary F Whole simple moves G m B Q R s q laws V jV c))) ;
 Section (t : (rel (ring (cf_reals Z)))) (t0 : (flt (cf_reals Z) (rzero (ring (cf_reals Z))) t)) (z : Om) ;
 Schema orbit_symmetric : SelfAdjoint Space ((Sz z) t) := ((growing_symmetric Space n nq (SumWith Space (slopeGraph Space n nq P) (Wz z)) dm (Sz z) (gz z)) t (fst t0)) ;
-Schema orbit_linear : IsLinearOperator Space ((Sz z) t) := (symmetric_operator_linear excluded_middle Space ((Sz z) t) (orbit_symmetric Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV D h Om act v1 M bv M0 dm im mz Wz jz Sz gz a ja rho rows kz fz pz t t0 z)) ;
+Schema orbit_linear : IsLinearOperator Space ((Sz z) t) := (symmetric_operator_linear excluded_middle Space ((Sz z) t) (orbit_symmetric r G m B Q R s q hE n nq d i V jV D h Om act v1 M bv M0 dm im mz Wz jz Sz gz a ja rho rows kz fz pz t t0 z)) ;
 Schema orbit_twice (f : (el G)) : (Id (el G) (((Sz z) t) (((Sz z) t) f)) (((Sz z) (t + t)) f)) := (eq_sym (el G) (((Sz z) (t + t)) f) (((Sz z) t) (((Sz z) t) f)) ((snd (growing_is_semigroup Space n nq (SumWith Space (slopeGraph Space n nq P) (Wz z)) dm (Sz z) (gz z))) t t (fst t0) (fst t0) f)) ;
 Schema growth_nonneg : 0 <= inv (dm t) := (fst (finv_pos K (dm t) (fst ((fst (snd im)) t (fst t0))))) ;
 Schema orbit_norm_bound (f : (el G)) : n (((Sz z) t) f) <= inv (dm t) * n f := (((growing_bound Space n nq (SumWith Space (slopeGraph Space n nq P) (Wz z)) dm (Sz z) (gz z)) t (fst t0)) f) ;
@@ -83,7 +85,7 @@ Schema orbit_square_bound : OperatorBoundedBy Space ((Sz z) t) (inv (dm t) * inv
   (both (0 <= inv (dm t) * inv (dm t)) (Forall (f : (el G)) -> Q (((Sz z) t) f) <= (inv (dm t) * inv (dm t)) * Q f) (fsquare_nonneg K (inv (dm t)))
     (fn (f : (el G)) => (fle_eq K (n (((Sz z) t) f) * n (((Sz z) t) f)) (Q (((Sz z) t) f)) ((inv (dm t) * n f) * (inv (dm t) * n f)) ((inv (dm t) * inv (dm t)) * Q f) (fst (nq (((Sz z) t) f)))
       (eq_trans Scalar ((inv (dm t) * n f) * (inv (dm t) * n f)) ((inv (dm t) * inv (dm t)) * (n f * n f)) ((inv (dm t) * inv (dm t)) * Q f) (calc (inv (dm t) * n f) * (inv (dm t) * n f) = (inv (dm t) * inv (dm t)) * (n f * n f) by algebra) (eq_map Scalar Scalar (y. (inv (dm t) * inv (dm t)) * y) (n f * n f) (Q f) (fst (nq f))))
-      (fsquare_le K (n (((Sz z) t) f)) (inv (dm t) * n f) (snd (nq (((Sz z) t) f))) (orbit_norm_bound Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV D h Om act v1 M bv M0 dm im mz Wz jz Sz gz a ja rho rows kz fz pz t t0 z f))))) ;
+      (fsquare_le K (n (((Sz z) t) f)) (inv (dm t) * n f) (snd (nq (((Sz z) t) f))) (orbit_norm_bound r G m B Q R s q hE n nq d i V jV D h Om act v1 M bv M0 dm im mz Wz jz Sz gz a ja rho rows kz fz pz t t0 z f))))) ;
 End ;
 Section (t : (rel (ring (cf_reals Z)))) (t0 : (flt (cf_reals Z) (rzero (ring (cf_reals Z))) t)) (z y : Om) (c : (rel (ring (cf_reals Z)))) (c0 : (fle (cf_reals Z) (rzero (ring (cf_reals Z))) c)) (below : (Forall (u : (el (vecs (normedPower (cf_reals Z) r)))) -> (fle (cf_reals Z) (fabs (cf_reals Z) (rsub (ring (cf_reals Z)) (v1 ((act u) y)) (v1 ((act u) z)))) (rmul (ring (cf_reals Z)) c (radd (ring (cf_reals Z)) (rone (ring (cf_reals Z))) (norm (normedPower (cf_reals Z) r) u))))))
   (r1 : (rel (ring (cf_reals Z)))) (r9 : (fle (cf_reals Z) (rzero (ring (cf_reals Z))) r1)) (Wc : (Map G G)) (jc : (MapsVectors (ComplexFun Z (el (vecs (normedPower (cf_reals Z) r)))) (IsL2 Z (el (vecs (normedPower (cf_reals Z) r))) (fn (f : (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))))) => (IsBump (cf_reals Z) (normedPower (cf_reals Z) r) f)) (powerIntegral (cf_reals Z) J r) rpart ipart) G R (mulReal Z (el (vecs (normedPower (cf_reals Z) r))) (fn (x : (el (vecs (normedPower (cf_reals Z) r)))) => plateau (cf_reals Z) (normedPower (cf_reals Z) r) r1 x)) Wc)) ;
@@ -93,10 +95,11 @@ let bracket t r1 := (1 + ((r1 + 1) + far t) + spread t * fnat K r) ;
 let total := (t * inv (dm t) * c * bracket t r1) ;
 Schema orbit_total_nonneg : 0 <= total := (fmul_nonneg K (t * inv (dm t) * c) (bracket t r1) (fmul_nonneg K (t * inv (dm t)) c (fmul_nonneg K t (inv (dm t)) (fst t0) (fst (finv_pos K (dm t) (fst ((fst (snd im)) t (fst t0)))))) c0) (bracket_nonneg K t (fnat K r) (r1 + 1) (fnat_nonneg K r) t0 (fadd_nonneg K r1 1 r9 (fst (fzero_lt_one K))))) ;
 Schema orbit_square_gap (f : (el G)) : Q (gadd G (((Sz y) t) (Wc f)) (gneg G (((Sz z) t) (Wc f)))) <= (total * total) * Q f :=
-  (local_operator_right Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV D h (potz z) Never never (mz z) M (fn (x : X) (o : (Not False)) => (bv ((act x) z))) (Wz z) (jz z) M0 dm im (Sz z) (gz z) (potz y) Never never (mz y) (fn (x : X) (o : (Not False)) => (bv ((act x) y))) (Wz y) (jz y) (Sz y) (gz y) a ja rho rows (kz z) (kz y) (fz z) (fz y) 1 (fzero_lt_one K) c c0 Never never (fn (u : X) (o : (Not False)) => (below u)) 1 one1
-    (fn (x : X) => plateau K F r1 x) (plateau_measurable Z complete rpart ipart join p F Whole simple G m B Q R s q laws n nq r1 r9) (fn (x : X) => (((plateau_bounded Z complete rpart ipart join p F Whole simple G m B Q R s q laws n nq r1) x) (fn (o : False) => o))) (r1 + 1) (fadd_nonneg K r1 1 r9 (fst (fzero_lt_one K))) (fn (x : X) (o : r1 + 1 < |x|_F) => (((plateau_vanishes K F r1) x) (fst o))) Wc jc (pz z) (pz y) t t0 f) ;
+  (local_operator_right r G m B Q R s q hE n nq d i V jV D h (potz z) Never never (mz z) M (fn (x : X) (o : (Not False)) => (bv ((act x) z))) (Wz z) (jz z) M0 dm im (Sz z) (gz z) (potz y) Never never (mz y) (fn (x : X) (o : (Not False)) => (bv ((act x) y))) (Wz y) (jz y) (Sz y) (gz y) a ja rho rows (kz z) (kz y) (fz z) (fz y) 1 (fzero_lt_one K) c c0 Never never (fn (u : X) (o : (Not False)) => (below u)) 1 one1
+    (fn (x : X) => plateau K F r1 x) (plateau_measurable F Whole simple G m B Q R s q laws n nq r1 r9) (fn (x : X) => (((plateau_bounded F Whole simple G m B Q R s q laws n nq r1) x) (fn (o : False) => o))) (r1 + 1) (fadd_nonneg K r1 1 r9 (fst (fzero_lt_one K))) (fn (x : X) (o : r1 + 1 < |x|_F) => (((plateau_vanishes K F r1) x) (fst o))) Wc jc (pz z) (pz y) t t0 f) ;
 Schema orbit_gap_on_ball (f : (el G)) : n (gadd G (((Sz y) t) (Wc f)) (gneg G (((Sz z) t) (Wc f)))) <= total * n f :=
-  (root_of_scaled_square K (n (gadd G (((Sz y) t) (Wc f)) (gneg G (((Sz z) t) (Wc f))))) (Q f) (Q (gadd G (((Sz y) t) (Wc f)) (gneg G (((Sz z) t) (Wc f))))) (n f) total (orbit_total_nonneg Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV D h Om act v1 M bv M0 dm im mz Wz jz Sz gz a ja rho rows kz fz pz t t0 z y c c0 below r1 r9 Wc jc) (snd (nq f)) (fst (nq (gadd G (((Sz y) t) (Wc f)) (gneg G (((Sz z) t) (Wc f)))))) (fst (nq f)) (orbit_square_gap Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V jV D h Om act v1 M bv M0 dm im mz Wz jz Sz gz a ja rho rows kz fz pz t t0 z y c c0 below r1 r9 Wc jc f)) ;
+  (root_of_scaled_square K (n (gadd G (((Sz y) t) (Wc f)) (gneg G (((Sz z) t) (Wc f))))) (Q f) (Q (gadd G (((Sz y) t) (Wc f)) (gneg G (((Sz z) t) (Wc f))))) (n f) total (orbit_total_nonneg r G m B Q R s q hE n nq d i V jV D h Om act v1 M bv M0 dm im mz Wz jz Sz gz a ja rho rows kz fz pz t t0 z y c c0 below r1 r9 Wc jc) (snd (nq f)) (fst (nq (gadd G (((Sz y) t) (Wc f)) (gneg G (((Sz z) t) (Wc f)))))) (fst (nq f)) (orbit_square_gap r G m B Q R s q hE n nq d i V jV D h Om act v1 M bv M0 dm im mz Wz jz Sz gz a ja rho rows kz fz pz t t0 z y c c0 below r1 r9 Wc jc f)) ;
+End ;
 End ;
 End ;
 End ;
