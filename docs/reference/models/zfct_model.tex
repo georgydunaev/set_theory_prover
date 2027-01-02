@@ -3,24 +3,9 @@
 % Syntax: docs/reference/syntaxes/zfct_syntax.tex; axioms: docs/reference/rules/zfct_axioms.tex.
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\ab}[1]{\mathrm{#1}}
-\newtheorem{definition}{Definition}
-\newtheorem{lemma}{Lemma}
-\newtheorem{theorem}{Theorem}
-\newtheorem{remark}{Remark}
+\input{../article_preamble.tex}
 
 \title{Models of ZFCT}
-\author{Obelisk project (set\_theory\_prover)}
-\providecommand{\modelcommit}{(unknown)}
-\providecommand{\modeldate}{\today}
-\date{Commit \code{\modelcommit}, \modeldate}
 
 \begin{document}
 \sloppy
@@ -154,8 +139,7 @@ ZFCT (\sitelink{papers/nbgt/nbgt_and_zfct.pdf}{\emph{NBGT and ZFCT}}).
 model, \code{Set} is $M$, a formula is its truth value, and the proofs are not interpreted. The checker shows that its
 theorems follow from its rules; that the rules hold in $V_\kappa$ is the content of this document.
 \end{remark}
-\paragraph{Sources.} Textbooks on set theory are \cite{Jech,Kunen80}; Tarski's axiom is from \cite{Tarski38}. That the stages $V_\kappa$ at inaccessible cardinals are models of set theory goes back to Zermelo \cite{Zermelo30}.
+\paragraph{Sources.} \sourcesZFC{} \sourcesStages
 
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}

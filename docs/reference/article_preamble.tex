@@ -1,0 +1,55 @@
+% set_theory_prover/docs/reference/article_preamble.tex: the preamble of the articles in docs/reference/{syntaxes,rules,models}
+% and, through docs/explain/papers/common.tex, of the papers. An article of docs/reference starts like this:
+%     \documentclass[11pt,a4paper]{article}
+%     \input{../article_preamble.tex}
+%     \input{../mktd2_symbols.tex}    (only if the article writes the types of MKTD1A, MKTD2 or MKTD3)
+%     \title{...}
+% What one article writes otherwise is said there with \renewcommand.
+%
+%   \sitelink{path}{text}    link into the Obelisk site
+%   \sourcefile{path}{text}  a file of this repository, which is not public: no link
+%   \indexentry{NAME}        an entry of the library of MKTD1A, in text and in formulas
+%   \catdefs                 the article categorical_definitions.tex: Definitions 1 to 3 (adjoint maps, hyperdoctrines, CwF)
+%   \code{..}   typewriter   \ab{isSet}  upright name   \sem{t}  interpretation
+%   theorem lemma proposition corollary definition example remark   one counter for all
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+
+\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
+\newcommand{\sourcefile}[2]{\code{#2}}
+\newcommand{\catdefs}{\sitelink{catmodels/categorical_definitions.pdf}{\emph{Definitions from Category Theory}}}
+\newcommand{\indexentry}[1]{\sitelink{MKTD1A/entries.html\##1}{\ifmmode\text{\nolinkurl{#1}}\else\nolinkurl{#1}\fi}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ab}[1]{\mathrm{#1}}
+\newcommand{\sem}[1]{\llbracket #1\rrbracket}
+
+% sentences for the paragraph "Sources", which several articles of one system or family share
+\newcommand{\sourcesMK}{Morse--Kelley class theory is from \cite{Kelley,Morse65}, Tarski's axiom from \cite{Tarski38}.}
+\newcommand{\sourcesNBG}{Finite axiomatisations of class theory are due to von Neumann, Bernays and G\"odel \cite{Neumann25,Bernays37,Godel40}; Tarski's axiom is from \cite{Tarski38}.}
+\newcommand{\sourcesZFC}{Textbooks on set theory are \cite{Jech,Kunen80}; Tarski's axiom is from \cite{Tarski38}.}
+\newcommand{\sourcesStages}{That the stages $V_\kappa$ at inaccessible cardinals are models of set theory goes back to Zermelo \cite{Zermelo30}.}
+\newcommand{\sourcesHyperdoctrines}{Hyperdoctrines are due to Lawvere \cite{Lawvere69,Lawvere70}.}
+\newcommand{\sourcesCwF}{Categories with families are from \cite{Dybjer96}; an introduction to the semantics of dependent types is \cite{Hofmann97}.}
+\newcommand{\sourcesDependentTypes}{Pure type systems are described in \cite{Barendregt92}, the impredicative sort of propositions in \cite{CoquandHuet88}, identity types in \cite{MartinLof75} and W-types in \cite{MartinLof82}.}
+\newcommand{\sourcesRocq}{The theory of Rocq is documented in its reference manual \cite{RocqManual}. It extends the calculus of constructions \cite{CoquandHuet88} by inductive definitions \cite{PaulinMohring93} and cumulative universes \cite{TimanySozeau18}.}
+\bibliographystyle{plain}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+
+% [WHY] tools/build_models.sh defines the commit and its date on the command line, so that they cannot go stale.
+\providecommand{\modelcommit}{(unknown)}
+\providecommand{\modeldate}{\today}
+\author{Obelisk project (set\_theory\_prover)}
+\date{Describes the code at commit \code{\modelcommit}, \modeldate}

@@ -3,45 +3,14 @@
 % docs/reference/syntaxes/mktd1_syntax.tex and derivation rules in docs/reference/rules/mktd1_rules.tex).
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\modellink}[2]{\href{https://obeliskproofassistant.github.io/MKTD1A/#1}{#2}}
-\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\proofctor}[1]{\modellink{proofs/rule_P#1_prf.html}{\ensuremath{\mathsf{#1}}}}
-\newcommand{\indexentry}[1]{\modellink{entries.html\##1}{\ifmmode\text{\nolinkurl{#1}}\else\nolinkurl{#1}\fi}}
-\newcommand{\sourcefile}[2]{\code{#2}}
+\input{../article_preamble.tex}
+\input{../mktd1_symbols.tex}
 
-\newtheorem{definition}{Definition}
-\newtheorem{proposition}{Proposition}
-\newtheorem{theorem}{Theorem}
-\newtheorem{corollary}{Corollary}
-\newtheorem{lemma}{Lemma}
-\newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\Class}{\modellink{symbols/class-type.html}{\mathsf{Class}}}
-\newcommand{\Fm}{\modellink{symbols/fm-sort.html}{\mathsf{Fm}}}
-\newcommand{\Ty}{\modellink{symbols/type-sort.html}{\mathsf{Type}}}
-\newcommand{\Ctx}{\modellink{symbols/ctx-sort.html}{\mathsf{Ctx}}}
-\newcommand{\Stmt}{\modellink{symbols/stmt-sort.html}{\mathsf{Stmt}}}
-\newcommand{\Expr}[1]{#1.\mathsf{Expression}}
-\newcommand{\q}[1]{\langle #1\rangle}
 \newcommand{\Fmp}{\Fm_0^{+}}
 \newcommand{\Classp}{\Class_0^{+}}
-\newcommand{\aq}[1]{\llbracket #1\rrbracket}
-\newcommand{\sem}[1]{{#1}^{M}}
-\newcommand{\T}{\mathcal T}
-\newcommand{\F}{\mathcal F}
-\newcommand{\W}{\mathcal W}
-\newcommand{\Holds}{\modellink{symbols/turnstile-derivability.html}{\mathsf{Holds}}}
-\newcommand{\set}{\ \mathsf{set}}
+\renewcommand{\sem}[1]{{#1}^{M}}
 
 \title{Models of MKTD1A}
-\author{Obelisk project (set\_theory\_prover)}
-\providecommand{\modelcommit}{(unknown)}
-\providecommand{\modeldate}{\today}
-\date{Describes the code at commit \code{\modelcommit}, \modeldate}
 
 \begin{document}
 \sloppy
@@ -844,8 +813,7 @@ paper does not claim a machine-checked verification of the Standard ML implement
 of derived statements under $\mathcal L_R$ rests on the pedestal check described in the
 paragraph ``Scope of pedestal guards versus $\mathcal L_R$'' (\#8260).
 
-\paragraph{Sources.} Morse--Kelley class theory is from \cite{Kelley,Morse65}, Tarski's axiom from \cite{Tarski38}. That the stages $V_\kappa$ at inaccessible cardinals are models of set theory goes back to Zermelo \cite{Zermelo30}.
+\paragraph{Sources.} \sourcesMK{} \sourcesStages
 
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}
