@@ -14,10 +14,11 @@
 # - uniform_seminorm_bound: seminorms R j that are continuous and bounded in each point (R j x <= b for all j, where b depends on x) are all below one
 #   multiple C s of a finite sum s of the family;
 # - uniform_map_bound: the same for continuous linear maps T j into a space with a seminorm q, with q (T j x) for R j x (Theorem 3.31).
-# Premises of the last two: excluded middle, the supremum law and dependent choice.
+# The last two use excluded middle, the supremum law and dependent choice.
 use "../common/later_numbers.obt";
 use "countable_seminorms.obt";
 use "continuous_seminorms.obt";
+use "../common/excluded_middle.obt" ;
 
 Section ;
 # The same as a relation on the type Nat.
@@ -99,13 +100,13 @@ Schema bound_from_ball (r M : Scalar) (r0 : 0 < r) (M0 : 0 < M) (h : (Forall (j 
         (both (IsFiniteSum K V m Nat p s) (0 <= inv (r * inv M)) (fst i) (fst (finv_pos K (r * inv M) (fmul_pos K r (inv M) r0 (finv_pos K M M0)))))
         (fn (j : J) (x : el V) => seminorm_from_small K V m vl Nat p f (R j) s (hr j) (finite_sum_seminorm K V m vl Nat p f s (fst i)) (r * inv M) (fmul_pos K r (inv M) r0 (finv_pos K M M0))
           (fn (x : el V) (k : s x <= r * inv M) => scaled_bound K V m vl p f w wt g cs (R j) s (hr j) (finite_sum_seminorm K V m vl Nat p f s (fst i)) r M M0 (fn (x : el V) (l : s x <= r) => ((h j) x) (((snd i) x) l)) x k) x))))) (cut_below_sum K V m vl p f w wt g cs r r0)) ;
-Schema uniform_seminorm_bound (em : ExcludedMiddle) (complete : SupremumLaw K) (dc : DependentChoice (NumberedOf (PointRadius K (el V)))) (B : IsCompleteFamily K V m vl Nat p f)
+Schema uniform_seminorm_bound (complete : SupremumLaw K) (B : IsCompleteFamily K V m vl Nat p f)
     (b : (Forall (x : el V) -> (Exists (b : Scalar) * (Forall (j : J) -> (R j) x <= b)))) : (Exists (s : SizeOn K V m) (C : Scalar) * Both (Both (IsFiniteSum K V m Nat p s) (0 <= C)) (Forall (j : J) (x : el V) -> (R j) x <= C * s x)) :=
   (exists_elim (n. h. (exists_elim (c. h'. (exists_elim (r. i. bound_from_ball K V m vl p f w wt g cs J R hr bs r (fnat K n + fnat K n + 1) (fst i)
       (fle_lt_trans K 0 (fnat K n + fnat K n) (fnat K n + fnat K n + 1) (naturals_twice K V m vl p f w wt g cs J R hr bs n) (fabove K (fnat K n + fnat K n) 1 (fzero_lt_one K)))
       (fn (j : J) (z : el V) (k : g z <= r) => fle_trans K ((R j) z) (fnat K n + fnat K n) (fnat K n + fnat K n + 1) (bound_near_zero K V m vl p f w wt g cs J R hr bs n c r (fst i) (snd i) j z k) (fst (fabove K (fnat K n + fnat K n) 1 (fzero_lt_one K))))) h')) h))
-    (second_category em K (el V) (cutDistance K V m vl p f w wt g) complete dc (cut_is_metric K V m vl p f w wt g cs) (frechet_metric_complete K V m vl p f w wt g cs B) 0_V (fn (n : Nat) (x : el V) => (Forall (j : J) -> (R j) x <= fnat K n))
-      (fn (x : el V) => (exists_elim (t. i. (exists_elim (n. l. (exists_intro (n. (Forall (j : J) -> (R j) x <= fnat K n)) n (fn (j : J) => fle_trans K ((R j) x) t (fnat K n) (i j) (fst l)))) (archimedean em (mkCompleteOrderedField K complete) t))) (b x))))) ;
+    (second_category K (el V) (cutDistance K V m vl p f w wt g) complete (cut_is_metric K V m vl p f w wt g cs) (frechet_metric_complete K V m vl p f w wt g cs B) 0_V (fn (n : Nat) (x : el V) => (Forall (j : J) -> (R j) x <= fnat K n))
+      (fn (x : el V) => (exists_elim (t. i. (exists_elim (n. l. (exists_intro (n. (Forall (j : J) -> (R j) x <= fnat K n)) n (fn (j : J) => fle_trans K ((R j) x) t (fnat K n) (i j) (fst l)))) (archimedean excluded_middle (mkCompleteOrderedField K complete) t))) (b x))))) ;
 
 End ;
 
@@ -115,9 +116,9 @@ open groups_signs ;
 let x - y := (rsub Ring x y) ;
 
 # Theorem 3.31 of the notes: the seminorm is q = r i on the second space
-Schema uniform_map_bound (em : ExcludedMiddle) (complete : SupremumLaw K) (dc : DependentChoice (NumberedOf (PointRadius K (el V)))) (B : IsCompleteFamily K V m vl Nat p f) (i : I)
+Schema uniform_map_bound (complete : SupremumLaw K) (B : IsCompleteFamily K V m vl Nat p f) (i : I)
     (b : (Forall (x : el V) -> (Exists (b : Scalar) * (Forall (j : J) -> (r i) ((T j) x) <= b))))
     : (Exists (s : SizeOn K V m) (C : Scalar) * Both (Both (IsFiniteSum K V m Nat p s) (0 <= C)) (Forall (j : J) (x : el V) -> (r i) ((T j) x) <= C * s x)) :=
-  (uniform_seminorm_bound K V m vl p f w wt g cs J (fn (j : J) => (pulledFamily K V m vl Nat p f V' m' vl' I r hr (T j) (l j)) i) (fn (j : J) => (pulled_family K V m vl Nat p f V' m' vl' I r hr (T j) (l j)) i) (fn (j : J) => map_below K V m vl Nat p f V' m' vl' I r hr (T j) (l j) (c j) i) em complete dc B b) ;
+  (uniform_seminorm_bound K V m vl p f w wt g cs J (fn (j : J) => (pulledFamily K V m vl Nat p f V' m' vl' I r hr (T j) (l j)) i) (fn (j : J) => (pulled_family K V m vl Nat p f V' m' vl' I r hr (T j) (l j)) i) (fn (j : J) => map_below K V m vl Nat p f V' m' vl' I r hr (T j) (l j) (c j) i) complete B b) ;
 
 End ;

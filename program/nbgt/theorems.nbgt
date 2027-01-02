@@ -1,6 +1,9 @@
 theory NBGT;
 # The theorems of NBGT with proofs in natural deduction. Each step becomes Hilbert steps that the pedestal of NBGT checks.
 # Language: nbgt_reader.ML.dev.md. The names and signs of the axioms are those of nbgt_pedestal.ML.
+# A line that begins with == is the title of a section of the outline. A comment directly above a theorem is shown there with it.
+
+# == Equality and inclusion
 
 theorem eq_symmetric : forall a. forall b. ((a = b) --> (b = a))
 proof
@@ -9,6 +12,62 @@ proof
   assume h : a = b;
   show subst(t. t = a, h, refl(a));
 qed;
+
+theorem eq_transitive : forall a. forall b. forall c. ((a = b) --> ((b = c) --> (a = c)))
+proof
+  fix a;
+  fix b;
+  fix c;
+  assume h : a = b;
+  assume k : b = c;
+  show subst(t. a = t, k, h);
+qed;
+
+theorem equal_classes_same_elements : forall a. forall b. ((a = b) --> (forall x. ((x in a) <--> (x in b))))
+proof
+  fix a;
+  fix b;
+  assume h : a = b;
+  fix x;
+  show subst(t. ((x in a) <--> (x in t)), h, (fn(k. k), fn(k. k)));
+qed;
+
+theorem sub_reflexive : forall a. Subclass(a, a)
+proof
+  fix a;
+  fix x;
+  assume h : x in a;
+  show h;
+qed;
+
+theorem sub_transitive : forall a. forall b. forall c. (Subclass(a, b) --> (Subclass(b, c) --> Subclass(a, c)))
+proof
+  fix a;
+  fix b;
+  fix c;
+  assume h : Subclass(a, b);
+  assume k : Subclass(b, c);
+  fix x;
+  assume x_in_a : x in a;
+  show k[x] (h[x] x_in_a);
+qed;
+
+# Two classes are equal if each is a subclass of the other.
+theorem sub_antisymmetric : forall a. forall b. (Subclass(a, b) --> (Subclass(b, a) --> (a = b)))
+proof
+  fix a;
+  fix b;
+  assume h : Subclass(a, b);
+  assume k : Subclass(b, a);
+  have same : forall x. ((x in a) <--> (x in b))
+  proof
+    fix x;
+    show (h[x], k[x]);
+  qed;
+  show extensionality[a, b] same;
+qed;
+
+# == The empty class and the universal class
 
 theorem members_are_sets : forall x. forall a. ((x in a) --> isSet(x))
 proof
@@ -43,12 +102,163 @@ proof
   show not_in_E fst(both);
 qed;
 
+theorem empty_sub : forall a. Subclass(EmptySet, a)
+proof
+  fix a;
+  fix x;
+  assume h : x in EmptySet;
+  show absurd(empty_is_empty[x] h);
+qed;
+
 theorem universal_class_members : forall x. (isSet(x) --> (x in V))
 proof
   fix x;
   assume h : isSet(x);
   show snd(complement[EmptySet, x] h) empty_is_empty[x];
 qed;
+
+theorem sub_universal : forall a. Subclass(a, V)
+proof
+  fix a;
+  fix x;
+  assume h : x in a;
+  show universal_class_members[x] witness(a, h);
+qed;
+
+# == Which classes are sets
+
+# Separation: the universe of a set a has with a all subclasses of a as members.
+theorem subclass_of_set_is_set : forall a. (isSet(a) --> (forall b. (Subclass(b, a) --> isSet(b))))
+proof
+  fix a;
+  assume a_set : isSet(a);
+  fix b;
+  assume h : Subclass(b, a);
+  have hereditary : isHereditary(U(a)) by fst(snd(snd(snd(tarski[a] a_set))));
+  show witness(U(a), (hereditary[a] (universe_contains[a] a_set))[b] h);
+qed;
+
+theorem empty_is_set : isSet(EmptySet)
+by (subclass_of_set_is_set[omega] infinity)[EmptySet] empty_sub[omega];
+
+theorem inter_is_set : forall a. forall b. (isSet(a) --> isSet((a n+ b)))
+proof
+  fix a;
+  fix b;
+  assume h : isSet(a);
+  have inside : Subclass((a n+ b), a)
+  proof
+    fix x;
+    assume k : x in (a n+ b);
+    show fst(fst(intersection[a, b, x]) k);
+  qed;
+  show (subclass_of_set_is_set[a] h)[(a n+ b)] inside;
+qed;
+
+theorem singleton_of_set_is_set : forall x. (isSet(x) --> isSet({x}))
+proof
+  fix x;
+  assume h : isSet(x);
+  show (pairing[x] h)[x] h;
+qed;
+
+theorem pair_of_sets_is_set : forall x. forall y. (isSet(x) --> (isSet(y) --> isSet(opairK(x, y))))
+proof
+  fix x;
+  fix y;
+  assume x_set : isSet(x);
+  assume y_set : isSet(y);
+  show (pairing[{x}] (singleton_of_set_is_set[x] x_set))[{x, y}] ((pairing[x] x_set)[y] y_set);
+qed;
+
+theorem successor_is_set : forall x. (isSet(x) --> isSet(successor(x)))
+proof
+  fix x;
+  assume h : isSet(x);
+  show union_set[{x, {x}}] ((pairing[x] h)[{x}] (singleton_of_set_is_set[x] h));
+qed;
+
+# == Pairs
+
+theorem in_upair_left : forall x. forall y. (isSet(x) --> (x in {x, y}))
+proof
+  fix x;
+  fix y;
+  assume h : isSet(x);
+  show snd(upair_members[x, y, x]) (h, left(refl(x)));
+qed;
+
+theorem in_upair_right : forall x. forall y. (isSet(y) --> (y in {x, y}))
+proof
+  fix x;
+  fix y;
+  assume h : isSet(y);
+  show snd(upair_members[x, y, y]) (h, right(refl(y)));
+qed;
+
+theorem in_singleton : forall x. forall y. ((y in {x}) --> (y = x))
+proof
+  fix x;
+  fix y;
+  assume h : y in {x};
+  show cases(snd(fst(upair_members[x, x, y]) h), k. k, l. l);
+qed;
+
+theorem singleton_is_upair : forall x. forall c. forall d. (isSet(c) --> (isSet(d) --> (({x} = {c, d}) --> ((c = x) /\ (d = x)))))
+proof
+  fix x;
+  fix c;
+  fix d;
+  assume c_set : isSet(c);
+  assume d_set : isSet(d);
+  assume h : {x} = {c, d};
+  have same : forall z. ((z in {x}) <--> (z in {c, d})) by equal_classes_same_elements[{x}, {c, d}] h;
+  have c_is : c = x by in_singleton[x, c] (snd(same[c]) (in_upair_left[c, d] c_set));
+  have d_is : d = x by in_singleton[x, d] (snd(same[d]) (in_upair_right[c, d] d_set));
+  show (c_is, d_is);
+qed;
+
+# Equal unordered pairs with a common member a have the same other member.
+theorem upair_cancel : forall a. forall b. forall d. (isSet(a) --> (isSet(b) --> (isSet(d) --> (({a, b} = {a, d}) --> (b = d)))))
+proof
+  fix a;
+  fix b;
+  fix d;
+  assume a_set : isSet(a);
+  assume b_set : isSet(b);
+  assume d_set : isSet(d);
+  assume h : {a, b} = {a, d};
+  have b_in : b in {a, d} by fst((equal_classes_same_elements[{a, b}, {a, d}] h)[b]) (in_upair_right[a, b] b_set);
+  have if_a : ((b = a) --> (b = d))
+  proof
+    assume b_is_a : b = a;
+    have single : {a} = {a, d} by subst(t. {a, t} = {a, d}, b_is_a, h);
+    have d_is_a : d = a by snd(singleton_is_upair[a, a, d] a_set d_set single);
+    show eq_transitive[b, a, d] b_is_a (eq_symmetric[d, a] d_is_a);
+  qed;
+  show cases(snd(fst(upair_members[a, d, b]) b_in), k. if_a k, l. l);
+qed;
+
+# This and pair_of_sets_is_set are all that a proof about pairs needs; how a pair is built does not matter after them.
+theorem pair_injective : forall a. forall b. forall c. forall d. (isSet(a) --> (isSet(b) --> (isSet(c) --> (isSet(d) --> ((opairK(a, b) = opairK(c, d)) --> ((a = c) /\ (b = d)))))))
+proof
+  fix a;
+  fix b;
+  fix c;
+  fix d;
+  assume a_set : isSet(a);
+  assume b_set : isSet(b);
+  assume c_set : isSet(c);
+  assume d_set : isSet(d);
+  assume h : opairK(a, b) = opairK(c, d);
+  have single_in : {a} in opairK(c, d) by fst((equal_classes_same_elements[opairK(a, b), opairK(c, d)] h)[{a}]) (in_upair_left[{a}, {a, b}] (singleton_of_set_is_set[a] a_set));
+  have c_is_a : c = a by cases(snd(fst(upair_members[{c}, {c, d}, {a}]) single_in), k. fst(singleton_is_upair[a, c, c] c_set c_set k), l. fst(singleton_is_upair[a, c, d] c_set d_set l));
+  have moved : opairK(a, b) = opairK(a, d) by subst(t. opairK(a, b) = opairK(t, d), c_is_a, h);
+  have upairs : {a, b} = {a, d} by upair_cancel[{a}, {a, b}, {a, d}] (singleton_of_set_is_set[a] a_set) ((pairing[a] a_set)[b] b_set) ((pairing[a] a_set)[d] d_set) moved;
+  show (eq_symmetric[c, a] c_is_a, upair_cancel[a, b, d] a_set b_set d_set upairs);
+qed;
+
+# == Regularity
 
 # Regularity for the set {x}: its only member is x, so x has no member in common with {x}, and x in x would be one.
 theorem no_self_member : forall x. ~(x in x)
@@ -70,6 +280,160 @@ proof
   assume h : isSet(V);
   show no_self_member[V] (universal_class_members[V] h);
 qed;
+
+# Regularity for the set {a, b}.
+theorem not_in_each_other : forall a. forall b. ((a in b) --> ~(b in a))
+proof
+  fix a;
+  fix b;
+  assume h : a in b;
+  assume k : b in a;
+  have a_set : isSet(a) by witness(b, h);
+  have b_set : isSet(b) by witness(a, k);
+  have a_in : a in {a, b} by in_upair_left[a, b] a_set;
+  have b_in : b in {a, b} by in_upair_right[a, b] b_set;
+  obtain u with least : ((u in {a, b}) /\ ~(exists z. ((z in u) /\ (z in {a, b})))) from regularity[{a, b}] ((pairing[a] a_set)[b] b_set) witness(a, a_in);
+  have not_a : ~(u = a)
+  proof
+    assume u_is : u = a;
+    show snd(least) witness(b, (subst(t. b in t, eq_symmetric[u, a] u_is, k), b_in));
+  qed;
+  have not_b : ~(u = b)
+  proof
+    assume u_is : u = b;
+    show snd(least) witness(a, (subst(t. a in t, eq_symmetric[u, b] u_is, h), a_in));
+  qed;
+  show cases(snd(fst(upair_members[a, b, u]) fst(least)), l. not_a l, r. not_b r);
+qed;
+
+# == Natural numbers
+
+theorem successor_members : forall x. (isSet(x) --> (forall z. ((z in successor(x)) <--> ((z in x) \/ (z = x)))))
+proof
+  fix x;
+  assume x_set : isSet(x);
+  fix z;
+  have there : ((z in successor(x)) --> ((z in x) \/ (z = x)))
+  proof
+    assume h : z in successor(x);
+    obtain y with both : ((y in {x, {x}}) /\ (z in y)) from fst(union_members[{x, {x}}, z]) h;
+    have if_x : ((y = x) --> (z in x))
+    proof
+      assume k : y = x;
+      show subst(t. z in t, k, snd(both));
+    qed;
+    have if_single : ((y = {x}) --> (z = x))
+    proof
+      assume k : y = {x};
+      show in_singleton[x, z] subst(t. z in t, k, snd(both));
+    qed;
+    show cases(snd(fst(upair_members[x, {x}, y]) fst(both)), k. left(if_x k), l. right(if_single l));
+  qed;
+  have from_member : ((z in x) --> (z in successor(x)))
+  proof
+    assume h : z in x;
+    show snd(union_members[{x, {x}}, z]) witness(x, (in_upair_left[x, {x}] x_set, h));
+  qed;
+  have from_equal : ((z = x) --> (z in successor(x)))
+  proof
+    assume h : z = x;
+    have x_in : x in {x} by in_upair_left[x, x] x_set;
+    have x_next : x in successor(x) by snd(union_members[{x, {x}}, x]) witness({x}, (in_upair_right[x, {x}] (singleton_of_set_is_set[x] x_set), x_in));
+    show subst(t. t in successor(x), eq_symmetric[z, x] h, x_next);
+  qed;
+  show (there, fn(h. cases(h, k. from_member k, l. from_equal l)));
+qed;
+
+theorem in_successor : forall x. (isSet(x) --> (x in successor(x)))
+proof
+  fix x;
+  assume h : isSet(x);
+  show snd((successor_members[x] h)[x]) right(refl(x));
+qed;
+
+theorem successor_not_empty : forall x. (isSet(x) --> ~(successor(x) = EmptySet))
+proof
+  fix x;
+  assume h : isSet(x);
+  assume k : successor(x) = EmptySet;
+  show empty_is_empty[x] subst(t. x in t, k, in_successor[x] h);
+qed;
+
+theorem successor_injective : forall x. forall y. (isSet(x) --> (isSet(y) --> ((successor(x) = successor(y)) --> (x = y))))
+proof
+  fix x;
+  fix y;
+  assume x_set : isSet(x);
+  assume y_set : isSet(y);
+  assume h : successor(x) = successor(y);
+  have x_in : x in successor(y) by subst(t. x in t, h, in_successor[x] x_set);
+  have y_in : y in successor(x) by subst(t. y in t, eq_symmetric[successor(x), successor(y)] h, in_successor[y] y_set);
+  have if_member : ((x in y) --> (x = y))
+  proof
+    assume k : x in y;
+    show cases(fst((successor_members[x] x_set)[y]) y_in, l. absurd(not_in_each_other[x, y] k l), r. eq_symmetric[y, x] r);
+  qed;
+  show cases(fst((successor_members[y] y_set)[x]) x_in, k. if_member k, l. l);
+qed;
+
+# Zero is a natural number.
+theorem zero_natural : EmptySet in omega
+by fst(omega_inductive);
+
+# The successor of a natural number is a natural number.
+theorem successor_natural : forall n. ((n in omega) --> (successor(n) in omega))
+by snd(omega_inductive);
+
+# Induction: a class that has the member 0, and with each natural number its successor, has all natural numbers as members.
+theorem natural_induction : forall a. ((EmptySet in a) --> ((forall n. ((n in omega) --> ((n in a) --> (successor(n) in a)))) --> Subclass(omega, a)))
+proof
+  fix a;
+  assume zero_in : EmptySet in a;
+  assume step : forall n. ((n in omega) --> ((n in a) --> (successor(n) in a)));
+  have zero_both : EmptySet in (omega n+ a) by snd(intersection[omega, a, EmptySet]) (zero_natural, zero_in);
+  have step_both : forall n. ((n in (omega n+ a)) --> (successor(n) in (omega n+ a)))
+  proof
+    fix n;
+    assume h : n in (omega n+ a);
+    have both : ((n in omega) /\ (n in a)) by fst(intersection[omega, a, n]) h;
+    show snd(intersection[omega, a, successor(n)]) (successor_natural[n] fst(both), step[n] fst(both) snd(both));
+  qed;
+  have inside : Subclass(omega, (omega n+ a)) by omega_least[(omega n+ a)] (zero_both, step_both);
+  fix x;
+  assume h : x in omega;
+  show snd(fst(intersection[omega, a, x]) (inside[x] h));
+qed;
+
+# The members of a natural number are natural numbers: induction in the power class of omega.
+theorem omega_transitive : isTransClass(omega)
+proof
+  have zero_in : EmptySet in Power(omega) by snd(power_members[omega, EmptySet]) (empty_is_set, empty_sub[omega]);
+  have step : forall n. ((n in omega) --> ((n in Power(omega)) --> (successor(n) in Power(omega))))
+  proof
+    fix n;
+    assume n_natural : n in omega;
+    assume n_in : n in Power(omega);
+    have n_set : isSet(n) by witness(omega, n_natural);
+    have inside : Subclass(n, omega) by snd(fst(power_members[omega, n]) n_in);
+    have next_inside : Subclass(successor(n), omega)
+    proof
+      fix x;
+      assume h : x in successor(n);
+      have if_equal : ((x = n) --> (x in omega))
+      proof
+        assume k : x = n;
+        show subst(t. t in omega, eq_symmetric[x, n] k, n_natural);
+      qed;
+      show cases(fst((successor_members[n] n_set)[x]) h, k. inside[x] k, l. if_equal l);
+    qed;
+    show snd(power_members[omega, successor(n)]) (successor_is_set[n] n_set, next_inside);
+  qed;
+  fix n;
+  assume h : n in omega;
+  show snd(fst(power_members[omega, n]) ((natural_induction[Power(omega)] zero_in step)[n] h));
+qed;
+
+# == Universes
 
 # The part "transitive" of Tarski's axiom.
 theorem in_transitive_set : forall x. (isSet(x) --> ((x in U(x)) /\ isTransClass(U(x))))

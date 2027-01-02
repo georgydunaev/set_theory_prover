@@ -9,6 +9,7 @@
 use "../functional_analysis/real_exponential.obt" ;
 use "../functional_analysis/scalar_decay.obt" ;
 use "potential_order.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -22,7 +23,7 @@ let above := (fst (snd ex)) ;
 Schema opposite_below_abs (v : Scalar) : -v <= |v| := (fle_trans fle_abs (fle_of_eq (fabs_neg v))) ;
 Schema speed_both_ways (c s t : Scalar) (l : s <= c) (m : t <= c) : |X t - X s| <= X c * |t - s| :=
   (or_elim (i. exponential_speed add positive above i m)
-    (i. (fle_trans (fle_of_eq (size_turned add positive above (X t) (X s))) (fle_trans (exponential_speed add positive above (fst i) l) (fle_of_eq (eq_map (z. X c * z) (size_turned add positive above s t))))))
+    (i. (fle_trans (fle_of_eq (fabs_sub_comm (X t) (X s))) (fle_trans (exponential_speed add positive above (fst i) l) (fle_of_eq (eq_map (z. X c * z) (fabs_sub_comm s t))))))
     (fle_or_lt s t)) ;
 Schema potential_exponent_below (h v M : Scalar) (h0 : 0 <= h) (b : |v| <= M) : -(h * v) <= h * M := (calc -(h * v) = h * (- v) by algebra <= h * M by fmul_le h0 (fle_trans (opposite_below_abs ex v) b)) ;
 Schema potential_exponent_size (h v M : Scalar) (b : |v| <= M) : |h * v| <= |h| * M := (fle_trans (fle_of_eq fabs_mul) (fmul_le (fabs_nonneg h) b)) ;

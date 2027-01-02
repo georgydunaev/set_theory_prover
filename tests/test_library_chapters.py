@@ -14,8 +14,8 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "tools"))
 import library_outlines
 
-# Folders of texts/ that are no library: proofs over ZFCT.
-NO_LIBRARY = {"continuum_hypothesis"}
+# Folders of texts/ that are no library.
+NO_LIBRARY = set()
 
 
 def without_a_chapter(spec, texts):

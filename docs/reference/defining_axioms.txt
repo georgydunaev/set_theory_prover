@@ -46,8 +46,7 @@ pst_funext pst_funext_small: Id
 axm_heredity: none | A subclass of a set is a set.
 axm_regularity: none | If 𝒫(X) ⊆ X, then V ⊆ X.
 axm_size_limitation: none | If |X| ∈ |V|, then X is a set.
-pst_dneg_elim: none | Double negation elimination: the logic is classical.
-pst_peirce: none | Peirce's law: the logic is classical.
+pst_dneg_elim: none | Double negation elimination: the logic is classical. It also follows from axm_global_choice.
 
 @ MKTD2
 axm_extensionality: In
@@ -55,8 +54,7 @@ pst_funext_small: Id
 axm_heredity: none | A subclass of a set is a set.
 axm_regularity: none | If 𝒫(X) ⊆ X, then V ⊆ X.
 axm_size_limitation: none | If |X| ∈ |V|, then X is a set.
-pst_dneg_elim: none | Double negation elimination: the logic is classical.
-pst_peirce: none | Peirce's law: the logic is classical.
+pst_dneg_elim: none | Double negation elimination: the logic is classical. It also follows from axm_global_choice.
 
 @ NBGT
 weakening frege: implication

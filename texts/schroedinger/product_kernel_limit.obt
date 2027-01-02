@@ -99,14 +99,14 @@ End ;
 Section (S S' : TimeFamily K E) (pf : (Forall (x : Vec E) -> ProductFormula K E (splitStep K E P A) S t x)) (pf' : (Forall (x : Vec E) -> ProductFormula K E (splitStep K E P A') S' t x)) (C : Scalar) (cB : CurveContinuous K (fieldNormed K) B 0 t) (bn : (Forall (s : Scalar) (s0 : 0 <= s) (l : s <= t) -> 0 <= B s)) (iB : IsCurveIntegral K (fieldNormed K) B 0 t C) ;
 Schema time_below_total : u <= t := (fle_trans (fle_eq (calc 0 + u = u by algebra) (calc (s + s) + u = u + (s + s) by algebra) (fle_add u (fadd_nonneg (fst s0) (fst s0)))) (fle_of_eq total)) ;
 Schema total_rate_nonneg : 0 <= C :=
-  (exists_elim (G. f. fle_trans (rate_primitive_grows excluded_middle complete cB (fst f) bn (fle_refl 0) (fle_trans u0 (time_below_total complete kc kv kh i yP lP kP fA fA' near lN kN wt s0 u0 total pf pf' cB bn iB)) (fle_refl t)) (fle_of_eq (eq_sym (snd f)))) iB) ;
+  (exists_elim (G. f. fle_trans (rate_primitive_grows complete cB (fst f) bn (fle_refl 0) (fle_trans u0 (time_below_total complete kc kv kh i yP lP kP fA fA' near lN kN wt s0 u0 total pf pf' cB bn iB)) (fle_refl t)) (fle_of_eq (eq_sym (snd f)))) iB) ;
 Schema semigroups_near_by (e : Scalar) (e0 : 0 < e) : |g ((S u) (row s x)) (row s y) - g ((S' u) (row s x)) (row s y)| <= inv (d u) * (C + e) + (e * |row s y|_E + e * |row s y|_E) :=
   (exists_elim (dd. j. exists_elim (n. k. limit_gap_split (first_moves_little (fst kc) ((fst (fst k)) u u0 (time_below_total complete kc kv kh i yP lP kP fA fA' near lN kN wt s0 u0 total pf pf' cB bn iB))) (first_moves_little (fst kc) ((snd (fst k)) u u0 (time_below_total complete kc kv kh i yP lP kP fA fA' near lN kN wt s0 u0 total pf pf' cB bn iB)))
         (fle_trans (stepped_rows_near complete kc kv kh i yP lP kP fA fA' near lN kN wt s0 u0 total (step_nonneg u0) (all_steps u n))
           (fmul_le (fst (growth_positive i u0)) ((snd j) s (stepOf K u n) (fst s0) (step_nonneg u0) (fle_lt_trans ((snd k) u (fle_refl u)) (half_of_whole_below (fst j))) n
             (fle_trans (fle_of_eq (eq_map (z. s + z) (all_steps u n))) (fle_trans (fle_eq (calc 0 + (s + u) = s + u by algebra) (calc s + (s + u) = u + (s + s) by algebra) (fle_add (s + u) (fst s0))) (fle_of_eq total)))))))
       (holds_somewhere (eventually_both (eventually_both ((pf (row s x)) e e0) ((pf' (row s x)) e e0)) (steps_get_small complete u (fmul_pos (fhalf_pos K) (fst j))))))
-    (samples_below_total excluded_middle complete (fle_trans u0 (time_below_total complete kc kv kh i yP lP kP fA fA' near lN kN wt s0 u0 total pf pf' cB bn iB)) cB bn iB e0)) ;
+    (samples_below_total complete (fle_trans u0 (time_below_total complete kc kv kh i yP lP kP fA fA' near lN kN wt s0 u0 total pf pf' cB bn iB)) cB bn iB e0)) ;
 # See the head of the file.
 Schema semigroups_near : |g ((S u) (row s x)) (row s y) - g ((S' u) (row s x)) (row s y)| <= inv (d t) * C :=
   (fle_trans (fle_with_room (fn (e : Scalar) (e0 : 0 < e) => exists_elim (e1. j. fle_trans (semigroups_near_by complete kc kv kh i yP lP kP fA fA' near lN kN wt s0 u0 total pf pf' cB bn iB (fst j))

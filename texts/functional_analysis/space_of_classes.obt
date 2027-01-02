@@ -64,8 +64,6 @@ Schema space_for_exists (D : Large) (S : Predicate D) (E : (Pi (x : D) -> Predic
     (scale : (Pi (c : el (additive (cf_ring Z))) (x : D) -> D))
     (V : (Pi (x y : D) (c : el (additive (cf_ring Z))) -> prop)) (w : IsGroupUpTo D S E add zero neg)
     (i : IsSemiInner Z D S E add zero neg scale V)
-    (uc : UniqueChoice (Sigma (p : ClassesOf T D S E) * ClassesOf T D S E) (el (additive (cf_ring Z))))
-    (ur : UniqueChoice (ClassesOf T D S E) (el Group))
     :
       (Exists (G : AbelianGroup) (m : Scaling (additive (cf_ring Z)) G) (B : Form G (additive (cf_ring Z)))
          (Q : Map G Group) (R : (Pi (x : D) (v : el G) -> prop)) * Both (SpaceLaws Z G m B Q)
@@ -140,7 +138,7 @@ Schema space_for_exists (D : Large) (S : Predicate D) (E : (Pi (x : D) -> Predic
                       (class_space_laws T h Z D S E v add zero neg scale V w i B Q b)
                       (class_space_facts T h Z D S E v add zero neg scale V w i B Q b))))))))
         b))
-    (class_forms_exist T h Z D S E v add zero neg scale V w i uc ur)) ;
+    (class_forms_exist T h Z D S E v add zero neg scale V w i)) ;
 
 End ;
 

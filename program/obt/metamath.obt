@@ -627,3 +627,126 @@ Schema equid (x : Setvar)
            (alrimiv (wn (weq x x)) (wn (weq y x)) y
              (con3i (weq y x) (weq x x) (pm2_43i (weq y x) (weq x x) (ax_7 y x x)))
              (sym (d_wn (d_wceq (d_cv (apart_first a)) (d_cv (apart_first a)))))))))) ;
+
+# ==== the connectives ====
+
+# What the definitions of <->, /\ and \/ are for: to conclude from such a formula, and to prove one. The names are those of set.mm;
+# a proof may be another one than there.
+
+# |- ( -. ( ph -> ps ) -> ph )
+Schema simplim (ph : Wff) (ps : Wff)
+  : (Proof (wi (wn (wi ph ps)) ph))
+  := (con1i ph (wi ph ps) (pm2_21 ph ps)) ;
+
+# |- ( -. ( ph -> -. ps ) -> ps )
+Schema simprim (ph : Wff) (ps : Wff)
+  : (Proof (wi (wn (wi ph (wn ps))) ps))
+  := (con1i ps (wi ph (wn ps)) (ax_1 (wn ps) ph)) ;
+
+# |- ( ( ph <-> ps ) -> ( ph -> ps ) )
+Schema biimp (ph : Wff) (ps : Wff)
+  : (Proof (wi (wb ph ps) (wi ph ps)))
+  := (syl (wb ph ps) (wn (wi (wi ph ps) (wn (wi ps ph)))) (wi ph ps)
+       (ax_mp (wn (wi (wi (wb ph ps) (wn (wi (wi ph ps) (wn (wi ps ph))))) (wn (wi (wn (wi (wi ph ps) (wn (wi ps ph)))) (wb ph ps)))))
+         (wi (wb ph ps) (wn (wi (wi ph ps) (wn (wi ps ph))))) (df_bi ph ps)
+         (simplim (wi (wb ph ps) (wn (wi (wi ph ps) (wn (wi ps ph))))) (wn (wi (wn (wi (wi ph ps) (wn (wi ps ph)))) (wb ph ps)))))
+       (simplim (wi ph ps) (wn (wi ps ph)))) ;
+
+# |- ( ( ph <-> ps ) -> ( ps -> ph ) )
+Schema biimpr (ph : Wff) (ps : Wff)
+  : (Proof (wi (wb ph ps) (wi ps ph)))
+  := (syl (wb ph ps) (wn (wi (wi ph ps) (wn (wi ps ph)))) (wi ps ph)
+       (ax_mp (wn (wi (wi (wb ph ps) (wn (wi (wi ph ps) (wn (wi ps ph))))) (wn (wi (wn (wi (wi ph ps) (wn (wi ps ph)))) (wb ph ps)))))
+         (wi (wb ph ps) (wn (wi (wi ph ps) (wn (wi ps ph))))) (df_bi ph ps)
+         (simplim (wi (wb ph ps) (wn (wi (wi ph ps) (wn (wi ps ph))))) (wn (wi (wn (wi (wi ph ps) (wn (wi ps ph)))) (wb ph ps)))))
+       (simprim (wi ph ps) (wi ps ph))) ;
+
+# |- ( ph <-> ps ) => |- ( ph -> ps )
+Schema biimpi (ph : Wff) (ps : Wff) (h : (Proof (wb ph ps)))
+  : (Proof (wi ph ps))
+  := (ax_mp (wb ph ps) (wi ph ps) h (biimp ph ps)) ;
+
+# |- ( ph <-> ps ) => |- ( ps -> ph )
+Schema biimpri (ph : Wff) (ps : Wff) (h : (Proof (wb ph ps)))
+  : (Proof (wi ps ph))
+  := (ax_mp (wb ph ps) (wi ps ph) h (biimpr ph ps)) ;
+
+# |- ( ph -> ps ) & |- ( ps -> ph ) => |- ( ph <-> ps )
+Schema impbii (ph : Wff) (ps : Wff) (h1 : (Proof (wi ph ps))) (h2 : (Proof (wi ps ph)))
+  : (Proof (wb ph ps))
+  := (ax_mp (wn (wi (wi ph ps) (wn (wi ps ph)))) (wb ph ps)
+       (ax_mp (wi ps ph) (wn (wi (wi ph ps) (wn (wi ps ph)))) h2
+         (con2i (wi (wi ph ps) (wn (wi ps ph))) (wi ps ph)
+           (mpd (wi (wi ph ps) (wn (wi ps ph))) (wi ph ps) (wn (wi ps ph))
+             (a1i (wi ph ps) (wi (wi ph ps) (wn (wi ps ph))) h1) (id (wi (wi ph ps) (wn (wi ps ph)))))))
+       (ax_mp (wn (wi (wi (wb ph ps) (wn (wi (wi ph ps) (wn (wi ps ph))))) (wn (wi (wn (wi (wi ph ps) (wn (wi ps ph)))) (wb ph ps)))))
+         (wi (wn (wi (wi ph ps) (wn (wi ps ph)))) (wb ph ps)) (df_bi ph ps)
+         (simprim (wi (wb ph ps) (wn (wi (wi ph ps) (wn (wi ps ph))))) (wi (wn (wi (wi ph ps) (wn (wi ps ph)))) (wb ph ps))))) ;
+
+# |- ( ph <-> ps ) => |- ( ps <-> ph )
+Schema bicomi (ph : Wff) (ps : Wff) (h : (Proof (wb ph ps)))
+  : (Proof (wb ps ph))
+  := (impbii ps ph (biimpri ph ps h) (biimpi ph ps h)) ;
+
+# |- ( ph <-> ps ) & |- ( ps <-> ch ) => |- ( ph <-> ch )
+Schema bitri (ph : Wff) (ps : Wff) (ch : Wff) (h1 : (Proof (wb ph ps))) (h2 : (Proof (wb ps ch)))
+  : (Proof (wb ph ch))
+  := (impbii ph ch (syl ph ps ch (biimpi ph ps h1) (biimpi ps ch h2)) (syl ch ps ph (biimpri ps ch h2) (biimpri ph ps h1))) ;
+
+# |- ( ( ph /\ ps ) -> ph )
+Schema simpl (ph : Wff) (ps : Wff)
+  : (Proof (wi (wa ph ps) ph))
+  := (syl (wa ph ps) (wn (wi ph (wn ps))) ph (biimpi (wa ph ps) (wn (wi ph (wn ps))) (df_an ph ps)) (simplim ph (wn ps))) ;
+
+# |- ( ( ph /\ ps ) -> ps )
+Schema simpr (ph : Wff) (ps : Wff)
+  : (Proof (wi (wa ph ps) ps))
+  := (syl (wa ph ps) (wn (wi ph (wn ps))) ps (biimpi (wa ph ps) (wn (wi ph (wn ps))) (df_an ph ps)) (simprim ph ps)) ;
+
+# |- ( ph -> ps ) & |- ( ph -> ch ) => |- ( ph -> ( ps /\ ch ) )
+Schema jca (ph : Wff) (ps : Wff) (ch : Wff) (h1 : (Proof (wi ph ps))) (h2 : (Proof (wi ph ch)))
+  : (Proof (wi ph (wa ps ch)))
+  := (syl ph (wn (wi ps (wn ch))) (wa ps ch)
+       (mt2d ph (wi ps (wn ch)) ch h2 (syl5com ph ps (wi ps (wn ch)) (wn ch) h1 (id (wi ps (wn ch)))))
+       (biimpri (wa ps ch) (wn (wi ps (wn ch))) (df_an ps ch))) ;
+
+# |- ( ph -> ( ph \/ ps ) )
+Schema orc (ph : Wff) (ps : Wff)
+  : (Proof (wi ph (wo ph ps)))
+  := (syl ph (wi (wn ph) ps) (wo ph ps) (com12 (wn ph) ph ps (pm2_21 ph ps)) (biimpri (wo ph ps) (wi (wn ph) ps) (df_or ph ps))) ;
+
+# |- ( ps -> ( ph \/ ps ) )
+Schema olc (ph : Wff) (ps : Wff)
+  : (Proof (wi ps (wo ph ps)))
+  := (syl ps (wi (wn ph) ps) (wo ph ps) (ax_1 ps (wn ph)) (biimpri (wo ph ps) (wi (wn ph) ps) (df_or ph ps))) ;
+
+# ==== existence and equality of sets ====
+
+# |- ( ph -> ps ) => |- ( E. x ph -> E. x ps )
+Schema eximi (ph : Wff) (ps : Wff) (x : Setvar) (h : (Proof (wi ph ps)))
+  : (Proof (wi (wex ph x) (wex ps x)))
+  := (syl (wex ph x) (wn (wal (wn ph) x)) (wex ps x) (biimpi (wex ph x) (wn (wal (wn ph) x)) (df_ex ph x))
+       (syl (wn (wal (wn ph) x)) (wn (wal (wn ps) x)) (wex ps x)
+         (con3i (wal (wn ps) x) (wal (wn ph) x) (alimi (wn ps) (wn ph) x (con3i ph ps h)))
+         (biimpri (wex ps x) (wn (wal (wn ps) x)) (df_ex ps x)))) ;
+
+# |- ( ph -> ps ) => |- ( E. x ph -> ps )     if x does not occur in ps
+Schema exlimiv (ph : Wff) (ps : Wff) (x : Setvar) (h : (Proof (wi ph ps))) (d : (Disjoint ps x))
+  : (Proof (wi (wex ph x) ps))
+  := (syl (wex ph x) (wn (wal (wn ph) x)) ps (biimpi (wex ph x) (wn (wal (wn ph) x)) (df_ex ph x))
+       (con1i ps (wal (wn ph) x) (alrimiv (wn ps) (wn ph) x (con3i ph ps h) (sym (d_wn (sym d)))))) ;
+
+# |- E. x x = y
+Schema ax6e (x : Setvar) (y : Setvar)
+  : (Proof (wex (weq x y) x))
+  := (ax_mp (wn (wal (wn (weq x y)) x)) (wex (weq x y) x) (ax_6 x y) (biimpri (wex (weq x y) x) (wn (wal (wn (weq x y)) x)) (df_ex (weq x y) x))) ;
+
+# |- ( x = y -> y = x )
+Schema equcomi (x : Setvar) (y : Setvar)
+  : (Proof (wi (weq x y) (weq y x)))
+  := (mpd (weq x y) (weq x x) (weq y x) (a1i (weq x x) (weq x y) (equid x)) (ax_7 x y x)) ;
+
+# |- ( x = y -> ( y = z -> x = z ) )
+Schema equtr (x : Setvar) (y : Setvar) (z : Setvar)
+  : (Proof (wi (weq x y) (wi (weq y z) (weq x z))))
+  := (syl (weq x y) (weq y x) (wi (weq y z) (weq x z)) (equcomi x y) (ax_7 y x z)) ;

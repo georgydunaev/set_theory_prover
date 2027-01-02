@@ -4,8 +4,8 @@
 structure NBGTReaderMain =
 struct
   fun refusal f text = f (NBGTReader.theorems_of_text text) handle NBGTLanguage.NBGT m => "refused: " ^ m ^ "\n" | _ => "another exception\n"
-  fun shown (n, p) = n ^ " : " ^ NBGTPrint.ascii_formula (NBGTProof.concl p) ^ "\n" ^ String.concatWith "\n" (NBGTPrint.proof_lines p) ^ "\n"
-  fun outcome theorems = String.concat (List.map shown theorems)
+  fun shown named (n, p) = n ^ " : " ^ NBGTPrint.ascii_formula (NBGTProof.concl p) ^ "\n" ^ String.concatWith "\n" (NBGTPrint.proof_lines named p) ^ "\n"
+  fun outcome theorems = String.concat (List.map (shown theorems) theorems)
   fun main input =
     case String.fields (fn c => c = #"|") input of
       first :: rest => String.concat (refusal NBGTPrint.source_file first :: List.map (fn t => "----\n" ^ refusal outcome t) rest)

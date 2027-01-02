@@ -10,6 +10,7 @@
 use "shared/libs/000_use_all_libs.ML";
 use "shared/html/html_common.ML";
 use "shared/html/minimal_system_pages.ML";
+use "shared/html/class_abbreviations.ML";
 use "nbgt/nbgt_pedestal.ML";
 use "nbgt/nbgt_deduction.ML";
 use "nbgt/nbgt_print.ML";
@@ -28,14 +29,14 @@ local
   fun forall x a = g_for_all ^ x ^ ". " ^ a
   val logic_axioms =
     let open NBGTPedestal in
-      [("weakening", "a true formula follows from any formula", imp "p" (imp "q" "p"), weakening p q),
+      [("weakening", "every true formula follows from any formula", imp "p" (imp "q" "p"), weakening p q),
        ("frege", "an implication distributes over a common premise",
         imp (imp "p" (imp "q" "r")) (imp (imp "p" "q") (imp "p" "r")), frege p q r),
        ("double_negation", "classical logic: a formula that is not false is true",
         imp (imp (imp "p" s_bot) s_bot) "p", double_negation p),
        ("instantiation", "what holds for all classes holds for the class named by any term t",
         imp ("(" ^ forall "x" "p" ^ ")") "p[t/x]", instantiation "x" (mem x b) (upair a c)),
-       ("quantified_implication", "a premise without x moves out of the quantifier",
+       ("quantified_implication", "the premise moves out of the quantifier, if x is not free in it",
         imp (forall "x" (imp "p" "q")) (imp "p" (forall "x" "q")) ^ ", x not free in p",
         quantified_implication "x" r (mem x b)),
        ("refl", "equality is reflexive", "t = t", refl (inter a b)),
@@ -111,18 +112,28 @@ local
   fun theory_axioms_of name =
     let val used = NBGTProof.axioms_of (#2 (valOf (List.find (fn (n, _) => n = name) NBGTTheorems.proofs)))
     in List.filter (fn a => List.exists (fn u => u = a) used) (List.map #1 axioms) end
-  val theorem_records = records_of 6 (List.map (fn (name, th) => fn num =>
+  fun theorem_entry (name, th) num =
     {kind = "Thm", folder = "theorems", badge = ("badge-theorem", "Theorem"), num = num, name = name,
      fields = [("Statement", formula_cell (NBGTPrint.theorem th)),
                ("Pedestal check", "A value of the abstract type " ^ shown "NBGTPedestal.thm" ^
                                 ", built only by modus ponens and generalisation from the axioms when this page was generated."),
                axioms_used (theory_axioms_of name),
                ("Proof", shown "program/nbgt/theorems.nbgt")],
-     text = NBGTPrint.theorem th}) NBGTTheorems.theorems)
+     text = NBGTPrint.theorem th}
+  fun theorem_named n = (n, #2 (valOf (List.find (fn (m, _) => m = n) NBGTTheorems.theorems)))
+  val theory_file = "nbgt/theorems.nbgt"
+  val theorem_sections = parts_of_section 6
+    (List.map (fn (title, names) => (title, List.map (theorem_entry o theorem_named) names)) (titled_parts ["theorem"] theory_file))
+  val comments =
+    comments_of ["theorem"] theory_file @
+    List.map (fn (n, m) => (n, [as_sentence m]))
+      (List.map (fn (g, _) => (g, symbol_meaning g)) functions @ ClassAbbreviations.meanings @ List.map (fn (n, _, m) => (n, m)) primitives @
+       List.map (fn (n, m, _, _) => (n, m)) logic_axioms @ List.map (fn (n, m, _, _, _) => (n, m)) inference_rules)
+  fun remarks name = case List.find (fn (n, _) => n = name) comments of SOME (_, said) => said | NONE => []
   val sections =
     [("Inference rules", rule_records), ("Language", symbol_records), ("Abbreviations", definition_records),
      ("Axioms of logic", logic_records), ("Axioms of NBG with Tarski's axiom", axiom_records),
-     ("Theorems", theorem_records)]
+     ("Theorems", [])] @ theorem_sections
 
   val about =
     htP (nameNBGT ^ " is a minimal proof checker for von Neumann-Bernays-G&ouml;del class theory " ^
@@ -156,7 +167,7 @@ local
           constants = ["E", "V"], brackets = {class = "", pair = "upair", single = "singleton", image = "image"}}
     end
 in
-  val _ = publish_labelled signs NBGTTheorems.discouraged {system = nameNBGT, generator = generator, source = "program/nbgt/",
+  val _ = publish_with (with_sections signs NBGTTheorems.discouraged 6 remarks) {system = nameNBGT, generator = generator, source = "program/nbgt/",
                    source_text = SOME nbgt_source,
                    subtitle = "NBG class theory with the axiom of Tarski", about = about,
                    articles = ["syntax", "rules", "model"],

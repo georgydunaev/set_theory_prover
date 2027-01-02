@@ -42,74 +42,61 @@ abbrevFm TupleDots (n : Nat) :=
     dotOf K n x (coordinateList K n ((tupleOf K n) c)) = dotOf K n x c) ;
 Schema tuple_first (m : Nat) (c : (Pi (i : Nat) -> Scalar))
     : Id (Vec (normedPower K m)) (fst ((tupleOf K (succ m)) c)) ((tupleOf K m) (fn (i : Nat) => c (succ i))) :=
-  refl ((tupleOf K m) (fn (i : Nat) => c (succ i))) ;
+  refl ;
 Schema tuple_last (m : Nat) (c : (Pi (i : Nat) -> Scalar)) : snd ((tupleOf K (succ m)) c) = c zero :=
-  refl (c zero) ;
+  refl ;
 Schema later_coordinate (m i : Nat) (x : Vec (normedPower K (succ m)))
-    : coordinate K (succ m) (succ i) x = coordinate K m i (fst x) := refl (coordinate K m i (fst x)) ;
+    : coordinate K (succ m) (succ i) x = coordinate K m i (fst x) := refl ;
 Schema first_coordinate (m : Nat) (x : Vec (normedPower K (succ m))) : (coordinateList K (succ m) x) zero = snd x :=
-  refl (snd x) ;
+  refl ;
 Schema sum_next (m : Nat) (c : (Pi (i : Nat) -> Scalar))
     : sumOver Group (succ m) c = sumOver Group m (fn (i : Nat) => c (succ i)) + c zero :=
-  refl (sumOver Group (succ m) c) ;
+  refl ;
 
 Schema products_next (m : Nat) (a a' : (Pi (i : Nat) -> Scalar)) (x : Scalar) (c c' : (Pi (i : Nat) -> Scalar))
     (y : Scalar) (e : (Forall (i : Nat) -> a (succ i) = a' i)) (e0 : a zero = x)
     (d : (Forall (i : Nat) -> c (succ i) = c' i)) (d0 : c zero = y)
     : productSum K (succ m) a c = productSum K m a' c' + x * y :=
   calc productSum K (succ m) a c
-    = sumOver Group m (fn (i : Nat) => (fn (i : Nat) => a i * c i) (succ i)) + (fn (i : Nat) => a i * c i) zero  by sum_next K m (fn (i : Nat) => a i * c i)
+    = sumOver Group m (fn (i : Nat) => (fn (i : Nat) => a i * c i) (succ i)) + (fn (i : Nat) => a i * c i) zero  by sum_next
     = productSum K m a' c' + x * y
-        by (eq_map2 Scalar Scalar Scalar (p. q. p + q)
-          (sumOver Group m (fn (i : Nat) => (fn (i : Nat) => a i * c i) (succ i)))
-          (productSum K m a' c')
-          ((fn (i : Nat) => a i * c i) zero)
-          (x * y)
+        by (eq_map2 (p. q. p + q)
           ((((equal_sums K m) (fn (i : Nat) => a (succ i) * c (succ i))) (fn (i : Nat) => a' i * c' i))
             (fn (i : Nat) =>
-              eq_map2 Scalar Scalar Scalar (p. q. p * q) (a (succ i)) (a' i) (c (succ i)) (c' i) (e i) (d i)))
-          (eq_map2 Scalar Scalar Scalar (p. q. p * q) (a zero) x (c zero) y e0 d0)) ;
+              eq_map2 (p. q. p * q) (e i) (d i)))
+          (eq_map2 (p. q. p * q) e0 d0)) ;
 Schema dot_next (m : Nat) (c : (Pi (i : Nat) -> Scalar)) (x : Vec (normedPower K (succ m)))
     : dotOf K (succ m) x c = dotOf K m (fst x) (fn (i : Nat) => c (succ i)) + snd x * c zero :=
-  (products_next K m (coordinateList K (succ m) x) (coordinateList K m (fst x)) (snd x) c
-    (fn (i : Nat) => c (succ i))
-    (c zero)
-    (fn (i : Nat) => later_coordinate K m i x)
-    (first_coordinate K m x)
-    (fn (i : Nat) => refl (c (succ i)))
-    (refl (c zero))) ;
+  (products_next
+    (fn (i : Nat) => later_coordinate)
+    first_coordinate
+    (fn (i : Nat) => refl)
+    refl) ;
 Schema dot_with_point (m : Nat) (x y : Vec (normedPower K (succ m)))
     : dotOf K (succ m) x (coordinateList K (succ m) y) = dotOf K m (fst x) (coordinateList K m (fst y)) + snd x * snd y :=
-  (products_next K m (coordinateList K (succ m) x) (coordinateList K m (fst x)) (snd x)
-    (coordinateList K (succ m) y)
-    (coordinateList K m (fst y))
-    (snd y)
-    (fn (i : Nat) => later_coordinate K m i x)
-    (first_coordinate K m x)
-    (fn (i : Nat) => later_coordinate K m i y)
-    (first_coordinate K m y)) ;
+  (products_next
+    (fn (i : Nat) => later_coordinate)
+    first_coordinate
+    (fn (i : Nat) => later_coordinate)
+    first_coordinate) ;
 Schema tuple_dots_next (m : Nat) (r : TupleDots K m) : TupleDots K (succ m) :=
   (fn (x : Vec (normedPower K (succ m))) (c : (Pi (i : Nat) -> Scalar)) =>
     (calc dotOf K (succ m) x (coordinateList K (succ m) ((tupleOf K (succ m)) c))
       = dotOf K m (fst x) (coordinateList K m (fst ((tupleOf K (succ m)) c))) + snd x * snd ((tupleOf K (succ m)) c)
-          by dot_with_point K m x ((tupleOf K (succ m)) c)
+          by dot_with_point
       = dotOf K m (fst x) (coordinateList K m ((tupleOf K m) (fn (i : Nat) => c (succ i)))) + snd x * c zero
-          by (eq_map2 (Vec (normedPower K m)) (el Group) Scalar
+          by (eq_map2
             (p. q. dotOf K m (fst x) (coordinateList K m p) + snd x * q)
-            (fst ((tupleOf K (succ m)) c))
-            ((tupleOf K m) (fn (i : Nat) => c (succ i)))
-            (snd ((tupleOf K (succ m)) c))
-            (c zero)
-            (tuple_first K m c)
-            (tuple_last K m c))
+            (tuple_first m c)
+            (tuple_last m c))
       = dotOf K m (fst x) (fn (i : Nat) => c (succ i)) + snd x * c zero
           by (r (fst x)) (fn (i : Nat) => c (succ i))
           at dotOf K m (fst x) (coordinateList K m ((tupleOf K m) (fn (i : Nat) => c (succ i))))
-      = dotOf K (succ m) x c                                            by sym dot_next K m c x)) ;
+      = dotOf K (succ m) x c                                            by sym dot_next)) ;
 Schema tuple_dots_zero : TupleDots K zero :=
-  (fn (x : Vec (normedPower K zero)) (c : (Pi (i : Nat) -> Scalar)) => refl 0) ;
+  (fn (x : Vec (normedPower K zero)) (c : (Pi (i : Nat) -> Scalar)) => refl) ;
 Schema tuple_dots (n : Nat) : TupleDots K n :=
-  nat_rec (m. TupleDots K m) (tuple_dots_zero K) (m. r. tuple_dots_next K m r) n ;
+  nat_rec (m. TupleDots K m) tuple_dots_zero (m. r. tuple_dots_next r) n ;
 
 # The scalar product of the point with the coordinates a(i) and the numbers c(i) is the sum of the a(i) c(i). This is the statement for one n, for the
 # induction.
@@ -119,27 +106,23 @@ abbrevFm TupleDotsLeft (n : Nat) :=
 Schema tuple_dots_left_next (m : Nat) (r : TupleDotsLeft K m) : TupleDotsLeft K (succ m) :=
   (fn (a c : (Pi (i : Nat) -> Scalar)) =>
     (calc dotOf K (succ m) ((tupleOf K (succ m)) a) c
-      = dotOf K m (fst ((tupleOf K (succ m)) a)) (fn (i : Nat) => c (succ i)) + snd ((tupleOf K (succ m)) a) * c zero  by dot_next K m c ((tupleOf K (succ m)) a)
+      = dotOf K m (fst ((tupleOf K (succ m)) a)) (fn (i : Nat) => c (succ i)) + snd ((tupleOf K (succ m)) a) * c zero  by dot_next
       = dotOf K m ((tupleOf K m) (fn (i : Nat) => a (succ i))) (fn (i : Nat) => c (succ i)) + a zero * c zero
-          by (eq_map2 (Vec (normedPower K m)) (el Group) Scalar
+          by (eq_map2
             (p. q. dotOf K m p (fn (i : Nat) => c (succ i)) + q * c zero)
-            (fst ((tupleOf K (succ m)) a))
-            ((tupleOf K m) (fn (i : Nat) => a (succ i)))
-            (snd ((tupleOf K (succ m)) a))
-            (a zero)
-            (tuple_first K m a)
-            (tuple_last K m a))
+            (tuple_first m a)
+            (tuple_last m a))
       = productSum K m (fn (i : Nat) => a (succ i)) (fn (i : Nat) => c (succ i)) + a zero * c zero
           by (r (fn (i : Nat) => a (succ i))) (fn (i : Nat) => c (succ i))
       = productSum K (succ m) a c
-          by sym (products_next K m a (fn (i : Nat) => a (succ i)) (a zero) c (fn (i : Nat) => c (succ i)) (c zero)
-            (fn (i : Nat) => refl (a (succ i)))
-            (refl (a zero))
-            (fn (i : Nat) => refl (c (succ i)))
-            (refl (c zero))))) ;
-Schema tuple_dots_left_zero : TupleDotsLeft K zero := (fn (a c : (Pi (i : Nat) -> Scalar)) => refl 0) ;
+          by sym (products_next
+            (fn (i : Nat) => refl)
+            refl
+            (fn (i : Nat) => refl)
+            refl))) ;
+Schema tuple_dots_left_zero : TupleDotsLeft K zero := (fn (a c : (Pi (i : Nat) -> Scalar)) => refl) ;
 Schema tuple_dots_left (n : Nat) : TupleDotsLeft K n :=
-  nat_rec (m. TupleDotsLeft K m) (tuple_dots_left_zero K) (m. r. tuple_dots_left_next K m r) n ;
+  nat_rec (m. TupleDotsLeft K m) tuple_dots_left_zero (m. r. tuple_dots_left_next r) n ;
 
 # The map from E to K^n whose coordinates are the functions f(i): x to the point with the coordinates f(i)(x).
 # Example: n = 2, f(0) = x and f(1) = x^2 on R: x to (x^2, x).
@@ -154,23 +137,19 @@ abbrevFm TuplesAre (E : NormedSpace K) (W : Sets (Vec E)) (k n : Nat) :=
     IsC K E (normedPower K n) W k (tupleMap K E n f)) ;
 Schema tuple_map_next (E : NormedSpace K) (m : Nat) (f : (Pi (i : Nat) -> Fun K E (fieldNormed K)))
     : Id (Fun K E (normedPower K (succ m))) (pairMap K E (normedPower K m) (fieldNormed K) (tupleMap K E m (fn (i : Nat) => f (succ i))) (f zero)) (tupleMap K E (succ m) f) :=
-  refl (tupleMap K E (succ m) f) ;
+  refl ;
 Schema tuple_class_next (E : NormedSpace K) (m : Nat) (W : Sets (Vec E)) (k : Nat) (r : TuplesAre K E W k m)
     : TuplesAre K E W k (succ m) :=
   (fn (f : (Pi (i : Nat) -> Fun K E (fieldNormed K))) (h : (Forall (i : Nat) -> IsC K E (fieldNormed K) W k (f i))) =>
-    (class_of_same_map K E (normedPower K (succ m)) W k
-      (pairMap K E (normedPower K m) (fieldNormed K) (tupleMap K E m (fn (i : Nat) => f (succ i))) (f zero))
-      (tupleMap K E (succ m) f)
-      (tuple_map_next K E m f)
-      (class_pair K E (normedPower K m) (fieldNormed K) W k
-        (tupleMap K E m (fn (i : Nat) => f (succ i)))
-        (f zero)
+    (class_of_same_map
+      tuple_map_next
+      (class_pair
         ((r (fn (i : Nat) => f (succ i))) (fn (i : Nat) => h (succ i)))
         (h zero)))) ;
 Schema tuple_class_zero (E : NormedSpace K) (W : Sets (Vec E)) (k : Nat) : TuplesAre K E W k zero :=
   (fn (f : (Pi (i : Nat) -> Fun K E (fieldNormed K))) (h : (Forall (i : Nat) -> IsC K E (fieldNormed K) W k (f i))) =>
-    class_constant K E (normedPower K zero) W k (gzero (vecs (normedPower K zero)))) ;
+    class_constant W k (gzero (vecs (normedPower K zero)))) ;
 Schema tuple_class (E : NormedSpace K) (W : Sets (Vec E)) (k n : Nat) : TuplesAre K E W k n :=
-  nat_rec (m. TuplesAre K E W k m) (tuple_class_zero K E W k) (m. r. tuple_class_next K E m W k r) n ;
+  nat_rec (m. TuplesAre K E W k m) tuple_class_zero (m. r. tuple_class_next r) n ;
 
 End ;

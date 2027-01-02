@@ -51,6 +51,54 @@ term theorem thm_singleton_is_set :
                 (or_inl (Id Class z a) (Id Class z a) (snd (typed (And (isSet a) (Id Class z a)) h)))))),
            (axm_pair_set a a (ha, ha)))));
 
+# Double negation elimination follows from global choice and extensionality (the theorem of Diaconescu, for classes).
+# verified_theorems.ML (admissiblePostulates) checks that thm_double_negation_by_choice has the statement of pst_dneg_elim and a proof without it.
+# The proof: choice takes a member of {z | z = EmptySet or P} and one of {z | z = {EmptySet} or P}. If P holds, both classes are
+# equal and so are the two members; hence P holds, or the members are EmptySet and {EmptySet} and P is refuted.
+abbrevTerm is_or (c : Class) (P : Prop) : Class := (Kappa (fn (z : Class) => (Or (Id Class z c) P)));
+
+term theorem thm_choice_in_is_or :
+  (Pi (c : Class) (P : Prop) (_ : (isSet c)) -> (Or (Id Class (choice (is_or c P)) c) P))
+  := (fn (c : Class) (P : Prop) (sc : (isSet c)) =>
+       (snd (typed (And (isSet (choice (is_or c P))) (Or (Id Class (choice (is_or c P)) c) P))
+         (axm_global_choice (is_or c P)
+           (ex_intro Class (fn (z : Class) => (In z (is_or c P))) c
+             (typed (In c (is_or c P)) (sc, (or_inl (Id Class c c) P (refl c)))))))));
+
+term theorem thm_is_or_equal :
+  (Pi (c d : Class) (P : Prop) (_ : P) -> (Id Class (is_or c P) (is_or d P)))
+  := (fn (c d : Class) (P : Prop) (p : P) =>
+       (axm_extensionality (is_or c P) (is_or d P)
+         (fn (z : Class) =>
+           ((fn (h : (In z (is_or c P))) => (typed (In z (is_or d P)) ((thm_member_is_set z (is_or c P) h), (or_inr (Id Class z d) P p)))),
+             (fn (h : (In z (is_or d P))) => (typed (In z (is_or c P)) ((thm_member_is_set z (is_or d P) h), (or_inr (Id Class z c) P p))))))));
+
+term theorem thm_empty_set_not_singleton :
+  (Pi (a : Class) (_ : (isSet a)) -> (Not (Id Class EmptySet (Singleton a))))
+  := (fn (a : Class) (sa : (isSet a)) (e : (Id Class EmptySet (Singleton a))) =>
+       (thm_empty_no_elements a
+         (transport Class (fn (w : Class) => (In a w)) (Singleton a) EmptySet (eq_sym EmptySet (Singleton a) e)
+           (typed (In a (Singleton a)) (sa, (refl a))))));
+
+term theorem thm_double_negation_by_choice :
+  (Pi (P : Prop) (_ : (Not (Not P))) -> P)
+  := (fn (P : Prop) (n : (Not (Not P))) =>
+       ((fn (s0 : (isSet EmptySet)) (s1 : (isSet (Singleton EmptySet))) =>
+          (or_elim (Id Class (choice (is_or EmptySet P)) EmptySet) P (thm_choice_in_is_or EmptySet P s0) P
+            (fn (a : (Id Class (choice (is_or EmptySet P)) EmptySet)) =>
+              (or_elim (Id Class (choice (is_or (Singleton EmptySet) P)) (Singleton EmptySet)) P (thm_choice_in_is_or (Singleton EmptySet) P s1) P
+                (fn (b : (Id Class (choice (is_or (Singleton EmptySet) P)) (Singleton EmptySet))) =>
+                  (false_elim P
+                    (n (fn (p : P) =>
+                      (thm_empty_set_not_singleton EmptySet s0
+                        (eq_trans EmptySet (choice (is_or EmptySet P)) (Singleton EmptySet)
+                          (eq_sym (choice (is_or EmptySet P)) EmptySet a)
+                          (transport Class (fn (w : Class) => (Id Class (choice w) (Singleton EmptySet)))
+                            (is_or (Singleton EmptySet) P) (is_or EmptySet P) (thm_is_or_equal (Singleton EmptySet) EmptySet P p) b)))))))
+                (fn (p : P) => p)))
+            (fn (p : P) => p)))
+         thm_emptyset_is_set (thm_singleton_is_set EmptySet thm_emptyset_is_set)));
+
 # The cases of a member of the successor: a member of a, or a itself.
 abbrevPrf successor_cases (a z : Class) (h : (In z (Succ a))) (G : Prop) (l : (Pi (_ : (In z a)) -> G)) (r : (Pi (_ : (Id Class z a)) -> G)) : G :=
   (or_elim (In z a) (In z (Singleton a)) h G l (fn (k : (In z (Singleton a))) => (r (snd (typed (And (isSet a) (Id Class z a)) k)))));

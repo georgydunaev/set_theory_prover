@@ -14,7 +14,7 @@ struct
      ("image", "the values of f at the members of a"),
      ("successor", "x with x itself as one more member"),
      ("omega", "the least inductive class; its members are the natural numbers"),
-     ("isSet", "a set is a class that is a member of some class"),
+     ("isSet", "x is a set: some class has it as a member"),
      ("Subclass", "every member of a is a member of b"),
      ("isEmpty", "a has no members"),
      ("isSingleValued", "f relates each set to at most one set, so f is a function"),
@@ -25,7 +25,7 @@ struct
      ("isHereditary", "u has with each member all subclasses of it"),
      ("isPowerful", "u has with each member its power class"),
      ("isPairful", "u has with any two members their unordered pair"),
-     ("isTight", "a subclass of u is a member of u if and only if u cannot be mapped one-to-one into it"),
+     ("isTight", "the members of u are those subclasses of u into which no function maps u one-to-one"),
      ("isClassUniverse", "u has omega as a member and is closed under the constructions of sets"),
-     ("isUniverse", "a universe that is a set")]
+     ("isUniverse", "u is a set and a universe")]
 end;

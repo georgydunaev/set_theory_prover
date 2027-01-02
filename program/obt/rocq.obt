@@ -209,3 +209,47 @@ Thm ex_unique :
   := (fn (A : (U (typ 0))) => (fn (P : (Pi (x : A) -> (U prop))) => (fn (e : (ex A (x. (P x)))) =>
        (ex_ind (c. (eq (ex A (x. (P x))) (ex_ind (d. (ex A (x. (P x)))) (x. h. (ex_intro (x. (P x)) x h)) c) c))
          (x. h. (eq_refl (ex_intro (x. (P x)) x h))) e)))) ;
+
+# ==== equality ====
+
+Schema eq_trans (s : Sort) (A : (U s)) (a : A) (b : A) (c : A) (h : (eq A a b)) (k : (eq A b c)) : (eq A a c)
+  := (eq_rect (y. e. (eq A a y)) h k) ;
+
+Schema f_equal (s : Sort) (t : Sort) (A : (U s)) (B : (U t)) (f : (Pi (x : A) -> B)) (a : A) (b : A) (h : (eq A a b)) : (eq B (f a) (f b))
+  := (eq_rect (y. e. (eq B (f a) (f y))) (eq_refl (f a)) h) ;
+
+# ==== natural numbers ====
+
+# The names are those of the library of Rocq, without the prefix Nat.
+
+# the number before n, and O for O
+abbrevTerm pred (n : nat) : nat := (nat_rect (k. nat) O (k. r. k) n) ;
+
+Schema eq_add_S (m : nat) (n : nat) (h : (eq nat (S m) (S n))) : (eq nat m n)
+  := (f_equal (typ 0) (typ 0) nat nat (fn (k : nat) => (pred k)) (S m) (S n) h) ;
+
+# The family that is true at O and False at each successor takes such an equation to False.
+Schema O_S (n : nat) (h : (eq nat O (S n))) : False
+  := (eq_rect (y. e. (nat_rect (k. (U prop)) (eq nat O O) (k. r. False) y)) (eq_refl O) h) ;
+
+# addition, by recursion on the first number, as in the library of Rocq
+abbrevTerm add (m : nat) (n : nat) : nat := (nat_rect (k. nat) n (k. r. (S r)) m) ;
+
+Schema add_0_r (n : nat) : (eq nat (add n O) n)
+  := (nat_rect (m. (eq nat (add m O) m)) (eq_refl O)
+       (m. h. (f_equal (typ 0) (typ 0) nat nat (fn (k : nat) => (S k)) (add m O) m h)) n) ;
+
+Schema add_succ_r (m : nat) (n : nat) : (eq nat (add m (S n)) (S (add m n)))
+  := (nat_rect (k. (eq nat (add k (S n)) (S (add k n)))) (eq_refl (S n))
+       (k. h. (f_equal (typ 0) (typ 0) nat nat (fn (k : nat) => (S k)) (add k (S n)) (S (add k n)) h)) m) ;
+
+Schema add_comm (m : nat) (n : nat) : (eq nat (add m n) (add n m))
+  := (nat_rect (k. (eq nat (add k n) (add n k)))
+       (eq_rect (y. e. (eq nat y (add n O))) (eq_refl (add n O)) (add_0_r n))
+       (k. h. (eq_trans (typ 0) nat (S (add k n)) (S (add n k)) (add n (S k))
+         (f_equal (typ 0) (typ 0) nat nat (fn (k : nat) => (S k)) (add k n) (add n k) h)
+         (eq_rect (y. e. (eq nat y (add n (S k)))) (eq_refl (add n (S k))) (add_succ_r n k)))) m) ;
+
+Schema add_assoc (k : nat) (m : nat) (n : nat) : (eq nat (add k (add m n)) (add (add k m) n))
+  := (nat_rect (k. (eq nat (add k (add m n)) (add (add k m) n))) (eq_refl (add m n))
+       (k. h. (f_equal (typ 0) (typ 0) nat nat (fn (k : nat) => (S k)) (add k (add m n)) (add (add k m) n) h)) k) ;
