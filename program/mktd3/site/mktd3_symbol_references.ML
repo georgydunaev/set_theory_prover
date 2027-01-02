@@ -238,6 +238,7 @@ struct
     ("isPairful", "isPairful U says that the unordered pair of two members of U is a member of U."),
     ("isTight", "isTight U says that a subclass B of U is not a member of U exactly when it is not smaller than U."),
     ("CardLess", "CardLess A B says that there is no class injection from B into A."),
+    ("SameSize", "SameSize A B says that A has an injection into B and B has an injection into A."),
     ("SigmaModel", "SigmaModel F is the class of the Dunaev pairs (x,y) with x in the domain of F and y in F(x)."),
     ("PiGraph", "PiGraph F is the class of the functions f, as sets of Dunaev pairs, with domain Dom(F) and f(x) in F(x) for every x in Dom(F)."),
     ("RecOn", "RecOn G is the class of the pairs (b,y) derived by the rule: from a set function f on an ordinal b whose pairs are in RecOn G, the pair (b, G f). When G has bounds it is the function on the ordinals defined by transfinite recursion with the step G."),
