@@ -393,21 +393,12 @@ lemma lem_program_step_while : forall S b k. ProgramStep(S, (set3, b), k) = Loop
 proof
   take S b k;
   note u = lem_set3_distinct;
-  have n0 : set0 = set3 --> Bot proof
-    assume e;
-    show by negE (andE1 u) (eqSym e);
-  qed;
-  have n1 : set1 = set3 --> Bot proof
-    assume e;
-    show by negE (andE2 u) (eqSym e);
-  qed;
-  have n2 : set2 = set3 --> Bot proof
-    assume e;
-    show by negE (andE3 u) (eqSym e);
-  qed;
-  note a = lem_tag_distinct [set3, set0, b] (negI n0);
-  note c = lem_tag_distinct [set3, set1, b] (negI n1);
-  note d = lem_tag_distinct [set3, set2, b] (negI n2);
+  note n0 = lem_unequal_symmetric [set3, set0] (andE1 u);
+  note n1 = lem_unequal_symmetric [set3, set1] (andE2 u);
+  note n2 = lem_unequal_symmetric [set3, set2] (andE3 u);
+  note a = lem_tag_distinct [set3, set0, b] n0;
+  note c = lem_tag_distinct [set3, set1, b] n1;
+  note d = lem_tag_distinct [set3, set2, b] n2;
   note e = eqTrans (lem_program_step_not_atomic [S, (set3, b), k] a) (eqTrans (use (if_false {pr1((set3, b)) = set1} [RelationComposition(k(set0), k(set1)), IfCase(S, (set3, b), k)]) c) (use (if_false {pr1((set3, b)) = set2} [RelationChoice(pr2((set3, b)), k(set0), k(set1)), LoopCase(S, (set3, b), k)]) d));
   show ProgramStep(S, (set3, b), k) = LoopRelation(S, b, k(set0)) by rewrite [thm_dunaev_second_projection [set3, b]] e;
 qed;
@@ -424,7 +415,7 @@ abbrevFm StepGood (S l) := forall f. f in Arrow(LabelBranches(l), StateRelations
 lemma lem_program_step_on_states : forall S l k. S set --> l in ProgramLabels(S) --> k in Arrow(LabelBranches(l), StateRelations(S)) --> ProgramStep(S, l, k) in StateRelations(S)
 proof
   take S l k; assume h i j;
-  note n = lem_branch_members;
+  note n = lem_numeral_members;
   have c0 : forall r. r in StateRelations(S) --> (set0, r) in {m | StepGood(S, m)} proof
     take r; assume a;
     have g : StepGood(S, (set0, r)) proof
@@ -436,7 +427,7 @@ proof
   have g1 : StepGood(S, (set1, set0)) proof
     take f; assume b : f in Arrow(LabelBranches((set1, set0)), StateRelations(S));
     have b2 : f in Arrow(set2, StateRelations(S)) by rewrite [andE2 (lem_label_branches_values [set0])] b;
-    show ProgramStep(S, (set1, set0), f) in StateRelations(S) by rewrite [eqSym (lem_program_step_sequence [S, f])] (lem_relation_composition_on_states [S, f(set0), f(set1)] h (lem_function_space_value [set2, StateRelations(S), f, set0] b2 (andE1 n)) (lem_function_space_value [set2, StateRelations(S), f, set1] b2 (andE2 n)));
+    show ProgramStep(S, (set1, set0), f) in StateRelations(S) by rewrite [eqSym (lem_program_step_sequence [S, f])] (lem_relation_composition_on_states [S, f(set0), f(set1)] h (lem_function_space_value [set2, StateRelations(S), f, set0] b2 (andE2 n)) (lem_function_space_value [set2, StateRelations(S), f, set1] b2 (andE3 n)));
   qed;
   have c1 : (set1, set0) in {m | StepGood(S, m)} by bwd (compr [{m | StepGood(S, m)}] [(set1, set0)]) (andI (in_set (lem_sequence_label [S])) g1);
   have c2 : forall b. b in Power(S) --> (set2, b) in {m | StepGood(S, m)} proof
@@ -444,7 +435,7 @@ proof
     have g : StepGood(S, (set2, b)) proof
       take f; assume e : f in Arrow(LabelBranches((set2, b)), StateRelations(S));
       have e2 : f in Arrow(set2, StateRelations(S)) by rewrite [andE3 (lem_label_branches_values [b])] e;
-      show ProgramStep(S, (set2, b), f) in StateRelations(S) by rewrite [eqSym (lem_program_step_if [S, b, f])] (lem_relation_choice_on_states [S, b, f(set0), f(set1)] h (lem_function_space_value [set2, StateRelations(S), f, set0] e2 (andE1 n)) (lem_function_space_value [set2, StateRelations(S), f, set1] e2 (andE2 n)));
+      show ProgramStep(S, (set2, b), f) in StateRelations(S) by rewrite [eqSym (lem_program_step_if [S, b, f])] (lem_relation_choice_on_states [S, b, f(set0), f(set1)] h (lem_function_space_value [set2, StateRelations(S), f, set0] e2 (andE2 n)) (lem_function_space_value [set2, StateRelations(S), f, set1] e2 (andE3 n)));
     qed;
     show by bwd (compr [{m | StepGood(S, m)}] [(set2, b)]) (andI (in_set (lem_if_label [S, b] a)) g);
   qed;
@@ -453,7 +444,7 @@ proof
     have g : StepGood(S, (set3, b)) proof
       take f; assume e : f in Arrow(LabelBranches((set3, b)), StateRelations(S));
       have e2 : f in Arrow(set1, StateRelations(S)) by rewrite [andE4 (lem_label_branches_values [b])] e;
-      show ProgramStep(S, (set3, b), f) in StateRelations(S) by rewrite [eqSym (lem_program_step_while [S, b, f])] (lem_loop_relation_on_states [S, b, f(set0)] h (lem_function_space_value [set1, StateRelations(S), f, set0] e2 (andE3 n)));
+      show ProgramStep(S, (set3, b), f) in StateRelations(S) by rewrite [eqSym (lem_program_step_while [S, b, f])] (lem_loop_relation_on_states [S, b, f(set0)] h (lem_function_space_value [set1, StateRelations(S), f, set0] e2 (andE1 n)));
     qed;
     show by bwd (compr [{m | StepGood(S, m)}] [(set3, b)]) (andI (in_set (lem_while_label [S, b] a)) g);
   qed;

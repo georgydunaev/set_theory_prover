@@ -85,11 +85,8 @@ qed;
 
 lemma lem_one_not_zero : ~(set1 = set0)
 proof
-  have a : set1 = set0 --> Bot proof
-    assume e;
-    show by negE (andE1 thm_numeral_tags_distinct) (eqSym e);
-  qed;
-  show by negI a;
+  note a = lem_unequal_symmetric [set0, set1] (andE1 thm_numeral_tags_distinct);
+  show by a;
 qed;
 
 lemma lem_expression_step_numeral : forall s n k. ExpressionStep(s, (set0, (set1, n)), k) = n
@@ -125,8 +122,8 @@ proof
     assume e;
     have w : LabelBranches(l) = set2 by rewrite [eqSym e] (andE2 (lem_label_branches_values [set0]));
     have j2 : k in Arrow(set2, omega) by rewrite [w] j;
-    note v0 = lem_function_space_value [set2, omega, k, set0] j2 (andE1 lem_branch_members);
-    note v1 = lem_function_space_value [set2, omega, k, set1] j2 (andE2 lem_branch_members);
+    note v0 = lem_function_space_value [set2, omega, k, set0] j2 (andE2 lem_numeral_members);
+    note v1 = lem_function_space_value [set2, omega, k, set1] j2 (andE3 lem_numeral_members);
     have g : ExpressionStep(s, (set1, set0), k) in omega by rewrite [eqSym (lem_expression_step_sum [s, k])] (thm_omega_closed_under_sum [k(set0), k(set1)] (andI v0 v1));
     show by rewrite [eqSym e] g;
   qed;
@@ -249,11 +246,11 @@ proof
   take x y;
   have a : x = y --> (CIF x = y THEN set1 ELSE set0 FI) in set2 proof
     assume e;
-    show by rewrite [eqSym (use (if_true {x = y} [set1, set0]) e)] (andE2 lem_branch_members);
+    show by rewrite [eqSym (use (if_true {x = y} [set1, set0]) e)] (andE3 lem_numeral_members);
   qed;
   have b : ~(x = y) --> (CIF x = y THEN set1 ELSE set0 FI) in set2 proof
     assume e;
-    show by rewrite [eqSym (use (if_false {x = y} [set1, set0]) e)] (andE1 lem_branch_members);
+    show by rewrite [eqSym (use (if_false {x = y} [set1, set0]) e)] (andE2 lem_numeral_members);
   qed;
   have c : (CIF x = y THEN set1 ELSE set0 FI) = set1 --> x = y proof
     assume e;
@@ -271,11 +268,11 @@ proof
   take v;
   have a : v = set1 --> OppositeValue(v) in set2 proof
     assume e;
-    show by rewrite [eqSym (use (if_true {v = set1} [set0, set1]) e)] (andE1 lem_branch_members);
+    show by rewrite [eqSym (use (if_true {v = set1} [set0, set1]) e)] (andE2 lem_numeral_members);
   qed;
   have b : ~(v = set1) --> OppositeValue(v) in set2 proof
     assume e;
-    show by rewrite [eqSym (use (if_false {v = set1} [set0, set1]) e)] (andE2 lem_branch_members);
+    show by rewrite [eqSym (use (if_false {v = set1} [set0, set1]) e)] (andE3 lem_numeral_members);
   qed;
   have c : OppositeValue(v) = set1 --> ~(v = set1) proof
     assume e;
@@ -299,11 +296,8 @@ qed;
 lemma lem_condition_step_negation : forall N s k. ConditionStep(N, s, (set3, set0), k) = OppositeValue(k(set0))
 proof
   take N s k;
-  have n : set0 = set3 --> Bot proof
-    assume e;
-    show by negE (andE1 lem_set3_distinct) (eqSym e);
-  qed;
-  show by eqTrans (unfold def_condition_step [N, s, (set3, set0), k]) (use (if_false {pr1((set3, set0)) = set0} [EqualityValue(N, s, (set3, set0)), OppositeValue(k(set0))]) (lem_tag_distinct [set3, set0, set0] (negI n)));
+  note n = lem_unequal_symmetric [set3, set0] (andE1 lem_set3_distinct);
+  show by eqTrans (unfold def_condition_step [N, s, (set3, set0), k]) (use (if_false {pr1((set3, set0)) = set0} [EqualityValue(N, s, (set3, set0)), OppositeValue(k(set0))]) (lem_tag_distinct [set3, set0, set0] n));
 qed;
 
 lemma lem_condition_algebra_value : forall N s l k. l set --> k set --> ConditionStep(N, s, l, k) set --> (ConditionAlgebra(N, s))((l, k)) = ConditionStep(N, s, l, k)

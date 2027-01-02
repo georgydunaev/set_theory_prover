@@ -1,6 +1,7 @@
 theory MKTD1A;
 use "mktd1/theories/cubical_free.mktd1";
 use "mktd1/theories/omega_successors.mktd1";
+use "mktd1/theories/unordered_pair_members.mktd1";
 # Freeness: a cubical map from K to a Kan complex Y extends to the free Kan complex, and once a filler is chosen for every box
 # of Y the extension that respects the choice is unique. It is the least class of pairs closed under the two forms of cubes.
 section "Cubical maps and chosen fillers";
@@ -676,9 +677,9 @@ lemma lem_point_member : set0 in {set0} /\ (forall x. x in {set0} --> x = set0)
 proof
   have a : forall x. x in {set0} --> x = set0 proof
     take x; assume h : x in {set0};
-    show x = set0 by andE2 (fwd (elem def_singleton [set0] [x]) h);
+    show x = set0 by lem_member_of_singleton [set0, x] h;
   qed;
-  show set0 in {set0} /\ (forall x. x in {set0} --> x = set0) by andI (bwd (elem def_singleton [set0] [set0]) (andI (in_set (andE1 lem_numerals_in_omega)) (refl [set0]))) a;
+  show set0 in {set0} /\ (forall x. x in {set0} --> x = set0) by andI (lem_own_singleton [set0] (in_set (andE1 lem_numerals_in_omega))) a;
 qed;
 
 lemma lem_point_size : forall n. n in CubeSizes --> HasSize(PointAction, n, set0)
@@ -720,7 +721,7 @@ proof
   note pc = thm_point_cubical_set;
   have z3 : set3 in CubeSizes by rewrite [eqSym (unfold def_set3 [])] (use (lem_successor_size [set2]) lem_set2_size);
   have m23 : set2 in set3 by rewrite [eqSym (unfold def_set3 [])] (use (lem_member_of_successor [set2]) (in_set (andE3 nm)));
-  have i0 : set0 in set2 by rewrite [eqSym thm_set2_pair] (use (lem_upair_member_left [set0, set1]) (in_set (andE1 nm)));
+  have i0 : set0 in set2 by andE2 lem_numeral_members;
   note w = use (use (use (lem_wall_from_parts [set3, set2, set0]) m23) (thm_not_in_self [set2])) i0;
   note gm = use (lem_free_given_member [{set0}, PointAction, set0]) (andE1 lem_point_member);
   note fc = use (thm_free_cubical_set [{set0}, PointAction]) pc;

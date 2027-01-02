@@ -4,6 +4,7 @@ use "mktd1/theories/mktd1_reader.ML";
 use "mktd1/theories/class_of_ordinals.mktd1";
 use "mktd1/theories/omega_inductive.mktd1";
 use "mktd1/theories/ordinals_inductive.mktd1";
+use "mktd1/theories/unordered_pair_members.mktd1";
 # omega is an ordinal: it is included in each inductive class, so also in ON and in {n | n in omega, n c= omega}.
 section "omega is an ordinal";
 abbrevTerm Below := {n | n in omega /\ n c= omega};
@@ -20,7 +21,7 @@ proof
       take x; assume k;
       cases andE2 (fwd (elem def_binary_union [a, {a}] [x]) k);
       case j by subE (andE2 p) j;
-      case j by rewrite [andE2 (fwd (elem def_singleton [a] [x]) j)] (andE1 p);
+      case j by rewrite [lem_member_of_singleton [a, x] j] (andE1 p);
     qed;
     show a u+ {a} in (Below) by bwd (compr [Below] [a u+ {a}]) (andI (in_set n) (andI n (subI c)));
   qed;

@@ -452,8 +452,8 @@ proof
   obtain z where f : Filler(X, A, Succ(n), w, Join(A, n, w, b, x, y), z) by use (andE2 kan) [Succ(n), w, Join(A, n, w, b, x, y)] (lem_successor_size [n] (andE2 hd)) (lem_wall_successor [n, w] hw) j;
   note p = lem_filler_parts [X, A, Succ(n), w, Join(A, n, w, b, x, y), z] f;
   note q = lem_numerals_in_omega;
-  have i0 : set0 in set2 by rewrite [eqSym thm_set2_pair] (lem_upair_member_left [set0, set1] (in_set (andE1 q)));
-  have i1 : set1 in set2 by rewrite [eqSym thm_set2_pair] (lem_upair_member_right [set0, set1] (in_set (andE2 q)));
+  have i0 : set0 in set2 by andE2 lem_numeral_members;
+  have i1 : set1 in set2 by andE3 lem_numeral_members;
   have e0 : forall s. s in M --> (n, set0) in s --> A((z, s)) = A((x, s)) proof
     take s; assume hs a;
     note o = lem_on_new_wall [n, w, set0, s] (andE2 hd) hw i0 hs a;

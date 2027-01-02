@@ -4,6 +4,7 @@ use "mktd1/library/indexed_unions.ML";
 use "mktd1/theories/omega_ordinal.mktd1";
 use "mktd1/theories/class_function_graphs.mktd1";
 use "mktd1/theories/union_closure.mktd1";
+use "mktd1/theories/unordered_pair_members.mktd1";
 # Ordinal boundary cases and the closure conditions of class-preuniverses.
 section "Class-preuniverses";
 
@@ -23,7 +24,7 @@ proof
   note i = fwd (unfold def_inductive_class [omega]) thm_omega_inductive;
   note z = andE1 i;
   have o : One in omega by use (andE2 i) [EmptySet] z;
-  have s : EmptySet in One by bwd (elem def_binary_union [EmptySet, {EmptySet}] [EmptySet]) (andI (in_set z) (orI2 (bwd (elem def_singleton [EmptySet] [EmptySet]) (andI (in_set z) (refl [EmptySet])))));
+  have s : EmptySet in One by bwd (elem def_binary_union [EmptySet, {EmptySet}] [EmptySet]) (andI (in_set z) (orI2 (lem_own_singleton [EmptySet] (in_set z))));
   have n : EmptySet = One --> Bot proof
     assume e;
     show by negE (lem_empty_set_has_no_member [EmptySet]) (subE (eqSub2 e) s);
