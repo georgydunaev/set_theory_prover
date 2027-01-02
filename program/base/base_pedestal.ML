@@ -88,7 +88,8 @@ struct
 
   (* Metavariable instantiation: every Meta (m, ts) becomes body with the arguments for the
      params. An argument may refer to binders around the occurrence; inside body, under e more
-     binders, those references are shifted by e. *)
+     binders, those references are shifted by e.
+     [HOW I KNOW] docs/reference/models/base_model.tex, "lem:subst"; tests/base_pedestal.ML, "inst_meta, an argument under a binder of the formula". *)
   fun shift e t = map_term (fn k => fn Bound i => if i >= k then Bound (i + e) else Bound i | s => s) 0 t
   fun inst_meta m params body p =
     let
@@ -224,7 +225,8 @@ struct
        ("frege", Imp (Imp (mP, Imp (mQ, mR)), Imp (Imp (mP, mQ), Imp (mP, mR)))),
        ("double_negation", Imp (neg (neg mP), mP)),
        ("instantiation", Imp (all "x" (mF x), mF y)),
-       (* P has no argument, so the bound x is not in it: the side condition of the schema *)
+       (* P has no argument, so the bound x is not in it: the side condition of the schema.
+          [HOW I KNOW] tests/base_pedestal.ML, "quantified_implication, P cannot contain the bound variable". *)
        ("quantified_implication", Imp (all "x" (Imp (mP, mF x)), Imp (mP, all "x" (mF x)))),
        ("refl", eq x x),
        ("leibniz", Imp (eq x y, Imp (mF x, mF y)))]
@@ -247,6 +249,10 @@ struct
   end
 end;
 
+(* [HOW I KNOW] Every theorem holds in the model, on paper: docs/reference/models/base_model.tex, "\section{Soundness}".
+   Of a checker written as a theory file, not of this file, it is machine-checked that it reports only what the rules
+   prove: program/obt/checkers/base_checker_correct.obt, "checker_correct".
+   The theorems of the library are also checked by Rocq: tests/test_base_rocq.py. *)
 signature BASE_PEDESTAL =
 sig
   type thm

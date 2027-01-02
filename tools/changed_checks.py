@@ -30,7 +30,7 @@ MINUTES = 25    # no check starts later, and none runs longer
 
 QUICK = ["test_unicode_in_source", "test_prose_quotation", "test_html_in_source", "test_one_kind_marker",
          "test_mktd_axiom_table", "test_shared_names", "test_primitive_symbols", "test_program_layout", "test_type_sections",
-         "test_pedestals_decoupled", "test_library_chapters"]
+         "test_pedestals_decoupled", "test_library_chapters", "test_how_i_know"]
 QUICK_TOOLS = [["check_gate_coverage.py"], ["check_document_paths.py"], ["check_symbol_ctors.py"],
                ["evidence_register.py", "--check"], ["program_inventory.py", "--check"]]
 BY_FOLDER = {

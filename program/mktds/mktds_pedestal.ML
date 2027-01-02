@@ -77,7 +77,8 @@ struct
   fun differ known x y = same known (x, y) = SOME false
 
   (* The conditions that are left of a condition; together they imply it: [] if it holds in every instance that satisfies
-     known. A condition without metavariables is decided: it holds, or MKTDS is raised. *)
+     known. A condition without metavariables is decided: it holds, or MKTDS is raised.
+     [HOW I KNOW] docs/reference/models/mktds_model.tex, "lem:rest", on paper. *)
   fun refuse c = raise MKTDS ("side condition: " ^ (case c of
       Distinct (V x, _) => x ^ " twice"
     | NotFree (V x, _) => x ^ " is free"
@@ -159,6 +160,10 @@ struct
   fun metas_cond c = case c of Distinct _ => [] | NotFree (_, e) => metas e | FreeFor (t, _, e) => metas t @ metas e
 end;
 
+(* [HOW I KNOW] Every instance of a scheme that satisfies its conditions has a proof without schemes, on paper:
+   docs/reference/models/mktds_model.tex, "thm:schemes". Of a checker written as a theory file, not of this file,
+   it is machine-checked that it reports only what the rules prove:
+   program/obt/checkers/mktds_checker_correct.obt, "checker_correct". *)
 signature MKTDS_PEDESTAL =
 sig
   type thm
@@ -554,6 +559,8 @@ struct
       | NotFree (x, e) => sy "NotFreeIn" [var_name x, code e]
       | FreeFor (t, x, e) => sy "FreeForIn" [code t, var_name x, code e]
   end
+  (* [HOW I KNOW] The formula `statement c` has a proof only if c holds: docs/reference/models/mktds_model.tex, "thm:statement", on paper,
+     where the theory is consistent. *)
   fun discharge (lemma as Thm (_, k, q)) (Thm (c, h, p)) =
     if not (is_theorem lemma andalso null k) then raise MKTDS "discharge: not a theorem without hypotheses"
     else case List.partition (fn d => ground_cond d andalso statement d = q) c of

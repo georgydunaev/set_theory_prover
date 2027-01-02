@@ -2,6 +2,7 @@
   program/mktd1/pedestal/axiom_table.ML
   The axioms of the MKTD1A pedestal, one row for each (plan 5). Loaded by 07_theorems.ML, whose rule Axiom, constructor PAxiom_prf,
   proves the statement of a row and nothing else. A new axiom is one new row, and one row in tests/sml_slices/slice_at_axiom_table.ML.
+  [HOW I KNOW] The axioms hold in the model, on paper: docs/reference/models/mktd1_model.tex, "[Satisfaction of MKTD1A axioms".
 **)
 
 signature AXIOM_TABLE =

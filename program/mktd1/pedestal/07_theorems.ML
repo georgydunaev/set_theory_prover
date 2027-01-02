@@ -178,7 +178,7 @@ struct
 
     (** Inference rules **)
 
-  (** Auxillary functions for pairing proofs and statements **)
+  (** Auxiliary functions for pairing proofs and statements **)
   (** for parameters: **)
   fun par (fs,fp) a = ((fs a),(fp a));
   fun par2 (fs,fp) a1 a2 = ((fs a1 a2), (fp a1 a2));
@@ -194,7 +194,9 @@ struct
      inside a quotation only on syntax variables), and SigmaAx, SigmaClassAx and ZetaClassAx are
      checked on the substitution or let they build. So by induction every derived statement lies
      in L_R. One function, called by the rules and by the replay
-     (inference_conclusion), so neither path can skip it. *)
+     (inference_conclusion), so neither path can skip it.
+     [HOW I KNOW] For L_R the soundness theorem is proved on paper: docs/reference/models/mktd1_model.tex, "[Soundness on the admissible fragment".
+     Not checked by machine: the induction above. Whoever adds a rule with a parameter adds its case here. *)
   fun lr_node (Prf_id p : Prf) : unit =
     (case p of
        PWeakening_prf (A, _) => PedestalDefinitions.lr_fm A

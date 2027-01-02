@@ -16,6 +16,9 @@
     - Dependent Pairs: (a, b) has type Sigma (x:A) * B where b has type B[x := a].
     - Propositional Equality: Id A x y with Refl witness.
     - Definitional Conversion: Types containing values are normalized before checking.
+
+  [HOW I KNOW] A closed proposition with an accepted proof is true in the model, on paper: docs/reference/models/mktd3_model.tex,
+  "thm:sound". Not checked by machine: that this file does what that paper describes.
 **)
 
 structure DependentTypeChecker =
