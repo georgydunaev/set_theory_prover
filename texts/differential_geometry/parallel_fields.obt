@@ -241,11 +241,13 @@ Schema parallel_zero (pos : IsPositive K E W g) (V : Path K E) (hV : FollowsMaps
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach K E)
-    (uc : UniqueChoice (rel (ring K)) (PairOf K E (fieldNormed K))) (W : Sets (el (vecs E)))
-    (o : IsNormOpen K E W) (G : ConnectionMap K E) (k : IsConnectionMap K E W G) (g : (Pi (x v w : (el (vecs E))) -> (rel (ring K))))
-    (lc : LeviCivitaIn K E W g G) (pos : IsPositive K E W g) (T : Sets (rel (ring K))) (c c' : Path K E) (sm : SmoothIn K E W T c c')
-    (hc : HasVelocityOn K E T c c') (a b : (rel (ring K))) (ins : (Forall (u : (rel (ring K))) (i : (fle K a u)) (j : (fle K u b)) -> T u)) ;
+  (uc : UniqueChoice (rel (ring K)) (PairOf K E (fieldNormed K))) (W : Sets (el (vecs E))) (o : IsNormOpen K E W) (G : ConnectionMap K E)
+  (k : IsConnectionMap K E W G) (g : (Pi (x v w : (el (vecs E))) -> (rel (ring K)))) (mt : IsRiemannianIn K E W g G) (T : Sets (rel (ring K)))
+  (c c' : Path K E) (sm : SmoothIn K E W T c c') (hc : HasVelocityOn K E T c c') (a b : (rel (ring K)))
+  (ins : (Forall (u : (rel (ring K))) (i : (fle K a u)) (j : (fle K u b)) -> T u)) ;
 open normed_signs K ;
+let lc := (fst mt) ;
+let pos := (snd mt) ;
 
 # ---- a parallel orthonormal basis ----
 
@@ -254,7 +256,7 @@ Schema inner_time (u : Scalar) (i : (interval K a b) u) : T u := ((ins u) (fst (
 Schema curve_maps_linear : LinearOn K E (interval K a b) (alongCurve K E G c c') :=
   (fn (u : Scalar) (i : (interval K a b) u) =>
     ((fst (along_curve_family hE sm k)) u)
-      (inner_time em complete hE B uc o k lc pos sm hc ins i)) ;
+      (inner_time em complete hE B uc o k mt sm hc ins i)) ;
 Schema parallel_exists_at (s : Scalar) (i : (interval K a b) s) (x : Vec E)
     : (Exists (V : Path K E) * Both (FollowsMaps K E (interval K a b) (alongCurve K E G c c') V) (V s =_E x)) :=
   (follower_exists em complete hE B uc (snd (fst sm)) (along_curve_family hE sm k) (fst i) (snd i)
@@ -273,15 +275,15 @@ Schema frame_spans (m : Nat) (e : (Pi (i : Nat) -> Path K E))
                 (eq_sym
                   (scaled_minus_one (combination K E m (fn (i : Nat) => (e i) t) r))))
               (parallel_zero em complete hE o lc
-                (fn (u : Scalar) (i : (interval K a b) u) => (snd (snd sm)) u (inner_time em complete hE B uc o k lc pos sm hc ins i))
-                (fn (u : Scalar) (i : (interval K a b) u) => (hc u) (inner_time em complete hE B uc o k lc pos sm hc ins i))
+                (fn (u : Scalar) (i : (interval K a b) u) => (snd (snd sm)) u (inner_time em complete hE B uc o k mt sm hc ins i))
+                (fn (u : Scalar) (i : (interval K a b) u) => (hc u) (inner_time em complete hE B uc o k mt sm hc ins i))
                 pos
                 (carried_sum hE
-                  (curve_maps_linear em complete hE B uc o k lc pos sm hc ins) (fst y)
+                  (curve_maps_linear em complete hE B uc o k mt sm hc ins) (fst y)
                   (carried_multiple hE
-                    (curve_maps_linear em complete hE B uc o k lc pos sm hc ins)
+                    (curve_maps_linear em complete hE B uc o k mt sm hc ins)
                     (((carried_combination hE
-                      (curve_maps_linear em complete hE B uc o k lc pos sm hc ins) m) e r) h)
+                      (curve_maps_linear em complete hE B uc o k mt sm hc ins) m) e r) h)
                     (-1))) i j
                 (eq_trans
                   (eq_map (v. Y s +_E (-1) \Scaling_E v)
@@ -290,7 +292,7 @@ Schema frame_spans (m : Nat) (e : (Pi (i : Nat) -> Path K E))
                     (eq_map (v. Y s +_E v) (scaled_minus_one (Y s)))
                     group_neg_right))))))))
       (sp (Y s))))
-    (parallel_exists_at em complete hE B uc o k lc pos sm hc ins j x)) ;
+    (parallel_exists_at em complete hE B uc o k mt sm hc ins j x)) ;
 
 End ;
 
@@ -325,18 +327,19 @@ Schema chosen_below (m : Nat) : ChosenBelow A m :=
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach K E)
-    (uc : UniqueChoice (rel (ring K)) (PairOf K E (fieldNormed K))) (W : Sets (el (vecs E)))
-    (o : IsNormOpen K E W) (G : ConnectionMap K E) (k : IsConnectionMap K E W G) (g : (Pi (x v w : (el (vecs E))) -> (rel (ring K))))
-    (lc : LeviCivitaIn K E W g G) (pos : IsPositive K E W g) (T : Sets (rel (ring K))) (c c' : Path K E) (sm : SmoothIn K E W T c c')
-    (hc : HasVelocityOn K E T c c') (a b : (rel (ring K))) (ins : (Forall (u : (rel (ring K))) (i : (fle K a u)) (j : (fle K u b)) -> T u)) ;
+  (uc : UniqueChoice (rel (ring K)) (PairOf K E (fieldNormed K))) (W : Sets (el (vecs E))) (o : IsNormOpen K E W) (G : ConnectionMap K E)
+  (k : IsConnectionMap K E W G) (g : (Pi (x v w : (el (vecs E))) -> (rel (ring K)))) (mt : IsRiemannianIn K E W g G) (T : Sets (rel (ring K)))
+  (c c' : Path K E) (sm : SmoothIn K E W T c c') (hc : HasVelocityOn K E T c c') (a b : (rel (ring K)))
+  (ins : (Forall (u : (rel (ring K))) (i : (fle K a u)) (j : (fle K u b)) -> T u)) ;
 open normed_signs K ;
+let lc := (fst mt) ;
 
 Schema products_same (V U : Path K E) (hV : FollowsMaps K E (interval K a b) (alongCurve K E G c c') V)
     (hU : FollowsMaps K E (interval K a b) (alongCurve K E G c c') U) (s t : Scalar) (i : (interval K a b) s) (j : (interval K a b) t)
     : ((g (c s)) (V s)) (U s) = ((g (c t)) (V t)) (U t) :=
   (products_constant em complete hE o lc
-    (fn (u : Scalar) (i : (interval K a b) u) => (snd (snd sm)) u (inner_time em complete hE B uc o k lc pos sm hc ins i))
-    (fn (u : Scalar) (i : (interval K a b) u) => (hc u) (inner_time em complete hE B uc o k lc pos sm hc ins i)) hV hU i j) ;
+    (fn (u : Scalar) (i : (interval K a b) u) => (snd (snd sm)) u (inner_time em complete hE B uc o k mt sm hc ins i))
+    (fn (u : Scalar) (i : (interval K a b) u) => (hc u) (inner_time em complete hE B uc o k mt sm hc ins i)) hV hU i j) ;
 Schema frame_stays_basis (m : Nat) (e : (Pi (i : Nat) -> Path K E))
     (h : (Forall (i : Nat) (l : IndexBelow i m) -> FollowsMaps K E (interval K a b) (alongCurve K E G c c') (e i))) (s t : Scalar)
     (i : (interval K a b) s) (j : (interval K a b) t) (ob : IsOrthonormalBasis K E (g (c s)) m (fn (i : Nat) => (e i) s))
@@ -345,11 +348,11 @@ Schema frame_stays_basis (m : Nat) (e : (Pi (i : Nat) -> Path K E))
     have same : (Forall (n : Nat) (l : IndexBelow n m) (n' : Nat) (l' : IndexBelow n' m) ->
         ((g (c s)) ((e n) s)) ((e n') s) = ((g (c t)) ((e n) t)) ((e n') t)) by
       (fn (n : Nat) (l : IndexBelow n m) (n' : Nat) (l' : IndexBelow n' m) =>
-        products_same em complete hE B uc o k lc pos sm hc ins ((h n) l) ((h n') l') i j)
+        products_same em complete hE B uc o k mt sm hc ins ((h n) l) ((h n') l') i j)
     show IsOrthonormalBasis K E (g (c t)) m (fn (i : Nat) => (e i) t) by
       (both
         (both
-          (fn (x : Vec E) => frame_spans em complete hE B uc o k lc pos sm hc ins h i j (fst (fst ob)) x)
+          (fn (x : Vec E) => frame_spans em complete hE B uc o k mt sm hc ins h i j (fst (fst ob)) x)
           (both
             (fn (n : Nat) (l : IndexBelow n m) =>
               (transport (z. z ≠ 0) ((((same n) l) n) l)
@@ -410,10 +413,10 @@ Schema basis_of_same (g : (Pi (v w : Vec E) -> Scalar)) (m : Nat) (f h : (Pi (i 
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) (complete : SupremumLaw K) (hE : FiniteLike K E) (B : IsBanach K E)
-    (uc : UniqueChoice (rel (ring K)) (PairOf K E (fieldNormed K))) (W : Sets (el (vecs E)))
-    (o : IsNormOpen K E W) (G : ConnectionMap K E) (k : IsConnectionMap K E W G) (g : (Pi (x v w : (el (vecs E))) -> (rel (ring K))))
-    (lc : LeviCivitaIn K E W g G) (pos : IsPositive K E W g) (T : Sets (rel (ring K))) (c c' : Path K E) (sm : SmoothIn K E W T c c')
-    (hc : HasVelocityOn K E T c c') (a b : (rel (ring K))) (ins : (Forall (u : (rel (ring K))) (i : (fle K a u)) (j : (fle K u b)) -> T u)) ;
+  (uc : UniqueChoice (rel (ring K)) (PairOf K E (fieldNormed K))) (W : Sets (el (vecs E))) (o : IsNormOpen K E W) (G : ConnectionMap K E)
+  (k : IsConnectionMap K E W G) (g : (Pi (x v w : (el (vecs E))) -> (rel (ring K)))) (mt : IsRiemannianIn K E W g G) (T : Sets (rel (ring K)))
+  (c c' : Path K E) (sm : SmoothIn K E W T c c') (hc : HasVelocityOn K E T c c') (a b : (rel (ring K)))
+  (ins : (Forall (u : (rel (ring K))) (i : (fle K a u)) (j : (fle K u b)) -> T u)) ;
 open normed_signs K ;
 
 Schema parallel_basis_from (m : Nat) (f : (Pi (i : Nat) -> Vec E)) (s : Scalar) (i : (interval K a b) s) (ob : IsOrthonormalBasis K E (g (c s)) m f)
@@ -424,17 +427,16 @@ Schema parallel_basis_from (m : Nat) (f : (Pi (i : Nat) -> Vec E)) (s : Scalar) 
         (both
           (fn (i : Nat) (l : IndexBelow i m) => fst ((h i) l))
           (fn (t : Scalar) (j : (interval K a b) t) =>
-            (frame_stays_basis em complete hE B uc o k lc pos sm hc ins
-              (fn (i : Nat) (l : IndexBelow i m) => fst ((h i) l)) i j
+            (frame_stays_basis em complete hE B uc o k mt sm hc ins (fn (i : Nat) (l : IndexBelow i m) => fst ((h i) l)) i j
               (basis_of_same
                 (fn (i : Nat) (l : IndexBelow i m) => eq_sym (snd ((h i) l)))
                 ob))))
         (fn (i : Nat) (l : IndexBelow i m) => snd ((h i) l)))))
     (((chosen_below (Path K E) m) (fn (n : Nat) (V : Path K E) => Both (FollowsMaps K E (interval K a b) (alongCurve K E G c c') V) (V s =_E f n)))
-      (fn (n : Nat) => parallel_exists_at em complete hE B uc o k lc pos sm hc ins i))) ;
+      (fn (n : Nat) => parallel_exists_at em complete hE B uc o k mt sm hc ins i))) ;
 Schema parallel_basis_exists (m : Nat) (f : (Pi (i : Nat) -> Vec E)) (s : Scalar) (i : (interval K a b) s) (ob : IsOrthonormalBasis K E (g (c s)) m f)
     : (Exists (e : (Pi (i : Nat) -> Path K E)) * IsParallelBasis K E G g c c' a b m e) :=
   (exists_elim (e. h. (exists_intro e (fst h)))
-    (parallel_basis_from em complete hE B uc o k lc pos sm hc ins i ob)) ;
+    (parallel_basis_from em complete hE B uc o k mt sm hc ins i ob)) ;
 
 End ;

@@ -387,7 +387,7 @@ Schema small_step (a : I) (p : Vec E) (w : (codomainOf (c a)) p) (x q : M) (hx :
     (Rc. sc. (exists_elim (m. s. (small_step_from pr rm lk w hx di (fst ex)
     (snd ex) (fst u1) (snd u2) (snd sc) s))
       (size_of_step (fst u2) (fst sc) b0 r0))) (short_chains_read em irr atl gm complete cl sep hE low a w))) (snd u1)))
-        (short_geodesics em (flow_space complete hE B uc) (lc a) (snd ((fst gm) a)) w
+        (short_geodesics em (flow_space complete hE B uc) (riemannian_in (lc a) (snd ((fst gm) a))) w
           (exponential_chart ((fst atl) a) (k a) (fst ex) (snd ex)) (low a p w))))
     (exponential_everywhere em complete hE B uc ((fst atl) a)
       (acceleration_smooth (snd (snd hE)) ((fst atl) a) (k a)))) ;

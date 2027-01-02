@@ -268,7 +268,7 @@ Schema step_not_shorter (p : Vec E) (w : (codomainOf (c a)) p) (x y q : M) (hx :
           (in_reach_by_chain
             (chart_chain_between irr
             (chain_of_piece K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E (codomainOf (c a)) (g a) x y l) p ((fromPoint K E xp p) u) s
-            (exponential_ray_piece em fl lc (snd ((fst gm) a)) w (exponential_chart ((fst atl) a) k ie sx) uE (fst x1) (snd x1))) hx hy)) r) (fst di))
+            (exponential_ray_piece em fl (riemannian_in lc (snd ((fst gm) a))) w (exponential_chart ((fst atl) a) k ie sx) uE (fst x1) (snd x1))) hx hy)) r) (fst di))
         (calc s + (d - m) - d = s - m by algebra))))))
     (vector_length em E complete uc ((positive_nonneg em (fst lc) (snd ((fst gm) a))) p w u))) ;
 Schema first_step_on_manifold (cm : ComparedOn K E (codomainOf (c a)) (g a)) (p : Vec E) (w : (codomainOf (c a)) p) (U : Sets (Vec E)) (R : Scalar)

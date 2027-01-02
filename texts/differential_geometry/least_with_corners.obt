@@ -521,10 +521,12 @@ Schema corners_shortest_least (uc : UniqueChoice Scalar (PairOf K (normedProduct
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) (fl : IsFlowSpace K E) (W : Sets (el (vecs E))) (G : ConnectionMap K E)
-  (g : (Pi (x v w : (el (vecs E))) -> (rel (ring K)))) (lc : LeviCivitaIn K E W g G) (pos : IsPositive K E W g) (p : (el (vecs E))) (ip : W p)
-  (xp : Fun K (normedProduct K E E) E) (ec : IsExponentialChart K E W G xp) ;
+  (g : (Pi (x v w : (el (vecs E))) -> (rel (ring K)))) (mt : IsRiemannianIn K E W g G) (p : (el (vecs E))) (ip : W p) (xp : Fun K (normedProduct K E E) E)
+  (ec : IsExponentialChart K E W G xp) ;
 open normed_signs K ;
 open flow_parts fl ;
+let lc := (fst mt) ;
+let pos := (snd mt) ;
 let o := (fst (fst ec)) ;
 let k := (snd (fst ec)) ;
 let ie := (fst (snd ec)) ;
@@ -547,12 +549,12 @@ Schema even_vector (v x : Vec E) (u : (ExpSet K E W (acceleration K E G) p) v) (
   (or_elim
     (z. (same_both_ways
       (eq_trans (eq_sym
-        (exponential_starts em fl lc pos ip ec))
+        (exponential_starts em fl mt ip ec))
         (eq_trans
           (eq_map (z. (fromPoint K E xp p) z) (eq_sym
             (zero_if_square_zero pos em ip (eq_trans (eq_sym rr)
             (eq_trans (eq_map (z. z * z) z) (calc 0 * 0 = 0 by algebra)))))) e)) (fle_trans r0 i)))
-    (z. (even_ray fl pos ip ec
+    (z. (even_ray fl ip ec
       (transport (z. IsLandingAt K E W G p v z) e
         (exponential_lands em fl o k ip (ie p) (from_point_smooth em fl o (acceleration_smooth (snd (snd hE)) o k) sx) u))
       z rr i))
@@ -562,10 +564,10 @@ Schema even_near (low : BoundedBelowNear K E W g p) : (Exists (R : Scalar) * Eve
       (both (fst r)
         (fn (x : Vec E) (d : Scalar) (l : d < R) (j : JoinedByCurve K E W g p x d) =>
           (exists_elim (v. y. (exists_elim (s. z.
-              (even_vector fl pos ip ec (((fst u) v) (fst (((((fst (snd r)) v) s) (fst (fst z))) (fle_lt_trans (fst (snd z)) l) (snd (fst z)))))
+              (even_vector fl ip ec (((fst u) v) (fst (((((fst (snd r)) v) s) (fst (fst z))) (fle_lt_trans (fst (snd z)) l) (snd (fst z)))))
                 (fst (fst z)) (snd (fst z)) (snd (snd z)) (fst (snd z)))) y))
             ((((fst (snd (snd r))) x) d) l j)))))) (snd u)))
-    (short_geodesics em fl lc pos ip ec low)) ;
+    (short_geodesics em fl mt ip ec low)) ;
 
 End ;
 
@@ -595,7 +597,7 @@ Schema power_corners_least (complete : SupremumLaw K) (n : Nat) (uc : AllUniqueC
     (fn (least : LeastWithCorners K (normedPower K n) W g c a b En) =>
       (corners_least_shortest complete
         (fn (p : Vec (normedPower K n)) (ip : W p) =>
-          (even_near em (power_flow_space complete uc) lc pos ip (exponential_chart o k ie sx)
+          (even_near em (power_flow_space complete uc) (riemannian_in lc pos) ip (exponential_chart o k ie sx)
             (power_metric_bound em ((uc (normedProduct K (normedPower K n) (normedPower K n))) (normedPower K n)) o (fst lc) pos ip))) ab h l e least))
     (fn (x : Both (RiemannianDistance K (normedPower K n) W g (c a) (c b) L) (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> s u = meanValue K L (b - a))) =>
       (corners_shortest_least em complete (fst lc)
