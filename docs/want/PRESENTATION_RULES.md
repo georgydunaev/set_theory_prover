@@ -194,6 +194,9 @@ MKTDS and Selector proofs have two roles more, connective and quoted name; there
 A definition of Selector proofs has its comment in `docs/reference/selector_proofs_comments.txt`. A statement of this library that is longer than a
 line is broken at its connectives (`tools/statement_lines.py`), and a copied one is one line again.
 
+The outlines of the systems that have only a theory file (`program/obt/`) take their sections of theorems from its headings `# ==== title ====`, and the
+comment above a theorem or a definition of the file stands in its entry. So a heading names a subject, and a comment says something to a reader of the outline.
+
 The rules of a type are one entry of the kind `TypeDeclaration`, in its place among the other entries, and each rule has a full name,
 such as `Sum.intro.1` (Morty, 2026-12-30; decision `systems/type-declarations`). No outline repeats them elsewhere.
 
