@@ -17,7 +17,7 @@ Section ;
 open the_complex_numbers ;
 let K := (cf_reals Z) ;
 Schema a_decay_exists (M : (rel (ring K))) (M0 : (fle K (rzero (ring K)) M)) : (Exists (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) * (IsDecay K M d)) :=
-  (decay_exists excluded_middle K complete (unique_choice (Sigma (t : (rel (ring K))) * (rel (ring K))) (rel (ring K))) M M0) ;
+  (decay_exists K complete M M0) ;
 
 Section (r : Nat) ;
 let F := (normedPower (cf_reals Z) r) ;
@@ -41,7 +41,7 @@ Schema l2_with_laws : (Exists (G : AbelianGroup) (m : (Scaling (additive (cf_rin
 Section (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z X)) (v : (el G)) -> prop))
   (s : (IsL2Space Z X Bump Whole rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q)) ;
 Schema l2_norm_exists : (Exists (n : (Map G (additive (ring (cf_reals Z))))) * (NormOf (mkInnerProductSpace Z G m B Q q) n)) :=
-  (norm_exists (mkInnerProductSpace Z G m B Q q) (unique_choice (el G) (rel (ring (cf_reals Z)))) complete) ;
+  (norm_exists (mkInnerProductSpace Z G m B Q q) complete) ;
 Schema l2_translations_exist : (Exists (V : (Pi (c : X) -> (Map G G))) * (AreTranslations Z F Whole rpart ipart G R V)) :=
   (translations_exist F Whole simple moves G m B Q R s q laws) ;
 Section (hE : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n))
