@@ -104,15 +104,13 @@ term theorem thm_block_start_card :
 
 term theorem thm_block_start_finite :
   (Pi (n : Class) (_ : (In n omega)) -> (In (block_start n) omega))
-  := (thm_omega_induction (fn (n : Class) => (In (block_start n) omega))
-       (ms_member_from_eq EmptySet omega (block_start EmptySet) (thm_iteration_zero ON EmptySet block_step thm_blocks_iterable) thm_emptyset_in_omega)
-       (fn (n : Class) (hn : (In n omega)) (ih : (In (block_start n) omega)) =>
-         ((fn (on : (In n ON)) =>
-            (ms_member_from_eq (OrdSum (block_start n) (square n)) omega (block_start (Succ n))
-              (thm_iteration_successor ON EmptySet block_step n thm_blocks_iterable on
-                (thm_ordinal_sum_left_subset (block_start n) (square n) (thm_block_start_is_ordinal n on) (thm_square_is_ordinal n on)))
-              (thm_sum_in_omega (block_start n) (square n) ih (thm_product_in_omega (Succ n) (Succ n) (thm_successor_in_omega n hn) (thm_successor_in_omega n hn)))))
-           (on_below omega n thm_omega_in_on hn))));
+  := (thm_iteration_at_naturals_in_class ON EmptySet omega block_step thm_blocks_iterable
+       (fn (n : Class) (hn : (In n omega)) =>
+         ((fn (on : (In n ON)) => (thm_ordinal_sum_left_subset (block_start n) (square n) (thm_block_start_is_ordinal n on) (thm_square_is_ordinal n on)))
+           (on_below omega n thm_omega_in_on hn)))
+       thm_emptyset_in_omega
+       (fn (n x : Class) (hn : (In n omega)) (hx : (In x omega)) =>
+         (thm_sum_in_omega x (square n) hx (thm_product_in_omega (Succ n) (Succ n) (thm_successor_in_omega n hn) (thm_successor_in_omega n hn)))));
 
 subsection "An infinite ordinal is as large as its successor";
 term theorem thm_one_plus_infinite :
