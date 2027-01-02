@@ -193,8 +193,8 @@ theorem proofWellOrderNonEmptyHasMin (A R S : Class) (hWO : isWellOrderOn(A, R))
     (hNonEmpty : exists (w : Class). w in S) : exists (m : Class). isStrictMinimalIn(R, S, m) = snd(hWO)[S] hSub hNonEmpty;
 
 # Initial Segment Member Introduction.
-theorem proofInitialSegmentMemberIntro (A R a0 x : Class) (hSetX : isSet(x)) (hXinA : x in A) (hXAinR : [x, a0] in R) :
-  x in InitialSegment(A, R, a0) = intro_in(x in InitialSegment(A, R, a0), hSetX, pair(hXinA, hXAinR));
+theorem proofInitialSegmentMemberIntro (A R a0 x : Class) (hXinA : x in A) (hXAinR : [x, a0] in R) :
+  x in InitialSegment(A, R, a0) = intro_in(x in InitialSegment(A, R, a0), heredity(x, A) hXinA, pair(hXinA, hXAinR));
 
 # Initial Segment Member Elimination.
 theorem proofInitialSegmentMemberElim (A R a0 x : Class) (hInSeg : x in InitialSegment(A, R, a0)) : x in A /\ [x, a0] in R =
@@ -205,12 +205,12 @@ theorem proofInitialSegmentIsSubclass (A R a0 z : Class) (hZinSeg : z in Initial
   fst(proofInitialSegmentMemberElim[A, R, a0, z] hZinSeg);
 
 # Initial Segment Downward Closed.
-theorem proofInitialSegmentDownwardClosed (A R a0 x y : Class) (hTrans : isTransitiveRel(R)) (hSetY : isSet(y))
+theorem proofInitialSegmentDownwardClosed (A R a0 x y : Class) (hTrans : isTransitiveRel(R))
     (hXinSeg : x in InitialSegment(A, R, a0)) (hYinA : y in A) (hYXinR : [y, x] in R) : y in InitialSegment(A, R, a0) =
   let
     val yAinR : [y, a0] in R = hTrans[y, x, a0] hYXinR snd(proofInitialSegmentMemberElim[A, R, a0, x] hXinSeg)
   in
-    proofInitialSegmentMemberIntro[A, R, a0, y] hSetY hYinA yAinR
+    proofInitialSegmentMemberIntro[A, R, a0, y] hYinA yAinR
   end;
 
 # Element is Not in Its Own Initial Segment under Irreflexive Order.
@@ -225,5 +225,5 @@ theorem proofInitialSegmentMonotone (A R a0 b0 : Class) (hTrans : isTransitiveRe
     val conjA : z in A /\ [z, a0] in R = proofInitialSegmentMemberElim[A, R, a0, z] hZinSegA
     val zB0inR : [z, b0] in R = hTrans[z, a0, b0] snd(conjA) hA0B0inR
   in
-    proofInitialSegmentMemberIntro[A, R, b0, z] fst(elim_in(hZinSegA)) fst(conjA) zB0inR
+    proofInitialSegmentMemberIntro[A, R, b0, z] fst(conjA) zB0inR
   end;
