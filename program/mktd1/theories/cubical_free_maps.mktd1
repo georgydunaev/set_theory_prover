@@ -14,42 +14,12 @@ definition def_image_of_box (n u b g) : ImageOfBox(n, u, b, g) = {p | exists s. 
 
 lemma lem_image_in_arrow : forall X Y n u b g. b in Arrow(OpenBox(n, u), X) --> (forall x. x in X --> g(x) in Y) --> ImageOfBox(n, u, b, g) in Arrow(OpenBox(n, u), Y) /\ (forall r. r in OpenBox(n, u) --> (ImageOfBox(n, u, b, g))(r) = g(b(r)))
 proof
-  take X Y n q0 b0 k0; assume hb : b0 in Arrow(OpenBox(n, q0), X); assume hk : forall x. x in X --> k0(x) in Y;
-  have vm : forall r. r in OpenBox(n, q0) --> k0(b0(r)) in Y proof
-    take r; assume m : r in OpenBox(n, q0);
-    show k0(b0(r)) in Y by use (inst hk [b0(r)]) (use (use (lem_function_space_value [OpenBox(n, q0), X, b0, r]) hb) m);
+  take X Y n q0 b0 k0; assume hb hk;
+  have v : forall r. r in OpenBox(n, q0) --> k0(b0(r)) in Y proof
+    take r; assume m;
+    show by hk [b0(r)] (lem_function_space_value [OpenBox(n, q0), X, b0, r] hb m);
   qed;
-  have i : forall r. r in OpenBox(n, q0) --> (r, k0(b0(r))) in ImageOfBox(n, q0, b0, k0) proof
-    take r; assume m : r in OpenBox(n, q0);
-    have t : (r, k0(b0(r))) set by use (lem_dunaev_pair_set [r, k0(b0(r))]) (andI (in_set m) (in_set (use (inst vm [r]) m)));
-    show (r, k0(b0(r))) in ImageOfBox(n, q0, b0, k0) by bwd (elem def_image_of_box [n, q0, b0, k0] [(r, k0(b0(r)))]) (andI t (exI {exists s. s in OpenBox(n, q0) /\ (r, k0(b0(r))) = (s, k0(b0(s)))} [r] (andI m (refl [(r, k0(b0(r)))]))));
-  qed;
-  have pp : forall r z1. (r, z1) in ImageOfBox(n, q0, b0, k0) --> z1 = k0(b0(r)) proof
-    take r z1; assume m : (r, z1) in ImageOfBox(n, q0, b0, k0);
-    obtain a1 where e : a1 in OpenBox(n, q0) /\ (r, z1) = (a1, k0(b0(a1))) by andE2 (fwd (elem def_image_of_box [n, q0, b0, k0] [(r, z1)]) m);
-    note j = use (thm_dunaev_opair_injective [r, z1, a1, k0(b0(a1))]) (andE2 e);
-    have f : k0(b0(a1)) = k0(b0(r)) by rewrite [eqSym (andE1 j)] (refl [k0(b0(r))]);
-    show z1 = k0(b0(r)) by eqTrans (andE2 j) f;
-  qed;
-  have p : forall z. z in ImageOfBox(n, q0, b0, k0) --> exists u v. z = (u, v) /\ (u in OpenBox(n, q0) /\ v in Y) proof
-    take z; assume m : z in ImageOfBox(n, q0, b0, k0);
-    obtain r where e : r in OpenBox(n, q0) /\ z = (r, k0(b0(r))) by andE2 (fwd (elem def_image_of_box [n, q0, b0, k0] [z]) m);
-    show exists u v. z = (u, v) /\ (u in OpenBox(n, q0) /\ v in Y) by exI { exists u v. z = (u, v) /\ (u in OpenBox(n, q0) /\ v in Y)} [r] (exI {exists v. z = (r, v) /\ (r in OpenBox(n, q0) /\ v in Y)} [k0(b0(r))] (andI (andE2 e) (andI (andE1 e) (use (inst vm [r]) (andE1 e)))));
-  qed;
-  have t : forall x. x in OpenBox(n, q0) --> exists y. (x, y) in ImageOfBox(n, q0, b0, k0) proof
-    take x; assume m : x in OpenBox(n, q0);
-    show exists y. (x, y) in ImageOfBox(n, q0, b0, k0) by exI {exists y. (x, y) in ImageOfBox(n, q0, b0, k0)} [k0(b0(x))] (use (inst i [x]) m);
-  qed;
-  have w : forall x y z. (x, y) in ImageOfBox(n, q0, b0, k0) /\ (x, z) in ImageOfBox(n, q0, b0, k0) --> y = z proof
-    take x y z; assume m : (x, y) in ImageOfBox(n, q0, b0, k0) /\ (x, z) in ImageOfBox(n, q0, b0, k0);
-    show y = z by eqTrans (use (inst pp [x, y]) (andE1 m)) (eqSym (use (inst pp [x, z]) (andE2 m)));
-  qed;
-  have f : ImageOfBox(n, q0, b0, k0) in Arrow(OpenBox(n, q0), Y) by use (use (use (use (lem_arrow_from_pairs [OpenBox(n, q0), Y, ImageOfBox(n, q0, b0, k0)]) (lem_open_box_set [n, q0])) p) t) (bwd (unfold def_single_valued [ImageOfBox(n, q0, b0, k0)]) w);
-  have g : forall r. r in OpenBox(n, q0) --> (ImageOfBox(n, q0, b0, k0))(r) = k0(b0(r)) proof
-    take r; assume m : r in OpenBox(n, q0);
-    show (ImageOfBox(n, q0, b0, k0))(r) = k0(b0(r)) by andE3 (use (use (lem_arrow_pair [OpenBox(n, q0), Y, ImageOfBox(n, q0, b0, k0), r, k0(b0(r))]) f) (use (inst i [r]) m));
-  qed;
-  show ImageOfBox(n, q0, b0, k0) in Arrow(OpenBox(n, q0), Y) /\ (forall r. r in OpenBox(n, q0) --> (ImageOfBox(n, q0, b0, k0))(r) = k0(b0(r))) by andI f g;
+  show by map_in_arrow [ImageOfBox(n, q0, b0, k0), OpenBox(n, q0), Y, x => k0(b0(x))] (unfold def_image_of_box [n, q0, b0, k0]) (lem_open_box_set [n, q0]) v;
 qed;
 
 lemma thm_image_of_box : forall X A Y B n u b g. n in CubeSizes --> BoxContents(X, A, n, u, b) --> CubicalMap(X, A, Y, B, g) --> BoxContents(Y, B, n, u, ImageOfBox(n, u, b, g)) /\ (forall r. r in OpenBox(n, u) --> (ImageOfBox(n, u, b, g))(r) = g(b(r)))
@@ -651,30 +621,6 @@ section "Every map to a Kan complex extends";
 definition def_chosen_filler (Y B a) : ChosenFiller(Y, B, a) = (eps g. Filler(Y, B, pr1(pr1(a)), pr2(pr1(a)), pr2(a), g));
 definition def_chosen_fillers (Y B) : ChosenFillers(Y, B) = {p | exists a. p = (a, ChosenFiller(Y, B, a))};
 
-lemma lem_equal_member : forall d e X. d = e --> d in X --> e in X
-proof
-  take d e X; assume h : d = e; assume k : d in X;
-  show e in X by rewrite [h] k;
-qed;
-
-lemma lem_chosen_fillers_single_valued : forall Y B. isSingleValued(ChosenFillers(Y, B))
-proof
-  take Y B;
-  have u : forall x y z. (x, y) in ChosenFillers(Y, B) /\ (x, z) in ChosenFillers(Y, B) --> y = z proof
-    take x y z; assume h : (x, y) in ChosenFillers(Y, B) /\ (x, z) in ChosenFillers(Y, B);
-    obtain d where i : (x, y) = (d, ChosenFiller(Y, B, d)) by andE2 (fwd (elem def_chosen_fillers [Y, B] [(x, y)]) (andE1 h));
-    obtain e where j : (x, z) = (e, ChosenFiller(Y, B, e)) by andE2 (fwd (elem def_chosen_fillers [Y, B] [(x, z)]) (andE2 h));
-    note p = use (thm_dunaev_opair_injective [x, y, d, ChosenFiller(Y, B, d)]) i;
-    note q = use (thm_dunaev_opair_injective [x, z, e, ChosenFiller(Y, B, e)]) j;
-    have xs : x set by andE1 (fwd (lem_dunaev_pair_set_iff [x, y]) (in_set (andE1 h)));
-    have ds : d set by rewrite [andE1 p] xs;
-    have k : d in {v | ChosenFiller(Y, B, d) = ChosenFiller(Y, B, v)} by bwd (compr [{v | ChosenFiller(Y, B, d) = ChosenFiller(Y, B, v)}] [d]) (andI ds (refl [ChosenFiller(Y, B, d)]));
-    have l : e in {v | ChosenFiller(Y, B, d) = ChosenFiller(Y, B, v)} by use (use (lem_equal_member [d, e, {v | ChosenFiller(Y, B, d) = ChosenFiller(Y, B, v)}]) (eqTrans (eqSym (andE1 p)) (andE1 q))) k;
-    show y = z by eqTrans (andE2 p) (eqTrans (andE2 (fwd (compr [{v | ChosenFiller(Y, B, d) = ChosenFiller(Y, B, v)}] [e]) l)) (eqSym (andE2 q)));
-  qed;
-  show isSingleValued(ChosenFillers(Y, B)) by bwd (unfold def_single_valued [ChosenFillers(Y, B)]) u;
-qed;
-
 lemma thm_kan_filler_choice : forall Y B. KanComplex(Y, B) --> FillerChoice(Y, B, ChosenFillers(Y, B))
 proof
   take Y B; assume h : KanComplex(Y, B);
@@ -693,9 +639,8 @@ proof
     note c = fwd (compr [{g | Filler(Y, B, pr1(pr1(((n, w), b))), pr2(pr1(((n, w), b))), pr2(((n, w), b)), g)}] [ChosenFiller(Y, B, ((n, w), b))]) i2;
     have c2 : Filler(Y, B, n, w, b, ChosenFiller(Y, B, ((n, w), b))) by rewrite [e1, e2, e3] (andE2 c);
     note bs = in_set (andE1 (fwd (unfold def_box_contents [Y, B, n, w, b]) hb));
-    have t : (((n, w), b), ChosenFiller(Y, B, ((n, w), b))) set by use (lem_dunaev_pair_set [((n, w), b), ChosenFiller(Y, B, ((n, w), b))]) (andI (use (lem_dunaev_pair_set [(n, w), b]) (andI (use (lem_dunaev_pair_set [n, w]) (andI (in_set hn) (in_set hw))) bs)) (andE1 c));
-    have i : (((n, w), b), ChosenFiller(Y, B, ((n, w), b))) in ChosenFillers(Y, B) by bwd (elem def_chosen_fillers [Y, B] [(((n, w), b), ChosenFiller(Y, B, ((n, w), b)))]) (andI t (exI {exists a. (((n, w), b), ChosenFiller(Y, B, ((n, w), b))) = (a, ChosenFiller(Y, B, a))} [((n, w), b)] (refl [(((n, w), b), ChosenFiller(Y, B, ((n, w), b)))])));
-    note q = use (use (lem_single_valued_graph_value [ChosenFillers(Y, B), ((n, w), b), ChosenFiller(Y, B, ((n, w), b))]) (lem_chosen_fillers_single_valued [Y, B])) i;
+    have t : ((n, w), b) set by lem_dunaev_pair_set [(n, w), b] (andI (lem_dunaev_pair_set [n, w] (andI (in_set hn) (in_set hw))) bs);
+    note q = use (map_on_sets [ChosenFillers(Y, B), x => ChosenFiller(Y, B, x)] (unfold def_chosen_fillers [Y, B])) [((n, w), b)] t (andE1 c);
     show Filler(Y, B, n, w, b, (ChosenFillers(Y, B))(((n, w), b))) by rewrite [eqSym q] c2;
   qed;
   show FillerChoice(Y, B, ChosenFillers(Y, B)) by bwd (unfold def_filler_choice [Y, B, ChosenFillers(Y, B)]) m;

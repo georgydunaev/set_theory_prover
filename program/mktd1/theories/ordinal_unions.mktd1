@@ -59,7 +59,7 @@ qed;
 lemma thm_limit_ordinal_successor : forall b c. isLimitOrd(b) --> c in b --> (c u+ {c}) in b
 proof
   take b c; assume h m;
-  show by use (andE2 (fwd (lem_limit_ordinal_expanded [b]) h)) [c] m;
+  show by use (andE2 (fwd (unfold def_limit_ordinal [b]) h)) [c] m;
 qed;
 
 lemma lem_ordinal_class_cases : forall A. isOrdClass(A) --> A in ON \/ A = ON

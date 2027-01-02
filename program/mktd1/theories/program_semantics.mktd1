@@ -141,30 +141,24 @@ proof
   show LabelBranches(l) set by cases a b;
 qed;
 
+lemma lem_program_signature_map : forall S. Dom(ProgramSignature(S)) = ProgramLabels(S) /\ (forall l. l in ProgramLabels(S) --> (ProgramSignature(S))(l) = LabelBranches(l))
+proof
+  take S;
+  have s : forall l. l in ProgramLabels(S) --> LabelBranches(l) set proof take l; assume h; show by lem_label_branches_set [l]; qed;
+  show by andE2 (map_on [ProgramSignature(S), ProgramLabels(S), l => LabelBranches(l)] (unfold def_program_signature [S]) s);
+qed;
+
 lemma lem_program_signature_value : forall S l. l in ProgramLabels(S) --> l in Dom(ProgramSignature(S)) /\ (ProgramSignature(S))(l) = LabelBranches(l)
 proof
   take S l; assume h;
-  have s : (l, LabelBranches(l)) set by lem_dunaev_pair_set [l, LabelBranches(l)] (andI (in_set h) (lem_label_branches_set [l]));
-  have m : (l, LabelBranches(l)) in ProgramSignature(S) by bwd (elem def_program_signature [S] [(l, LabelBranches(l))]) (andI s (exI [l] (andI h (refl [(l, LabelBranches(l))]))));
-  have u : forall x y z. (x, y) in ProgramSignature(S) /\ (x, z) in ProgramSignature(S) --> y = z proof
-    take x y z; assume k;
-    obtain p where a : p in ProgramLabels(S) /\ (x, y) = (p, LabelBranches(p)) by andE2 (fwd (elem def_program_signature [S] [(x, y)]) (andE1 k));
-    obtain q where b : q in ProgramLabels(S) /\ (x, z) = (q, LabelBranches(q)) by andE2 (fwd (elem def_program_signature [S] [(x, z)]) (andE2 k));
-    note i = thm_dunaev_opair_injective [x, y, p, LabelBranches(p)] (andE2 a);
-    note j = thm_dunaev_opair_injective [x, z, q, LabelBranches(q)] (andE2 b);
-    have w : z = LabelBranches(p) by rewrite [eqTrans (eqSym (andE1 j)) (andE1 i)] (andE2 j);
-    show by eqTrans (andE2 i) (eqSym w);
-  qed;
-  have d : l in Dom(ProgramSignature(S)) by bwd (elem def_big_domain [ProgramSignature(S)] [l]) (andI (in_set h) (exI [LabelBranches(l)] m));
-  show l in Dom(ProgramSignature(S)) /\ (ProgramSignature(S))(l) = LabelBranches(l) by andI d (lem_single_valued_graph_value [ProgramSignature(S), l, LabelBranches(l)] (bwd (unfold def_single_valued [ProgramSignature(S)]) u) m);
+  note m = lem_program_signature_map [S];
+  show by andI (subE (eqSub2 (andE1 m)) h) (use (andE2 m) [l] h);
 qed;
 
 lemma lem_program_signature_label : forall S l. l in Dom(ProgramSignature(S)) --> l in ProgramLabels(S)
 proof
   take S l; assume h;
-  obtain y where m : (l, y) in ProgramSignature(S) by andE2 (fwd (elem def_big_domain [ProgramSignature(S)] [l]) h);
-  obtain q where a : q in ProgramLabels(S) /\ (l, y) = (q, LabelBranches(q)) by andE2 (fwd (elem def_program_signature [S] [(l, y)]) m);
-  show by rewrite [eqSym (andE1 (thm_dunaev_opair_injective [l, y, q, LabelBranches(q)] (andE2 a)))] (andE1 a);
+  show by subE (eqSub1 (andE1 (lem_program_signature_map [S]))) h;
 qed;
 
 lemma lem_program_tree : forall S l f. l in ProgramLabels(S) --> f in Arrow(LabelBranches(l), Programs(S)) --> (l, f) in Programs(S)
@@ -527,19 +521,7 @@ qed;
 lemma lem_program_algebra_value : forall S l k. l set --> k set --> ProgramStep(S, l, k) set --> (ProgramAlgebra(S))((l, k)) = ProgramStep(S, l, k)
 proof
   take S l k; assume h i j;
-  have s : ((l, k), ProgramStep(S, l, k)) set by lem_dunaev_pair_set [(l, k), ProgramStep(S, l, k)] (andI (lem_dunaev_pair_set [l, k] (andI h i)) j);
-  have m : ((l, k), ProgramStep(S, l, k)) in ProgramAlgebra(S) by bwd (elem def_program_algebra [S] [((l, k), ProgramStep(S, l, k))]) (andI s (exI [l] (exI [k] (refl [((l, k), ProgramStep(S, l, k))]))));
-  have u : forall x y z. (x, y) in ProgramAlgebra(S) /\ (x, z) in ProgramAlgebra(S) --> y = z proof
-    take x y z; assume a;
-    obtain c d where b : (x, y) = ((c, d), ProgramStep(S, c, d)) by andE2 (fwd (elem def_program_algebra [S] [(x, y)]) (andE1 a));
-    obtain f g where e : (x, z) = ((f, g), ProgramStep(S, f, g)) by andE2 (fwd (elem def_program_algebra [S] [(x, z)]) (andE2 a));
-    note b1 = thm_dunaev_opair_injective [x, y, (c, d), ProgramStep(S, c, d)] b;
-    note e1 = thm_dunaev_opair_injective [x, z, (f, g), ProgramStep(S, f, g)] e;
-    note v = thm_dunaev_opair_injective [f, g, c, d] (eqTrans (eqSym (andE1 e1)) (andE1 b1));
-    have r : z = ProgramStep(S, c, d) by rewrite [andE1 v, andE2 v] (andE2 e1);
-    show by eqTrans (andE2 b1) (eqSym r);
-  qed;
-  show (ProgramAlgebra(S))((l, k)) = ProgramStep(S, l, k) by lem_single_valued_graph_value [ProgramAlgebra(S), (l, k), ProgramStep(S, l, k)] (bwd (unfold def_single_valued [ProgramAlgebra(S)]) u) m;
+  show by use (map_on_pairs [ProgramAlgebra(S), x y => ProgramStep(S, x, y)] (unfold def_program_algebra [S])) [l, k] h i j;
 qed;
 
 # The step sends relations on states to a relation on states.
