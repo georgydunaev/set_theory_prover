@@ -29,5 +29,5 @@ Schema growth_of_parts (t s : Scalar) (s0 : 0 <= s) (st : s <= t) : inv (d t) * 
 Schema growing_duhamel (t : Scalar) (t0 : 0 <= t) (tb : t <= b) (x : Vec E) : IsCurveIntegral K E (duhamelCurve K E S W T t x) 0 t ((S t) x -_E (T t) x) :=
   (transport (z. IsCurveIntegral K E (duhamelCurve K E S W T t x) 0 t z) (gap_undamped (finv_left (fpos_ne_zero (fst ((fst (snd i)) t t0)))) ((S t) x) ((T t) x))
     (curve_integral_same (fn (s : Scalar) (s0 : 0 <= s) (st : s <= t) => (integrand_undamped (lS (t - s)) lW (growth_of_parts complete M0 i lS sS cS bS lT sT cT bT ig lW k0 near slope s0 st) ((T s) x)))
-      (integral_through number_map_linear fabs_nonneg (number_map_bounded E (inv (d t))) (damped_duhamel complete M0 i lS sS cS bS lT sT cT bT ig lW k0 near slope t0 tb x)))) ;
+      (integral_through number_map_linear fabs_nonneg (multiple_bounded E (inv (d t))) (damped_duhamel complete M0 i lS sS cS bS lT sT cT bT ig lW k0 near slope t0 tb x)))) ;
 End ;

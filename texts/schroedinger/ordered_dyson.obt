@@ -18,13 +18,11 @@ use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
-Schema half_of_both (X Z : Scalar) (h : X + X <= Z + Z) : X <= Z :=
-  (fmul_le_cancel (flt_le_trans (fzero_lt_one K) (fle_add_nonneg (fst (fzero_lt_one K)))) (fle_eq (calc X + X = (1 + 1) * X by algebra) (calc Z + Z = (1 + 1) * Z by algebra) h)) ;
 Schema middle_of_two (a c A X G Y : Scalar) (i : |c * A - X| <= a * (c * G - Y)) (j : |c * A + X| <= a * (c * G + Y)) : |X| <= a * c * G :=
   (fabs_le
-    (half_of_both (fle_eq (calc (c * A + X) + (-(c * A - X)) = X + X by algebra) (calc a * (c * G + Y) + a * (c * G - Y) = a * c * G + a * c * G by algebra)
+    (fdouble_le_cancel (fle_eq (calc (c * A + X) + (-(c * A - X)) = X + X by algebra) (calc a * (c * G + Y) + a * (c * G - Y) = a * c * G + a * c * G by algebra)
       (fle_add_both (fle_trans fle_abs j) (fle_trans fneg_le_abs i))))
-    (half_of_both (fle_eq (calc (-(c * A + X)) + (c * A - X) = (-X) + (-X) by algebra) (calc a * (c * G + Y) + a * (c * G - Y) = a * c * G + a * c * G by algebra)
+    (fdouble_le_cancel (fle_eq (calc (-(c * A + X)) + (c * A - X) = (-X) + (-X) by algebra) (calc a * (c * G + Y) + a * (c * G - Y) = a * c * G + a * c * G by algebra)
       (fle_add_both (fle_trans fneg_le_abs j) (fle_trans fle_abs i))))) ;
 End ;
 

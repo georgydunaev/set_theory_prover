@@ -33,7 +33,7 @@ Schema positive_far (c : Scalar) (c0 : 0 < c) (x : Vector E) : c * |x|_N <= |(-c
     (fle_trans (positive_far_square nq p c0 x) (fle_of_eq (eq_sym (fst (nq ((-c) \Scaling_N x -_N T x)))))))) ;
 Schema positive_spectrum_step (c : Scalar) (c0 : 0 < c) (x : Vector E) (x0 : 0 < |x|_N) (a : |(-c) \Scaling_N x -_N T x|_N <= (half * c) * |x|_N) : False :=
   ((snd (fle_lt_trans (fmul_le_cancel x0 (fle_trans (fle_of_eq (calc |x|_N * c = c * |x|_N by algebra)) (fle_trans (positive_far nq p c0 x) (fle_trans a (fle_of_eq (calc (half * c) * |x|_N = |x|_N * (half * c) by algebra))))))
-    (fhalf_less c0))) refl) ;
+    (fhalf_lt_self c0))) refl) ;
 Schema positive_spectrum (l : Scalar) (near : (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (x : Vector E) * Both (0 < |x|_N) (|l \Scaling_N x -_N T x|_N <= e * |x|_N)))) : 0 <= l :=
   (or_elim (k. k) (k. (false_elim (exists_elim (x. o. (positive_spectrum_step p (transport (z. 0 < z) (calc 0 - l = -l by algebra) (fsub_pos k)) (fst o)
       (transport (z. |z \Scaling_N x -_N T x|_N <= (half * (-l)) * |x|_N) (calc l = -(-l) by algebra) (snd o)))) (near (half * (-l)) (fhalf_of_pos (transport (z. 0 < z) (calc 0 - l = -l by algebra) (fsub_pos k)))))))

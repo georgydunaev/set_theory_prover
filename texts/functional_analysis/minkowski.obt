@@ -66,7 +66,7 @@ Schema inverse_below_one (a : Scalar) (h : 1 < a) : inv a < 1 :=
     (fle_lt_trans K 0 1 a (fst (fzero_lt_one K)) h)) ;
 # a number >= 0 that is below each positive number is 0
 Schema zero_from_small (r : Scalar) (r0 : 0 <= r) (h : (Forall (d : Scalar) (d0 : 0 < d) -> r <= d)) : r = 0 :=
-  (fle_zero K r r0 (fle_with_room K r 0 (fn (d : Scalar) (d0 : 0 < d) => fle_eq K r r d (0 + d) (refl r) (calc d = 0 + d by algebra) ((h d) d0)))) ;
+  (fle_zero K r r0 (fle_of_all_room K r 0 (fn (d : Scalar) (d0 : 0 < d) => fle_eq K r r d (0 + d) (refl r) (calc d = 0 + d by algebra) ((h d) d0)))) ;
 
 End ;
 
@@ -117,16 +117,16 @@ let x - y := (rsub Ring x y) ;
 Schema minkowski_below (x : el V) (t : Scalar) (i : IsScaledInto K V m U x t) : g x <= t := ((fst (mk x)) t) i ;
 Schema minkowski_near (x : el V) (e : Scalar) (e0 : 0 < e) : (Exists (t : Scalar) * Both (IsScaledInto K V m U x t) (t <= g x + e)) := ((snd (mk x)) e) e0 ;
 Schema minkowski_nonneg (x : el V) : 0 <= g x :=
-  (fle_with_room K 0 (g x) (fn (d : Scalar) (d0 : 0 < d) => (exists_elim (t. i. (fle_trans K 0 t (g x + d) (fst (fst (fst i))) (snd i))) (minkowski_near K V m vl U cv ab g mk x d d0)))) ;
+  (fle_of_all_room K 0 (g x) (fn (d : Scalar) (d0 : 0 < d) => (exists_elim (t. i. (fle_trans K 0 t (g x + d) (fst (fst (fst i))) (snd i))) (minkowski_near K V m vl U cv ab g mk x d d0)))) ;
 Schema minkowski_sum (x y : el V) : g (x +_V y) <= g x + g y :=
-  (fle_with_room K (g (x +_V y)) (g x + g y) (fn (d : Scalar) (d0 : 0 < d) => (exists_elim (s. i. (exists_elim (t. j.
+  (fle_of_all_room K (g (x +_V y)) (g x + g y) (fn (d : Scalar) (d0 : 0 < d) => (exists_elim (s. i. (exists_elim (t. j.
     (fle_trans K (g (x +_V y)) (s + t) (g x + g y + d) (minkowski_below K V m vl U cv ab g mk (x +_V y) (s + t) (scaled_sum K V m vl U cv ab x y s t (fst i) (fst j)))
       (fle_eq K (s + t) (s + t) (g x + half * d + (g y + half * d)) (g x + g y + d) (refl (s + t))
         (calc g x + half * d + (g y + half * d) = g x + g y + (half * d + half * d) by algebra = g x + g y + d by fhalf_sum K d)
         (fle_add_both K s (g x + half * d) t (g y + half * d) (snd i) (snd j)))))
     (minkowski_near K V m vl U cv ab g mk y (half * d) (fhalf_of_pos K d d0)))) (minkowski_near K V m vl U cv ab g mk x (half * d) (fhalf_of_pos K d d0))))) ;
 Schema minkowski_multiple_below (c s : Scalar) (s0 : 0 < s) (h : (Forall (u : el V) (i : U u) -> U (m (c * inv s) u))) (x : el V) : g (m c x) <= s * g x :=
-  (fle_with_room K (g (m c x)) (s * g x) (fn (d : Scalar) (d0 : 0 < d) => (exists_elim (t. i.
+  (fle_of_all_room K (g (m c x)) (s * g x) (fn (d : Scalar) (d0 : 0 < d) => (exists_elim (t. i.
     (fle_trans K (g (m c x)) (s * t) (s * g x + d) (minkowski_below K V m vl U cv ab g mk (m c x) (s * t) (scaled_multiple K V m vl U cv ab c s s0 h x t (fst i)))
       (fle_eq K (s * t) (s * t) (s * (g x + inv s * d)) (s * g x + d) (refl (s * t))
         (calc s * (g x + inv s * d) = s * g x + (s * inv s) * d by algebra = s * g x + 1 * d by finv_right K s (fpos_ne_zero K s s0) = s * g x + d by algebra)
@@ -185,7 +185,7 @@ Schema below_one_inside (x : el V) (l : g x < 1) : U x :=
   (exists_elim (t. i. (scaled_below_one K V m vl U cv ab g mk x t
       (fle_lt_trans K t (g x + half * (1 - g x)) 1 (snd i)
         (flt_eq K (g x + half * (1 - g x)) (g x + half * (1 - g x)) (g x + (1 - g x)) 1 (refl (g x + half * (1 - g x))) (calc g x + (1 - g x) = 1 by algebra)
-          (flt_add_left K (half * (1 - g x)) (1 - g x) (g x) (fhalf_less K (1 - g x) (fsub_pos K (g x) 1 l))))) (fst i)))
+          (flt_add_left K (half * (1 - g x)) (1 - g x) (g x) (fhalf_lt_self K (1 - g x) (fsub_pos K (g x) 1 l))))) (fst i)))
     (minkowski_near K V m vl U cv ab g mk x (half * (1 - g x)) (fhalf_of_pos K (1 - g x) (fsub_pos K (g x) 1 l)))) ;
 Schema inside_below_one (r : ReachesFurther K V m U) (x : el V) (h : U x) : g x < 1 :=
   (exists_elim (t. i. (fle_lt_trans K (g x) t 1 (minkowski_below K V m vl U cv ab g mk x t (snd i)) (fst i))) ((r x) h)) ;
@@ -196,7 +196,7 @@ Section (K : OrderedField) (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (x : e
 open scalar_signs K ;
 
 Schema infimum_below (S(t : Scalar) : prop) (a b : Scalar) (i : IsInfimum K S a) (j : IsInfimum K S b) : a <= b :=
-  (fle_with_room K a b (fn (d : Scalar) (d0 : 0 < d) => (exists_elim (t. k. (fle_trans K a t (b + d) (((fst i) t) (fst k)) (snd k))) (((snd j) d) d0)))) ;
+  (fle_of_all_room K a b (fn (d : Scalar) (d0 : 0 < d) => (exists_elim (t. k. (fle_trans K a t (b + d) (((fst i) t) (fst k)) (snd k))) (((snd j) d) d0)))) ;
 Schema minkowski_unique (g h : SizeOn K V m) (i : IsMinkowski K V m U g) (j : IsMinkowski K V m U h) (x : el V) : g x = h x :=
   (fle_antisym K (g x) (h x) (infimum_below K V m U ab (t. IsScaledInto K V m U x t) (g x) (h x) (i x) (j x)) (infimum_below K V m U ab (t. IsScaledInto K V m U x t) (h x) (g x) (j x) (i x))) ;
 Schema minkowski_value (complete : SupremumLaw K) (x : el V) : (Exists (r : Scalar) * Both (IsInfimum K (t. IsScaledInto K V m U x t) r) (Forall (s : Scalar) (j : IsInfimum K (t. IsScaledInto K V m U x t) s) -> s = r)) :=

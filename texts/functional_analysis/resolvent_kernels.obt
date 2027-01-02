@@ -29,7 +29,7 @@ Schema kernels_give_one (s e a r : Scalar) (n : e * s = 1) : (a - r) * slopeAt K
 Schema kernels_agree (s e a r : Scalar) (n : e * s = 1) : e * slopeAt K s a r = (a - r) * bellAt K s a r :=
   (kernels_second n refl) ;
 Schema factor_size (s x : Scalar) (h : |x| <= 1) : |s * x| <= |s| :=
-  (calc |s * x| <= |s| * 1 by abs_product_below fle_refl h = |s| by algebra) ;
+  (calc |s * x| <= |s| * 1 by fabs_mul_le fle_refl h = |s| by algebra) ;
 Schema kernel_bell_size (s a r : Scalar) : |bellAt K s a r| <= |s| := (factor_size bell_size) ;
 Schema kernel_slope_size (s a r : Scalar) : |slopeAt K s a r| <= |s| := (factor_size slope_height) ;
 # if |s x| and |s (a - r) x| are at most |s| and 1, then |u s x| <= |a| |s| + 1 for |u| <= |r|
@@ -39,7 +39,7 @@ Schema kernel_times_number (s a r u x : Scalar) (h : |x| <= 1) (k : |s * (a - r)
     <= |a * (s * x)| + | -(s * (a - r) * x)| by fabs_triangle
     = |a * (s * x)| + |s * (a - r) * x| by fabs_neg at | -(s * (a - r) * x)|
     <= |a| * |s| + 1 by fle_add_both
-      (abs_product_below fle_refl (factor_size h)) k) ;
+      (fabs_mul_le fle_refl (factor_size h)) k) ;
 Schema slope_times_itself (t : Scalar) : |t * bellSlope K t| <= 1 := (smaller_times_slope fle_refl) ;
 Schema bell_at_times_number (s a r u : Scalar) (l : |u| <= |r|) : |u * bellAt K s a r| <= |a| * |s| + 1 :=
   (kernel_times_number bell_size (slope_height K (s * (a - r))) l) ;

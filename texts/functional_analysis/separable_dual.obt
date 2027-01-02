@@ -127,7 +127,7 @@ Schema small_functional (L M : Functional K E) (e : Scalar) (n : FunctionalsNear
 
 Schema vanishes_from_small (L : Functional K E) (h : (Forall (e : Scalar) (e0 : 0 < e) (y : Vec E) -> |L y| <= (e + (e + e)) * |y|_E)) (y : Vec E) : L y = 0 :=
   (fabs_definite K (L y) (fle_antisym K (|L y|) 0
-    (fle_with_room K (|L y|) 0 (fn (d : Scalar) (d0 : 0 < d) => (exists_elim
+    (fle_of_all_room K (|L y|) 0 (fn (d : Scalar) (d0 : 0 < d) => (exists_elim
       (e. i. (fle_trans K (|L y|) ((e + (e + e)) * |y|_E) (0 + d) (h e (fst i) y)
         (fle_eq K ((|y|_E + (|y|_E + |y|_E)) * e) ((e + (e + e)) * |y|_E) d (0 + d) (calc (|y|_E + (|y|_E + |y|_E)) * e = (e + (e + e)) * |y|_E by algebra) (calc d = 0 + d by algebra) (snd i))))
       (short_enough K (|y|_E + (|y|_E + |y|_E)) (fadd_nonneg K (|y|_E) (|y|_E + |y|_E) (norm_nonneg K E y) (fadd_nonneg K (|y|_E) (|y|_E) (norm_nonneg K E y) (norm_nonneg K E y))) d d0))))

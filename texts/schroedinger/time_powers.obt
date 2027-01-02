@@ -54,7 +54,7 @@ Schema even_half_at_most (J x : Scalar) (o : IntegralIs K Scalar Bump I f J) (i 
           (both_integrals_equal excluded_middle complete v cc un uc (fst (longer_end complete v fc f0 fC ev R0)) (fle_trans (f0 0) (fC 0)) (fn (s : Scalar) => window_size complete v fc f0 fC ev R0 s)
             (window_vanishes complete v fc f0 fC ev R0) (window_continuous complete v fc f0 fC ev R0) j) o (fn (s : Scalar) => window_below complete v fc f0 fC ev R0 s)))))))
       (whole_from_half complete (fst (snd (longer_end complete v fc f0 fC ev R0))) (fn (s : Scalar) => window_even complete v fc f0 fC ev R0 s) j)))
-    (continuous_has_integral complete v (window_continuous complete v fc f0 fC ev R0) (around_zero (fst (snd (longer_end complete v fc f0 fC ev R0)))))) ;
+    (continuous_has_integral complete v (window_continuous complete v fc f0 fC ev R0) (fneg_le_self (fst (snd (longer_end complete v fc f0 fC ev R0)))))) ;
 End ;
 Section (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) ;
 Schema opposite_decay_primitive (T : Scalar) : IsCurvePrimitive K Line d (fn (t : Scalar) => -(d t)) 0 T :=
@@ -92,7 +92,7 @@ Schema root_of_size_near (x y r : Scalar) (r0 : 0 < r) (l : |x - y| <= half * (r
     (fle_trans (norm_moves_less K Line x y) (fle_trans (fle_add_nonneg (fabs_nonneg (x - y))) (fle_of_eq (calc |x - y| + |x - y| = |x - y| * (1 + 1) by algebra)))) l) ;
 Schema root_of_size_continuous : IsContinuousMap K Line Line (fn (s : Scalar) => rt (|s|)) :=
   (fn (s : Scalar) (r : Scalar) (r0 : 0 < r) => exists_intro (half * ((half * r) * (half * r))) (both (fmul_pos fhalf_pos (fmul_pos (fhalf_of_pos r0) (fhalf_of_pos r0)))
-    (fn (x : Scalar) (l : |x - s| < half * ((half * r) * (half * r))) => fle_lt_trans (root_of_size_near complete v i ir (fhalf_of_pos r0) (fst l)) (half_strict r0)))) ;
+    (fn (x : Scalar) (l : |x - s| < half * ((half * r) * (half * r))) => fle_lt_trans (root_of_size_near complete v i ir (fhalf_of_pos r0) (fst l)) (fhalf_lt_self r0)))) ;
 Schema root_at_most (t : Scalar) (t0 : 0 <= t) : rt t <= 1 + t :=
   ((fn (z : 0 <= 1 + t) => (fle_trans (fle_abs (rt t)) (fle_of_square_le z (calc |rt t| * |rt t| = rt t * rt t by fabs_square = t by snd (ir t t0) <= t + (1 + (t + t * t)) by fle_add_nonneg
       (fadd_nonneg (fst (fzero_lt_one K)) (fadd_nonneg t0 fsquare_nonneg)) = (1 + t) * (1 + t) by algebra))))

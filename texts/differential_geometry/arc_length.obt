@@ -181,7 +181,7 @@ Schema number_inside (p q : Scalar) (h : p < q) : (Exists (m : Scalar) * Both (p
       (flt_eq (calc p + 0 = p by algebra) refl
         (flt_add_left p (fhalf_of_pos (fsub_pos h))))
       (flt_eq refl (calc p + (q - p) = q by algebra)
-        (flt_add_left p (fhalf_less (fsub_pos h)))))) ;
+        (flt_add_left p (fhalf_lt_self (fsub_pos h)))))) ;
 Schema number_before (a x e : Scalar) (i : a < x) (e0 : 0 < e) : (Exists (p : Scalar) * Both (Both (a < p) (p < x)) (x - e < p)) :=
   (or_elim
     (h. (exists_elim (p. y. (exists_intro p

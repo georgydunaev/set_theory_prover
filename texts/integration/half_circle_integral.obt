@@ -49,7 +49,7 @@ Schema map_keeps_near (r d d1 : Scalar) (d0 : 0 < d) (l : d * L <= half * d1) (d
     (o. calc |s x - s r| = |s r - s x| by fabs_sub_comm at |s x - s r| = s r - s x by fabs_of_nonneg (fsub_nonneg (fst ((snd k) x r ax o rb))) <= (r - x) * L by snd ((snd k) x r ax o rb)
       <= d * L by fmul_le_right L0 (fle_trans (fle_eq (calc -(x - r) = r - x by algebra) (fabs_neg (x - r)) (fle_abs (-(x - r)))) (fst n)))
     (fle_total r x))
-    (fle_lt_trans l (half_strict d10))) ;
+    (fle_lt_trans l (fhalf_lt_self d10))) ;
 Schema substituted_primitive : IsCurvePrimitive K Line (fn (x : Scalar) => u (s x) * s' x) (fn (x : Scalar) => F (s x)) a b :=
   (fn (r : Scalar) (ar : a <= r) (rb : r <= b) (e : Scalar) (e0 : 0 < e) =>
     exists_elim (e1. i1. exists_elim (e2. i2. exists_elim (d1. j1. exists_elim (d2. j2. exists_elim (d3. j3. exists_elim (d. m.

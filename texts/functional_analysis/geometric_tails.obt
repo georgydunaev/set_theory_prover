@@ -48,8 +48,8 @@ Schema reach_twice_below (r : Scalar) (r0 : 0 <= r) : eighthOf K * r + eighthOf 
     (eq_sym Scalar (eighthOf K * r + eighthOf K * r) (half * (half * r)) (reach_twice K r))
     (refl r)
     (fle_trans K (half * (half * r)) (half * r) r
-      (half_smaller K (half * r) (fmul_nonneg K half r (fst (fhalf_pos K)) r0))
-      (half_smaller K r r0))) ;
+      (fhalf_le_self K (half * r) (fmul_nonneg K half r (fst (fhalf_pos K)) r0))
+      (fhalf_le_self K r r0))) ;
 Schema reach_from_nonneg (c : Scalar) (c0 : 0 <= c) (n : Nat) : 0 <= reachFrom K c n :=
   (nat_rec (n. 0 <= reachFrom K c n) c0
     (n. h. fmul_nonneg K (eighthOf K) (nat_rec (j. Scalar) c (j. h. eighthOf K * h) n) (fst (eighth_of_pos K)) h)
@@ -58,7 +58,7 @@ Schema half_is_small : half < 1 :=
   (flt_eq K (gadd Group (gzero Group) half) half (half + half) 1 (gzero_left Group half) (fhalf_and_half K)
     (flt_add K (gzero Group) half half (fhalf_pos K))) ;
 Schema eighth_is_factor : IsFactor K (eighthOf K) :=
-  ((fn (h : 0 <= half) => both (0 <= eighthOf K) (0 < 1 - eighthOf K) (fst (eighth_of_pos K)) (fsub_pos K (eighthOf K) 1 (fle_lt_trans K (eighthOf K) half 1 (fle_trans K (eighthOf K) (half * half) half (half_smaller K (half * half) (fmul_nonneg K half half h h)) (half_smaller K half h)) (half_is_small K))))
+  ((fn (h : 0 <= half) => both (0 <= eighthOf K) (0 < 1 - eighthOf K) (fst (eighth_of_pos K)) (fsub_pos K (eighthOf K) 1 (fle_lt_trans K (eighthOf K) half 1 (fle_trans K (eighthOf K) (half * half) half (fhalf_le_self K (half * half) (fmul_nonneg K half half h h)) (fhalf_le_self K half h)) (half_is_small K))))
     (fst (fhalf_pos K))) ;
 Schema powered_times (q c : Scalar) (n : Nat) : powered K q c n = powered K q 1 n * c :=
   (nat_rec
@@ -178,7 +178,7 @@ open normed_signs K ;
 
 Schema limit_near_tail (E : NormedSpace K) (u : NormSequence K E) (x : Vec E) (l : HasLimit K E u x) (n : Nat)
     (e : Scalar) (h : (Forall (j : Nat) -> IsNear K E e (u (nadd n j)) (u n))) : IsNear K E e x (u n) :=
-  (fle_with_room K (|x -_E u n|_E) e
+  (fle_of_all_room K (|x -_E u n|_E) e
     (fn (d : Scalar) (d0 : 0 < d) =>
       (exists_elim
         (N. g. (fle_eq K (|x -_E u n|_E) (|x -_E u n|_E) (gadd Group d e) (e + d) (refl (|x -_E u n|_E))

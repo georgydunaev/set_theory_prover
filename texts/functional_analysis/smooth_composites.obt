@@ -53,11 +53,11 @@ Schema pair_error_size (a b g : Vec E) (x y h : Vec F) (s e : Scalar) (l : |(a -
 Schema paired_maps_continuous (c : (Pi (p : Vec P) -> Vec E)) (d : (Pi (p : Vec P) -> Vec F)) (hc : IsContinuousInNorm K P E c) (hd : IsContinuousInNorm K P F d) : IsContinuousInNorm K P EF (both_ c d) :=
   (fn (p : Vec P) (e : Scalar) (e0 : 0 < e) => (exists_elim (r. i. (exists_elim (s. j. (exists_elim (q. m. (exists_intro q
       (both (fst m) (fn (h : Vec P) (l : |h|_P <= q) => (pair_gap_size P (fle_trans (fle_add_both ((snd i) h (fle_trans l (fst (snd m)))) ((snd j) h (fle_trans l (snd (snd m))))) (fle_of_eq (fhalf_sum e))))))))
-      (common_radius (fst i) (fst j)))) ((hd p (half * e)) (fhalf_of_pos e0)))) ((hc p (half * e)) (fhalf_of_pos e0)))) ;
+      (fsmaller_of_two (fst i) (fst j)))) ((hd p (half * e)) (fhalf_of_pos e0)))) ((hc p (half * e)) (fhalf_of_pos e0)))) ;
 Schema pair_slopes_join (c c' : (Pi (p : Vec P) -> Vec E)) (d d' : (Pi (p : Vec P) -> Vec F)) (a : Vec P) (hc : HasDirectionSlopes K P E c a c') (hd : HasDirectionSlopes K P F d a d') : HasDirectionSlopes K P EF (both_ c d) a (both_ c' d') :=
   (fn (p : Vec P) (e : Scalar) (e0 : 0 < e) => (exists_elim (r. i. (exists_elim (s. j. (exists_elim (q. m. (exists_intro q
       (both (fst m) (fn (s : Scalar) (l : |s| <= q) => (pair_error_size P (fle_trans (fle_add_both ((snd i) s (fle_trans l (fst (snd m)))) ((snd j) s (fle_trans l (snd (snd m))))) (fle_of_eq (eq_trans (calc |s| * (half * e) + |s| * (half * e) = |s| * (half * e + half * e) by algebra) (eq_map (z. |s| * z) (fhalf_sum e))))))))))
-      (common_radius (fst i) (fst j)))) ((hd p (half * e)) (fhalf_of_pos e0)))) ((hc p (half * e)) (fhalf_of_pos e0)))) ;
+      (fsmaller_of_two (fst i) (fst j)))) ((hd p (half * e)) (fhalf_of_pos e0)))) ((hc p (half * e)) (fhalf_of_pos e0)))) ;
 Schema smooth_paired_maps (n : Nat) : (Forall (c : (Pi (p : Vec P) -> Vec E)) (d : (Pi (p : Vec P) -> Vec F)) (hc : IsSmoothUpTo K P E n c) (hd : IsSmoothUpTo K P F n d) -> IsSmoothUpTo K P EF n (both_ c d)) :=
   (nat_rec (n. (Forall (c : (Pi (p : Vec P) -> Vec E)) (d : (Pi (p : Vec P) -> Vec F)) (hc : IsSmoothUpTo K P E n c) (hd : IsSmoothUpTo K P F n d) -> IsSmoothUpTo K P EF n (both_ c d)))
     (fn (c : (Pi (p : Vec P) -> Vec E)) (d : (Pi (p : Vec P) -> Vec F)) (hc : IsSmoothUpTo K P E zero c) (hd : IsSmoothUpTo K P F zero d) => (paired_maps_continuous hc hd))
@@ -127,7 +127,7 @@ Schema composite_slopes (c c' : (Pi (p : Vec P) -> Vec E)) (a : Vec P) (hc : Has
       (exists_intro b
         (both (fst n) (fn (s : Scalar) (l : |s| <= b) => (fle_trans (fle_of_eq (eq_map (z. |(q z -_Y q (c p)) -_Y s \Scaling_Y L (sumPair (vecs E) (vecs E) (c p) (c' p))|_Y) (calc c (p +_P s \Scaling_P a) =_E c p +_E (c (p +_P s \Scaling_P a) -_E c p) by algebra)))
           (((snd k) s (fle_trans l (fst (snd n)))) (c (p +_P s \Scaling_P a) -_E c p) ((snd m) s (fle_trans l (snd (snd n))))))))))
-      (common_radius (fst k) (fst m)))) ((hc p d) (fst j)))) (snd j)))
+      (fsmaller_of_two (fst k) (fst m)))) ((hc p d) (fst j)))) (snd j)))
     (composite_room complete ds hL P (c p) (c' p) e0))) ;
 End ;
 End ;

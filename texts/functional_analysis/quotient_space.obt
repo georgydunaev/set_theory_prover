@@ -88,7 +88,7 @@ Schema factor_linear (F : NormedSpace K) (L : Fun K E F) (l : IsLinear K E F L) 
       ((fst (snd q)) v)))) ;
 
 Schema factor_bounded (F : NormedSpace K) (L : Fun K E F) (C : Scalar) (C0 : 0 <= C) (b : BoundedBy K E F L C) (M : Fun K Q F) (m : IsFactorOf K E Q U p q F L M) : BoundedBy K Q F M C :=
-  (fn (v : Vec Q) => (fle_with_room K (|M v|_F) (C * |v|_Q) (fn (d : Scalar) (d0 : 0 < d) => (exists_elim
+  (fn (v : Vec Q) => (fle_of_all_room K (|M v|_F) (C * |v|_Q) (fn (d : Scalar) (d0 : 0 < d) => (exists_elim
     (e. i. (exists_elim
       (x. j. (fle_trans K (|M v|_F) (C * |x|_E) (C * |v|_Q + d)
         (fle_eq K (|L x|_F) (|M v|_F) (C * |x|_E) (C * |x|_E)

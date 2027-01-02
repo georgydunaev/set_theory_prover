@@ -130,7 +130,7 @@ Schema near_primitive (f : RealMap) (c : Cont f) (e : Scalar) (e0 : 0 < e) : (Ha
     let h := (half * d)
     show (HasNearPrimitive K complete f e) by exists_intro (fn (t : Scalar) => inv h * (P (t + h) + (-1) * P t))
       (exists_intro (fn (t : Scalar) => inv h * (g (t + h) + (-1) * g t)) (both (mean_has_slope complete gc (fst p))
-      (fn (t : Scalar) (t0 : 0 <= t) (t1 : t <= 1) => mean_value_near complete (fst p) (fhalf_of_pos (fst i)) (fhalf_less (fst i)) (snd i) t0 t1)))
+      (fn (t : Scalar) (t0 : 0 <= t) (t1 : t <= 1) => mean_value_near complete (fst p) (fhalf_of_pos (fst i)) (fhalf_lt_self (fst i)) (snd i) t0 t1)))
   qed ;
 Section (I : (Pi (f : RealMap) -> Scalar)) (j : IsUnitIntegral K (fieldNormed K) I) ;
 # See the head of the file.

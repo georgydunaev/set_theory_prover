@@ -129,7 +129,7 @@ Schema spots_for_centre (j : Nat) : (Exists (s : Funs) * (Forall (i : Nat) -> Is
 # each x lies in the half of a compact ball with radius 1/(i + 1) around some b(j)
 Schema some_spot_is_one (F : (Pi (j : Nat) -> Funs)) (q : (Forall (j i : Nat) -> IsSpotAt (b j) (freciprocal K i) ((F j) i))) (x : X) : (Exists (j i : Nat) * ((F j) i) x = 1) :=
   (exists_elim (r. h. exists_elim (i. t. exists_elim (j. n. exists_intro j (exists_intro (nadd i zero) ((snd (q j (nadd i zero)))
-        (smaller_ball_compact complete m (snd h) (fle_trans (fle_add_both (fle_trans n (half_smaller (fst (freciprocal_pos K (nadd i zero))))) fle_refl) (fle_trans (fle_add_both (t zero) (t zero)) (fle_of_eq (fhalf_sum r)))))
+        (smaller_ball_compact complete m (snd h) (fle_trans (fle_add_both (fle_trans n (fhalf_le_self (fst (freciprocal_pos K (nadd i zero))))) fle_refl) (fle_trans (fle_add_both (t zero) (t zero)) (fle_of_eq (fhalf_sum r)))))
         x (fle_trans (fle_of_eq ((fst (snd m)) (b j) x)) n))))
       (dense x (half * freciprocal K (nadd i zero)) (fhalf_of_pos (freciprocal_pos K (nadd i zero))))) (freciprocals_vanish K complete (half * r) (fhalf_of_pos (fst h)))) (loc x)) ;
 Schema joined_from (s : Funs) (x : X) (i k n : Nat) (e : (s i) x = 1) (q : Id Nat n (nadd (succ i) k)) : (joinedSpots K X d s n) x = 1 :=

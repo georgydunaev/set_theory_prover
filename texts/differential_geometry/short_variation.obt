@@ -170,14 +170,14 @@ Schema least_has_slope (complete : SupremumLaw K) (f f1 : Path K (fieldNormed K)
                                 (fst ((s u) (((ab u) i) j)))
                                 ((((snd x) u) i)
                                    (fle_lt_trans j
-                                      (fle_lt_trans (snd (snd y)) (fhalf_less (fst x))))))
+                                      (fle_lt_trans (snd (snd y)) (fhalf_lt_self (fst x))))))
                            (snd ((s h) (((ab h) (fst (fst y))) fle_refl))))
                         (fn (u : Scalar) (i : 0 <= u) (j : u <= h) =>
                            flt_eq
                              (eq_sym (calc |u - 0| = |u|  by algebra = u by fabs_of_nonneg i))
                              refl
                              (fle_lt_trans j
-                                (fle_lt_trans (fst (snd y)) (fhalf_less d0)))))
+                                (fle_lt_trans (fst (snd y)) (fhalf_lt_self d0)))))
                    (smaller_above (fmul_pos (fhalf_pos K) d0)
                       (fmul_pos (fhalf_pos K) (fst x))))
               (slope_falls z0 c0
@@ -460,7 +460,7 @@ Schema half_squared_below (r : Scalar) (r0 : 0 < r) : half * r * (half * r) < r 
         (fle_eq
            (eq_sym
               (calc half * r * (half * r) = half * (half * (r * r))  by algebra)) refl
-           (fst (fhalf_less (fhalf_of_pos q)))) (fhalf_less q))
+           (fst (fhalf_lt_self (fhalf_of_pos q)))) (fhalf_lt_self q))
     (fmul_pos r0 r0)) ;
 
 End ;

@@ -122,9 +122,9 @@ Section (K : OrderedField) (E : (NormedSpace K)) (x : el (vecs E)) (q : SizeOn K
 open normed_signs K ;
 Schema directional_below (v : Vec E) (s : Scalar) (i : IsNormSlope K E x v s) : q v <= s := (((fst (dq v)) s) i) ;
 Schema directional_above (v : Vec E) (b : Scalar) (h : (Forall (s : Scalar) (i : IsNormSlope K E x v s) -> b <= s)) : b <= q v :=
-  (fle_with_room K b (q v) (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (s. i. fle_trans K b s (q v + e) ((h s) (fst i)) (snd i)) (((snd (dq v)) e) e0)))) ;
+  (fle_of_all_room K b (q v) (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (s. i. fle_trans K b s (q v + e) ((h s) (fst i)) (snd i)) (((snd (dq v)) e) e0)))) ;
 Schema directional_sum (u v : Vec E) : q (u +_E v) <= q u + q v :=
-  (fle_with_room K (q (u +_E v)) (q u + q v) (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (s. i. (exists_elim (s'. i'. (fle_trans K (q (u +_E v)) (s + s') (q u + q v + e)
+  (fle_of_all_room K (q (u +_E v)) (q u + q v) (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (s. i. (exists_elim (s'. i'. (fle_trans K (q (u +_E v)) (s + s') (q u + q v + e)
       (directional_below K E x q dq (u +_E v) (s + s') (norm_slope_sum K E x u v s s' (fst i) (fst i')))
       (transport Scalar (z. s + s' <= z) (q u + half * e + (q v + half * e)) (q u + q v + e) (calc q u + half * e + (q v + half * e) = q u + q v + (half * e + half * e) by algebra = q u + q v + e by fhalf_sum K e)
         (fle_add_both K s (q u + half * e) s' (q v + half * e) (snd i) (snd i')))))
@@ -169,7 +169,7 @@ Section (K : OrderedField) (E : (NormedSpace K)) (complete : SupremumLaw K) ;
 let uc := (unique_choice (el (vecs E)) (rel (ring K))) ;
 open normed_signs K ;
 Schema infimum_is_least (S(t : Scalar) : prop) (a b : Scalar) (i : IsInfimum K S a) (j : IsInfimum K S b) : a <= b :=
-  (fle_with_room K a b (fn (d : Scalar) (d0 : 0 < d) => (exists_elim (t. k. (fle_trans K a t (b + d) (((fst i) t) (fst k)) (snd k))) (((snd j) d) d0)))) ;
+  (fle_of_all_room K a b (fn (d : Scalar) (d0 : 0 < d) => (exists_elim (t. k. (fle_trans K a t (b + d) (((fst i) t) (fst k)) (snd k))) (((snd j) d) d0)))) ;
 Schema directional_value (x v : Vec E) : (Exists (r : Scalar) * Both (IsInfimum K (s. IsNormSlope K E x v s) r) (Forall (s : Scalar) (j : IsInfimum K (s. IsNormSlope K E x v s) s) -> s = r)) :=
   (exists_elim (r. i. (exists_intro (r. Both (IsInfimum K (s. IsNormSlope K E x v s) r) (Forall (s : Scalar) (j : IsInfimum K (s. IsNormSlope K E x v s) s) -> s = r)) r
       (both (IsInfimum K (s. IsNormSlope K E x v s) r) (Forall (s : Scalar) (j : IsInfimum K (s. IsNormSlope K E x v s) s) -> s = r) i

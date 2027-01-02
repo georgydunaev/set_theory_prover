@@ -57,7 +57,7 @@ Schema step_in_radius (r d s : Scalar) (d0 : 0 < d) (s0 : 0 < s) (l : s <= half 
 # the slope of the function 0 is 0
 Schema slope_of_zero_function (u F : RealMap) (p : (Forall (a b : Scalar) -> IsCurvePrimitive K Line u F a b)) (z : (Forall (t : Scalar) -> F t = 0)) (r : Scalar)
   : u r = 0 :=
-  (fabs_definite K (u r) (fle_antisym K (|u r|) 0 (fle_with_room K (|u r|) 0 (fn (e : Scalar) (e0 : 0 < e) => exists_elim (d. i. exists_elim (s. j.
+  (fabs_definite K (u r) (fle_antisym K (|u r|) 0 (fle_of_all_room K (|u r|) 0 (fn (e : Scalar) (e0 : 0 < e) => exists_elim (d. i. exists_elim (s. j.
       (calc |u r| <= e by zero_slope_small K (u r) (r + s - r) e (flt_eq K 0 0 s (r + s - r) (refl 0) (calc s = r + s - r by algebra) (fst j))
       (fle_eq K (|F (r + s) - F r - (r + s - r) * u r|) (|0 - 0 - (r + s - r) * u r|) ((r + s - r) * e) ((r + s - r) * e)
         (calc |F (r + s) - F r - (r + s - r) * u r| = |0 - F r - (r + s - r) * u r| by z (r + s)

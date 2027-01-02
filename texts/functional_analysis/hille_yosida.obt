@@ -87,7 +87,7 @@ Schema limit_stays_near (u : NormSequence K E) (a b : Vec E) (r : Scalar) (l : H
                 by (near_trans K E d r a (u (nadd N zero)) b (near_flip K E d (u (nadd N zero)) a (g zero)) (n (nadd N zero)))
             = r + d  by gcomm Group d r
       qed
-    show IsNear K E r a b by fle_with_room K (|a -_E b|_E) r room
+    show IsNear K E r a b by fle_of_all_room K (|a -_E b|_E) r room
   qed ;
 
 # two bounded linear maps that agree on a dense set are equal
@@ -894,7 +894,7 @@ Schema from_small_times (complete : SupremumLaw K) (P(t : Scalar) : prop)
 # a <= t (b + e) for all e > 0 gives a <= t b
 Schema bound_without_rest (a t b : Scalar) (t0 : 0 <= t) (h : (Forall (e : Scalar) (e0 : 0 < e) -> a <= t * (b + e)))
     : a <= t * b :=
-  (fle_with_room K a (t * b)
+  (fle_of_all_room K a (t * b)
     (fn (d : Scalar) (d0 : 0 < d) =>
       (exists_elim
         (e. i. (calc a

@@ -39,7 +39,7 @@ Schema curve_of_size (u : Path K E) (h : (Forall (b : Scalar) (b0 : 0 <= b) -> C
             (fle_eq refl (calc 1 + |s| = |s| + 1 by algebra)
               (fle_add (|s|) (fle_trans (fle_abs (|t| - |s|)) (fle_trans n (fle_trans (fst l) (snd (snd m))))))))
           (flt_le_trans (fle_lt_trans n l) (fst (snd m))))
-        (fhalf_less e0))) (norm_moves_less K (fieldNormed K) t s)))))
+        (fhalf_lt_self e0))) (norm_moves_less K (fieldNormed K) t s)))))
       (smaller_above (fst k) (fzero_lt_one K))))
     (h (|s| + 1) (fadd_nonneg fabs_nonneg (fst (fzero_lt_one K))) (|s|) fabs_nonneg (fst (fabove (|s|) (fzero_lt_one K))) (half * e) (fhalf_of_pos e0)))) ;
 End ;

@@ -137,7 +137,7 @@ Schema cluster_value (S : (Pi (e : Scalar) (x : Vec E) -> prop)) (x : Vec E) (c 
                 (fle_eq (calc q x + (-q y) + q y = q x by algebra) gcomm
                   (fle_add (q y)
                     (fle_trans (fle_abs (q x - q y))
-                      (fst (flt_eq (abs_swap K (q y) (q x)) (refl e) (((snd i) y) (snd k)))))))
+                      (fst (flt_eq (fabs_sub_comm K (q y) (q x)) (refl e) (((snd i) y) (snd k)))))))
                 (fle_eq (refl (q y + e)) (calc m + e = m + e * 1 by algebra)
                    (fle_add (((h 1) y) (fst k))))))
             ((((c 1) fzero_lt_one) d) (fst i))))

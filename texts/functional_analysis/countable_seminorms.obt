@@ -92,7 +92,7 @@ Schema cut_is_metric : IsMetric K (el V) (cutDistance K V m vl p f w wt g) :=
 Schema small_member (n : Nat) : (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (d : Scalar) * Both (0 < d) (Forall (x : el V) (h : g x <= d) -> (p n) x < e))) :=
   (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (c. i. (exists_intro (d. Both (0 < d) (Forall (x : el V) (h : g x <= d) -> (p n) x < e)) (half * c)
       (both (0 < half * c) (Forall (x : el V) (h : g x <= half * c) -> (p n) x < e) (fhalf_of_pos K c (fst i))
-        (fn (x : el V) (h : g x <= half * c) => flt_le_trans K ((p n) x) c e (member_below_cut K V m vl p f w wt g cs x n c (fle_lt_trans K (g x) (half * c) c h (fhalf_less K c (fst i))) (snd (snd i))) (fst (snd i))))))
+        (fn (x : el V) (h : g x <= half * c) => flt_le_trans K ((p n) x) c e (member_below_cut K V m vl p f w wt g cs x n c (fle_lt_trans K (g x) (half * c) c h (fhalf_lt_self K c (fst i))) (snd (snd i))) (fst (snd i))))))
     (smaller_above K e (w n) 0 e0 (fst ((fst wt) n))))) ;
 Schema small_sum (q r : SizeOn K V m) (a : (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (d : Scalar) * Both (0 < d) (Forall (x : el V) (h : g x <= d) -> q x < e)))) (b : (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (d : Scalar) * Both (0 < d) (Forall (x : el V) (h : g x <= d) -> r x < e)))) : (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (d : Scalar) * Both (0 < d) (Forall (x : el V) (h : g x <= d) -> (sumSize K V m q r) x < e))) :=
   (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (d. i. (exists_elim (d'. i'. (exists_elim (c. j. (exists_intro (d. Both (0 < d) (Forall (x : el V) (h : g x <= d) -> q x + r x < e)) c
@@ -184,7 +184,7 @@ Schema cauchy_sums (h : IsCauchyNet K V m vl Nat p f D le x) (q : SizeOn K V m) 
         (((snd (snd (snd dir))) a) a'))) ((u' (half * e)) (fhalf_of_pos K e e0)))) ((u (half * e)) (fhalf_of_pos K e e0))))) ;
 Schema cut_cauchy (h : IsCauchyNet K V m vl Nat p f D le x) (e : Scalar) (e0 : 0 < e) : (Exists (a : D) * (Forall (b c : D) (h : le a b) (k : le a c) -> g (x b -_V x c) < e)) :=
   (exists_elim (q. i. (exists_elim (a. j. (exists_intro (a. (Forall (b c : D) (h : le a b) (k : le a c) -> g (x b -_V x c) < e)) a
-      (fn (b c : D) (l : le a b) (l' : le a c) => fle_lt_trans K (g (x b -_V x c)) (half * e) e (((snd i) (x b -_V x c)) (fst ((((j b) c) l) l'))) (fhalf_less K e e0))))
+      (fn (b c : D) (l : le a b) (l' : le a c) => fle_lt_trans K (g (x b -_V x c)) (half * e) e (((snd i) (x b -_V x c)) (fst ((((j b) c) l) l'))) (fhalf_lt_self K e e0))))
     (((cauchy_sums K V m vl p f w wt g cs D le dir x h q (fst i)) (half * e)) (fhalf_of_pos K e e0)))) (cut_below_sum K V m vl p f w wt g cs (half * e) (fhalf_of_pos K e e0))) ;
 
 End ;

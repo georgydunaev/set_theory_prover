@@ -52,13 +52,13 @@ Schema least_not_falling (f : Path K (fieldNormed K)) (J d : Scalar) (d0 : 0 < d
                           (eq_trans
                             (eq_sym (fabs_of_nonneg (fst (fhalf_of_pos (fst y)))))
                             (eq_map (z. |z|) (calc half * e = half * e - 0 by algebra)))
-                          refl (fhalf_less (fst y))) (fst (snd y))))))
+                          refl (fhalf_lt_self (fst y))) (fst (snd y))))))
                 (flt_add_left (f (half * e) - f 0)
                   (fmul_pos (fhalf_of_pos (below_zero_positive l)) (fhalf_of_pos (fst y)))))
               (fle_eq (refl (f (half * e) - f 0 + half * (-J) * (half * e)))
                 (calc -(half * (-J) * (half * e)) + half * (-J) * (half * e) = 0 + 0 by algebra)
                 (fle_add
-                  (((snd x) (half * e)) (fst (fhalf_of_pos (fst y))) (flt_le_trans (fhalf_less (fst y)) (snd (snd y)))))))))
+                  (((snd x) (half * e)) (fst (fhalf_of_pos (fst y))) (flt_le_trans (fhalf_lt_self (fst y)) (snd (snd y)))))))))
         (smaller_above d0 (fst x))))
       (slope_falls (calc f 0 - f 0 = 0 by algebra) (fhalf_of_pos (below_zero_positive l)) minus_half_twice
         (slope_value K (fieldNormed K) (fn (y : Scalar) => f y - f 0) 0 (J - 0) J

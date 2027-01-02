@@ -42,7 +42,7 @@ let x - y := (rsub Ring x y) ;
 
 Schema later_terms (u : (Pi (n : Nat) -> el V)) (e : Scalar) (e0 : 0 < e) (N : Nat) (i : (Forall (k l : Nat) -> g (u (nadd N k) -_V u (nadd N l)) <= half * e)) (b c : Nat) (h : IsAfter N b) (k : IsAfter N c) : g (u b -_V u c) < e :=
   (exists_elim (n. s. (exists_elim (l. t. (transport Nat (z. g (u z -_V u c) < e) (nadd N n) b (eq_sym Nat b (nadd N n) s)
-    (transport Nat (z. g (u (nadd N n) -_V u z) < e) (nadd N l) c (eq_sym Nat c (nadd N l) t) (fle_lt_trans K (g (u (nadd N n) -_V u (nadd N l))) (half * e) e ((i n) l) (fhalf_less K e e0))))) k)) h) ;
+    (transport Nat (z. g (u (nadd N n) -_V u z) < e) (nadd N l) c (eq_sym Nat c (nadd N l) t) (fle_lt_trans K (g (u (nadd N n) -_V u (nadd N l))) (half * e) e ((i n) l) (fhalf_lt_self K e e0))))) k)) h) ;
 Schema sequence_as_net (u : (Pi (n : Nat) -> el V)) (h : MetricCauchy K (el V) (cutDistance K V m vl p f w wt g) u) : IsCauchyNet K V m vl Nat p f Nat afterOrder u :=
   (cauchy_from_cut K V m vl p f w wt g cs Nat afterOrder numbers_directed u (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (N. i. (exists_intro (a. (Forall (b c : Nat) (h : IsAfter a b) (k : IsAfter a c) -> g (u b -_V u c) < e)) N
     (fn (b c : Nat) (h : IsAfter N b) (k : IsAfter N c) => later_terms K V m vl p f w wt g cs u e e0 N i b c h k))) ((h (half * e)) (fhalf_of_pos K e e0))))) ;
@@ -83,7 +83,7 @@ Schema natural_nonneg (n : Nat) : 0 <= fnat K n := nat_rec (k. 0 <= fnat K k) (f
 Schema naturals_twice (n : Nat) : 0 <= fnat K n + fnat K n := (fadd_nonneg K (fnat K n) (fnat K n) (natural_nonneg K V m vl p f w wt g cs J R hr bs n) (natural_nonneg K V m vl p f w wt g cs J R hr bs n)) ;
 # the sets of the x with R j x <= n for all j are closed
 Schema bounded_sets_closed (n : Nat) (y : el V) (h : MetricClosure K (el V) (cutDistance K V m vl p f w wt g) ((fn (n : Nat) (x : el V) => (Forall (j : J) -> (R j) x <= fnat K n)) n) y) (j : J) : (R j) y <= fnat K n :=
-  (fle_with_room K ((R j) y) (fnat K n) (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (d. i. (exists_elim (z. k.
+  (fle_of_all_room K ((R j) y) (fnat K n) (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (d. i. (exists_elim (z. k.
       (transport Scalar (t. t <= fnat K n + e) ((R j) (y -_V z +_V z)) ((R j) y) (seminorm_same K V m vl (R j) (hr j) (y -_V z +_V z) y (calc y -_V z +_V z =_V y by algebra))
         (fle_trans K ((R j) (y -_V z +_V z)) ((R j) (y -_V z) + (R j) z) (fnat K n + e) (((fst (hr j)) (y -_V z)) z)
           (transport Scalar (t. (R j) (y -_V z) + (R j) z <= t) (e + fnat K n) (fnat K n + e) (calc e + fnat K n = fnat K n + e by algebra)

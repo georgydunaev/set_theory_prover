@@ -125,10 +125,10 @@ Schema near_before (s t u q : Scalar) (h : |t - s| < q) (i : t <= u) (j : u <= s
     (fle_eq
       (calc s - u
         = |s - u|  by sym fabs_of_nonneg (fsub_nonneg j)
-        = |u - s|  by abs_swap at |s - u|)
+        = |u - s|  by fabs_sub_comm at |s - u|)
       (calc s - t
         = |s - t|  by sym fabs_of_nonneg (fsub_nonneg (fle_trans i j))
-        = |t - s|  by abs_swap at |s - t|)
+        = |t - s|  by fabs_sub_comm at |s - t|)
       (fle_add_both fle_refl (fle_neg i)))
     h) ;
 Schema bound_from_value (x y : Scalar) (h : |y - x| < 1) : |y| <= |x| + 1 :=
@@ -329,7 +329,7 @@ Schema uniform_remainder (complete : SupremumLaw K) (Q : (Pi (r u : Scalar) -> p
                     (above_twice_nonneg (snd (fst x)))))
                 (remainder_in_box em complete p q (fst (fst x)) (snd (fst x)) (snd x)
                   (fst (fhalf_of_pos (fst (fst x))))
-                  (fhalf_less (fst (fst x))))))))
+                  (fhalf_lt_self (fst (fst x))))))))
         x1))
     bb) ;
 
@@ -366,7 +366,7 @@ Schema integral_derivative (complete : SupremumLaw K) (f f1 : (Pi (r u : Scalar)
                 (fn (y : Vec (fieldNormed K)) (n : (normBall K (fieldNormed K) s0 m) y) =>
                   (fle_eq
                     refl
-                    scale_reorder
+                    ring_swap_last
                     (integral_below_constant em K complete
                       (fn (t : Scalar) => (f y) t - (f s0) t - (y - s0) * (f1 s0) t)
                       a

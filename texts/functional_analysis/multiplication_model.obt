@@ -144,7 +144,7 @@ Schema rest_as_difference (x : Vec) : (Phi restFun) x = vsub E x ((Phi bellFun) 
       (eq_map2 Vec Vec Vec (y. z. y + z) ((Phi (fn (r : Real) => 1_R)) x) x ((Phi (fn (r : Real) => (gneg R 1_R) *_R bellFun r)) x) (complex (gneg R 1_R) \Scaling (Phi bellFun) x) (cc_one E M Phi c x) (cc_multiple E M Phi c bellFun (gneg R 1_R) (bell_continuous E) x)) (added_opposite E x ((Phi bellFun) x)))) ;
 # if A x z, then g(A) z = q(A) x for g(r) r = q(r)
 Schema value_moved_by (g gr : RealFun) (hg : IsBoundedContinuous E g) (hgr : IsBoundedContinuous E gr) (e : (Forall (y : Vec) -> A ((Phi g) y) ((Phi gr) y))) (x z : Vec) (a : A x z) : (Phi g) z = (Phi gr) x :=
-  (products_determine E ((Phi g) z) ((Phi gr) x) (fn (y : Vec) => eq_trans Complex (inner ((Phi g) z) y) (inner z ((Phi g) y)) (inner ((Phi gr) x) y) ((cc_symmetric E M Phi c g hg) z y) (eq_trans Complex (inner z ((Phi g) y)) (inner x ((Phi gr) y)) (inner ((Phi gr) x) y)
+  (equal_by_all_products E ((Phi g) z) ((Phi gr) x) (fn (y : Vec) => eq_trans Complex (inner ((Phi g) z) y) (inner z ((Phi g) y)) (inner ((Phi gr) x) y) ((cc_symmetric E M Phi c g hg) z y) (eq_trans Complex (inner z ((Phi g) y)) (inner x ((Phi gr) y)) (inner ((Phi gr) x) y)
     (eq_sym Complex (inner x ((Phi gr) y)) (inner z ((Phi g) y)) ((fst sa) x z a ((Phi g) y) ((Phi gr) y) (e y))) (eq_sym Complex (inner ((Phi gr) x) y) (inner x ((Phi gr) y)) ((cc_symmetric E M Phi c gr hgr) x y))))) ;
 Schema argument_as_sum (x z : Vec) (a : A x z) : (Phi bellFun) x + (Phi slopeFun) z = x :=
   (eq_trans Vec ((Phi bellFun) x + (Phi slopeFun) z) ((Phi bellFun) x + vsub E x ((Phi bellFun) x)) x (eq_map Vec Vec (y. (Phi bellFun) x + y) ((Phi slopeFun) z) (vsub E x ((Phi bellFun) x))

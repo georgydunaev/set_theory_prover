@@ -54,7 +54,7 @@ Schema far_sequence (f : NumFun K X) (a : X) (e : Scalar) (o : Not (Exists (r : 
   (cv (fn (n : Nat) (y : X) => Both ((d a) y <= freciprocal K n) (e <= |f y - f a|)) (fn (i : Nat) => far_point complete m (freciprocal_pos K i) o)) ;
 Schema continuous_by_sequences (f : NumFun K X) (h : (Forall (u : (Pi (n : Nat) -> X)) (a : X) (l : MetricLimit K X d u a) -> TendsTo K (fn (n : Nat) => f (u n)) (f a))) : IsContinuousAtAll K X d f :=
   (fn (a : X) (e : Scalar) (e0 : 0 < e) => by_contradiction excluded_middle
-    (n. exists_elim (u. q. exists_elim (N. s. flt_not_le (fhalf_less e0) (fle_trans (snd (q (nadd N zero))) (s zero)))
+    (n. exists_elim (u. q. exists_elim (N. s. flt_not_le (fhalf_lt_self e0) (fle_trans (snd (q (nadd N zero))) (s zero)))
         (h u a (fn (r : Scalar) (r0 : 0 < r) => eventually_map (n. freciprocal K n <= r) (n. (d (u n)) a <= r) (n. l. fle_trans (fle_of_eq ((fst (snd m)) (u n) a)) (fle_trans (fst (q n)) l)) (freciprocals_vanish complete r0))
           (half * e) (fhalf_of_pos e0)))
       (far_sequence complete m n))) ;

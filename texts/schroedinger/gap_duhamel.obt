@@ -26,7 +26,7 @@ Schema meeting_slope_near (t p q r n f : Scalar) (p0 : 0 <= p) (pq : p <= q) (qt
       (near_trans
         (near_replaced (refl ((S (t - q)) (diff (q - p) ((T p) x)))) ((snd (lS (t - q))) (q - p) (W ((T r) x)))
           (semigroup_near K E S lS sS cS c (t - q) (fsub_nonneg qt) ((q - p) * ((k + 1) * n)) (diff (q - p) ((T p) x)) ((q - p) \Scaling_E W ((T r) x))
-            (step_difference_near K complete E (x. y. g x y) ig S T W lS lT k b k0 near (q - p) (fsub_nonneg pq) (fle_trans (time_left_below_end p0) (fle_trans qt tb)) ((T r) x) ((T p) x) n i j)))
+            (step_difference_near K complete E (x. y. g x y) ig S T W lS lT k b k0 near (q - p) (fsub_nonneg pq) (fle_trans (fsub_le_self p0) (fle_trans qt tb)) ((T r) x) ((T p) x) n i j)))
         (transport (z. IsNear K E (z * f) ((q - p) \Scaling_E ((S (t - q)) (W ((T r) x)))) ((q - p) \Scaling_E ((S (t - r)) (W ((T r) x))))) (fabs_of_nonneg (fsub_nonneg pq)) (near_scaled l))))) ;
 Schema share_of_rate (n e : Scalar) (l : (k + 1) * n <= half * e) : (k + 1) * n + half * e <= e := (fle_eq refl fhalf_sum (fle_add_both l (fle_refl K (half * e)))) ;
 Schema gap_primitive (t : Scalar) (tb : t <= b) (x : Vec E) : IsCurvePrimitive K E (duhamelCurve K E S W T t x) (minusMeeting t x) 0 t :=

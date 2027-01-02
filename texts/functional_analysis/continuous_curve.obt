@@ -50,7 +50,7 @@ Schema evenly_at (e r s t d : Scalar) (e0 : 0 < e) (ar : a <= r) (rb : r <= b) (
   (fn (p q : Scalar) (sp : s <= p) (pt : p <= t) (ap : a <= p) (pb : p <= b) (aq : a <= q) (qb : q <= b) (l : |q - p| < half * d) =>
     (near_less K E (half * e + half * e) e (fle_of_eq K (half * e + half * e) e (fhalf_sum K e)) (u q) (u p)
       (near_trans K E (half * e) (half * e) (u q) (u r) (u p) (i q aq qb (through_middle K E complete u a b ab c p q r d (n p sp pt) l))
-        (near_flip K E (half * e) (u p) (u r) (i p ap pb (flt_le_trans K (|p - r|) (half * d) d (n p sp pt) (half_smaller K d (fst d0)))))))) ;
+        (near_flip K E (half * e) (u p) (u r) (i p ap pb (flt_le_trans K (|p - r|) (half * d) d (n p sp pt) (fhalf_le_self K d (fst d0)))))))) ;
 Schema evenly_near (e : Scalar) (e0 : 0 < e) : AlongInterval K (s. t. EvenlyContinuous K E complete u a b ab c e s t) a b :=
   (fn (r : Scalar) (ar : a <= r) (rb : r <= b) =>
     (exists_elim

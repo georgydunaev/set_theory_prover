@@ -46,7 +46,7 @@ Schema stretched_seminorm (q s : SizeOn K V m) (i : IsSeminorm K V m q) (j : IsS
           (seminorm_multiple_below K V m vl s j (h * inv t) a0 y t k))))))
     (fst (fmul_pos K h (inv t) h0 (finv_pos K t t0)))) ;
 Schema seminorm_from_small (q s : SizeOn K V m) (i : IsSeminorm K V m q) (j : IsSeminorm K V m s) (h : Scalar) (h0 : 0 < h) (b : (Forall (x : el V) (k : s x <= h) -> q x <= 1)) (y : el V) : q y <= inv h * s y :=
-  (fle_with_room K (q y) (inv h * s y) (fn (d : Scalar) (d0 : 0 < d) => (exists_elim
+  (fle_of_all_room K (q y) (inv h * s y) (fn (d : Scalar) (d0 : 0 < d) => (exists_elim
     (t. n. (fle_trans K (q y) (inv h * (s y + t)) (inv h * s y + d)
       (stretched_seminorm K V m vl I p f q s i j h h0 b y (s y + t)
         (flt_le_trans K 0 t (s y + t) (fst n) (fle_eq K t t (t + s y) (s y + t) (refl t) (gcomm Group t (s y)) (fle_add_nonneg K t (s y) (seminorm_nonneg K V m vl s j y))))
@@ -62,13 +62,13 @@ Schema seminorm_below_sum (q : SizeOn K V m) (i : IsSeminorm K V m q) (b : HasSe
     (fn (y : el V) => fle_eq K (q y) (|q y|) (inv (half * e) * s y) (inv (half * e) * s y) (eq_sym Scalar (|q y|) (q y) (fabs_of_nonneg K (q y) (seminorm_nonneg K V m vl q i y))) (refl (inv (half * e) * s y))
       (seminorm_from_small K V m vl I p f q s i (finite_sum_seminorm K V m vl I p f s (fst g)) (half * e) (fhalf_of_pos K e (fst j)) (fn (x : el V) (k : s x <= half * e) =>
         fle_eq K (q (x -_V 0_V)) (q x) 1 1 (eq_sym Scalar (q x) (q (x -_V 0_V)) (at_zero K V m vl I p f q x)) (refl 1)
-          (fst (((snd j) x) (fle_lt_trans K (s (x -_V 0_V)) (half * e) e (fle_eq K (s x) (s (x -_V 0_V)) (half * e) (half * e) (at_zero K V m vl I p f s x) (refl (half * e)) k) (fhalf_less K e (fst j)))))) y)))) (snd g))) b) ;
+          (fst (((snd j) x) (fle_lt_trans K (s (x -_V 0_V)) (half * e) e (fle_eq K (s x) (s (x -_V 0_V)) (half * e) (half * e) (at_zero K V m vl I p f s x) (refl (half * e)) k) (fhalf_lt_self K e (fst j)))))) y)))) (snd g))) b) ;
 # a ball of q around c has a ball of the family around c
 Schema below_sum_ball (q : SizeOn K V m) (b : IsBelowSum K V m I p q) (c : el V) (e : Scalar) (e0 : 0 < e) : HasSeminormBall K V m I p (seminormBall K V m q c e) c :=
   (exists_elim (s. g. (exists_elim (C. j. (exists_elim (t. k. (has_seminorm_ball K V m I p (seminormBall K V m q c e) c s (fst g) t (fst k)
       (fn (x : el V) (n : s (x -_V c) < t) => (fle_lt_trans K (q (x -_V c)) (half * e) e
         (fle_trans K (q (x -_V c)) (C * s (x -_V c)) (half * e) (fle_trans K (q (x -_V c)) (|q (x -_V c)|) (C * s (x -_V c)) (fle_abs K (q (x -_V c))) ((snd j) (x -_V c)))
-          (fle_trans K (C * s (x -_V c)) (C * t) (half * e) (fmul_le K (s (x -_V c)) t C (fst j) (fst n)) (snd k))) (fhalf_less K e e0)))))
+          (fle_trans K (C * s (x -_V c)) (C * t) (half * e) (fmul_le K (s (x -_V c)) t C (fst j) (fst n)) (snd k))) (fhalf_lt_self K e e0)))))
     (short_enough K C (fst j) (half * e) (fhalf_of_pos K e e0)))) (snd g))) b) ;
 Schema value_difference (q : SizeOn K V m) (i : IsSeminorm K V m q) (x y : el V) : |q x - q y| <= q (x -_V y) :=
   (fabs_le K (q x - q y) (q (x -_V y))

@@ -319,7 +319,7 @@ Schema functionals_vanish_on_dense (U : (Pi (x : Vec E) -> prop)) (h : MeetsEach
     ((fn (c0 : 0 <= |C|) =>
         fabs_definite K (L w)
           (fle_antisym K (|L w|) 0
-             (fle_with_room K (|L w|) 0
+             (fle_of_all_room K (|L w|) 0
                 (fn (d : Scalar) (d0 : 0 < d) =>
                    exists_elim
                      (u. i.

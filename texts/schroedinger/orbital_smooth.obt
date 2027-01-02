@@ -21,8 +21,6 @@ use "the_square_integrable_functions.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
-Schema equal_if_close (x y : Scalar) (l : |x - y| <= 0) : x = y :=
-  (eq_trans (calc x = x - y + y by algebra) (eq_trans (eq_map (z. z + y) (fabs_definite (fle_antisym l (fabs_nonneg (x - y))))) (calc 0 + y = y by algebra))) ;
 Schema weight_moved_in (g a b c h : Scalar) : g * (a * (b * (c * h))) = a * (b * (c * (g * h))) := (calc g * (a * (b * (c * h))) = a * (b * (c * (g * h))) by algebra) ;
 End ;
 
@@ -90,7 +88,7 @@ Schema second_potential_size : |c g1|_W <= M1 := (fle_trans (fle_add_nonneg (|c 
 Schema moved_kernels_close : |kernel_ ((act g1) zz) v0 x y - kernel_ zz (c g1) x y| <= 0 :=
   (fle_trans (near_kernel_bound never (mw zz (c g1)) (fn (u : X) (o : Not (Never u)) => (fle_trans (bw (c g1) ((act u) zz)) (second_potential_size law aw cw bw mw jU im gS fam pk z t0 wg0 H0 below bY inL some ec zz x y))) (jU zz (c g1)) (common_size_nonneg law aw cw bw mw jU im gS fam pk z t0 wg0 H0 below bY inL some ec zz x y) (im M1 (common_size_nonneg law aw cw bw mw jU im gS fam pk z t0 wg0 H0 below bY inL some ec zz x y)) (gS zz (c g1) M1 (second_potential_size law aw cw bw mw jU im gS fam pk z t0 wg0 H0 below bY inL some ec zz x y)) never (mw ((act g1) zz) v0) (fn (u : X) (o : Not (Never u)) => (fle_trans (bw v0 ((act u) ((act g1) zz))) (first_potential_size law aw cw bw mw jU im gS fam pk z t0 wg0 H0 below bY inL some ec zz x y))) (jU ((act g1) zz) v0) (gS ((act g1) zz) v0 M1 (first_potential_size law aw cw bw mw jU im gS fam pk z t0 wg0 H0 below bY inL some ec zz x y)) (fam zz (c g1) M1 (second_potential_size law aw cw bw mw jU im gS fam pk z t0 wg0 H0 below bY inL some ec zz x y)) (fam ((act g1) zz) v0 M1 (first_potential_size law aw cw bw mw jU im gS fam pk z t0 wg0 H0 below bY inL some ec zz x y)) (fle_refl 0) never (fn (u : X) (o : Not (Never u)) => (no_gap_on_orbit law aw cw bw mw jU im gS fam pk z t0 wg0 H0 below bY inL some ec)) t0)
     (fle_of_eq (calc t * inv ((dmf M1) t) * 0 * (powerWeight K (gaussWeight K d (a t) (heatRate K t)) r) (gadd (vecs F) x (gneg (vecs F) y)) = 0 by algebra))) ;
-Schema kernel_moved_on_orbit : kernel_ ((act g1) zz) v0 x y = kernel_ zz (c g1) x y := (equal_if_close (moved_kernels_close law aw cw bw mw jU im gS fam pk z t0 wg0 H0 below bY inL some ec)) ;
+Schema kernel_moved_on_orbit : kernel_ ((act g1) zz) v0 x y = kernel_ zz (c g1) x y := (zero_from_size (moved_kernels_close law aw cw bw mw jU im gS fam pk z t0 wg0 H0 below bY inL some ec)) ;
 End ;
 Schema orbital_kernel_smooth (closed : IsUniformlyClosed K Ix L) (k : Nat) (hc : IsSmoothUpTo K F W k c) : (Exists (Phi : (Pi (g1 : X) -> Vec Y)) * Both (IsSmoothUpTo K F Y k Phi) (Forall (g1 : X) (ix : Ix) -> (at1 (Phi g1)) ix = wg ix * kernel_ ((act g1) (pt ix)) v0 (xx ix) (yy ix))) :=
   (exists_elim (Qm. e. (exists_intro (fn (g1 : X) => Qm (c g1))

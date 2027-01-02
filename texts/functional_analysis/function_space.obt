@@ -47,8 +47,8 @@ Schema size_below_size (b x : Scalar) (h : |x| <= b) : |x| <= |b| := (fle_trans 
 Schema least_size_exists (complete : SupremumLaw K) (f : Func) (h : (Exists (b : Scalar) * (Forall (t : P) -> |f t| <= b))) :
   (Exists (r : Scalar) * IsLeastSize K P f r) :=
   (exists_elim (r. i. exists_intro r
-      (both (fle_with_room (fn (e : Scalar) (e0 : 0 < e) => exists_elim (x. j. fle_trans (fst (fst j)) (snd j)) ((snd i) e e0)))
-        (both (fn (t : P) => fle_with_room (fn (e : Scalar) (e0 : 0 < e) => exists_elim (x. j. fle_trans ((snd (fst j)) t) (snd j)) ((snd i) e e0)))
+      (both (fle_of_all_room (fn (e : Scalar) (e0 : 0 < e) => exists_elim (x. j. fle_trans (fst (fst j)) (snd j)) ((snd i) e e0)))
+        (both (fn (t : P) => fle_of_all_room (fn (e : Scalar) (e0 : 0 < e) => exists_elim (x. j. fle_trans ((snd (fst j)) t) (snd j)) ((snd i) e e0)))
           (fn (s : Scalar) (s0 : 0 <= s) (k : (Forall (t : P) -> |f t| <= s)) => (fst i) s (both s0 k)))))
     (infimum_exists complete
       (exists_elim (b. l. exists_intro (|b|) (both fabs_nonneg (fn (t : P) => size_below_size P (l t)))) h)

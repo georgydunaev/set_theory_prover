@@ -17,11 +17,10 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 Schema factors_ordered (p p1 w w1 C : Scalar) (p0 : 0 <= p1) (w0 : 0 <= w) (l : p <= p1) (k : w <= C * w1) (X Y : Scalar) (e : p1 = X * Y) : p * w <= C * X * (Y * w1) :=
   (fle_trans (fmul_le_right w0 l) (fle_trans (fmul_le p0 k) (fle_of_eq (eq_trans (eq_map (z. z * (C * w1)) e) (calc X * Y * (C * w1) = C * X * (Y * w1) by algebra))))) ;
-Schema powers_nonneg_of (C : Scalar) (C0 : 0 <= C) (n : Nat) : 0 <= powered K C 1 n := (nat_rec (n. 0 <= powered K C 1 n) (fst (fzero_lt_one K)) (n. h. (fmul_nonneg C0 h)) n) ;
 Schema product_weight_below (q q1 : NumFun K (rel (ring K))) (q0 : (Forall (y : (rel (ring K))) -> 0 <= q y)) (q10 : (Forall (y : (rel (ring K))) -> 0 <= q1 y)) (C : Scalar) (C0 : 0 <= C) (l : (Forall (y : (rel (ring K))) -> q y <= C * q1 y)) (n : Nat) :
     (Forall (x : Vec (normedPower K n)) -> (powerWeight K q n) x <= powered K C 1 n * (powerWeight K q1 n) x) :=
   (nat_rec (n. (Forall (x : Vec (normedPower K n)) -> (powerWeight K q n) x <= powered K C 1 n * (powerWeight K q1 n) x)) (fn (x : (Vec (normedPower K zero))) => (fle_of_eq (calc 1 = 1 * 1 by algebra)))
-    (n. h. (fn (p : (XYPairs (Vec (normedPower K n)) Scalar)) => (factors_ordered (fmul_nonneg (powers_nonneg_of C0 n) ((power_weight_nonneg q10 n) (fst p))) (q0 (snd p)) (h (fst p)) (l (snd p)) refl))) n) ;
+    (n. h. (fn (p : (XYPairs (Vec (normedPower K n)) Scalar)) => (factors_ordered (fmul_nonneg (power_nonneg C0 n) ((power_weight_nonneg q10 n) (fst p))) (q0 (snd p)) (h (fst p)) (l (snd p)) refl))) n) ;
 Schema inverse_of_cube (m s : Scalar) (m0 : 0 < m) (s0 : 0 < s) : inv (m * m * s) = inv m * inv m * inv s :=
   (eq_trans (finv_mul (fpos_ne_zero (fmul_pos m0 m0)) (fpos_ne_zero s0)) (eq_map (z. z * inv s) (finv_mul (fpos_ne_zero m0) (fpos_ne_zero m0)))) ;
 Schema scaled_rate (m s u : Scalar) (m0 : 0 < m) (s0 : 0 < s) : heatRate K s * ((inv m * u) * (inv m * u)) = heatRate K (m * m * s) * (u * u) :=
@@ -36,7 +35,7 @@ Schema powers_near_one (X : Scalar) (X0 : 0 <= X) (k : Nat) : (Forall (e : Scala
     (k. H. (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (q. hq. (exists_elim (p. hp. (exists_elim (r. hr. (exists_intro r (both (fst hr) (fn (h : Scalar) (h0 : 0 <= h) (l : h <= r) =>
         (fle_trans (fle_of_eq (calc X * ((1 + h) * powered K (1 + h) 1 k) = X * powered K (1 + h) 1 k * (1 + h) by algebra))
           (room_in_step h0 ((snd hq) h h0 (fle_trans l (fst (snd hr)))) (fle_trans (fmul_le_right (fadd_nonneg X0 (fst (fhalf_of_pos e0))) (fle_trans l (snd (snd hr)))) (snd (snd hp)))))))))
-      (common_radius (fst hq) (fst hp)))) (small_factor K (X + half * e) (half * e) (fadd_nonneg X0 (fst (fhalf_of_pos e0))) (fhalf_of_pos e0)))) (H (half * e) (fhalf_of_pos e0))))) k) ;
+      (fsmaller_of_two (fst hq) (fst hp)))) (small_factor K (X + half * e) (half * e) (fadd_nonneg X0 (fst (fhalf_of_pos e0))) (fhalf_of_pos e0)))) (H (half * e) (fhalf_of_pos e0))))) k) ;
 End ;
 
 Section (K : OrderedField) (complete : SupremumLaw K) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) (I : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (v : GivesLineValues K I)

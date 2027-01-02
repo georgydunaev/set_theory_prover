@@ -64,7 +64,7 @@ Schema orbit_slope_later (smooth : (Forall (r : Scalar) (r0 : 0 < r) (x : Vec E)
       (both (slope_after_moving complete l s c M0 i b (fhalf_of_pos t0) g) (orbit_falls_twice complete l s c M0 i b (fhalf_of_pos t0) g)))) (smooth (half * t) (fhalf_of_pos t0) x)) ;
 Section (x : Vec E) (v : Path K E) (f : SolvesAfterStart K complete E T l s c M w M0 d i b x v) ;
 Schema start_taken : v 0 =_E x :=
-  (sub_norm_zero (fle_with_room (fn (e : Scalar) (e0 : 0 < e) => exists_elim (h. k. fle_trans ((snd k) 0 fle_refl (fst (fst k))) (fle_of_eq (calc e = 0 + e by algebra))) ((fst f) e e0)))) ;
+  (sub_norm_zero (fle_of_all_room (fn (e : Scalar) (e0 : 0 < e) => exists_elim (h. k. fle_trans ((snd k) 0 fle_refl (fst (fst k))) (fle_of_eq (calc e = 0 + e by algebra))) ((fst f) e e0)))) ;
 Schema value_from_time (r t : Scalar) (r0 : 0 < r) (rt : r <= t) : v t =_E (T (t - r)) (v r) :=
   (exists_elim (u. a. exists_elim (u'. k. eq_trans (eq_trans (eq_map (z. v z) (calc t = r + (t - r) by algebra)) ((snd k) (t - r) (fsub_nonneg rt) fle_refl)) (solution_is_semigroup (fsub_nonneg rt) (fst k))) a) ((snd f) r (t - r) r0 (fsub_nonneg rt))) ;
 Schema orbit_from_time (r t : Scalar) (r0 : 0 < r) (rt : r <= t) : (T t) x =_E (T (t - r)) ((T r) x) :=
@@ -74,7 +74,7 @@ Schema gap_from_time (e r t : Scalar) (r0 : 0 < r) (rt : r <= t) (k : IsNear K E
     (near_through (l (t - r)) (fst (time_bound_pos complete l s c M0 i b (fle_trans (fst r0) rt))) (one_bound complete l s c M0 i b (fsub_nonneg rt) (fsub_le_self (fst r0))) (near_trans k (near_flip k')))) ;
 Schema solution_after_start (t : Scalar) (t0 : 0 <= t) : v t =_E (T t) x :=
   (or_elim
-    (p. (fn (Q0 : 0 < M * inv (d t)) => sub_norm_zero (fle_with_room (fn (e : Scalar) (e0 : 0 < e) => (fn (e1 : 0 < inv (M * inv (d t)) * (half * e)) =>
+    (p. (fn (Q0 : 0 < M * inv (d t)) => sub_norm_zero (fle_of_all_room (fn (e : Scalar) (e0 : 0 < e) => (fn (e1 : 0 < inv (M * inv (d t)) * (half * e)) =>
         exists_elim (h. k. exists_elim (h'. k'. exists_elim (r. a.
               fle_trans (gap_from_time f (fst a) (snd (snd a)) ((snd k) r (fst (fst a)) (fst (fst (snd a)))) ((snd k') r (fst (fst a)) (snd (fst (snd a)))))
                 (fle_of_eq (eq_trans (calc (M * inv (d t)) * (inv (M * inv (d t)) * (half * e) + inv (M * inv (d t)) * (half * e)) = ((M * inv (d t)) * inv (M * inv (d t))) * (half * e + half * e) by algebra)

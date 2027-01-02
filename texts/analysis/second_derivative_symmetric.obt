@@ -92,7 +92,7 @@ Schema place_distance (E : NormedSpace K) (x u v : Vec E) (t s : Scalar) (s0 : 0
     (fle_trans s0 s1)) ;
 Schema small_square (E : NormedSpace K) (x u v : Vec E) (d : Scalar) (d0 : 0 < d)
     : (Exists (t : Scalar) * Both (0 < t) (InSquare K E (normBall K E x d) x u v t)) :=
-  ((fn (n : 0 < |v|_E + |u|_E + 1) => exists_intro (inv (|v|_E + |u|_E + 1) * (half * d)) (both (fmul_pos (finv_pos n) (fhalf_of_pos d0)) (fn (s : Scalar) (s0 : 0 <= s) (s1 : s <= inv (|v|_E + |u|_E + 1) * (half * d)) (r : Scalar) (r0 : 0 <= r) (r1 : r <= inv (|v|_E + |u|_E + 1) * (half * d)) => fle_lt_trans (fle_eq refl (calc (|v|_E + |u|_E + 1) * (inv (|v|_E + |u|_E + 1) * (half * d)) = (|v|_E + |u|_E + 1) * inv (|v|_E + |u|_E + 1) * (half * d)  by algebra = 1 * (half * d) by eq_map (z. z * (half * d)) (finv_right (fpos_ne_zero n)) at (|v|_E + |u|_E + 1) * inv (|v|_E + |u|_E + 1) * (half * d) = half * d by rone_left) (place_distance x u v s0 s1 r0 r1)) (fhalf_less d0))))
+  ((fn (n : 0 < |v|_E + |u|_E + 1) => exists_intro (inv (|v|_E + |u|_E + 1) * (half * d)) (both (fmul_pos (finv_pos n) (fhalf_of_pos d0)) (fn (s : Scalar) (s0 : 0 <= s) (s1 : s <= inv (|v|_E + |u|_E + 1) * (half * d)) (r : Scalar) (r0 : 0 <= r) (r1 : r <= inv (|v|_E + |u|_E + 1) * (half * d)) => fle_lt_trans (fle_eq refl (calc (|v|_E + |u|_E + 1) * (inv (|v|_E + |u|_E + 1) * (half * d)) = (|v|_E + |u|_E + 1) * inv (|v|_E + |u|_E + 1) * (half * d)  by algebra = 1 * (half * d) by eq_map (z. z * (half * d)) (finv_right (fpos_ne_zero n)) at (|v|_E + |u|_E + 1) * inv (|v|_E + |u|_E + 1) * (half * d) = half * d by rone_left) (place_distance x u v s0 s1 r0 r1)) (fhalf_lt_self d0))))
     side_pos) ;
 
 # ---- the mean value theorem, twice ----
@@ -182,7 +182,7 @@ Schema time_pos (t : Scalar) (t0 : 0 < t) : 0 < t - 0 :=
 Schema quarter_less (a : Scalar) (a0 : 0 < a) (t : Scalar) (t0 : 0 < t) : half * a * t < a * t :=
   (transport (z. z < a * t) (rmul_comm t (half * a))
     (transport (z. t * (half * a) < z) (rmul_comm t a)
-      (fmul_lt_left t0 (fhalf_less a0)))) ;
+      (fmul_lt_left t0 (fhalf_lt_self a0)))) ;
 
 End ;
 
@@ -268,7 +268,7 @@ Schema quarters (T n : Scalar) : half * (half * n) * T * T + half * (half * n) *
 Schema close_values_equal (E : NormedSpace K) (a b : Vec E)
     (h : (Forall (C : Scalar) (C0 : 0 < C) -> (Exists (T : Scalar) * Both (0 < T) (T * (T * |a -_E b|_E) <= C * T * T + C * T * T))))
     : a =_E b :=
-  ((fn (ca : Or (|a -_E b|_E = 0) (0 < |a -_E b|_E)) => or_elim (e. group_sub_zero (norm_definite e)) (p. exists_elim (T. t. below_and_above (fle_eq refl quarters (snd t)) (fmul_lt_left (fst t) (fmul_lt_left (fst t) (fhalf_less p)))) ((h (half * (half * |a -_E b|_E))) (fhalf_of_pos (fhalf_of_pos p)))) ca)
+  ((fn (ca : Or (|a -_E b|_E = 0) (0 < |a -_E b|_E)) => or_elim (e. group_sub_zero (norm_definite e)) (p. exists_elim (T. t. below_and_above (fle_eq refl quarters (snd t)) (fmul_lt_left (fst t) (fmul_lt_left (fst t) (fhalf_lt_self p)))) ((h (half * (half * |a -_E b|_E))) (fhalf_of_pos (fhalf_of_pos p)))) ca)
     (fzero_or_pos norm_nonneg)) ;
 
 # For all u and v, the map x to DD x u v is continuous on W.

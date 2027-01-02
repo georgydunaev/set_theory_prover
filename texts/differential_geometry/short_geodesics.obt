@@ -78,7 +78,7 @@ Schema no_shorter_chain (complete : SupremumLaw K) (hE : FiniteLike K E) (uc : A
 Schema room_below (R d : Scalar) (l : d < R) : Both (0 < half * (R - d)) (half * (R - d) + d < R) :=
   (both (fhalf_of_pos (fsub_pos l))
     (flt_eq refl (calc R + (-d) + d = R by algebra)
-      (flt_add d (fhalf_less (fsub_pos l))))) ;
+      (flt_add d (fhalf_lt_self (fsub_pos l))))) ;
 Schema near_by_radius (W : Sets (Vec E)) (b : (Pi (v w : Vec E) -> Scalar)) (g : (Pi (x v w : Vec E) -> Scalar)) (p : Vec E) (f log : Fun K E E)
     (U V : Sets (Vec E)) (R e : Scalar) (F : Fun K E (fieldNormed K))
     (gr : GrowsAlong K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) F) (me : MeasuresRadius K E b p f log U V R e F)
@@ -178,7 +178,7 @@ Schema bounded_vector (C s y t : Scalar) (C0 : 0 <= C) (s0 : 0 <= s) (h : y * y 
     (fle_trans (fle_trans h (fmul_le C0 l))
       (below_next_square C0))) ;
 Schema bounded_strictly (C s d : Scalar) (C0 : 0 < C) (l : s < inv C * d) : C * s < d :=
-  (flt_eq refl (fmul_quotient C0) (fmul_lt_left C0 l)) ;
+  (flt_eq refl (fmul_finv_cancel C0) (fmul_lt_left C0 l)) ;
 Schema small_vectors (b : (Pi (v w : Vec E) -> Scalar)) (C : Scalar) (C0 : 0 <= C) (low : (Forall (v : Vec E) -> |v|_E * |v|_E <= C * (b v) v))
     (d : Scalar) (v : Vec E) (s : Scalar) (s0 : 0 <= s) (l : s < inv (C + 1) * d) (q : (b v) v <= s * s) : |v -_E 0_E|_E < d :=
   (flt_eq (eq_sym sub_zero_norm) refl

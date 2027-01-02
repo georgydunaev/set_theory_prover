@@ -64,7 +64,7 @@ Schema below_limit_and_room (x g e : Scalar) (h : |x - g| <= e) (k : g <= 0) : x
 Schema square_of_error_tends (v : (Pi (n : Nat) -> Scalar)) (a : Scalar) (l : TendsTo K v a) : TendsTo K (fn (n : Nat) => (v n - a) * (v n - a)) 0 :=
   (transport Scalar (z. TendsTo K (fn (n : Nat) => (v n - a) * (v n - a)) z) ((a - a) * (a - a)) 0 (calc (a - a) * (a - a) = 0 by algebra) (tends_square K v a a l)) ;
 Schema limit_within_bound (v : (Pi (n : Nat) -> Scalar)) (a m : Scalar) (h : (Forall (n : Nat) -> |v n| <= m)) (l : TendsTo K v a) : |a| <= m :=
-  (fle_with_room K (|a|) m (fn (e : Scalar) (e0 : 0 < e) =>
+  (fle_of_all_room K (|a|) m (fn (e : Scalar) (e0 : 0 < e) =>
     proof
       obtain (N : Nat) where hN by l e e0
       let x := (v (nadd N zero))

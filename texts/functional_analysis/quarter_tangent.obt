@@ -144,7 +144,7 @@ let RealMap := (Pi (t : Scalar) -> Scalar) ;
 let a := (half * h) ;
 let c := (inv (Co (half * h))) ;
 Schema eighth_positive : 0 < a := (fhalf_of_pos K h (fst qt)) ;
-Schema eighth_below : a < h := (half_strict K h (fst qt)) ;
+Schema eighth_below : a < h := (fhalf_lt_self K h (fst qt)) ;
 Schema cosine_is_positive (t : Scalar) (w : IsBetweenEnds K 0 a t) : 0 < Co t :=
   ((snd (snd qt)) t (fst w) (fle_lt_trans K t a h (snd w) (eighth_below K complete Co Si cs h qt))) ;
 Schema end_within : IsBetweenEnds K 0 a a := (both (0 <= a) (a <= a) (fst (eighth_positive K complete Co Si cs h qt)) (fle_refl K a)) ;

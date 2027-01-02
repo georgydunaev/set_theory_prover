@@ -293,7 +293,7 @@ Schema flat_step (F : Path K E) (w : Vec E) (k e p q : Scalar) (pq : p <= q) (m 
       (fle_add_both K ((q - p) * e) ((q - p) * e) (|(q - p) w|_E) ((q - p) * k) (fle_refl K ((q - p) * e)) (multiple_below K E (q - p) (fsub_nonneg K p q pq) w k m)))) ;
 Schema flat_bound (complete : SupremumLaw K) (u F : Path K E) (k a b : Scalar) (ab : a <= b) (h : IsCurvePrimitive K E u F a b)
     (m : (Forall (r : Scalar) (ar : a <= r) (rb : r <= b) -> |u r|_E <= k)) : |F b -_E F a|_E <= (b - a) * k :=
-  (fle_with_room K (|F b -_E F a|_E) ((b - a) * k) (fn (z : Scalar) (z0 : 0 < z) =>
+  (fle_of_all_room K (|F b -_E F a|_E) ((b - a) * k) (fn (z : Scalar) (z0 : 0 < z) =>
     (exists_elim
       (e. n. (fle_trans K (|F b -_E F a|_E) (b * (k + e) - a * (k + e)) ((b - a) * k + z)
         (curve_growth K E complete F (t. t * (k + e)) a b ab
@@ -347,7 +347,7 @@ abbrevFm GrowsLike (u : Path K E) (H(t : Scalar) : Scalar) (a b : Scalar) :=
 
 Schema primitive_bound (complete : SupremumLaw K) (u F : Path K E) (H(t : Scalar) : Scalar) (a b : Scalar) (ab : a <= b) (c : CurveContinuous K E u a b)
     (h : IsCurvePrimitive K E u F a b) (g : GrowsLike K E u H a b) : |F b -_E F a|_E <= H b - H a :=
-  (fle_with_room K (|F b -_E F a|_E) (H b - H a) (fn (z : Scalar) (z0 : 0 < z) =>
+  (fle_of_all_room K (|F b -_E F a|_E) (H b - H a) (fn (z : Scalar) (z0 : 0 < z) =>
     (exists_elim
       (f. n. (fle_trans K (|F b -_E F a|_E) (H b + b * (half * f + half * f) - (H a + a * (half * f + half * f))) (H b - H a + z)
         (curve_growth K E complete F (t. H t + t * (half * f + half * f)) a b ab

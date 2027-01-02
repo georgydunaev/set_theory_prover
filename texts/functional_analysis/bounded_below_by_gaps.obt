@@ -167,7 +167,7 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 Schema bound_in_limit (p n M : Scalar) (n0 : 0 <= n) (h : (Forall (r : Scalar) (l : M < r) -> 0 <= p + r * n)) : 0 <= p + M * n :=
-  (fle_with_room (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (d. s. (fle_trans (h (M + d) (fabove (fst s))) (fle_trans (fle_of_eq (calc p + (M + d) * n = p + M * n + d * n by algebra)) (fle_add_both (fle_refl (p + M * n)) (snd (snd s)))))) (small_factor K n e n0 e0)))) ;
+  (fle_of_all_room (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (d. s. (fle_trans (h (M + d) (fabove (fst s))) (fle_trans (fle_of_eq (calc p + (M + d) * n = p + M * n + d * n by algebra)) (fle_add_both (fle_refl (p + M * n)) (snd (snd s)))))) (small_factor K n e n0 e0)))) ;
 End ;
 
 Section (E : InnerProductSpace) (G : Relation E) ;

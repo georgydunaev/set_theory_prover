@@ -36,7 +36,7 @@ Schema largest_lower_bound (S : Sets Scalar) (r0 : Scalar) (i0 : S r0) (n : (For
           (fn (h : Scalar) (k : Both (Forall (r : Scalar) (i : S r) -> h <= r)
             (Forall (c : Scalar) (l : (Forall (r : Scalar) (i : S r) -> c <= r)) -> c <= h)) =>
             fle_antisym (u h (fst k)) ((snd k) g (fst j))))
-        (fn (c : Scalar) (l : (Forall (r : Scalar) (i : S r) -> c <= r)) => fle_with_room
+        (fn (c : Scalar) (l : (Forall (r : Scalar) (i : S r) -> c <= r)) => fle_of_all_room
           (fn (d : Scalar) (d0 : 0 < d) => exists_elim (t. k. fle_trans (l t (fst k)) (snd k)) ((snd j) d d0)))))
     (infimum_exists complete (exists_intro r0 i0) (exists_intro (b. LowerBound K (r. S r) b) 0 n))) ;
 End ;

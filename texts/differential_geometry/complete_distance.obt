@@ -137,7 +137,7 @@ Schema cluster_in_disc (X : (Pi (x : V) -> prop)) (p : V) (r : Scalar) (s : (Pi 
                   (d. z. (exists_intro
                       d
                       (both (fst z)
-                        (fle_with_room
+                        (fle_of_all_room
                           (fn (e : Scalar) (e0 : 0 < e) =>
                             (exists_elim
                               (k'. w'. (exists_elim

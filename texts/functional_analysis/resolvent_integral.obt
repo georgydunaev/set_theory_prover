@@ -74,7 +74,7 @@ Schema point_step (s p q r : Scalar) : |H (s * (q - r)) - H (s * (p - r)) - (q -
   qed ;
 Schema point_bell_steady (s p q r : Scalar) : |bellAt K s p r - bellAt K s q r| <= Four * (|s| * |s|) * |p - q| :=
   (calc |s * bell (s * (p - r)) - s * bell (s * (q - r))| = |s * (bell (s * (p - r)) - bell (s * (q - r)))| by algebra
-    <= |s| * (Four * |s * (p - r) - s * (q - r)|) by abs_product_below fle_refl
+    <= |s| * (Four * |s * (p - r) - s * (q - r)|) by fabs_mul_le fle_refl
       bell_steady
     = |s| * (Four * |s * (p - q)|) by algebra = |s| * (Four * (|s| * |p - q|)) by fabs_mul = Four * (|s| * |s|) * |p - q| by algebra) ;
 Schema point_value_changes (s p r r' : Scalar) : |H (s * (p - r)) - H (s * (p - r'))| <= |s| * (|r - r'| + |r - r'|) :=

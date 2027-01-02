@@ -23,7 +23,7 @@ open normed_signs K ;
 open conjugate_powers pq ;
 Schema value_from_root (A C : Scalar) (A0 : 0 <= A) (C0 : 0 <= C) (h : A <= C * pw A a) : A <= pw C Q :=
   (or_elim (z. fle_trans (fle_of_eq z) (real_power_nonneg ex p C0 Q0)) (n. fle_trans (fle_of_eq (eq_sym (root_then_power complete pq A0 b0 Q0 qb)))
-      (power_increases ex p (real_power_nonneg ex p A0 b0) (cancel_cut_factor (root_stays_positive complete pq A0 a0 n) (fle_trans (fle_of_eq (eq_trans (calc pw A a * pw A b = pw A b * pw A a by algebra) (two_roots_joined complete pq A0))) (fle_trans h (fle_of_eq (calc C * pw A a = pw A a * C by algebra))))) Q0))
+      (power_increases ex p (real_power_nonneg ex p A0 b0) (fmul_le_cancel (root_stays_positive complete pq A0 a0 n) (fle_trans (fle_of_eq (eq_trans (calc pw A a * pw A b = pw A b * pw A a by algebra) (two_roots_joined complete pq A0))) (fle_trans h (fle_of_eq (calc C * pw A a = pw A a * C by algebra))))) Q0))
     (excluded_middle (A = 0))) ;
 # z is y cut to some size
 Schema peak_size (y z : Scalar) : |signOf K y * pw (pw (|z|) Q) a| <= pw (pw (|z|) Q) a :=

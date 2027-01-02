@@ -140,7 +140,7 @@ Schema time_near_above (T : Scalar) (T0 : 0 < T) (n : Nat) : 0 < timeNear K T n 
     (fle_lt_trans
       (transport (j. halved K (half * T) j <= half * T) (nadd_zero_left n)
         (halved_decreases (fst (fhalf_of_pos T0)) zero n))
-      (fhalf_less T0))) ;
+      (fhalf_lt_self T0))) ;
 Schema time_difference (T x y : Scalar) : (T - x) - (T - y) = y - x :=
   calc (T - x) - (T - y) = y - x by algebra ;
 Schema time_left (T x : Scalar) : T = (T - x) + x := calc T = (T - x) + x by algebra ;
@@ -194,7 +194,7 @@ Schema times_within (c : (Pi (t : Scalar) -> V)) (r T : Scalar) (r0 : 0 <= r) (h
         (transport (z. z <= shareOf K r (half * e))
           (eq_sym (time_difference T x y))
           (less_by_nonneg x0 k)))
-      (fhalf_less e0))) ;
+      (fhalf_lt_self e0))) ;
 Schema times_cauchy (c : (Pi (t : Scalar) -> V)) (r T : Scalar) (r0 : 0 <= r) (T0 : 0 < T)
     (h : JoinedAtSpeed K V Q c r T) : IsCauchyIn K V Q (fn (n : Nat) => c (timeNear K T n)) :=
   (fn (e : Scalar) (e0 : 0 < e) =>
@@ -239,7 +239,7 @@ Schema late_and_near (c : (Pi (t : Scalar) -> V)) (T : Scalar) (T0 : 0 < T) (q :
           (transport (j. halved K (half * T) j <= halved K (half * T) M) (nadd_comm M N)
             (halved_decreases (fst (fhalf_of_pos T0))))
           small)
-        (fhalf_less e0))
+        (fhalf_lt_self e0))
     have late : T < timeNear K T n + e by
       (flt_eq
         (eq_sym time_left)
@@ -464,7 +464,7 @@ Schema geodesic_has_limit (complete : SupremumLaw K) (hE : FiniteLike K E) (W : 
       (pieces_are_fair em complete m)
       r0
       T0
-      (geodesic_pieces em complete hE o m n h geo (fhalf_of_pos T0) (fhalf_less T0)
+      (geodesic_pieces em complete hE o m n h geo (fhalf_of_pos T0) (fhalf_lt_self T0)
         r0
         e))) ;
 Schema speed_all_times (complete : SupremumLaw K) (hE : FiniteLike K E) (W : Sets (Vec E)) (o : IsNormOpen K E W)
@@ -477,14 +477,14 @@ Schema speed_all_times (complete : SupremumLaw K) (hE : FiniteLike K E) (W : Set
     (eq_trans e
       (geodesic_speed_same em complete hE o m n geo t0 i
         (fhalf_of_pos T0)
-        (fhalf_less T0)))) ;
+        (fhalf_lt_self T0)))) ;
 Schema speed_exists (complete : SupremumLaw K) (W : Sets (Vec E)) (A : Fun K (normedProduct K E E) E)
     (g : (Pi (x v w : Vec E) -> Scalar)) (m : IsMetric K E W g) (pos : IsPositive K E W g) (T : Scalar) (T0 : 0 < T)
     (c c' : Path K E) (geo : IsGeodesic K E W A c c' 0 T)
     : (Exists (r : Scalar) * IsSquareRoot K ((speedSquare K E g c c') (half * T)) r) :=
   (square_root_exists (mkCompleteOrderedField K complete) ((speedSquare K E g c c') (half * T))
     (square_not_negative em m pos
-      (fst (((geo (half * T)) (fhalf_of_pos T0)) (fhalf_less T0))))) ;
+      (fst (((geo (half * T)) (fhalf_of_pos T0)) (fhalf_lt_self T0))))) ;
 Schema path_goes_on (fl : IsFlowSpace K E) (W : Sets (Vec E)) (G : ConnectionMap K E) (g : (Pi (x v w : Vec E) -> Scalar)) (S : CompleteChart K E W G g)
     (z : Vec (normedProduct K E E)) (T : Scalar) (T0 : 0 < T) (Z : Path K (normedProduct K E E))
     (h : (Forall (t : Scalar) (t0 : 0 <= t) (i : t < T) -> (Exists (C N : Scalar) * IsRun K (normedProduct K E E) (cylinder K E E W) (sprayField K E (acceleration K E G)) 0 t z (Z t) Z C N)))

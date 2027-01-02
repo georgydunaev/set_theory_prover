@@ -45,7 +45,7 @@ Schema value_limit_exists (t : P) : (Exists (r : Scalar) * Both (HasLimit K Line
 Section (f : (Pi (t : P) -> rel (ring K))) (hf : (Forall (t : P) -> HasLimit K (fieldNormed K) (fn (n : Nat) => v (u n) t) (f t))) ;
 Schema tail_near_limit (e : Scalar) (e0 : 0 < e) (N : Nat) (h : (Forall (k l : Nat) -> IsNear K E e (u (nadd N k)) (u (nadd N l)))) (k : Nat) (t : P) : |v
   (u (nadd N k)) t - f t| <= e :=
-  (fle_with_room (fn (d : Scalar) (d0 : 0 < d) => exists_elim (M. i. near_trans K Line e d (v (u (nadd N k)) t) (v (u (nadd N M)) t) (f t)
+  (fle_of_all_room (fn (d : Scalar) (d0 : 0 < d) => exists_elim (M. i. near_trans K Line e d (v (u (nadd N k)) t) (v (u (nadd N M)) t) (f t)
     (function_values_near s (h k M) t) (transport (n. IsNear K Line d (v (u n) t) (f t)) (nadd_comm M N) (i N))) ((hf t) d d0))) ;
 Schema limit_in_set : L f :=
   (closed f (fn (e : Scalar) (e0 : 0 < e) => exists_elim (N. h. exists_elim (g. i. exists_intro g (both (fst i)

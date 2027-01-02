@@ -100,7 +100,7 @@ Schema selfadjoint_large_resolvent (G : Relation E) (t : SelfAdjointGraph E G) (
 Section (G : Relation E) (t : SelfAdjointGraph E G) (V V' : Operator E) (sV' : SymmetricOperator E V') ;
 Section (c : IsLimitOfKept E G V V') (s : Complex) ;
 Schema limit_sum_estimate (m : Real) (k : ValuesLarge E (ShiftedGraph E (SumWith E G V) s) m) (x z : Vec) (g : (ShiftedGraph E (SumWith E G V') s) x z) : m *_R sqnorm x <=_R sqnorm z +_R sqnorm z :=
-  fle_with_room Reals (m *_R sqnorm x) (sqnorm z +_R sqnorm z) (fn (d : Real) (d0 : pos E d) =>
+  fle_of_all_room Reals (m *_R sqnorm x) (sqnorm z +_R sqnorm z) (fn (d : Real) (d0 : pos E d) =>
     transport Real (r. m *_R sqnorm x <=_R sqnorm z +_R sqnorm z +_R r) (fhalf Reals *_R d +_R fhalf Reals *_R d) d (fhalf_sum Reals d)
       (exists_elim (U. a. exists_elim (W. b. moved_sum_estimate E G V V' U W (fst (fst b)) (snd (fst b)) s m k x z g (fhalf Reals *_R d) (snd b)) a) (c x (fhalf Reals *_R d) (fhalf_of_pos Reals d d0)))) ;
 Schema limit_sum_large (m : Real) (k : ValuesLarge E (ShiftedGraph E (SumWith E G V) s) m) : ValuesLarge E (ShiftedGraph E (SumWith E G V') s) (fhalf Reals *_R m) :=

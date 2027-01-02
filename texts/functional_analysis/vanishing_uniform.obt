@@ -30,7 +30,7 @@ Schema values_near_everywhere (d r e : Scalar) (h : (Forall (u z : Vec F) (l : |
     (fle_or_lt (|x|_F) r)) ;
 Schema vanishing_is_uniform : UniformlyContinuous K F (fieldNormed K) f :=
   (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (r. hr. (exists_elim (d. hd. (exists_intro d (both (fst hd) (fn (x y : Vec F) (l : |y -_F x|_F < d) =>
-        (fle_lt_trans (values_near_everywhere cl cf sf (snd hd) hr l) (fhalf_less e0))))))
+        (fle_lt_trans (values_near_everywhere cl cf sf (snd hd) hr l) (fhalf_lt_self e0))))))
       (uniform_on_balls excluded_middle (fle_of_eq norm_zero) (both_shifts_within cl cf sf) r (fhalf_of_pos e0) cl)))
     (sf (half * (half * e)) (fhalf_of_pos (fhalf_of_pos e0))))) ;
 End ;

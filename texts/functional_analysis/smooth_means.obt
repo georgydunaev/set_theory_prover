@@ -35,7 +35,7 @@ Schema multiplied_error (c a b d y e : Scalar) (c0 : 0 <= c) (h : |(a - b) - y *
   (fle_trans (fle_of_eq (eq_trans (eq_map (z. |z|) (calc (c * a - c * b) - y * (c * d) = c * ((a - b) - y * d) by algebra)) (eq_trans fabs_mul (eq_map (z. z * |(a - b) - y * d|) (fabs_of_nonneg c0))))) (fmul_le c0 h)) ;
 Schema error_with_plateau (c r y p e : Scalar) (h : e <= c * (r * (y * y))) (p1 : p = 1) : e <= ((c * r) * (y * y)) * p :=
   (fle_trans h (fle_of_eq (calc c * (r * (y * y)) = ((c * r) * (y * y)) * 1 by algebra = ((c * r) * (y * y)) * p by eq_sym p1))) ;
-Schema rate_at_least_zero : 0 <= bigRate := (fadd_nonneg (fmul_nonneg six_at_least_zero (fsquare_nonneg five)) (fmul_nonneg (fsquare_nonneg two) two_at_least_zero)) ;
+Schema rate_at_least_zero : 0 <= bigRate := (fadd_nonneg (fmul_nonneg six_at_least_zero (fsquare_nonneg five)) (fmul_nonneg (fsquare_nonneg two) two_nonneg)) ;
 Schema kernel_at_zero : 0 < k 0 * k 0 :=
   ((fn (e : k 0 = two) => flt_le_trans (fmul_pos (ftwo_pos K) (ftwo_pos K)) (fle_of_eq (eq_sym (eq_map2 (a. b. a * b) e e))))
     (eq_trans (eq_map (z. |z| + z) (calc 1 - 0 * 0 = 1 by algebra)) (eq_map (z. z + 1) (fabs_of_nonneg (fst (fzero_lt_one K)))))) ;

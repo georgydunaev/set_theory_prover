@@ -99,7 +99,7 @@ Schema norm_small (r : Scalar) (r0 : 0 <= r) (h : (Forall (x : Vec E) -> |P n x|
     (powered_small excluded_middle K complete half (half_factor K) r r0 t (fst i))) (short_enough K (|x|_E) (norm_nonneg K E x) e e0)) ;
 Schema large_power_zero (x : Vec E) : P n x =_E 0_E :=
   (exists_elim (r. h. norm_definite K E (P n x) (fle_antisym K (|P n x|_E) 0
-    (fle_with_room K (|P n x|_E) 0 (fn (e : Scalar) (e0 : 0 < e) => norm_small K complete E S T sl tl c a b a0 b0 sb tb n large r (fst h) (snd h) x e e0))
+    (fle_of_all_room K (|P n x|_E) 0 (fn (e : Scalar) (e0 : 0 < e) => norm_small K complete E S T sl tl c a b a0 b0 sb tb n large r (fst h) (snd h) x e e0))
     (norm_nonneg K E (P n x)))) (power_has_bound K complete E S T sl tl c a b a0 b0 sb tb n)) ;
 End ;
 End ;

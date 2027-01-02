@@ -43,7 +43,7 @@ Schema cut_product_square (e v : Scalar) : (cut K e v * v) * (cut K e v * v) <= 
           ((cut K e v * cut K e v) * (e * e)) ((e * e) * (cut K e v * cut K e v))
         (square_pulled Ring (cut K e v) v)
         (rmul_comm Ring (cut K e v * cut K e v) (e * e))
-        (fmul_le K (v * v) (e * e) (cut K e v * cut K e v) (fsquare_nonneg K (cut K e v)) (bounded_square K v e h))))
+        (fmul_le K (v * v) (e * e) (cut K e v * cut K e v) (fsquare_nonneg K (cut K e v)) (fsquare_le_of_abs K v e h))))
     (fle_total K e (|v|))) ;
 
 # e = 1/(d + 1) has d (e e) < 1

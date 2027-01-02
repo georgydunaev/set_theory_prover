@@ -222,7 +222,7 @@ Schema whole_integral_exists : (Exists (I : Scalar) * IsLineIntegral K f I) :=
     (cauchy_numbers_converge K Scalar NumLe (numbers_directed K complete f M h fc) W complete (centred_cauchy K complete f M h fc W i)))
       (centred_values K complete f M h fc)) ;
 Schema line_integral_bound (I : Scalar) (l : IsLineIntegral K f I) : |I| <= M + M :=
-  (fle_with_room K (|I|) (M + M) (fn (e : Scalar) (e0 : 0 < e) => exists_elim (r. j. exists_elim (w. i. exists_elim (z. k.
+  (fle_of_all_room K (|I|) (M + M) (fn (e : Scalar) (e0 : 0 < e) => exists_elim (r. j. exists_elim (w. i. exists_elim (z. k.
       (calc |I| <= |w| + |w - I| by size_from_difference K w I <= M + M + e by fle_add_both K (|w|) (M + M) (|w - I|) e
         (fle_eq K (|w - z|) (|w|) ((M + M) * inv (1 + 0)) (M + M) (calc |w - z| = |w - 0| by empty_interval_integral K complete f z k = |w| by algebra)
           (calc (M + M) * inv (1 + 0) = (M + M) * 1 by inverse_of_one_start K = M + M by algebra)
@@ -332,7 +332,7 @@ Schema continuous_integral (f : RealMap) (fc : (Forall (a b : Scalar) -> CurveCo
 Schema line_integral_above (f : RealMap) (fc : (Forall (a b : Scalar) -> CurveContinuous K Line f a b)) (c N I : Scalar)
   (h : (Forall (t : Scalar) -> Both (0 <= f t) (f t <= N))) (g : (Forall (t : Scalar) (l : 0 <= t) (l' : t <= 1) -> c <= f t)) (l : IsLineIntegral K f I)
   : c <= I :=
-  (fle_with_room K c I (fn (e : Scalar) (e0 : 0 < e) => exists_elim (r. j. exists_elim (w. i. ((fn (m0 : 0 <= max r 1) =>
+  (fle_of_all_room K c I (fn (e : Scalar) (e0 : 0 < e) => exists_elim (r. j. exists_elim (w. i. ((fn (m0 : 0 <= max r 1) =>
       (calc c <= w by integral_above K complete f c N (-max r 1) (max r 1) w h g (fneg_nonpos K (max r 1) m0) (fle_max_right K r 1) i = I +
         (w - I) by algebra <= I + e by fle_add_left K I (w - I) e (fle_trans K (w - I) (|w - I|) e (fle_abs K (w - I))
         ((snd j) (-max r 1) (max r 1) w (fle_neg K r (max r 1) (fle_max_left K r 1)) (fle_max_left K r 1) i))))

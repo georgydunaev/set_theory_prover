@@ -29,8 +29,8 @@ Schema lipschitz_product_inside (x y : Vec E) (h : |x|_E <= r) : |V x * f x - V 
   (calc |V x * f x - V y * f y| = |V x * (f x - f y) + f y * (V x - V y)| by algebra
     <= |V x * (f x - f y)| + |f y * (V x - V y)| by fabs_triangle
     <= Vb * (N * |x -_E y|_E) + M * (L * |x -_E y|_E) by fle_add_both
-      (product_abs_below (lipschitz_bound_inside L0 N0 r0 M0 sV sf z b h) (sf x y))
-      (product_abs_below (b y) (sV x y))
+      (fabs_mul_le (lipschitz_bound_inside L0 N0 r0 M0 sV sf z b h) (sf x y))
+      (fabs_mul_le (b y) (sV x y))
     = (Vb * N + M * L) * |x -_E y|_E by algebra) ;
 Schema lipschitz_product_constant : 0 <= Vb * N + M * L :=
   (fadd_nonneg (fmul_nonneg (fadd_nonneg (fmul_nonneg L0 r0) fabs_nonneg) N0) (fmul_nonneg M0 L0)) ;

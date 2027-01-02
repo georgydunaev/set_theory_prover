@@ -391,7 +391,7 @@ Schema scaled_form_linear (E : NormedSpace K) (c : Scalar) (L : Fun K E (fieldNo
         (eq_map (z. c * z)
           (((fst l) x) y))
         (eq_sym
-          (times_sum c (L x) (L y)))))
+          (ring_factor_sum c (L x) (L y)))))
     (fn (t : Scalar) (x : Vec E) =>
       (eq_trans
         (eq_map (z. c * z)

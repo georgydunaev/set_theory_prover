@@ -130,7 +130,7 @@ Schema grown_at (s h e : Scalar) (s0 : 0 < s) (x y v : Vec E) (v1 : |v|_E <= |x|
         (multiple_below K E s (fst s0) (x +_E h y) (|x +_E h y|_E) (fle_refl K (|x +_E h y|_E)))))) ;
 
 Schema slope0_grows (T : TimeFamily K E) (c : IsContraction K E T) (h : Scalar) (h0 : 0 < h) (x y : Vec E) (s : HasSlope0 K E T x y) : |x|_E <= |x +_E h y|_E :=
-  (fle_with_room K (|x|_E) (|x +_E h y|_E) (fn (z : Scalar) (z0 : 0 < z) =>
+  (fle_of_all_room K (|x|_E) (|x +_E h y|_E) (fn (z : Scalar) (z0 : 0 < z) =>
     (exists_elim
       (e. i. (exists_elim
         (d. j. ((fn (same : d * inv h * h = d) =>
@@ -383,8 +383,8 @@ Schema slope0_dense : MeetsEachBall K E (domainOf K E (x. y. HasSlope0 K E T x y
         (exists_elim
           (k. n. (exists_intro (h. Both (0 < h) (Both (h <= d) (h < 1))) (half * k)
             (both (0 < half * k) (Both (half * k <= d) (half * k < 1)) (fmul_pos K half k (fhalf_pos K) (fst n))
-              (both (half * k <= d) (half * k < 1) (fle_trans K (half * k) k d (fst (fhalf_less K k (fst n))) (fst (snd n)))
-                (flt_le_trans K (half * k) k 1 (fhalf_less K k (fst n)) (snd (snd n)))))))
+              (both (half * k <= d) (half * k < 1) (fle_trans K (half * k) k d (fst (fhalf_lt_self K k (fst n))) (fst (snd n)))
+                (flt_le_trans K (half * k) k 1 (fhalf_lt_self K k (fst n)) (snd (snd n)))))))
           (smaller_above K d 1 0 (fst i) (fzero_lt_one K)))))
       (step_from_zero K E complete T l g (contraction_bounded K E T c) w 1 F f (fst (fzero_lt_one K)) (fn (t : Scalar) => (T t) w) F (fst f) (snd f) e e0)))
     (orbit_primitive_exists K E complete T l g c sc B w 1 (fst (fzero_lt_one K))))) ;

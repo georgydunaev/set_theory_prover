@@ -66,7 +66,7 @@ Schema sums_below_norm (I : Large) (p : (Pi (i : I) -> SizeOn K (vecs E) (multip
 Schema opens_below_norm (I : Large) (p : (Pi (i : I) -> SizeOn K (vecs E) (multipleOf K E))) (h : (Forall (i : I) -> IsBelowNorm K E (p i))) (W : Sets (Vec E)) (o : (familyOpens K (vecs E) (multipleOf K E) I p) W) : (normOpens K E) W :=
   (fn (c : Vec E) (w : W c) => (exists_elim (q. i. (exists_elim (e. j. (exists_elim (C. n. (exists_elim (t. k.
     (has_norm_ball K E W c t (fst k) (fn (x : Vec E) (b : |x -_E c|_E < t) => ((snd j) x) (fle_lt_trans K (q (x -_E c)) (half * e) e
-      (fle_trans K (q (x -_E c)) (C * |x -_E c|_E) (half * e) ((snd n) (x -_E c)) (fle_trans K (C * |x -_E c|_E) (C * t) (half * e) (fmul_le K (|x -_E c|_E) t C (fst n) (fst b)) (snd k))) (fhalf_less K e (fst j))))))
+      (fle_trans K (q (x -_E c)) (C * |x -_E c|_E) (half * e) ((snd n) (x -_E c)) (fle_trans K (C * |x -_E c|_E) (C * t) (half * e) (fmul_le K (|x -_E c|_E) t C (fst n) (fst b)) (snd k))) (fhalf_lt_self K e (fst j))))))
     (short_enough K C (fst n) (half * e) (fhalf_of_pos K e (fst j))))) (sums_below_norm K E I p h q (fst i)))) (snd i))) ((o c) w))) ;
 
 # ---- the weak topology ----

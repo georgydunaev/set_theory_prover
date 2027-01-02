@@ -104,7 +104,7 @@ open normed_signs K ;
 # ---- the infimum is a norm ----
 
 Schema coset_norm_nonneg (v : el V) : 0 <= N v :=
-  (fle_with_room K 0 (N v) (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (x. i. (fle_trans K 0 (|x|_E) (N v + e) (norm_nonneg K E x) (snd i))) ((snd (n v)) e e0)))) ;
+  (fle_of_all_room K 0 (N v) (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (x. i. (fle_trans K 0 (|x|_E) (N v + e) (norm_nonneg K E x) (snd i))) ((snd (n v)) e e0)))) ;
 
 Schema shares_joined (a b d : Scalar) : a + half * d + (b + half * d) = a + b + d :=
   (eq_trans Scalar (a + half * d + (b + half * d)) (a + b + (half * d + half * d)) (a + b + d) (calc a + half * d + (b + half * d) = a + b + (half * d + half * d) by algebra)
@@ -114,7 +114,7 @@ Schema coset_norm_pair (v w : el V) (x y : Vec E) (i : Id (el V) (p x) v) (j : I
   ((fst (n (gadd V v w))) (x +_E y) (eq_trans (el V) (p (x +_E y)) (gadd V (p x) (p y)) (gadd V v w) ((fst k) x y) (eq_map2 (el V) (el V) (el V) (a. b. gadd V a b) (p x) v (p y) w i j))) ;
 
 Schema coset_norm_sum (v w : el V) : N (gadd V v w) <= N v + N w :=
-  (fle_with_room K (N (gadd V v w)) (N v + N w) (fn (d : Scalar) (d0 : 0 < d) => (exists_elim
+  (fle_of_all_room K (N (gadd V v w)) (N v + N w) (fn (d : Scalar) (d0 : 0 < d) => (exists_elim
     (x. i. (exists_elim
       (y. j. (fle_trans K (N (gadd V v w)) (|x +_E y|_E) (N v + N w + d) (coset_norm_pair K E U V m p k N n v w x y (fst i) (fst j))
         (fle_eq K (|x +_E y|_E) (|x +_E y|_E) (N v + half * d + (N w + half * d)) (N v + N w + d) (refl (|x +_E y|_E)) (shares_joined K E U V m p k N n (N v) (N w) d)
@@ -123,7 +123,7 @@ Schema coset_norm_sum (v w : el V) : N (gadd V v w) <= N v + N w :=
     ((snd (n v)) (half * d) (fmul_pos K half d (fhalf_pos K) d0))))) ;
 
 Schema coset_norm_multiple_below (c : Scalar) (v : el V) : N ((m c) v) <= |c| * N v :=
-  (fle_with_room K (N ((m c) v)) (|c| * N v) (fn (d : Scalar) (d0 : 0 < d) => (exists_elim
+  (fle_of_all_room K (N ((m c) v)) (|c| * N v) (fn (d : Scalar) (d0 : 0 < d) => (exists_elim
     (e. s. (exists_elim
       (x. i. (fle_trans K (N ((m c) v)) (|c \Scaling_E x|_E) (|c| * N v + d) ((fst (n ((m c) v))) (c \Scaling_E x) (coset_scaled_value K E U V m p k c x v (fst i)))
         (fle_trans K (|c \Scaling_E x|_E) (|c| * N v + |c| * e) (|c| * N v + d) (fle_eq K (|c| * |x|_E) (|c \Scaling_E x|_E) (|c| * (N v + e)) (|c| * N v + |c| * e) (eq_sym Scalar (|c \Scaling_E x|_E) (|c| * |x|_E) (norm_scaled K E c x)) (calc |c| * (N v + e) = |c| * N v + |c| * e by algebra)
@@ -199,7 +199,7 @@ Schema coset_norm_exists (complete : SupremumLaw K) (v : el V) : (Exists (r : Sc
         (fn (t : Scalar) (h : (Exists (x : Vec E) * Both (Id (el V) (p x) v) (t = |x|_E))) => (exists_elim (x. l. (fle_eq K 0 0 (|x|_E) t (refl 0) (eq_sym Scalar t (|x|_E) (snd l)) (norm_nonneg K E x))) h))))) ;
 
 Schema coset_norm_below (v : el V) (r s : Scalar) (i : IsCosetNorm K E U V m p v r) (j : IsCosetNorm K E U V m p v s) : r <= s :=
-  (fle_with_room K r s (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (x. l. (fle_trans K r (|x|_E) (s + e) ((fst i) x (fst l)) (snd l))) ((snd j) e e0)))) ;
+  (fle_of_all_room K r s (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (x. l. (fle_trans K r (|x|_E) (s + e) ((fst i) x (fst l)) (snd l))) ((snd j) e e0)))) ;
 
 Schema coset_norm_function (complete : SupremumLaw K) : (Exists (N : (Pi (v : el V) -> Scalar)) * (Forall (v : el V) -> IsCosetNorm K E U V m p v (N v))) :=
   ((un (fn (v : el V) (r : Scalar) => IsCosetNorm K E U V m p v r)) (fn (v : el V) => (exists_elim

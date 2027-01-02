@@ -57,7 +57,7 @@ Schema near_from_curve (f : RealMap) (a e d q : Scalar) (e0 : 0 < e) (n : CurveN
   (y : Scalar) (l : |y - a| < q) : |f y - f a| < e :=
   proof
     have b : Both (a - 1 <= y) (y <= a + 1) by within_one (fle_trans (fst l) l2)
-    show |f y - f a| < e by fle_lt_trans (n y (fst b) (snd b) (flt_le_trans l l1)) (half_strict e0)
+    show |f y - f a| < e by fle_lt_trans (n y (fst b) (snd b) (flt_le_trans l l1)) (fhalf_lt_self e0)
   qed ;
 Schema within_from_curve (f : RealMap) (a e d : Scalar) (e0 : 0 < e) (d0 : 0 < d) (n : CurveNear K Line f (a - 1) (a + 1) a (half * e) d) :
   (Exists (d : Scalar) * Both (0 < d) (NormWithin K Line Line f a e d)) :=

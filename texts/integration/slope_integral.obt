@@ -70,7 +70,7 @@ Schema step_quotient_near (t : Vec E) (e d : Scalar) (n : Nat)
           ((snd h) 0 (halvings K n) fle_refl (fst (halving_positive K n)) halving_below_one (close_to_itself Line (fst h))
             (transport (z. |z| < d) (calc halvings K n = halvings K n - 0 by algebra) (fle_lt_trans
               (calc |halvings K n| = halvings K n by fabs_of_nonneg (fst (halving_positive K n)) = halvings K n * 1 by algebra <= half * d by l)
-              (fhalf_less (fst h))))))))) ;
+              (fhalf_lt_self (fst h))))))))) ;
 Schema step_quotients_tend (t : Vec E) : TendsTo K (fn (n : Nat) => (quot n) t) (g t) :=
   (fn (e : Scalar) (e0 : 0 < e) => exists_elim (d. h. eventually_map
       (n. l. step_quotient_near em complete w cc un uc ti sl h l)

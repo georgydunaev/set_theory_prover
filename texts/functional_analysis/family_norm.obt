@@ -55,7 +55,7 @@ Schema roomy_bound (s e : Scalar) (e0 : 0 <= e) (k : BoundedFunctional K E l s) 
 # See the head of the file.
 Schema ratios_give_norm (C0 : 0 <= C) (s : Scalar) (m : LeastBound K (ratios l) s) : IsOperatorNorm K E (fieldNormed K) l s :=
   (both (fn (c : Scalar) (k : PositiveBound K E (fieldNormed K) l c) => (snd m) c (fn (i : Nat) => ratios_below complete dense h (fst (fst k)) (both (fst h) (snd k))))
-    (fn (c : Scalar) (k : BelowBounds K E (fieldNormed K) l c) => fle_with_room (fn (e : Scalar) (e0 : 0 < e) =>
+    (fn (c : Scalar) (k : BelowBounds K E (fieldNormed K) l c) => fle_of_all_room (fn (e : Scalar) (e0 : 0 < e) =>
       k (s + e) (both (fadd_pos_right (least_ratio_nonneg complete dense h m) e0) (fn (x : Vec E) => roomy_bound complete dense h (fst e0) (bound_from_ratios complete dense h C0 (least_ratio_nonneg complete dense h m) (fst m))))))) ;
 End ;
 Section (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> (rel (ring K)))) (w : IsSimpleIntegral K X L I)
@@ -83,7 +83,7 @@ Schema family_norm_measurable (ma : (Forall (f : Vec E) -> IsMeasurable K X L I 
       (fn (x : X) => exists_elim (C. j. ratios_give_norm complete dense (snd j) (fst j) (m x)) (bounded_from_zero complete dense w bounded x))))
     ((uc (fn (x : X) (s : Scalar) => LeastBound K (ratios (a x)) s)) (fn (x : X) => least_ratio_exists complete dense w bounded))) ;
 Schema norm_at_most (N : NumFun K X) (m : Norms N) (D : Scalar) (D0 : 0 <= D) (x : X) (h : BoundedFunctional K E (a x) D) : N x <= D :=
-  (fle_with_room (fn (e : Scalar) (e0 : 0 < e) => (fst (m x)) (D + e) (both (fadd_pos_right D0 e0) (fn (f : Vec E) => roomy_bound complete dense h (fst e0) h)))) ;
+  (fle_of_all_room (fn (e : Scalar) (e0 : 0 < e) => (fst (m x)) (D + e) (both (fadd_pos_right D0 e0) (fn (f : Vec E) => roomy_bound complete dense h (fst e0) h)))) ;
 Schema bound_from_norm (N : NumFun K X) (m : Norms N) (D : Scalar) (x : X) (h : N x <= D) : BoundedFunctional K E (a x) D :=
   (exists_elim (C. j. both (fst j) (fn (f : Vec E) => fle_trans ((operator_norm_bound (fst j) (m x)) f) (fmul_le_right norm_nonneg h))) (bounded x)) ;
 # See the head of the file.

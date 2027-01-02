@@ -62,7 +62,7 @@ Schema growth_local (e : Scalar) (e0 : 0 < e) : GrowsLocally K Line f (s. F s + 
       (rate_growth_near K complete B F a b ab c pr f g p q r e d (fn (s : Scalar) (as : a <= s) (sb : s <= b) (h : |s - r| < d) => ((snd i) s as sb (flt_le_trans h (fst (snd m))))) (fn (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) (u : |p - r| < d) (z : |q - r| < d) => ((snd j) p q ap pq qb (flt_le_trans u (snd (snd m))) (flt_le_trans z (snd (snd m))))) ap pq qb u z)))))
       (smaller_above (fst i) (fst j)))) (pr r ar rb (half * e) (fmul_pos fhalf_pos e0)))) (c r ar rb (half * e) (fmul_pos fhalf_pos e0)))) ;
 Schema growth_below_primitive : |f b - f a| <= F b - F a :=
-  (fle_with_room (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (n. N.
+  (fle_of_all_room (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (n. N.
     (fle_trans (curve_growth complete ab (growth_local complete ab c pr g (fst N)))
       (fle_eq (calc (F b - F a) + n * (b - a) = (F b + n * b) - (F a + n * a) by algebra) refl (fle_add_both (fle_refl (F b - F a)) (snd (snd N))))))
     (small_factor K (b - a) e (fsub_nonneg ab) e0)))) ;
