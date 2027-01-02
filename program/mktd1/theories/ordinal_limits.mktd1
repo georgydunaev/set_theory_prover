@@ -38,7 +38,7 @@ proof
     note h = lem_ordinal_below [y, B] k (andE2 q);
     show by lem_ordinal_under_member [B u+ {B}, y, T] (andI (lem_ordinal_successor [B] h) o) (thm_ordinal_successor_subclass [B, y] (andI h k) (andE2 q)) n;
   qed;
-  show by bwd (lem_limit_ordinal_expanded [T]) (andI (lem_member_of_ordinals_is_ordinal [T] o) r);
+  show by bwd (unfold def_limit_ordinal [T]) (andI (lem_member_of_ordinals_is_ordinal [T] o) r);
 qed;
 
 lemma lem_successor_in_limit : forall b c. b in ON /\ isLimitOrd(b) --> c in b --> (c in ON /\ c u+ {c} in ON) /\ (c u+ {c} in b /\ c in c u+ {c})

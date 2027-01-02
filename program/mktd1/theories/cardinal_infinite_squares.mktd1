@@ -4,6 +4,7 @@ use "mktd1/theories/cardinal_sums.mktd1";
 use "mktd1/theories/exhaustion_by_rank.mktd1";
 use "mktd1/theories/ordinal_products.mktd1";
 use "mktd1/theories/omega_cardinal.mktd1";
+use "mktd1/theories/unordered_pair_members.mktd1";
 # The square of an infinite class has the size of the class; so an infinite class absorbs smaller factors, summands and
 # unions. For an ordinal a the proof is an induction. If |a| is a member of a, the hypothesis for |a| is enough. Otherwise
 # a is a cardinal, and the pairs in a x a have the rank pr1 u+ pr2; the pairs of rank at most d lie in (d + 1) x (d + 1),
@@ -85,12 +86,12 @@ proof
   have z : set0 in omega by rewrite [unfold def_set0 []] (andE1 i);
   have u : {set0} c= omega proof
     parts;
-    part; take x; assume m; show by rewrite [andE2 (fwd (elem def_singleton [set0] [x]) m)] z; qed;
+    part; take x; assume m; show by rewrite [lem_member_of_singleton [set0, x] m] z; qed;
   qed;
   have t : set1 in omega by rewrite [eqTrans (unfold def_set1 []) (unfold def_successor [set0])] (use (andE2 i) [set0] z);
   have w : {set1} c= omega proof
     parts;
-    part; take x; assume m; show by rewrite [andE2 (fwd (elem def_singleton [set1] [x]) m)] t; qed;
+    part; take x; assume m; show by rewrite [lem_member_of_singleton [set1, x] m] t; qed;
   qed;
   note k = thm_card_less_eq_transitive [B, A, P(A, {set1})] l (andE1 (andE2 (lem_tagged_copies [A])));
   show by lem_class_sum_into_disjoint_parts [A, B, P(A, {set0}), P(A, {set1}), P(A, omega)] (andE1 (andE1 (lem_tagged_copies [A]))) k (lem_class_product_right_subclass [A, {set0}, omega] u) (lem_class_product_right_subclass [A, {set1}, omega] w) (lem_tagged_parts_disjoint [A, A]);
@@ -109,7 +110,7 @@ proof
   have r : forall x. x in {a} --> b in A proof take x; assume h; show by m; qed;
   have i : forall x y. x in {a} --> y in {a} --> b = b --> x = y proof
     take x y; assume h k e;
-    show by eqTrans (andE2 (fwd (elem def_singleton [a] [x]) h)) (eqSym (andE2 (fwd (elem def_singleton [a] [y]) k)));
+    show by eqTrans (lem_member_of_singleton [a, x] h) (eqSym (lem_member_of_singleton [a, y] k));
   qed;
   show by injection [{a}, A, x => b] r i;
 qed;

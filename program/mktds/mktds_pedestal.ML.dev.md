@@ -40,7 +40,7 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_tree_order.ML` | the number of a part of a tree is smaller (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_added_axioms.ML` | a coded theory with a class of axioms, and the deduction theorem for it (`mktds_set_theory.ML.dev.md`) | no |
 | `mktds_set_theory.ML` | ZF with the numbers of PA as a coded theory (`mktds_set_theory.ML.dev.md`) | no |
-| `mktds_judgements.ML` | 89 rules for judgements: 50 about names, terms and proofs of PA, 19 about runs of programs and the axioms that they list, 20 about proofs in ZF with numbers (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_judgements.ML` | 85 rules for judgements: 50 about names, terms and proofs of PA, 19 about runs of programs and the axioms that they list, 16 about the axioms of ZF with numbers (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_judgement_rules.ML` | each true judgement comes from smaller ones by a rule (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_tree_proofs.ML` | a tree that PA proves has a proof that is a tree (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_tree_codes.ML` | terms of PA for the numbers of trees (`mktds_selector_proofs.ML.dev.md`) | no |
@@ -61,7 +61,7 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_extension_certificates.ML` | certificates there: they exist for each number and agree (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_extension_truths.ML` | the true numbers there, and the rules that lead to them (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_extension_order.ML` | the number of a part is smaller, there (`mktds_complete_extensions.ML.dev.md`) | no |
-| `mktds_extension_rules.ML` | the 89 rules lead from true numbers to true numbers (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_rules.ML` | the 85 rules lead from true numbers to true numbers (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_extension_inversion.ML` | induction along the rules (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_extension_proofs.ML` | true statements about trees, substitutions and proofs (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_extension_quotations.ML` | each number of a tree has one quotation there (`mktds_complete_extensions.ML.dev.md`) | no |
@@ -214,9 +214,6 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_extension_derivations.ML` | propositional derivations inside a complete extension of PA (`mktds_set_theory.ML.dev.md`) | no |
 | `mktds_proof_notions.ML` | the codes of "t is a proof at the numeral of n" for each notion of a proof, and the notion for PA (`mktds_decision_programs.ML.dev.md`) | no |
 | `mktds_least_proofs.ML` | if a formula is provable at the numeral of n, exactly one number is its least proof, for each notion of a proof (`mktds_decision_programs.ML.dev.md`) | no |
-| `mktds_extension_set_proofs.ML` | provability in ZF with numbers, inside a complete extension of PA (`mktds_set_theory.ML.dev.md`) | no |
-| `mktds_set_provability.ML` | ZF with numbers proves its own consistency scheme (`mktds_set_theory.ML.dev.md`) | no |
-| `mktds_set_consistency.ML` | ZF with numbers does not prove its consistency as one formula, if it is consistent (`mktds_set_theory.ML.dev.md`) | no |
 | `mktds_program_runs.ML` | runs of programs as trees, and proofs from the axioms that a program lists (`mktds_program_runs.ML.dev.md`) | no |
 | `mktds_extension_listed_proofs.ML` | provability from the axioms that a program lists, inside a complete extension of PA (`mktds_program_runs.ML.dev.md`) | no |
 | `mktds_listed_provability.ML` | PA with the axioms that a program lists proves its own consistency scheme (`mktds_program_runs.ML.dev.md`) | no |

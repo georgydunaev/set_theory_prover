@@ -18,7 +18,7 @@ proof
     take b; assume o;
     show by in_set (thm_ordinal_sum_in_on [a, b] (andI h o));
   qed;
-  show by values_of_pairs [SumFrom(a), OrdSum(a, x)] (refl [SumFrom(a)]) t;
+  show by andE2 (andE2 (map_on [SumFrom(a), ON, x => OrdSum(a, x)] (refl [SumFrom(a)]) t));
 qed;
 
 # SumValues is the same abbreviation as in ordinal_limits.mktd1: an abbreviation is known only in its own file.

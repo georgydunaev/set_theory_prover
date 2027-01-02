@@ -435,48 +435,19 @@ proof
   show TubeValue(A, OpenBox(n, u), d, x, y, Then(Cut(Succ(n)), g0)) = TubeValue(A, OpenBox(n, u), d, x, y, g0) by orE (use (use (use (lem_box_around_cases [n, u, q0, g0]) (andE2 hd)) (andE3 hd)) m) c0 c1 c2;
 qed;
 
-lemma lem_tube_pair : forall A n q0 u d x y r c. (r, c) in Tube(A, OpenBox(Succ(n), q0), OpenBox(n, u), d, x, y) --> r in OpenBox(Succ(n), q0) /\ c = TubeValue(A, OpenBox(n, u), d, x, y, r)
+lemma lem_tube_map : forall X A n q u d k l. TubeData(X, A, n, q, u, d, k, l) --> Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l) in Arrow(OpenBox(Succ(n), q), X) /\ (forall r. r in OpenBox(Succ(n), q) --> (Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l))(r) = TubeValue(A, OpenBox(n, u), d, k, l, r))
 proof
-  take A n q0 u d x y r c; assume h : (r, c) in Tube(A, OpenBox(Succ(n), q0), OpenBox(n, u), d, x, y);
-  obtain a where e : a in OpenBox(Succ(n), q0) /\ (r, c) = (a, TubeValue(A, OpenBox(n, u), d, x, y, a)) by andE2 (fwd (elem def_tube [A, OpenBox(Succ(n), q0), OpenBox(n, u), d, x, y] [(r, c)]) h);
-  note i = use (thm_dunaev_opair_injective [r, c, a, TubeValue(A, OpenBox(n, u), d, x, y, a)]) (andE2 e);
-  have m : r in OpenBox(Succ(n), q0) by rewrite [andE1 i] (andE1 e);
-  have k : TubeValue(A, OpenBox(n, u), d, x, y, a) = TubeValue(A, OpenBox(n, u), d, x, y, r) by rewrite [eqSym (andE1 i)] (refl [TubeValue(A, OpenBox(n, u), d, x, y, r)]);
-  show r in OpenBox(Succ(n), q0) /\ c = TubeValue(A, OpenBox(n, u), d, x, y, r) by andI m (eqTrans (andE2 i) k);
-qed;
-
-lemma lem_tube_pair_intro : forall X A n q u d k l r. TubeData(X, A, n, q, u, d, k, l) --> r in OpenBox(Succ(n), q) --> (r, TubeValue(A, OpenBox(n, u), d, k, l, r)) in Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l)
-proof
-  take X A n q u d k l r; assume h : TubeData(X, A, n, q, u, d, k, l);
-  assume m : r in OpenBox(Succ(n), q);
-  have t : (r, TubeValue(A, OpenBox(n, u), d, k, l, r)) set by use (lem_dunaev_pair_set [r, TubeValue(A, OpenBox(n, u), d, k, l, r)]) (andI (in_set m) (in_set (use (use (lem_tube_value_in [X, A, n, q, u, d, k, l, r]) h) m)));
-  show (r, TubeValue(A, OpenBox(n, u), d, k, l, r)) in Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l) by bwd (elem def_tube [A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l] [(r, TubeValue(A, OpenBox(n, u), d, k, l, r))]) (andI t (exI {exists s. s in OpenBox(Succ(n), q) /\ (r, TubeValue(A, OpenBox(n, u), d, k, l, r)) = (s, TubeValue(A, OpenBox(n, u), d, k, l, s))} [r] (andI m (refl [(r, TubeValue(A, OpenBox(n, u), d, k, l, r))]))));
+  take X A n q u d k l; assume h;
+  have v : forall r. r in OpenBox(Succ(n), q) --> TubeValue(A, OpenBox(n, u), d, k, l, r) in X proof
+    take r; assume m; show by lem_tube_value_in [X, A, n, q, u, d, k, l, r] h m; qed;
+  show by map_in_arrow [Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l), OpenBox(Succ(n), q), X, x => TubeValue(A, OpenBox(n, u), d, k, l, x)] (unfold def_tube [A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l]) (lem_open_box_set [Succ(n), q]) v;
 qed;
 
 lemma lem_tube_in_arrow : forall X A n q u d k l. TubeData(X, A, n, q, u, d, k, l) --> Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l) in Arrow(OpenBox(Succ(n), q), X)
-proof
-  take X A n q u d k l; assume h : TubeData(X, A, n, q, u, d, k, l);
-  have p : forall z. z in Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l) --> exists u v. z = (u, v) /\ (u in OpenBox(Succ(n), q) /\ v in X) proof
-    take z; assume m : z in Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l);
-    obtain r where e : r in OpenBox(Succ(n), q) /\ z = (r, TubeValue(A, OpenBox(n, u), d, k, l, r)) by andE2 (fwd (elem def_tube [A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l] [z]) m);
-    show exists u v. z = (u, v) /\ (u in OpenBox(Succ(n), q) /\ v in X) by exI { exists u v. z = (u, v) /\ (u in OpenBox(Succ(n), q) /\ v in X)} [r] (exI {exists v. z = (r, v) /\ (r in OpenBox(Succ(n), q) /\ v in X)} [TubeValue(A, OpenBox(n, u), d, k, l, r)] (andI (andE2 e) (andI (andE1 e) (use (use (lem_tube_value_in [X, A, n, q, u, d, k, l, r]) h) (andE1 e)))));
-  qed;
-  have t : forall x. x in OpenBox(Succ(n), q) --> exists y. (x, y) in Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l) proof
-    take x; assume m : x in OpenBox(Succ(n), q);
-    show exists y. (x, y) in Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l) by exI {exists y. (x, y) in Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l)} [TubeValue(A, OpenBox(n, u), d, k, l, x)] (use (use (lem_tube_pair_intro [X, A, n, q, u, d, k, l, x]) h) m);
-  qed;
-  have w : forall x y z. (x, y) in Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l) /\ (x, z) in Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l) --> y = z proof
-    take x y z; assume m : (x, y) in Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l) /\ (x, z) in Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l);
-    show y = z by eqTrans (andE2 (use (lem_tube_pair [A, n, q, u, d, k, l, x, y]) (andE1 m))) (eqSym (andE2 (use (lem_tube_pair [A, n, q, u, d, k, l, x, z]) (andE2 m))));
-  qed;
-  show Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l) in Arrow(OpenBox(Succ(n), q), X) by use (use (use (use (lem_arrow_from_pairs [OpenBox(Succ(n), q), X, Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l)]) (lem_open_box_set [Succ(n), q])) p) t) (bwd (unfold def_single_valued [Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l)]) w);
-qed;
+proof take X A n q u d k l; assume h; show by andE1 (lem_tube_map [X, A, n, q, u, d, k, l] h); qed;
 
 lemma lem_tube_at : forall X A n q u d k l r. TubeData(X, A, n, q, u, d, k, l) --> r in OpenBox(Succ(n), q) --> (Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l))(r) = TubeValue(A, OpenBox(n, u), d, k, l, r)
-proof
-  take X A n q u d k l r; assume h : TubeData(X, A, n, q, u, d, k, l); assume m : r in OpenBox(Succ(n), q);
-  show (Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l))(r) = TubeValue(A, OpenBox(n, u), d, k, l, r) by andE3 (use (use (lem_arrow_pair [OpenBox(Succ(n), q), X, Tube(A, OpenBox(Succ(n), q), OpenBox(n, u), d, k, l), r, TubeValue(A, OpenBox(n, u), d, k, l, r)]) (use (lem_tube_in_arrow [X, A, n, q, u, d, k, l]) h)) (use (use (lem_tube_pair_intro [X, A, n, q, u, d, k, l, r]) h) m));
-qed;
+proof take X A n q u d k l r; assume h m; show by use (andE2 (lem_tube_map [X, A, n, q, u, d, k, l] h)) [r] m; qed;
 
 lemma lem_tube_contents : forall X A n q0 u d x y. TubeData(X, A, n, q0, u, d, x, y) --> BoxContents(X, A, Succ(n), q0, Tube(A, OpenBox(Succ(n), q0), OpenBox(n, u), d, x, y))
 proof

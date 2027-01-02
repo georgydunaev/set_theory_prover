@@ -197,6 +197,7 @@ val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_substitution_unique.ML"
 val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_code_diagonal.ML";
 val _ = CheckSelection.useIfNeeded "mktd1/library/syntax_code_loeb.ML";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/tree_branches.mktd1";
+val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/labelled_trees.mktd1";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/program_semantics.mktd1";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/cubical_substitutions.mktd1";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/cubical_kan.mktd1";

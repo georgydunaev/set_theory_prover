@@ -55,8 +55,7 @@ consistent, not its consistency as one formula. For PA with one more axiom: `mkt
 
 - `mktds_set_theory_program.ML`: some program lists the axioms of `set_theory`. It takes each tree e as a code of a tree c and asks PA whether the number of the judgement "c is an axiom for
   sets" is a true number (`numbers_are_decided`). If so, its result is c, else a fixed axiom.
-- `[WHY]` It asks PA, and does not test the shape of c: the 89 rules for judgements already say what an axiom is, and PA decides them. That PA answers rightly is `numbers_proved_true_are_true`
+- `[WHY]` It asks PA, and does not test the shape of c: the 85 rules for judgements already say what an axiom is, and PA decides them. That PA answers rightly is `numbers_proved_true_are_true`
   and `numbers_proved_untrue_are_untrue` (`mktds_decision_programs.ML.dev.md`, "True numbers").
 - For a program p, one program gives for (u, f) the result of p for u, if f is a leaf, and else that of the program for `set_theory` (`set_theory_extensions_have_listings`).
-- For `set_theory` itself the two results are already in `mktds_set_provability.ML` and `mktds_set_consistency.ML`, with its own kind of judgement. With `set_theory_has_listing` the
-  selector of its scheme is primitive recursive too: `listed_selector_is_primitive_recursive`.
+- For `set_theory` itself both results are the general ones at this theory. The selector of its scheme is primitive recursive: `listed_selector_is_primitive_recursive`.
