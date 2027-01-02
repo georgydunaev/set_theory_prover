@@ -270,6 +270,22 @@ term theorem thm_card_less_eq_transitive :
                  (thm_rel_comp_functional f g (thm_class_map_func f A B (fst mf)) (thm_class_map_func g B C (fst mg)))
                  (thm_rel_comp_injective f g (snd mf) (snd mg))))))));
 
+# A and B have the same size: each has an injection into the other.
+definition SameSize (A B : Class) : Prop := (And (CardLessEq A B) (CardLessEq B A));
+
+term theorem thm_same_size_reflexive :
+  (Pi (A : Class) -> (SameSize A A))
+  := (fn (A : Class) => (typed (SameSize A A) ((thm_card_less_eq_reflexive A), (thm_card_less_eq_reflexive A))));
+
+term theorem thm_same_size_symmetric :
+  (Pi (A B : Class) (_ : (SameSize A B)) -> (SameSize B A))
+  := (fn (A B : Class) (h : (SameSize A B)) => (typed (SameSize B A) ((snd h), (fst h))));
+
+term theorem thm_same_size_transitive :
+  (Pi (A B C : Class) (_ : (SameSize A B)) (_ : (SameSize B C)) -> (SameSize A C))
+  := (fn (A B C : Class) (h : (SameSize A B)) (k : (SameSize B C)) =>
+       (typed (SameSize A C) ((thm_card_less_eq_transitive A B C (fst h) (fst k)), (thm_card_less_eq_transitive C B A (snd k) (snd h)))));
+
 term theorem thm_card_less_then_less_eq :
   (Pi (A B C : Class) (_ : (CardLess A B)) (_ : (CardLessEq B C)) -> (CardLess A C))
   := (fn (A B C : Class) (h : (CardLess A B)) (k : (CardLessEq B C)) =>
@@ -494,16 +510,16 @@ term theorem thm_cardinality_monotone :
                          (thm_card_bound_le B y hb)))))));
 
 term theorem thm_equinumerous_classes_same_cardinality :
-  (Pi (A B : Class) (_ : (CardLessEq A B)) (_ : (CardLessEq B A)) -> (Id Class (Cardinality A) (Cardinality B)))
-  := (fn (A B : Class) (h : (CardLessEq A B)) (k : (CardLessEq B A)) =>
+  (Pi (A B : Class) (_ : (SameSize A B)) -> (Id Class (Cardinality A) (Cardinality B)))
+  := (fn (A B : Class) (h : (SameSize A B)) =>
        (axm_extensionality (Cardinality A) (Cardinality B)
          (fn (z : Class) =>
            (typed (Iff (In z (Cardinality A)) (In z (Cardinality B)))
              (
                (fn (hz : (In z (Cardinality A))) =>
-                 (thm_subset_member (Cardinality A) (Cardinality B) (thm_cardinality_monotone A B h) z hz)),
+                 (thm_subset_member (Cardinality A) (Cardinality B) (thm_cardinality_monotone A B (fst h)) z hz)),
                (fn (hz : (In z (Cardinality B))) =>
-                 (thm_subset_member (Cardinality B) (Cardinality A) (thm_cardinality_monotone B A k) z hz)))))));
+                 (thm_subset_member (Cardinality B) (Cardinality A) (thm_cardinality_monotone B A (snd h)) z hz)))))));
 
 term theorem thm_cardinality_below_ordinal_bound :
   (Pi (K a : Class) (_ : (In a ON)) (_ : (CardLessEq K a)) -> (Subclass (Cardinality K) a))

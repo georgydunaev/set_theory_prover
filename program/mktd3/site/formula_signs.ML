@@ -91,6 +91,7 @@ struct
     | infix_sign "BinInter" = SOME ("intersection", (g_intersection, "n*"))
     | infix_sign "CardLessEq" = SOME ("has at most as many elements as", (g_precedes_or_equal_to, "<="))
     | infix_sign "CardLess" = SOME ("has fewer elements than", (g_precedes, "<"))
+    | infix_sign "SameSize" = SOME ("has the same size as", (g_almost_equal_to, "~~"))
     | infix_sign "In" = SOME ("is an element of", (g_element_of, "in"))
     | infix_sign _ = NONE
 
