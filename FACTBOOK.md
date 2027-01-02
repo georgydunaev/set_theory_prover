@@ -602,8 +602,8 @@ or the law premises of `thm_universe_eq_von_neumann_stage_inter_on`.
 `W a b` (`TW`) is the type of well-founded trees whose nodes carry a label `x : a` and have
 children indexed by `b x`; `sup a b x s` builds a node, `wrec a b p e t` is its dependent
 recursor, with the computation rule `wrec … (sup x s) ≡ e x s (λy. wrec … (s y))`
-(`program/mktd3/pedestal/dependent_reduction.ML`). The rules are those of foundations, `130_classes_as_types.tex`
-("Rules of W-types and M-types"), and the set model is the union of the stages W_n. Empty, Bool
+(`program/mktd3/pedestal/dependent_reduction.ML`). The rules are those of foundations, `138_w_types.tex`
+("Rules"), and the set model is the union of the stages W_n. Empty, Bool
 and Nat built from W are tested in `tests/sml_slices/slice_ak_mktd3_w_types.ML`.
 
 The library defines data constants by `DefTerm (c, type, body)` (closed, checked against the
