@@ -187,9 +187,7 @@ End ;
 
 Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E)))
   (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (atl : SmoothChartAtlas K M E I (i. c i)) (gm : IsManifoldMetric K M E I (i. c i) g)
-  (complete : SupremumLaw K) (hE : FiniteLike K E) (rev : (ChangesReach K M E I (i. c i)))
-  (G : (Pi (i : I) -> ConnectionMap K E)) (GG : (Pi (i : I) -> (Pi (x t u v : (el (vecs E))) -> (el (vecs E)))))
-  (k : IsManifoldConnection K M E I (i. c i) g G GG) ;
+  (complete : SupremumLaw K) (hE : FiniteLike K E) (rev : (ChangesReach K M E I (i. c i))) ;
 open normed_signs K ;
 
 Schema change_by_step (m : M) (p q : ChartAt K M E I (i. c i) m) (L : Fun K E E) (l : IsChange K M E I (i. c i) m p q L)
@@ -209,5 +207,142 @@ Schema change_by_step (m : M) (p q : ChartAt K M E I (i. c i) m) (L : Fun K E E)
     ) t5)) t4)) t3)) t2)) t1))
     (step_with_return_exists em irr K M E I (i. c i) g atl gm complete hE rev (fst p) (fst q) m (placeAt K M E I (i. c i) m p) (placeAt K M E I (i. c i) m q)
       (exists_intro (snd p) (refl (placeAt K M E I (i. c i) m p))) (exists_intro (snd q) (refl (placeAt K M E I (i. c i) m q))))) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E)))
+  (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (atl : SmoothChartAtlas K M E I (i. c i)) (gm : IsManifoldMetric K M E I (i. c i) g)
+  (complete : SupremumLaw K) (hE : FiniteLike K E)
+  (G : (Pi (i : I) -> ConnectionMap K E)) (GG : (Pi (i : I) -> (Pi (x t u v : (el (vecs E))) -> (el (vecs E)))))
+  (k : IsManifoldConnection K M E I (i. c i) g G GG) (j a : I) (W V : Sets (el (vecs E))) (h : Fun K E E) (D : MapField K E E E)
+  (DD : ConnectionMap K E) (b : Fun K E E) (s : StepWithReturn K M E I (i. c i) g j a W V h D DD b) ;
+open normed_signs K ;
+
+Schema step_law : ChristoffelLaw K E W h D DD (G j) (G a) :=
+  (isometry_law em K complete E hE W (codomainOf (c a)) h D DD (g j) (g a) (snd (fst (fst s))) (G j)
+    (levi_civita_on_part K E W (codomainOf (c j)) (fst (fst (fst s))) (g j) (G j) (snd (fst (k j)))) (G a) (snd (fst (k a)))) ;
+
+Schema curvature_of_step (x : Vec E) (i : W x) (u v w : Vec E)
+  : curvatureAt K E (G a) (GG a) (h x) ((D x) u) ((D x) v) ((D x) w) =_E (D x) (curvatureAt K E (G j) (GG j) x u v w) :=
+  (curvature_in_other_chart em K complete E hE W (fst (fst (fst (snd (fst (fst s)))))) V (fst (fst (snd s))) h D DD (snd (snd (fst (snd (fst (fst s))))))
+    (fst (snd (snd s)))
+    (G j) (GG j)
+    (connection_on_part K E W (codomainOf (c j)) (fst (fst (fst s))) (G j) (fst (fst (k j))))
+    (symbol_derivative_on_part K E W (codomainOf (c j)) (fst (fst (fst s))) (G j) (GG j) (snd (k j)))
+    (G a) (GG a)
+    (connection_on_part K E V (codomainOf (c a)) (snd (fst (snd s))) (G a) (fst (fst (k a))))
+    (symbol_derivative_on_part K E V (codomainOf (c a)) (snd (fst (snd s))) (G a) (GG a) (snd (k a)))
+    (step_law em irr K M E I (i. c i) g atl gm complete hE G GG k j a W V h D DD b s) b (snd (snd (snd s)))
+    (fn (x : Vec E) (i : W x) => ((fst (snd (snd (fst (k j))))) x) (((fst (fst (fst s))) x) i))
+    (fn (x : Vec E) (i : V x) => ((fst (snd (snd (fst (k a))))) x) (((snd (fst (snd s))) x) i))
+    x i u v w) ;
+
+Schema sectional_of_step (x : Vec E) (i : W x) (u v : Vec E)
+  : sectionalAt K E (G a) (GG a) (g a) (h x) ((D x) u) ((D x) v) = sectionalAt K E (G j) (GG j) (g j) x u v :=
+  (sectional_other_chart em K complete E hE W (fst (fst (fst (snd (fst (fst s)))))) V (fst (fst (snd s))) h D DD (snd (snd (fst (snd (fst (fst s))))))
+    (fst (snd (snd s)))
+    (G j) (GG j)
+    (connection_on_part K E W (codomainOf (c j)) (fst (fst (fst s))) (G j) (fst (fst (k j))))
+    (symbol_derivative_on_part K E W (codomainOf (c j)) (fst (fst (fst s))) (G j) (GG j) (snd (k j)))
+    (G a) (GG a)
+    (connection_on_part K E V (codomainOf (c a)) (snd (fst (snd s))) (G a) (fst (fst (k a))))
+    (symbol_derivative_on_part K E V (codomainOf (c a)) (snd (fst (snd s))) (G a) (GG a) (snd (k a)))
+    (step_law em irr K M E I (i. c i) g atl gm complete hE G GG k j a W V h D DD b s) b (snd (snd (snd s)))
+    (fn (x : Vec E) (i : W x) => ((fst (snd (snd (fst (k j))))) x) (((fst (fst (fst s))) x) i))
+    (fn (x : Vec E) (i : V x) => ((fst (snd (snd (fst (k a))))) x) (((snd (fst (snd s))) x) i))
+    (g j) (g a) (snd (snd (snd (fst (fst s))))) x i u v) ;
+
+Schema field_of_step (Z : (Pi (i : I) -> Fun K E E)) (t : (Forall (m : M) -> IsTangent K M E I (i. c i) m (fieldFamily K M E I (i. c i) m Z)))
+  : RelatedOn K E E W h D (Z j) (Z a) :=
+  (fn (x : Vec E) (i : W x) => (exists_elim (m. h1. (exists_elim (d. e. (exists_elim (r. f.
+      (eq_trans (Vec E) (Z a (h x)) (Z a (placeIn K M E I (i. c i) a m r)) ((D x) (Z j x))
+        (eq_map (Vec E) (Vec E) (z. Z a z) (h x) (placeIn K M E I (i. c i) a m r) (eq_sym (Vec E) (placeIn K M E I (i. c i) a m r) (h x) f))
+        (transport (Vec E) (z. Z a (placeIn K M E I (i. c i) a m r) =_E (D z) (Z j z)) (placeIn K M E I (i. c i) j m d) x e
+          (eq_sym (Vec E) ((D (placeIn K M E I (i. c i) j m d)) (Z j (placeIn K M E I (i. c i) j m d))) (Z a (placeIn K M E I (i. c i) a m r))
+            ((((((t m) (pair (a. (domainOf (c a)) m) j d)) (pair (a. (domainOf (c a)) m) a r)) (D (placeIn K M E I (i. c i) j m d)))
+              (step_is_change irr K M E I (i. c i) g atl gm j a W h D DD (fst s) m d r (transport (Vec E) (z. W z) x (placeIn K M E I (i. c i) j m d)
+                (eq_sym (Vec E) (placeIn K M E I (i. c i) j m d) x e) i))))))))
+    ((((snd (fst s)) m) x) i (exists_intro d e)))) h1)) (point_with_place irr K M E I (i. c i) j x (((fst (fst (fst s))) x) i)))) ;
+
+Schema covariant_of_step (Z : (Pi (i : I) -> Fun K E E)) (C : (Pi (i : I) -> MapField K E E E))
+  (z : (Forall (i : I) -> IsDerivativeField K E E (codomainOf (c i)) (Z i) (C i)))
+  (t : (Forall (m : M) -> IsTangent K M E I (i. c i) m (fieldFamily K M E I (i. c i) m Z))) (x : Vec E) (i : W x) (u : Vec E)
+  : covariantAt K E (G a) (Z a) (C a) (h x) ((D x) u) =_E (D x) (covariantAt K E (G j) (Z j) (C j) x u) :=
+  (covariant_moved K E hE W (fst (fst (fst (snd (fst (fst s)))))) (codomainOf (c a)) h D DD (snd (snd (fst (snd (fst (fst s))))))
+    (fst (snd (fst (snd (fst (fst s)))))) (G j) (G a) (step_law em irr K M E I (i. c i) g atl gm complete hE G GG k j a W V h D DD b s) (Z j) (C j)
+    (field_restrict K E E W (codomainOf (c j)) (fst (fst (fst s))) (Z j) (C j) (z j)) (Z a) (C a) (z a)
+    (field_of_step em irr K M E I (i. c i) g atl gm complete hE G GG k j a W V h D DD b s Z t) x i u) ;
+
+End ;
+
+Section (A B : type) ;
+
+Schema equal_at_four (f(x : A)(u : A)(v : A)(w : A) : B) (x x' u u' v v' w w' : A) (e : Id A x x') (eu : Id A u u') (ev : Id A v v') (ew : Id A w w')
+  : Id B (f x u v w) (f x' u' v' w') :=
+  (eq_trans B (f x u v w) (f x' u' v w) (f x' u' v' w') (eq_map2 A A B (r. s. f r s v w) x x' u u' e eu)
+    (eq_map2 A A B (r. s. f x' u' r s) v v' w w' ev ew)) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E)))
+  (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (atl : SmoothChartAtlas K M E I (i. c i)) (gm : IsManifoldMetric K M E I (i. c i) g)
+  (complete : SupremumLaw K) (hE : FiniteLike K E) (rev : (ChangesReach K M E I (i. c i)))
+  (G : (Pi (i : I) -> ConnectionMap K E)) (GG : (Pi (i : I) -> (Pi (x t u v : (el (vecs E))) -> (el (vecs E)))))
+  (k : IsManifoldConnection K M E I (i. c i) g G GG) (m : M) ;
+open normed_signs K ;
+
+Schema curvature_is_tangent (u v w : TangentFamily K M E I (i. c i) m) (hu : IsTangent K M E I (i. c i) m u) (hv : IsTangent K M E I (i. c i) m v) (hw : IsTangent K M E I (i. c i) m w)
+  : IsTangent K M E I (i. c i) m (curvatureFamily K M E I (i. c i) m G GG u v w) :=
+  (fn (p q : ChartAt K M E I (i. c i) m) (L : Fun K E E) (l : IsChange K M E I (i. c i) m p q L) =>
+(exists_elim (W. t1. (exists_elim (V. t2. (exists_elim (h. t3. (exists_elim (D. t4. (exists_elim (DD. t5. (exists_elim (b. t.
+      (eq_trans (Vec E) (L (curvatureAt K E (G (fst p)) (GG (fst p)) (placeAt K M E I (i. c i) m p) (u p) (v p) (w p)))
+        (curvatureAt K E (G (fst q)) (GG (fst q)) (h (placeAt K M E I (i. c i) m p)) ((D (placeAt K M E I (i. c i) m p)) (u p)) ((D (placeAt K M E I (i. c i) m p)) (v p)) ((D (placeAt K M E I (i. c i) m p)) (w p)))
+        (curvatureAt K E (G (fst q)) (GG (fst q)) (placeAt K M E I (i. c i) m q) (u q) (v q) (w q))
+        (eq_sym (Vec E) (curvatureAt K E (G (fst q)) (GG (fst q)) (h (placeAt K M E I (i. c i) m p)) ((D (placeAt K M E I (i. c i) m p)) (u p)) ((D (placeAt K M E I (i. c i) m p)) (v p)) ((D (placeAt K M E I (i. c i) m p)) (w p)))
+          (L (curvatureAt K E (G (fst p)) (GG (fst p)) (placeAt K M E I (i. c i) m p) (u p) (v p) (w p)))
+          (eq_trans (Vec E) (curvatureAt K E (G (fst q)) (GG (fst q)) (h (placeAt K M E I (i. c i) m p)) ((D (placeAt K M E I (i. c i) m p)) (u p)) ((D (placeAt K M E I (i. c i) m p)) (v p)) ((D (placeAt K M E I (i. c i) m p)) (w p)))
+            ((D (placeAt K M E I (i. c i) m p)) (curvatureAt K E (G (fst p)) (GG (fst p)) (placeAt K M E I (i. c i) m p) (u p) (v p) (w p)))
+            (L (curvatureAt K E (G (fst p)) (GG (fst p)) (placeAt K M E I (i. c i) m p) (u p) (v p) (w p)))
+            (curvature_of_step em irr K M E I (i. c i) g atl gm complete hE G GG k (fst p) (fst q) W V h D DD b (snd (fst t)) (placeAt K M E I (i. c i) m p) (fst (fst t)) (u p) (v p) (w p))
+            ((snd (snd t)) (curvatureAt K E (G (fst p)) (GG (fst p)) (placeAt K M E I (i. c i) m p) (u p) (v p) (w p)))))
+        (equal_at_four (Vec E) (Vec E) (x. u. v. w. curvatureAt K E (G (fst q)) (GG (fst q)) x u v w)
+          (h (placeAt K M E I (i. c i) m p)) (placeAt K M E I (i. c i) m q) ((D (placeAt K M E I (i. c i) m p)) (u p)) (u q) ((D (placeAt K M E I (i. c i) m p)) (v p)) (v q) ((D (placeAt K M E I (i. c i) m p)) (w p)) (w q)
+          (fst (snd t)) (eq_trans (Vec E) ((D (placeAt K M E I (i. c i) m p)) (u p)) (L (u p)) (u q) ((snd (snd t)) (u p)) ((((hu p) q) L) l)) (eq_trans (Vec E) ((D (placeAt K M E I (i. c i) m p)) (v p)) (L (v p)) (v q) ((snd (snd t)) (v p)) ((((hv p) q) L) l)) (eq_trans (Vec E) ((D (placeAt K M E I (i. c i) m p)) (w p)) (L (w p)) (w q) ((snd (snd t)) (w p)) ((((hw p) q) L) l))))
+      ) t5)) t4)) t3)) t2)) t1)) (change_by_step em irr K M E I (i. c i) g atl gm complete hE rev m p q L l))) ;
+
+Schema covariant_is_tangent (Z : (Pi (i : I) -> Fun K E E)) (C : (Pi (i : I) -> MapField K E E E))
+  (z : (Forall (i : I) -> IsDerivativeField K E E (codomainOf (c i)) (Z i) (C i)))
+  (t0 : (Forall (m : M) -> IsTangent K M E I (i. c i) m (fieldFamily K M E I (i. c i) m Z))) (u : TangentFamily K M E I (i. c i) m) (hu : IsTangent K M E I (i. c i) m u)
+  : IsTangent K M E I (i. c i) m (covariantFamily K M E I (i. c i) m G Z C u) :=
+  (fn (p q : ChartAt K M E I (i. c i) m) (L : Fun K E E) (l : IsChange K M E I (i. c i) m p q L) =>
+(exists_elim (W. t1. (exists_elim (V. t2. (exists_elim (h. t3. (exists_elim (D. t4. (exists_elim (DD. t5. (exists_elim (b. t.
+      (eq_trans (Vec E) (L (covariantAt K E (G (fst p)) (Z (fst p)) (C (fst p)) (placeAt K M E I (i. c i) m p) (u p)))
+        (covariantAt K E (G (fst q)) (Z (fst q)) (C (fst q)) (h (placeAt K M E I (i. c i) m p)) ((D (placeAt K M E I (i. c i) m p)) (u p)))
+        (covariantAt K E (G (fst q)) (Z (fst q)) (C (fst q)) (placeAt K M E I (i. c i) m q) (u q))
+        (eq_sym (Vec E) (covariantAt K E (G (fst q)) (Z (fst q)) (C (fst q)) (h (placeAt K M E I (i. c i) m p)) ((D (placeAt K M E I (i. c i) m p)) (u p)))
+          (L (covariantAt K E (G (fst p)) (Z (fst p)) (C (fst p)) (placeAt K M E I (i. c i) m p) (u p)))
+          (eq_trans (Vec E) (covariantAt K E (G (fst q)) (Z (fst q)) (C (fst q)) (h (placeAt K M E I (i. c i) m p)) ((D (placeAt K M E I (i. c i) m p)) (u p)))
+            ((D (placeAt K M E I (i. c i) m p)) (covariantAt K E (G (fst p)) (Z (fst p)) (C (fst p)) (placeAt K M E I (i. c i) m p) (u p)))
+            (L (covariantAt K E (G (fst p)) (Z (fst p)) (C (fst p)) (placeAt K M E I (i. c i) m p) (u p)))
+            (covariant_of_step em irr K M E I (i. c i) g atl gm complete hE G GG k (fst p) (fst q) W V h D DD b (snd (fst t)) Z C z t0 (placeAt K M E I (i. c i) m p) (fst (fst t)) (u p))
+            ((snd (snd t)) (covariantAt K E (G (fst p)) (Z (fst p)) (C (fst p)) (placeAt K M E I (i. c i) m p) (u p)))))
+        (eq_map2 (Vec E) (Vec E) (Vec E) (x. u. covariantAt K E (G (fst q)) (Z (fst q)) (C (fst q)) x u)
+          (h (placeAt K M E I (i. c i) m p)) (placeAt K M E I (i. c i) m q) ((D (placeAt K M E I (i. c i) m p)) (u p)) (u q) (fst (snd t)) (eq_trans (Vec E) ((D (placeAt K M E I (i. c i) m p)) (u p)) (L (u p)) (u q) ((snd (snd t)) (u p)) ((((hu p) q) L) l))))
+      ) t5)) t4)) t3)) t2)) t1)) (change_by_step em irr K M E I (i. c i) g atl gm complete hE rev m p q L l))) ;
+
+Schema sectional_same (u v : TangentFamily K M E I (i. c i) m) (hu : IsTangent K M E I (i. c i) m u) (hv : IsTangent K M E I (i. c i) m v) (p q : ChartAt K M E I (i. c i) m)
+  : sectionalAt K E (G (fst p)) (GG (fst p)) (g (fst p)) (placeAt K M E I (i. c i) m p) (u p) (v p) = sectionalAt K E (G (fst q)) (GG (fst q)) (g (fst q)) (placeAt K M E I (i. c i) m q) (u q) (v q) :=
+  (exists_elim (L. l.
+(exists_elim (W. t1. (exists_elim (V. t2. (exists_elim (h. t3. (exists_elim (D. t4. (exists_elim (DD. t5. (exists_elim (b. t.
+      (eq_trans Scalar (sectionalAt K E (G (fst p)) (GG (fst p)) (g (fst p)) (placeAt K M E I (i. c i) m p) (u p) (v p))
+        (sectionalAt K E (G (fst q)) (GG (fst q)) (g (fst q)) (h (placeAt K M E I (i. c i) m p)) ((D (placeAt K M E I (i. c i) m p)) (u p)) ((D (placeAt K M E I (i. c i) m p)) (v p)))
+        (sectionalAt K E (G (fst q)) (GG (fst q)) (g (fst q)) (placeAt K M E I (i. c i) m q) (u q) (v q))
+        (eq_sym Scalar (sectionalAt K E (G (fst q)) (GG (fst q)) (g (fst q)) (h (placeAt K M E I (i. c i) m p)) ((D (placeAt K M E I (i. c i) m p)) (u p)) ((D (placeAt K M E I (i. c i) m p)) (v p)))
+          (sectionalAt K E (G (fst p)) (GG (fst p)) (g (fst p)) (placeAt K M E I (i. c i) m p) (u p) (v p))
+          (sectional_of_step em irr K M E I (i. c i) g atl gm complete hE G GG k (fst p) (fst q) W V h D DD b (snd (fst t)) (placeAt K M E I (i. c i) m p) (fst (fst t)) (u p) (v p)))
+        (equal_at_four (Vec E) Scalar (x. u. v. w. sectionalAt K E (G (fst q)) (GG (fst q)) (g (fst q)) x u v)
+          (h (placeAt K M E I (i. c i) m p)) (placeAt K M E I (i. c i) m q) ((D (placeAt K M E I (i. c i) m p)) (u p)) (u q) ((D (placeAt K M E I (i. c i) m p)) (v p)) (v q) (v q) (v q)
+          (fst (snd t)) (eq_trans (Vec E) ((D (placeAt K M E I (i. c i) m p)) (u p)) (L (u p)) (u q) ((snd (snd t)) (u p)) ((((hu p) q) L) l)) (eq_trans (Vec E) ((D (placeAt K M E I (i. c i) m p)) (v p)) (L (v p)) (v q) ((snd (snd t)) (v p)) ((((hv p) q) L) l)) (refl (v q))))
+      ) t5)) t4)) t3)) t2)) t1)) (change_by_step em irr K M E I (i. c i) g atl gm complete hE rev m p q L l))) (change_exists K M E I (i. c i) m atl p q)) ;
 
 End ;
