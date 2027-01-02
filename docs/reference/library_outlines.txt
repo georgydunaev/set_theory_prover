@@ -731,7 +731,9 @@ functional_analysis/real_classes | Classes of real functions in L^2
 functional_analysis/function_vectors_l2 | The classes in L^2 have the laws of function_vectors
 functional_analysis/multiplier_rules | From pointwise laws of functions to laws of operators on L^2
 # The spaces L^1, L^2 and L^p
+functional_analysis/space_of_functions | What the constructions of L^1, L^2 and L^p have in common
 functional_analysis/mean_space | L^1 as a normed space
+functional_analysis/listed_functions_dense | Countably many functions whose sums come near to each vector
 functional_analysis/mean_space_dense | L^1 has a dense sequence
 functional_analysis/square_space | L^2 of real functions as a normed space
 functional_analysis/square_space_dense | L^2 has a dense sequence
