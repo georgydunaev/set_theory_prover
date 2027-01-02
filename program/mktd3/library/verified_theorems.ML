@@ -405,7 +405,6 @@ struct
      an undeclared one. No row is of kind "theorem" now; the kind stays so that a new one is reported. *)
   val mktd3PostulateTable : (string * string * string) list = [
     ("pst_dneg_elim", "logic", ("double negation elimination (" ^ nameMKTD1A ^ " axm_prop_excluded_middle)")),
-    ("pst_peirce", "logic", "Peirce's law"),
     ("pst_funext", "type theory", "function extensionality (" ^ DependentSyntax.largeTypeWord ^ "_0); holds in the set model, where a function is determined by its values"),
     ("pst_funext_small", "type theory", "function extensionality for a domain in " ^ DependentSyntax.smallTypeWord ^ "_0, the strict form of pst_funext used by " ^ nameMKTD2 ^ "; holds in the model of " ^ nameMKTD2 ^ ", where such a function is a class of pairs that is determined by its values"),
     ("pst_proof_irrelevance", "type theory", "any two proofs of a proposition are equal; holds in the set model, where Prop = {false, true}")
@@ -438,6 +437,32 @@ struct
       [] => ()
     | bad => raise Fail ("mktd3PostulateTable has rows for undeclared postulates: " ^
                          String.concatWith ", " (List.map #1 bad))
+
+  (* Admissible postulates: each with the theorem that has the same statement and a proof from the other postulates.
+     A table row is a claim that the check below confirms, so no row can hide an assumption.
+     [WHY] They stay declared: pst_dneg_elim is used before the axioms that prove it, and pst_funext_small is all that
+     MKTD2 has, whose strict rules refuse pst_funext. *)
+  val admissiblePostulates : (string * string) list = [
+    ("pst_dneg_elim", "thm_double_negation_by_choice"),
+    ("pst_funext_small", "thm_small_function_extensionality")
+  ]
+  (* the rows that do not hold. A proof may use the postulates of the rows above its own, and no other admissible one, so there is no circle. *)
+  fun admissibleFaults (rows : (string * string) list) : string list =
+    let
+      fun fault later (c, t) =
+        case (List.find (fn (n, _) => n = c) globalTheoremContext, recordNamed t) of
+            (SOME (_, statement), SOME th) =>
+              if not (alphaEq statement (#statement th)) then SOME (t ^ " has not the statement of " ^ c)
+              else (case List.filter (fn a => nameIn later a) (axiomsUsed th) of
+                        [] => NONE
+                      | bad => SOME (t ^ " uses " ^ String.concatWith ", " bad))
+          | _ => SOME (c ^ " or " ^ t ^ " is not declared")
+      fun go [] = []
+        | go (rows as (row :: rest)) = (case fault (List.map #1 rows) row of NONE => go rest | SOME m => m :: go rest)
+    in go rows end
+  val _ = case admissibleFaults admissiblePostulates of
+              [] => ()
+            | bad => raise Fail ("admissiblePostulates: " ^ String.concatWith "; " bad)
 
   (* Equality lemmas are checked without declarations for their old axiom names. *)
   val _ = List.app (fn (name, body) =>

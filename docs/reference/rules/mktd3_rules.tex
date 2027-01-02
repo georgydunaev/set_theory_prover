@@ -357,8 +357,9 @@ axioms of the files \code{program/mktd3/theories/*.mktd3} in their order), which
 \begin{itemize}[nosep]
 \item \emph{Classical logic and type-theoretic principles:}
       \modellink{MKTD3/postulates/pst_dneg_elim.html}{\code{pst\_dneg\_elim}},
-      \modellink{MKTD3/postulates/pst_peirce.html}{\code{pst\_peirce}},
       \code{pst\_funext} (over large domains), \code{pst\_funext\_small} (domain in $\Small 0$, for MKTD2), and \code{pst\_proof\_irrelevance}.
+      The first follows from global choice and extensionality (\code{thm\_double\_negation\_by\_choice}), and \code{pst\_funext\_small} is an instance
+      of \code{pst\_funext}; both stay declared for convenience.
 \item \emph{Axioms of Morse--Kelley class theory with global choice and Tarski's axiom:}
       \modellink{MKTD3/axioms/axm_extensionality.html}{\code{axm\_extensionality}},
       \modellink{MKTD3/axioms/axm_heredity.html}{\code{axm\_heredity}},

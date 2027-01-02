@@ -78,6 +78,12 @@ term theorem thm_small_identity_by_large :
 # set domain, and families with equal values are equal.
 constant pst_funext_small : (Pi (A : SmallType 0) (B : (Pi (_ : A) -> LargeType 0)) (f g : (Pi (x : A) -> (B x))) (_ : (Pi (x : A) -> (Id (B x) (f x) (g x)))) -> (Id (Pi (x : A) -> (B x)) f g));
 
+# pst_funext_small is an admissible postulate of MKTD3: it is pst_funext at a small domain.
+term theorem thm_small_function_extensionality :
+  (Pi (A : SmallType 0) (B : (Pi (_ : A) -> LargeType 0)) (f g : (Pi (x : A) -> (B x))) (_ : (Pi (x : A) -> (Id (B x) (f x) (g x)))) -> (Id (Pi (x : A) -> (B x)) f g))
+  := (fn (A : SmallType 0) (B : (Pi (_ : A) -> LargeType 0)) (f g : (Pi (x : A) -> (B x))) (h : (Pi (x : A) -> (Id (B x) (f x) (g x)))) =>
+       (pst_funext A B f g h));
+
 term theorem thm_natws_induction :
   (Pi (P : (Pi (_ : NatWS) -> Prop)) (pz : (P ZeroWS)) (ps : (Pi (n : NatWS) (_ : (P n)) -> (P (SuccWS n)))) (n : NatWS) ->
     (P n))
