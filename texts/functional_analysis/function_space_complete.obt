@@ -84,7 +84,7 @@ Schema vanishing_space_exists (T : prop) (h : EqualityPremises T) (complete : Su
   : (Exists (E : NormedSpace K) * (Exists (v : (Pi (x : Vec E) (t : Vec F) -> Scalar)) * IsVanishingSpace K F Z E v)) :=
   proof
     let L := (fn (f : Func) => IsVanishingFunction K F Z f)
-    obtain (E : NormedSpace K) where hE by function_space_exists _ complete _
+    obtain (E : NormedSpace K) where hE by function_space_exists h complete (vanishing_functions_are_set Z cl)
     obtain (v : (Pi (x : Vec E) (t : Vec F) -> Scalar)) where s by hE
     show (Exists (E : NormedSpace K) * (Exists (v : (Pi (x : Vec E) (t : Vec F) -> Scalar)) * IsVanishingSpace K F Z E v)) by
       exists_intro E (exists_intro v

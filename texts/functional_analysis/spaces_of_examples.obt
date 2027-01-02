@@ -84,7 +84,7 @@ open normed_signs K ;
 let Line := (fieldNormed K) ;
 Schema space_with_all_choices (F : NormedSpace K) (cl : AlwaysClusters K F) (Z : (Pi (x : Vec F) -> prop)) :
   (Exists (E : NormedSpace K) * (Exists (v : (Pi (x : Vec E) (t : Vec F) -> Scalar)) * IsVanishingSpace K F Z E v)) :=
-  (vanishing_space_exists _ complete _) ;
+  (vanishing_space_exists h complete cl) ;
 # See the head of the file. Example 2.66: e(j) are the directions of the second derivatives, for example the unit vectors of K^n.
 Schema laplace_dissipative_on_space (n : Nat) (e : (Pi (j : Nat) -> Vec (normedPower K n))) :
   (Exists (E : NormedSpace K) * (Exists (v : (Pi (x : Vec E) (t : Vec (normedPower K n)) -> Scalar)) *
