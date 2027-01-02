@@ -25,6 +25,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(REPO), str(REPO / "tools")]
+import admissible  # noqa: E402
 import definition_examples  # noqa: E402
 import outline_parts  # noqa: E402
 import statement_lines  # noqa: E402
@@ -44,8 +45,8 @@ REST = "Further files"
 FAMILY = 4                          # so many rows of one family make a closed section
 SML = "program/mktds"              # the "folder of texts" of the library over MKTDS
 URL = re.compile(r"https://[^\s<>]*[^\s<>.,;:)]")
-USE = re.compile(r'^use "([^"]+)"', re.M)
-BLOCK = re.compile(r"(?:Type|Const|Axm|Thm|Schema|Example|Counterexample|abbrev\w+)\s+([^\s:(]+)")
+USE = re.compile(r'^(?:use|model) "([^"]+)"', re.M)
+BLOCK = re.compile(r"(?:Type|Const|Axm|Thm|Schema|Example|Counterexample|abbrev\w+|Admissible\w+|[ \t]+(?:and|with)(?=\s+\S+ : ))\s+([^\s:(]+)")
 EXAMPLE = re.compile(r"# (?:Example|Counterexample): ")   # [WHY] (Morty, 2026-12-30) an example is read after the definition; decision mktd3/definition-comments
 HEADING = re.compile(r"^# =+ (.*\S) =+$")     # "# ==== sets ====" in a theory file, above the first block that it is about
 DEFINING = re.compile(r"^# Defining (\S+): (.+)$", re.M)   # the laws that define a symbol; decision systems/defining-axioms
@@ -141,7 +142,7 @@ def defining(text):
 def proof_lines(text):
     """name -> (first, last line) of the proof of a theorem."""
     found = {}
-    for m in re.finditer(r"^(?:Thm|Schema|Example|Counterexample|abbrevPrf) +(\S+)\s.*?:=\s*(.*?)\s*;[ \t]*$", text, re.S | re.M):
+    for m in re.finditer(r"^(?:Thm|Schema|Example|Counterexample|abbrevPrf|AdmissibleAxiom|AdmissibleConst[^;]*?\bwith) +(\S+)\s.*?:=\s*(.*?)\s*;[ \t]*$", text, re.S | re.M):
         found[m[1]] = (text.count("\n", 0, m.start(2)) + 1, text.count("\n", 0, m.end(2)) + 1)
     return found
 
@@ -319,11 +320,12 @@ class Outlines:
             else:
                 entries.append(found)
                 parts.setdefault(found[2], [])
+        words = admissible.words(self.files.admitted[path])     # the word of the file in the place of Def, Thm and Axm
         for i, (kind, row, block, symbol, statement) in enumerate(entries, 1):
             line = lines.get(symbol) or lines.get(row.partition(".")[0]) or lines[block]
             notes, examples = explained([] if block in said else above.get(block, []))
             said.add(block)
-            word, of, definition = self.illustrated.get(here[row], (kind, "", None))
+            word, of, definition = self.illustrated.get(here[row], (words.get(row, kind), "", None))
             shown = f'<a href="{address_of(definition)}" class="sym-link">{html.escape(of)}</a>' if definition else html.escape(of)
             out.append(f'<span id="{html.escape(here[row][1])}"><span class="ol-num">{number}.{i} </span>'
                        f'<span class="ol-kind ol-{kind}">{word} </span><a class="ol-name" href="{page}#L{line}">{html.escape(row)}</a>' +

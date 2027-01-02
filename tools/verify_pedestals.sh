@@ -451,6 +451,7 @@ test_write_reports
   test_obt_warnings
   test_obt_termination
   test_theory_files
+  test_admissible
   test_theory_notation
   test_theory_arguments
   test_defining_axioms
