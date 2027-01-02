@@ -2,22 +2,9 @@
 % Syntax of ZFCT (axioms: docs/reference/rules/zfct_axioms.tex; models: docs/reference/models/zfct_model.tex).
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\ab}[1]{\mathrm{#1}}
-\newtheorem{definition}{Definition}
-\newtheorem{remark}{Remark}
+\input{../article_preamble.tex}
 
 \title{Syntax of ZFCT}
-\author{Obelisk project (set\_theory\_prover)}
-\providecommand{\modelcommit}{(unknown)}
-\providecommand{\modeldate}{\today}
-\date{Commit \code{\modelcommit}, \modeldate}
 
 \begin{document}
 \sloppy
@@ -130,8 +117,7 @@ of natural deduction there, which in classical logic is the same as the abbrevia
 \begin{remark}
 The file has proofs as terms, which the language of this document does not have. They occur in no formula.
 \end{remark}
-\paragraph{Sources.} Textbooks on set theory are \cite{Jech,Kunen80}; Tarski's axiom is from \cite{Tarski38}.
+\paragraph{Sources.} \sourcesZFC
 
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}

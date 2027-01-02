@@ -2,25 +2,11 @@
 % Categorical semantics of ZFCT: the Lindenbaum-Tarski hyperdoctrine of the theory.
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\ab}[1]{\mathrm{#1}}
+\input{../article_preamble.tex}
 \newcommand{\Ctx}{\mathbf{Ctx}}
 \newcommand{\LT}{\mathrm{LT}}
-\newtheorem{definition}{Definition}
-\newtheorem{proposition}{Proposition}
-\newtheorem{remark}{Remark}
 
 \title{Categorical Semantics of ZFCT}
-\author{Obelisk project (set\_theory\_prover)}
-\providecommand{\modelcommit}{(unknown)}
-\providecommand{\modeldate}{\today}
-\date{Commit \code{\modelcommit}, \modeldate}
 
 \begin{document}
 \sloppy
@@ -56,7 +42,7 @@ $\omega$ from the empty context.
 \section{The Lindenbaum--Tarski hyperdoctrine}
 
 Adjoint maps and Boolean hyperdoctrines with equality are Definitions 1 and 2 of
-\sitelink{catmodels/categorical_definitions.pdf}{\emph{Definitions from Category Theory}}.
+\catdefs.
 
 \begin{definition}
 $\LT(\Gamma)$ is the set of formulas of ZFCT with free variables in $\Gamma$, preordered by $\varphi\le\psi$ iff ZFCT proves
@@ -116,8 +102,7 @@ among $x_1,\dots,x_n$, then in NBGT
 $\ab{isSet}(x_1)\wedge\dots\wedge\ab{isSet}(x_n)\wedge\varphi^S\le\psi^S$. So it is a morphism into the hyperdoctrine of NBGT
 relativised to $\ab{isSet}$, not into that of NBGT itself.
 \end{remark}
-\paragraph{Sources.} Hyperdoctrines are due to Lawvere \cite{Lawvere69,Lawvere70}.
+\paragraph{Sources.} \sourcesHyperdoctrines
 
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}

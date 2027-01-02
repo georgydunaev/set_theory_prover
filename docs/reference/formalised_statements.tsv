@@ -1,0 +1,121 @@
+# Which theorems of a system formalise which statement of the papers docs/explain/papers/math/. Read by tools/math_entries.py, which prints them below the statement.
+# Paper	Label of the statement in the paper	System (key of tools/site_sections.py)	Theorems (their pages are SYSTEM/theorems/NAME.html)	Which part, or what differs (may be missing)
+# A row says that the pedestal of the system has accepted these theorems. The systems have other definitions in places (pairs, limitation of size); docs/explain/papers/mktd1/ordinals_and_cardinals.tex compares.
+# Whole papers and textbooks: formalised.tsv. Errors are reported by python3 tools/math_entries.py --check.
+class_theory	lem:facts	mktd3	thm_no_class_in_itself	(b), x not in x
+class_theory	lem:facts	mktd3	thm_successor_is_set	(c), the successor
+class_theory	lem:facts	mktd3	thm_omega_ind	(d), omega is inductive
+class_theory	lem:facts	mktd1	thm_omega_inductive	(d), omega is inductive
+class_theory	lem:image	mktd3	thm_replacement	for the class of all sets
+class_theory	lem:image	mktd1	thm_set_from_injection_into_set	for the class of all sets
+class_theory	cor:universe	mktd3	thm_universe_union_closed thm_universe_binary_union_closed thm_universe_successor_closed	(b), the unions and the successor
+class_theory	cor:universe	mktd1	thm_class_universe_indexed_union_closed	(a), the union
+class_theory	cor:size	mktd1	thm_tightness_implies_union	the union axiom
+basic_theorems	thm:russell	mktd3	thm_russell_class_not_set
+basic_theorems	thm:russell	mktd2	thm_russell_class_not_set
+basic_theorems	thm:russell	base	russell_class_is_proper
+basic_theorems	thm:vproper	mktd3	thm_no_class_in_itself	no class is an element of itself
+basic_theorems	thm:vproper	mktd2	thm_no_class_in_itself	no class is an element of itself
+basic_theorems	thm:vproper	nbgt	universal_class_is_proper	V is proper
+basic_theorems	thm:vproper	base	universal_class_is_proper	V is proper
+basic_theorems	thm:cantor	mktd1	thm_cantor	no injection of the power class of a set into the set
+basic_theorems	thm:cantor	mktd3	thm_cantor_no_surjection_power	the diagonal step
+basic_theorems	thm:cantor	mktd2	thm_cantor_no_surjection_power	the diagonal step
+basic_theorems	thm:bf	mktd1	thm_ordinals_is_ordinal thm_burali_forti_on_proper
+basic_theorems	thm:bf	mktd3	thm_ordinals_is_ordinal thm_ordinals_proper
+basic_theorems	thm:bf	mktd2	thm_ordinals_is_ordinal thm_ordinals_proper
+basic_theorems	thm:omega	mktd3	thm_omega_induction	for a predicate instead of a class
+ordinal_arithmetic	lem:ord	mktd3	thm_ordinals_is_ordinal thm_ordinals_proper	(a)
+ordinal_arithmetic	lem:ord	mktd3	thm_ordinal_trichotomy	(b)
+ordinal_arithmetic	lem:ord	mktd3	thm_strict_subclass_of_ordinal_is_member thm_ordinal_class_is_ordinal_or_on	(c)
+ordinal_arithmetic	lem:ord	mktd3	thm_successor_least	(d), the successor
+ordinal_arithmetic	lem:ord	mktd1	thm_ordinals_is_ordinal	(a)
+ordinal_arithmetic	thm:rec	mktd1	thm_transfinite_recursion
+ordinal_arithmetic	thm:rec	mktd3	thm_transfinite_recursion thm_transfinite_recursion_unique
+ordinal_arithmetic	lem:normal	mktd3	thm_normal_function_fixed_point	(e)
+ordinal_arithmetic	def:sum	mktd1	thm_ordinal_sum_zero thm_ordinal_sum_successor thm_ordinal_sum_limit
+ordinal_arithmetic	def:sum	mktd3	thm_ordinal_sum_zero thm_ordinal_sum_successor thm_ordinal_sum_limit
+ordinal_arithmetic	thm:sum	mktd1	thm_ordinal_sum_right_monotone thm_ordinal_sum_reflects_order thm_ordinal_sum_left_cancellation	(a)
+ordinal_arithmetic	thm:sum	mktd1	thm_ordinal_sum_left_monotone	(b)
+ordinal_arithmetic	thm:sum	mktd1	thm_ordinal_zero_sum thm_ordinal_sum_contains_left thm_ordinal_sum_contains_right	(c)
+ordinal_arithmetic	thm:sum	mktd1	thm_ordinal_sum_associative	(d)
+ordinal_arithmetic	thm:sum	mktd1	thm_ordinal_subtraction	(e), existence
+ordinal_arithmetic	thm:sum	mktd1	thm_ordinal_sum_members	(f)
+ordinal_arithmetic	thm:sum	mktd3	thm_ordinal_sum_strictly_monotone thm_ordinal_sum_left_cancel	(a)
+ordinal_arithmetic	thm:sum	mktd3	thm_ordinal_sum_left_monotone	(b)
+ordinal_arithmetic	thm:sum	mktd3	thm_ordinal_sum_zero_left thm_ordinal_sum_left_subset thm_ordinal_sum_right_subset	(c)
+ordinal_arithmetic	thm:sum	mktd3	thm_ordinal_sum_associative	(d)
+ordinal_arithmetic	thm:sum	mktd3	thm_ordinal_subtraction	(e), existence
+ordinal_arithmetic	thm:sum	mktd3	thm_ordinal_sum_member	(f)
+ordinal_arithmetic	thm:finite	mktd1	thm_omega_closed_under_sum	the sum of finite ordinals is finite
+ordinal_arithmetic	thm:finite	mktd3	thm_sum_in_omega thm_finite_plus_omega thm_ordinal_sum_not_commutative	all but m + n = n + m and the converse for 1 + a = a
+ordinal_arithmetic	def:prod	mktd1	thm_ordinal_product_zero thm_ordinal_product_successor thm_ordinal_product_limit
+ordinal_arithmetic	def:prod	mktd3	thm_ordinal_product_zero thm_ordinal_product_successor thm_ordinal_product_limit
+ordinal_arithmetic	thm:prod	mktd1	thm_ordinal_product_right_monotone thm_ordinal_product_left_monotone	(a)
+ordinal_arithmetic	thm:prod	mktd1	thm_ordinal_one_product	(b), the first part
+ordinal_arithmetic	thm:prod	mktd1	thm_ordinal_product_distributive	(c)
+ordinal_arithmetic	thm:prod	mktd1	thm_ordinal_product_associative	(d)
+ordinal_arithmetic	thm:prod	mktd1	thm_ordinal_division thm_ordinal_division_unique	(e)
+ordinal_arithmetic	thm:prod	mktd1	thm_ordinal_product_members	(f)
+ordinal_arithmetic	thm:prod	mktd3	thm_ordinal_product_strictly_monotone thm_ordinal_product_left_monotone	(a)
+ordinal_arithmetic	thm:prod	mktd3	thm_ordinal_product_one_left	(b), the first part
+ordinal_arithmetic	thm:prod	mktd3	thm_ordinal_product_distributive	(c)
+ordinal_arithmetic	thm:prod	mktd3	thm_ordinal_product_associative	(d)
+ordinal_arithmetic	thm:prod	mktd3	thm_ordinal_division thm_ordinal_division_unique	(e)
+ordinal_arithmetic	thm:prod	mktd3	thm_ordinal_product_member	(f)
+ordinal_arithmetic	thm:prodfin	mktd1	thm_omega_closed_under_product	the product of finite ordinals is finite
+ordinal_arithmetic	thm:prodfin	mktd3	thm_product_in_omega thm_finite_times_omega thm_ordinal_product_not_commutative thm_ordinal_product_not_right_distributive	all but m n = n m
+ordinal_arithmetic	def:pow	mktd1	thm_ordinal_power_zero thm_ordinal_power_successor thm_ordinal_power_limit
+ordinal_arithmetic	def:pow	mktd3	thm_ordinal_power_zero thm_ordinal_power_successor thm_ordinal_power_limit
+ordinal_arithmetic	thm:pow	mktd1	thm_ordinal_one_power thm_ordinal_power_right_monotone	(a)
+ordinal_arithmetic	thm:pow	mktd1	thm_ordinal_power_left_monotone	(b)
+ordinal_arithmetic	thm:pow	mktd1	thm_ordinal_power_of_sum	(c)
+ordinal_arithmetic	thm:pow	mktd1	thm_ordinal_power_of_product	(d)
+ordinal_arithmetic	thm:pow	mktd3	thm_power_is_normal	(a), the second part
+ordinal_arithmetic	thm:pow	mktd3	thm_ordinal_power_left_monotone	(b)
+ordinal_arithmetic	thm:pow	mktd3	thm_ordinal_power_of_sum	(c)
+ordinal_arithmetic	thm:pow	mktd3	thm_ordinal_power_of_product	(d)
+cardinal_arithmetic	lem:enum	mktd1	thm_universe_injects_into_ordinals	an injection of V into the ordinals
+cardinal_arithmetic	lem:enum	mktd3	thm_universal_class_card_less_eq_ordinals	an injection of V into the ordinals
+cardinal_arithmetic	lem:collapse	mktd3	thm_collapsed_class_is_ordinal	the collapse is an ordinal class
+cardinal_arithmetic	lem:collapse	mktd3	thm_order_type	a set of ordinals has the size of its collapse
+cardinal_arithmetic	thm:card	mktd1	thm_proper_class_iff_cardinality_ordinals	(a), the second part
+cardinal_arithmetic	thm:card	mktd1	thm_class_less_iff_cardinality_member	(b), the third part
+cardinal_arithmetic	thm:card	mktd1	thm_cantor_bernstein thm_class_size_comparable	(c)
+cardinal_arithmetic	thm:card	mktd3	thm_same_cardinality_iff_same_size thm_cardinality_less_iff	(b), for sets
+cardinal_arithmetic	thm:basic	mktd1	thm_omega_cardinal	(a), omega
+cardinal_arithmetic	thm:basic	mktd1	thm_cantor	(b)
+cardinal_arithmetic	thm:basic	mktd1	thm_successor_cardinal_least	(c)
+cardinal_arithmetic	thm:basic	mktd1	thm_set_cardinals_proper	(d), the second part
+cardinal_arithmetic	thm:basic	mktd3	thm_omega_card	(a), omega
+cardinal_arithmetic	thm:basic	mktd3	thm_set_card_less_than_power	(b)
+cardinal_arithmetic	thm:basic	mktd3	thm_next_cardinal_least	(c)
+cardinal_arithmetic	thm:basic	mktd3	thm_union_of_cardinals_is_cardinal thm_cardinals_unbounded	(d)
+cardinal_arithmetic	thm:strong	mktd1	thm_cardinal_induction
+cardinal_arithmetic	thm:strong	mktd3	thm_cardinal_induction	for a predicate
+cardinal_arithmetic	thm:zsl	mktd1	thm_cardinal_induction_by_cases
+cardinal_arithmetic	def:aleph	mktd1	thm_aleph_sequence_exists
+cardinal_arithmetic	def:aleph	mktd3	thm_aleph_zero thm_aleph_successor thm_aleph_limit
+cardinal_arithmetic	thm:aleph	mktd1	thm_aleph_is_cardinal thm_aleph_strictly_increasing thm_infinite_cardinal_is_aleph
+cardinal_arithmetic	thm:aleph	mktd3	thm_aleph_strictly_monotone thm_every_infinite_cardinal_is_aleph
+cardinal_arithmetic	thm:size	mktd1	thm_induction_on_set_size	for a class of sets
+cardinal_arithmetic	thm:laws	mktd1	thm_class_sum_associative thm_class_product_associative thm_class_product_distributive	sum and product
+cardinal_arithmetic	thm:laws	mktd1	thm_functions_on_sum thm_functions_into_product thm_functions_on_product thm_two_valued_functions	the power
+cardinal_arithmetic	thm:laws	mktd3	thm_cardinal_sum_commutative thm_cardinal_sum_associative thm_cardinal_product_commutative thm_cardinal_product_associative thm_cardinal_product_distributive	sum and product
+cardinal_arithmetic	thm:laws	mktd3	thm_cardinal_power_of_sum thm_cardinal_power_of_base_product thm_cardinal_power_of_product thm_cardinality_of_power_class thm_cantor_cardinal_power	the power
+cardinal_arithmetic	thm:hess	mktd1	thm_infinite_class_square
+cardinal_arithmetic	thm:hess	mktd3	thm_infinite_cardinal_square
+cardinal_arithmetic	cor:max	mktd1	thm_infinite_class_sum thm_infinite_class_product	(a)
+cardinal_arithmetic	cor:max	mktd1	thm_infinite_union_bound	(b)
+cardinal_arithmetic	cor:max	mktd1	thm_infinite_functions_cardinality	(c)
+cardinal_arithmetic	cor:max	mktd3	thm_infinite_cardinal_sum thm_infinite_cardinal_product	(a)
+cardinal_arithmetic	cor:max	mktd3	thm_infinite_cardinal_power	(c)
+cardinal_arithmetic	thm:koenig	mktd1	thm_koenig
+cardinal_arithmetic	thm:cf	mktd1	thm_successor_cardinal_regular thm_cardinal_less_cofinal_power
+cardinal_arithmetic	thm:haus	mktd1	thm_hausdorff_formula thm_aleph_power
+cardinal_arithmetic	thm:univ	mktd1	thm_class_universe_cardinality thm_class_universe_cardinality_inaccessible
+cardinal_arithmetic	thm:univ	mktd3	thm_cardinality_of_universe	the first part
+cardinal_arithmetic	thm:vk	mktd1	thm_inaccessible_stage_is_class_universe thm_class_universe_eq_von_neumann_stage
+cardinal_arithmetic	cor:tarski	mktd1	thm_inaccessible_above_ordinal	from Tarski's axiom to the cardinals
+union_and_size	thm:union	mktd1	thm_tightness_implies_union	the union axiom
+union_and_size	thm:equiv	mktd1	thm_union_iff_tightness
