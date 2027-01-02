@@ -478,6 +478,17 @@ Schema compose (k : Level) (A : (U k)) (a : A) (b : A) (c : A) (p : (Path (i. A)
 Schema coe_constant (k : Level) (A : (U k)) (a : A) : (Path (i. A) (coe (z. A) i0 i1 a) a)
   := (line (i. (coe (z. A) i i1 a))) ;
 
+# The square over p: at i0 the line a, at i1 the path p, and at every i a path from a. It is the filling of an open box.
+abbrevTerm grow (k : Level) (A : (U k)) (a : A) (b : A) (p : (Path (i. A) a b)) (i : I) (j : I) : A
+  := (hcom A i0 j (or (eq i i0) (eq i i1)) (z. h. (ends (i. A) a (at (i. A) a b p z) i h)) (in_ends (i. A) (i. a) i)) ;
+
+# path induction: coe along the paths (line (j. (grow k A a b p i j))), which go from the line a to p
+abbrevTerm J (k : Level) (l : Level) (A : (U k)) (a : A) (P(x : A) (p : (Path (i. A) a x)) : (U l)) (u : (P a (refl k A a)))
+    (b : A) (p : (Path (i. A) a b))
+  : (P b p)
+  := ((fn (w : (P b (line (j. (at (i. A) a b p j))))) => w)
+       (coe (i. (P (grow k A a b p i i1) (line (j. (grow k A a b p i j))))) i0 i1 u)) ;
+
 # ==== univalence ====
 
 # equivalent types are equal

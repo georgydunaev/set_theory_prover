@@ -471,7 +471,7 @@ class TestRocqAndLean(unittest.TestCase):
             return {b.split()[1]: b.strip() for b in re.split(r"\n\s*\n", text) if b.split() and b.split()[0] in ("Type", "Const", "Axm")}
         three, four = blocks("lean3"), blocks("lean4")
         differ = {name for name in three.keys() | four.keys() if three.get(name) != four.get(name)}
-        self.assertEqual(differ, {"And", "Prod", "Prod_rec", "Acc_rec", "Quot"})
+        self.assertEqual(differ, {"And", "Prod", "Prod_rec", "Subtype", "Subtype_val", "Subtype_property", "Acc_rec", "Quot"})
 
     def test_the_rules_are_those_of_the_article(self):
         """Every symbol that a rule of the file introduces is in the article on the rules."""

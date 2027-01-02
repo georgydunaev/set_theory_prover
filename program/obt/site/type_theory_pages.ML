@@ -197,6 +197,23 @@ local
         | word :: name :: _ =>
             if String.isPrefix word l andalso List.exists (fn w => w = word) block_words then SOME (BlockLine name) else NONE
         | _ => NONE) (String.fields (fn c => c = #"\n") text)
+
+  (* The headings "# ==== title ====" of a file written by hand: (the name of a block, the heading above it) *)
+  fun written_headings text =
+    let
+      fun capital t = case String.explode t of c :: cs => String.implode (Char.toUpper c :: cs) | [] => t
+      fun go ([], _, done) = List.rev done
+        | go (l :: rest, above, done) =
+            (case String.tokens Char.isSpace l of
+                 "#" :: "====" :: more =>
+                   (case List.rev more of
+                        "====" :: (title as _ :: _) => go (rest, SOME (capital (String.concatWith " " (List.rev title))), done)
+                      | _ => go (rest, above, done))
+               | word :: name :: _ =>
+                   if String.isPrefix word l andalso List.exists (fn w => w = word) block_words
+                   then go (rest, above, case above of SOME t => (name, t) :: done | NONE => done) else go (rest, above, done)
+               | _ => go (rest, above, done))
+    in go (String.fields (fn c => c = #"\n") text, NONE, []) end
 in
   type notation = notation
   (* for library_rows.ML *)
@@ -205,7 +222,8 @@ in
      MinimalSystemPages. kind_of: the kind, the folder and the badge of a theorem or an axiom, if they are not the usual ones.
      The entries that a label "checked" names (obt_labels.ML) show the system that checked them and the axioms that their proofs use.
      headings: the entries stand in the order of the file under its headings, and what comes before the first heading is in the sections of
-     title; otherwise the sections are the Type blocks, the definitions, the axioms and the theorems. The abbreviations under the headings
+     title; otherwise the sections are the Type blocks, the definitions, the axioms and the theorems, these under the headings "# ==== title ===="
+     of the file, and each entry has its comment. The abbreviations under the headings
      belong to the statements near them, and so do those that abbreviations names, wherever they stand: each entry shows the definitions of those it uses, directly or through others, in lines "where ..."
      (decision mktd3/shown-statements).
      The other fields are those of publish_theory.
@@ -285,9 +303,9 @@ in
           | ConstBlock (block as (typings, _)) =>
               if is_operation typings then List.map (fn (n, s, r) => (n, (#1 (hd typings), s, r))) (constant_rules block) else []
           | _ => []) blocks)
-      (* the comments of the Type and Const blocks *)
+      (* the comments above the blocks. [WHY] With headings the file is a translation: the comments above its statements speak about the translation. *)
       val written : D.written HashArray.hash = HashArray.hash 1024
-      val () = List.app (fn (_, name, w) => HashArray.update (written, name, w)) (D.read ["Type", "Const"] whole)
+      val () = List.app (fn (_, name, w) => HashArray.update (written, name, w)) (D.read (if headings then ["Type", "Const"] else block_words) whole)
       fun written_of name = case HashArray.sub (written, name) of SOME w => w | NONE => raise Fail (source ^ ": the block " ^ name ^ " does not begin a line")
       val declarations : (string * part list) HashArray.hash = HashArray.hash 256
       val () = List.app (fn TypeBlock (b, sections) => HashArray.update (declarations, b, declaration N (b, sections, written_of b)) | _ => ()) blocks
@@ -399,16 +417,35 @@ in
         | theorem_records (SchemaBlock (name, premises, st, _)) = [theorem_record (name, premises, st)]
         | theorem_records _ = []
 
-      (* without headings: the rules, the definitions, the axioms, which may use them, and the theorems *)
+      (* Without headings: the rules, the definitions, the axioms, which may use them, and the theorems. The theorems stand under the headings
+         that the file has above them, with the definitions after the last axiom.
+         [WHY] One section "Theorems" hid that the file is ordered by subjects, and a definition stood far from the theorems about it. *)
       fun sections_by_kind () =
         let
           val type_sections = merge (List.mapPartial (Option.map (fn (b, rs) => (title b, rs)) o rule_records) blocks)
-          val definitions = List.concat (List.map definition_records blocks)
           val (axiom_sections, rule_sections) = List.partition (fn (t, _) => List.exists (fn a => title a = t) axioms) type_sections
+          fun is_assumed (AxiomBlock _) = true
+            | is_assumed (ConstBlock (typings as (b, _) :: _, _)) = is_operation typings andalso List.exists (fn a => a = b) axioms
+            | is_assumed _ = false
+          fun last_assumed ([], _, found) = found
+            | last_assumed (b :: bs, i, found) = last_assumed (bs, i + 1, if is_assumed b then i else found)
+          val last = last_assumed (blocks, 0, ~1)
+          val above = written_headings whole
+          fun heading_of block =
+            case ObtLabels.declared [block] of
+                name :: _ => (case List.find (fn (n, _) => n = name) above of SOME (_, t) => t | NONE => "Theorems")
+              | [] => "Theorems"
+          val placed = ListPair.zip (upto (List.length blocks), blocks)   (* numbered from 1 *)
+          val definitions = List.concat (List.map (fn (i, b) => if i - 1 < last then definition_records b else []) placed)
+          val subjects = merge (List.mapPartial (fn (i, b) =>
+            case (if i - 1 < last then [] else definition_records b) @ theorem_records b of
+                [] => NONE | rs => SOME (heading_of b, rs)) placed)
+          (* a subject with the title of a section above continues it *)
+          fun add ((t, rs), (t', rs') :: rest) = if t = t' then (t', rs' @ rs) :: rest else (t', rs') :: add ((t, rs), rest)
+            | add (new, []) = [new]
         in
           List.map (fn (t, rs) => (1, t, rs))
-            (rule_sections @ (if List.null definitions then [] else [("Definitions", definitions)]) @
-             axiom_sections @ [("Theorems", List.concat (List.map theorem_records blocks))])
+            (List.foldl add (rule_sections @ (if List.null definitions then [] else [("Definitions", definitions)]) @ axiom_sections) subjects)
         end
       (* with headings: the order of the file. A heading without an entry before the next one of its level or above is left out. *)
       fun sections_by_headings lines =
