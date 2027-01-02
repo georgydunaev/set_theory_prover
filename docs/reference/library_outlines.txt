@@ -1045,6 +1045,7 @@ differential_geometry/riemannian_chart | Names for the premises in a chart
 # Metrics, connections and curvature on a whole manifold
 differential_geometry/manifold_metric | A metric on a manifold, and the steps from chart to chart
 differential_geometry/connection_exists | The connection exists, in all charts at once
+differential_geometry/curvature_on_manifold | Curvature and covariant derivative on a manifold
 # Jacobi fields
 differential_geometry/linear_pair | Linear systems for a pair of paths
 differential_geometry/jacobi_fields | Jacobi fields along a geodesic
