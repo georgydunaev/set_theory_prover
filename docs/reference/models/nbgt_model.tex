@@ -3,26 +3,10 @@
 % Syntax: docs/reference/syntaxes/nbgt_syntax.tex; rules and axioms: docs/reference/rules/nbgt_rules.tex.
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\sourcefile}[2]{\code{#2}}
-\newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\ab}[1]{\mathrm{#1}}
+\input{../article_preamble.tex}
 \newcommand{\rulename}[1]{\textsc{#1}}
-\newtheorem{definition}{Definition}
-\newtheorem{lemma}{Lemma}
-\newtheorem{theorem}{Theorem}
-\newtheorem{remark}{Remark}
 
 \title{Models of NBGT}
-\author{Obelisk project (set\_theory\_prover)}
-\providecommand{\modelcommit}{(unknown)}
-\providecommand{\modeldate}{\today}
-\date{Describes the code at commit \code{\modelcommit}, \modeldate}
 
 \begin{document}
 \sloppy
@@ -195,8 +179,7 @@ $\vdash\bot$.
 By soundness every theorem $\vdash\varphi$ holds in the model of the previous theorem, and $\bot$ holds in no
 model.
 \end{proof}
-\paragraph{Sources.} Finite axiomatisations of class theory are due to von Neumann, Bernays and G\"odel \cite{Neumann25,Bernays37,Godel40}; Tarski's axiom is from \cite{Tarski38}. That the stages $V_\kappa$ at inaccessible cardinals are models of set theory goes back to Zermelo \cite{Zermelo30}.
+\paragraph{Sources.} \sourcesNBG{} \sourcesStages
 
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}

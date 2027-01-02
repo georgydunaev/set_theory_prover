@@ -2,27 +2,14 @@
 % Categorical semantics of BASE: the Lindenbaum-Tarski hyperdoctrine over contexts with metavariables.
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,stmaryrd,booktabs,enumitem,array}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\code}[1]{\texttt{#1}}
+\input{../article_preamble.tex}
 \newcommand{\rulename}[1]{\textsc{#1}}
 \newcommand{\Ctx}{\mathbf{Ctx}}
 \newcommand{\LT}{\mathrm{LT}}
 \newcommand{\Set}{\mathrm{isSet}}
 \newcommand{\Hom}{\mathrm{Hom}}
-\newtheorem{definition}{Definition}
-\newtheorem{proposition}{Proposition}
-\newtheorem{remark}{Remark}
 
 \title{Categorical Semantics of BASE}
-\author{Obelisk project (set\_theory\_prover)}
-\providecommand{\modelcommit}{(unknown)}
-\providecommand{\modeldate}{\today}
-\date{Describes the code at commit \code{\modelcommit}, \modeldate}
 
 \begin{document}
 \sloppy
@@ -70,7 +57,7 @@ $\pi:(\Gamma\cup\{x\};\Theta)\to(\Gamma;\Theta)$ for a fresh name $x$ weakens a 
 
 \section{The hyperdoctrine}
 
-Adjoint maps and Boolean hyperdoctrines with equality are Definitions 1 and 2 of \href{https://obeliskproofassistant.github.io/catmodels/categorical_definitions.pdf}{\emph{Definitions from Category Theory}}.
+Adjoint maps and Boolean hyperdoctrines with equality are Definitions 1 and 2 of \catdefs.
 
 \begin{proposition}
 $\LT$ is a functor from $\Ctx^{op}$ to Boolean algebras. For every projection $\pi$ that drops a name $x$, the map
@@ -168,8 +155,7 @@ In the model the bijection of the previous section holds for all relations and n
 $M^\Gamma\to M$ is the same as a subset of $M^\Gamma\times V_\kappa$, because $M$ is the power set of $V_\kappa$.
 Since $\top$ and $\bot$ have different values, $\top\not\le\bot$ in $\LT(\emptyset;\emptyset)$, if there is such a
 $\kappa$.
-\paragraph{Sources.} Hyperdoctrines are due to Lawvere \cite{Lawvere69,Lawvere70}.
+\paragraph{Sources.} \sourcesHyperdoctrines
 
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}

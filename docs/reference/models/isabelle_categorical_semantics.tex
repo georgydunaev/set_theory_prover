@@ -2,31 +2,11 @@
 % The Boolean hyperdoctrine of ISABELLE over a cartesian closed category (definitions: categorical_definitions.tex).
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,array}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\ab}[1]{\mathsf{#1}}
-\newcommand{\sem}[1]{[\![#1]\!]}
-\newcommand{\Imp}{\Longrightarrow}
-\newcommand{\All}{\textstyle\bigwedge}
-\newcommand{\imp}{\longrightarrow}
-\newcommand{\fun}{\Rightarrow}
-\newtheorem{definition}{Definition}
-\newtheorem{lemma}[definition]{Lemma}
-\newtheorem{proposition}[definition]{Proposition}
-\newtheorem{theorem}[definition]{Theorem}
-\theoremstyle{remark}
-\newtheorem{remark}[definition]{Remark}
+\input{../article_preamble.tex}
+\input{../isabelle_symbols.tex}
+\renewcommand{\ab}[1]{\mathsf{#1}}
 
 \title{Categorical Semantics of ISABELLE}
-\author{Obelisk project (set\_theory\_prover)}
-\providecommand{\modelcommit}{(unknown)}
-\providecommand{\modeldate}{\today}
-\date{Commit \code{\modelcommit}, \modeldate}
 
 \begin{document}
 \sloppy\frenchspacing
@@ -64,7 +44,7 @@ Every object has a morphism from the empty list, because $\ab{Eps}(\lambda x{:}\
 
 \section{Formulas}
 
-Boolean hyperdoctrines with equality are Definition 2 of \sitelink{catmodels/categorical_definitions.pdf}{\emph{Definitions from Category Theory}}.
+Boolean hyperdoctrines with equality are Definition 2 of \catdefs.
 
 \begin{definition}
 $P(\Gamma)$ is the set of the formulas with free variables in $\Gamma$, up to equality, with $\varphi\le\psi$ if ISABELLE proves $\varphi\imp\psi$. For $\sigma:\Delta\to\Gamma$ the map $\sigma^*:P(\Gamma)\to P(\Delta)$ is substitution.
@@ -117,8 +97,7 @@ The axioms are closed under substitution for type variables, so a proof becomes 
 
 There is no quantifier over type variables, so no adjoint of $\theta^*$ is claimed. For Pure the same construction with all types and the propositions up to $\equiv$ gives a cartesian closed category in which $\ab{prop}$ represents the propositions; $\ab{Trueprop}$ is a morphism $\ab{bool}\to\ab{prop}$ in it.
 
-\paragraph{Sources.} Hyperdoctrines are due to Lawvere \cite{Lawvere69,Lawvere70}. The simple theory of types is due to Church \cite{Church40}; its set model with type variables is in \cite{HOLLogic}.
+\paragraph{Sources.} \sourcesHyperdoctrines{} The simple theory of types is due to Church \cite{Church40}; its set model with type variables is in \cite{HOLLogic}.
 
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}
