@@ -543,7 +543,7 @@ class MktdsOutline(Outlines):
 
     def rows_shown(self, number, number_of_row, name, rows):
         out = []
-        for i, (kind, row, notes, statement) in zip(number_of_row, rows):
+        for (kind, row, notes, statement), i in zip(rows, number_of_row):      # rows first: at their end zip takes no number
             source = self.address_of_source(name, row, kind)
             dots = f'data-page="yes" href="{source}" title="The program that makes the proof"'
             if name in self.sources_shown:
