@@ -57,13 +57,13 @@ Schema conjugate_length (y : Vec) : n (conj i \Scaling y) =_R n y :=
 Schema closure_forward (b : Real) (b0 : 0_R <=_R b) (x : Vec) : ProductFormula Reals N (splitStep Reals N U V) W b x :=
   (product_with_core (fst hs) (hilbert_is_banach hs) (group_is_generated hs dA gU) (group_is_generated hs dB gV)
     (group_is_generated hs (closure_domain_dense dC) gW)
-    (turned_sum_is_dense (fn (y : Vec) => imaginary_forth_back _) (fn (y : Vec) => imaginary_back u)
+    (turned_sum_is_dense (fn (y : Vec) => imaginary_forth_back u) (fn (y : Vec) => imaginary_back u)
       (fn (y : Vec) => conjugate_length hs dA dB dC gU gV gW y)) b0) ;
 Schema closure_backward (b : Real) (b0 : 0_R <=_R b) (x : Vec) : ProductFormula Reals N
   (splitStep Reals N (reversedFamily Reals N U) (reversedFamily Reals N V)) (reversedFamily Reals N W) b x :=
   (product_with_core (fst hs) (hilbert_is_banach hs) (reversed_is_generated hs gU) (reversed_is_generated hs gV)
     (reversed_is_generated hs gW)
-    (turned_sum_is_dense (fn (y : Vec) => imaginary_back u) (fn (y : Vec) => imaginary_forth_back _)
+    (turned_sum_is_dense (fn (y : Vec) => imaginary_back u) (fn (y : Vec) => imaginary_forth_back u)
       (fn (y : Vec) => imaginary_length hs dA dB dC gU gV gW y)) b0) ;
 # See the head of the file.
 Schema product_of_groups_closure (b : Real) (b0 : 0_R <=_R b) (x : Vec) : Both (ProductFormula Reals N (splitStep Reals N U V) W b x)
