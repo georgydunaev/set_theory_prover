@@ -1,4 +1,4 @@
-# texts/differential_geometry/field_derivative.obt
+# texts/analysis/field_derivative.obt
 # The derivative of x -> D(x)(X(x)), where D is the derivative of a map f and X is a vector field (applied_derivative), and the second derivative of a smooth map
 # (twice_exists), with its symmetry for numerical functions (second_symmetric_scalar). They are used for the Lie bracket in lie_bracket.obt.
 #
@@ -8,43 +8,14 @@
 #   SymmetricAt DD x   DD x u v = DD x v u
 #
 # [WHY] The theorem of Schwarz (second_derivative_symmetric.obt) is about maps E -> E. For a function f with values in K it is used for x -> f(x) e with a fixed vector e.
-use "christoffel_exists.obt";
+use "second_derivative_symmetric.obt";
+use "smooth_inverse_family.obt";
 
 Section (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) ;
 open normed_signs K ;
 
 # ---- the derivative of x -> D(x)(X(x)) ----
 
-Schema equal_map_linear (L L' : Fun K E F) (e : (Forall (u : Vec E) -> L u =_F L' u)) (l : IsLinear K E F L)
-    : IsLinear K E F L' :=
-  (both
-    (Forall (x y : Vec E) -> L' (x +_E y) =_F L' x +_F L' y)
-    (Forall (c : Scalar) (x : Vec E) -> L' (c x) =_F c \Scaling_F L' x)
-    (fn (a b : Vec E) =>
-      (calc L' (a +_E b)
-        =_F L (a +_E b)    by sym e (a +_E b)
-        =_F L a +_F L b    by ((fst l) a) b
-        =_F L' a +_F L' b  by eq_map2 (Vec F) (Vec F) (Vec F) (p. q. p +_F q) (L a) (L' a) (L b) (L' b) (e a) (e b)))
-    (fn (c : Scalar) (a : Vec E) =>
-      (calc L' (c a)
-        =_F L (c a)  by sym e (c a)
-        =_F c \Scaling_F L a    by ((snd l) c) a
-        =_F c \Scaling_F L' a   by e a))) ;
-Schema equal_map_remainder (f : Fun K E F) (x : Vec E) (L L' : Fun K E F) (e : (Forall (u : Vec E) -> L u =_F L' u))
-    (y : Vec E) (r : Scalar) (c : |remainder K E F f x L y|_F <= r) : |remainder K E F f x L' y|_F <= r :=
-  transport (Vec F) (z. |f y -_F f x -_F z|_F <= r) (L (y -_E x)) (L' (y -_E x)) (e (y -_E x)) c ;
-Schema derivative_equal_map (f : Fun K E F) (x : Vec E) (L L' : Fun K E F)
-    (e : (Forall (u : Vec E) -> L u =_F L' u)) (d : IsDerivative K E F f x L) : IsDerivative K E F f x L' :=
-  (both (IsLinear K E F L') (SmallRemainder K E F f x L') (equal_map_linear K E F L L' e (fst d))
-    (fn (r : Scalar) (r0 : 0 < r) =>
-      (exists_elim
-        (s. h. (exists_intro
-            (d. Both (0 < d) (RemainderWithin K E F f x L' r d))
-            s
-            (both (0 < s) (RemainderWithin K E F f x L' r s) (fst h)
-              (fn (y : Vec E) (n : |y -_E x|_E < s) =>
-                equal_map_remainder K E F f x L L' e y (r * |y -_E x|_E) (((snd h) y) n)))))
-        (((snd d) r) r0)))) ;
 Schema along_graph (G : NormedSpace K) (D : MapField K E F G) (x : Vec E) (X A : Fun K E F)
     (a : IsDerivative K E F X x A) (ba : Bounded K E F A) (N : Fun K (normedProduct K E F) G)
     (n : IsDerivative K (normedProduct K E F) G (evaluated K E F G D) (vpair K E F x (X x)) N)

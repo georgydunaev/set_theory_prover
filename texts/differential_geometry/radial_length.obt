@@ -14,7 +14,7 @@
 # Premises: excluded middle, the supremum law, unique choice, that E is complete and like a space of finite dimension, and that g(x) is not negative.
 use "gauss_lemma.obt";
 use "level_normal.obt";
-use "increasing.obt";
+use "../analysis/increasing.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;

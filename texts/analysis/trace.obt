@@ -9,7 +9,7 @@
 #
 # Main statements: trace_same_frames, trace_carried (B M = M A), trace_orthogonal (formula (3.10)), trace_of_identity.
 # [WHY] The space E is arbitrary: the type checker gives up on K^n with a recursion inside. An orthonormal basis exists: orthonormal_basis.obt.
-use "../analysis/finite_sums.obt";
+use "finite_sums.obt";
 use "../common/natural_successor.obt";
 
 Section (K : OrderedField) ;

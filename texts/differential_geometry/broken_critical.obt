@@ -14,7 +14,7 @@
 use "critical_curves.obt";
 use "../analysis/zero_by_estimates.obt";
 use "broken_variation.obt";
-use "finite_span.obt";
+use "../analysis/finite_span.obt";
 use "distance_topology.obt";
 
 Section (A : type) ;
