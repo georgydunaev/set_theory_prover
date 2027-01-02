@@ -15,8 +15,8 @@
 # Premises: excluded middle, the supremum law, and unique choice for turn_exists.
 use "cosine_smooth.obt";
 use "../analysis/cosine_laws.obt";
-use "intermediate_value.obt";
-use "increasing.obt";
+use "../analysis/intermediate_value.obt";
+use "../analysis/increasing.obt";
 use "arc_length.obt";
 use "radial_length.obt";
 

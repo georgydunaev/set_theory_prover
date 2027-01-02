@@ -17,9 +17,8 @@
 # [WHY] A point p0 of M is a premise, because the empty space is connected in the sense of IsConnected, but neither a line nor a circle.
 use "loops_homeomorphic.obt";
 use "turn_functions.obt";
-use "cosine_smooth.obt";
-use "varied_start.obt";
 use "../analysis/norm_products.obt";
+use "field_curve_unique.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;

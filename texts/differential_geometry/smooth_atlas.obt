@@ -5,6 +5,7 @@
 # The charts are the records c(a) of chart.obt, and those of N are d(b). The comments write U(a), V(a), f(a), g(a) for the domain, the image, the map
 # and the inverse of c(a), and U'(b), V'(b), f'(b), g'(b) for those of d(b); V(a) is open in E. The chart as a map to E is (reading K M E (c a)). Smooth maps and smooth atlases are those of smooth_between.obt. The premise irr is explained in topological_manifold.obt.
 use "smooth_between.obt";
+use "chart_topology.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;

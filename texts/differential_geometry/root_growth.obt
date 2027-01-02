@@ -8,7 +8,8 @@
 # [WHY] The root has no slope where q = 0. So the estimates here are for q itself and are changed into estimates for the root by comparing squares.
 # Premises: excluded middle and the supremum law.
 use "distance_topology.obt";
-use "increasing.obt";
+use "../analysis/increasing.obt";
+use "transport_back_derivative.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;
