@@ -31,6 +31,7 @@ End ;
 
 Section (R : CommutativeRing) ;
 open ring_signs R ;
+Schema middle_factor_last (m p q : rel R) : m * p * q = m * q * p := (calc m * p * q = m * q * p by algebra) ;
 End ;
 
 Section (E : InnerProductSpace) ;
@@ -60,7 +61,7 @@ Schema multiple_from_proportional (w w' y : Vec) (q : conj (inner w' y) \Scaling
       (eq_map (z. inner w z) (ip_definite (eq_trans (eq_sym (square_real y)) (eq_trans (eq_map (z. complex z) t) (creal_zero E)))))
       (group_hom_zero (vectors E) (r. t. ip_add_right w r t))))
     have n' : sqabs p ≠_R 0_R by (fn (z : sqabs p =_R 0_R) => n (scalar_zero z one d))
-    have k : m *_C p *_C conj p =_C complex 1_R by eq_trans (ring_swap_last (cf_ring (field_of E)) m p (conj p)) (inverse_modulus n')
+    have k : m *_C p *_C conj p =_C complex 1_R by eq_trans (middle_factor_last (cf_ring (field_of E)) m p (conj p)) (inverse_modulus n')
     show (Exists (c : Complex) * w' = c \Scaling w) by exists_intro (m *_C p *_C conj p') (eq_sym (eq_trans (eq_sym scale_product)
       (eq_trans (eq_map (z. (m *_C p) \Scaling z) q) (eq_trans (scale_product (m *_C p) (conj p) w') (eq_trans (eq_map (z. z \Scaling w') k) (scale_one w'))))))
   qed ;
