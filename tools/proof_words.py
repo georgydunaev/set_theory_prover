@@ -92,8 +92,8 @@ def example(file, name):
     first, last = text.count("\n", 0, start), text.count("\n", 0, end)
     if not file.endswith(".obt"):
         kind = "theorem_schemes" if text[start:].startswith("scheme") else "theorems"
-        # the libraries over library.mktds have one outline and no pages of their own
-        place, system = (f"MKTDS/{kind}/{name}.html", "MKTDS") if file.endswith("/library.mktds") else (f"SelectorProofs/outline.html#{name}", "the selector proofs")
+        # the files mktds_*.mktds belong to the library Selector proofs, which has one outline and no pages of their own
+        place, system = (f"MKTDS/{kind}/{name}.html", "MKTDS") if not os.path.basename(file).startswith("mktds_") else (f"SelectorProofs/outline.html#{name}", "the selector proofs")
         return f'<p class="from">Example: <a href="../../{place}">{name}</a> of {system}</p>\n<pre>{html.escape(text[start:end], quote=False)}</pre>\n'
     page = file.removesuffix(".obt") + ".html"
     links = view_obt.links_of(path, text, True, "../../" + view_obt.WORDS)

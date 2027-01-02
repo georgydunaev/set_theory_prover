@@ -84,7 +84,7 @@ in
       val text = TextIO.inputAll from before TextIO.closeIn from
       val shown = String.map (fn #"\t" => #" " | c => c) (MKTDSSourcePage.html [] text)
     in row ["File", file, "", String.concatWith "\f" (String.fields (fn c => c = #"\n") shown)] end
-  (* library.mktds belongs to the system, whose pages have its proofs *)
-  val () = List.app source (List.filter (fn file => String.isSuffix ".mktds" file andalso file <> "mktds/library.mktds") (List.rev (!Libraries.loaded)))
+  (* the files of the system are not shown here: its own pages have their proofs *)
+  val () = List.app source (List.filter (fn file => String.isSuffix ".mktds" file andalso not (List.exists (fn f => f = file) MKTDSTheorems.system_files)) (List.rev (!Libraries.loaded)))
   val () = TextIO.closeOut out
 end;

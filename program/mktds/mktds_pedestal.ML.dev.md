@@ -276,8 +276,10 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_reader.ML` | reads `.mktds` files (`mktds_reader.ML.dev.md`) | no |
 | `mktds_theory_files.ML` | `.mktds` files as libraries, and theorems between them and Standard ML (`mktds_reader.ML.dev.md`) | no |
 | `library.mktds` | theorem schemes, and theorems that use them, with their proofs | no |
+| `sets.mktds` | the standard library, part 1: the elements of the defined classes, subclasses, which classes are sets | no |
+| `natural_numbers.mktds` | the standard library, part 2: Peano's axioms proved about omega, and theorems from them | no |
 | `mktds_element_induction.mktds` | the complement of a class, and induction on the elements of sets | no |
-| `mktds_system_theorems.ML` | the theorem schemes and theorems of the system: `library.mktds` and three proved in Standard ML | no |
+| `mktds_system_theorems.ML` | the theorem schemes and theorems of the system: the three files above, and three proved in Standard ML | no |
 | `mktds_theorems.ML` | these, and the library of selector proofs | no |
 | `mktds_recorder.ML` | the pedestal with a record of the step that made each theorem | no |
 | `mktds_proof_words.ML` | the recorded proofs as text for the checker written as a theory file (`../obt/checkers/mktds_checker.obt.dev.md`) | no |

@@ -1,7 +1,5 @@
 # program/mktds/mktds_element_induction.mktds: induction on the elements of sets, from the axiom of regularity.
 # The syntax: docs/reference/syntaxes/mktds_file_syntax.tex.
-# [WHY] mktds_set_induction.ML still proves element_induction in Standard ML: about a hundred libraries stand on it, and with this file
-# they would all be checked again after each change of the reader.
 theory MKTDS;
 use "mktds/library.mktds";
 
