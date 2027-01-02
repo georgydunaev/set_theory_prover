@@ -465,7 +465,7 @@ struct
             MKTDSTrueNumberDecision.numbers_proved_true_are_true),
            ("numbers_proved_untrue_are_untrue", "and if PA proves that it is none, it is none", MKTDSTrueNumberDecision.numbers_proved_untrue_are_untrue),
            ("set_theory_has_listing", "some program lists the axioms of set_theory", MKTDSSetTheoryProgram.set_theory_has_listing),
-           ("set_theory_proves_consistency_scheme", "set_theory proves for each number n that 'n is no proof of falsity in set_theory' is provable in set_theory",
+           ("set_theory_proves_consistency_scheme", "for each program q that lists its axioms, set_theory proves for each number n that 'n is no proof of falsity in set_theory' is provable in set_theory",
             MKTDSSetTheoryProgram.set_theory_proves_consistency_scheme),
            ("set_theory_does_not_prove_consistency", "if set_theory is consistent, it does not prove the one formula 'falsity is not provable in set_theory'",
             MKTDSSetTheoryProgram.set_theory_does_not_prove_consistency),
