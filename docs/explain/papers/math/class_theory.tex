@@ -1,0 +1,165 @@
+\documentclass[11pt,a4paper]{article}
+\input{common.tex}
+\newcommand{\inj}{\preccurlyeq}
+\newcommand{\sinj}{\prec}
+\title{Classes, Sets and Universes}
+\papersummary{The common basis of the papers on classes: the axioms of Morse-Kelley and von Neumann-Bernays-Goedel class theory, Tarski's axiom, and one theorem about tight classes that gives replacement and unions both for the class of all sets and inside every universe.}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+The other papers on classes use the same definitions and axioms. They are here, once. We also prove the closure properties that
+several of them need. Call a class $U$ \emph{tight} if its elements are exactly the subclasses that are smaller than $U$. A tight class is closed under images and unions, if it contains the subclasses and the pairs of its elements. For $U=V$ this
+derives replacement and the union axiom from von Neumann's limitation of size. For a universe $U$ it says that $U$ is closed under the operations of set theory.
+\end{abstract}
+
+\section{Classes and sets}
+
+\begin{definition}[Classes and sets]\label{def:set}
+Every object is a \emph{class}. A \emph{set} is a class that is an element of some class: $\ab{isSet}(x)$ is $\exists y\,(x\in y)$. A class that is not a set is \emph{proper}.
+$\forall_S$ and $\exists_S$ quantify over sets. For a formula $\varphi$, $\classof{x}{\varphi}$ is the class of all \emph{sets} $x$ with $\varphi(x)$; $V=\classof{x}{x=x}$ is the class of all sets.
+\end{definition}
+In a sentence, $\varphi(x)$ says that the formula $\varphi$ holds of $x$.
+
+\begin{definition}[Pairs and functions]\label{def:fun}
+$\pair xy=\set{\set x,\set{x,y}}$ is the pair of Kuratowski \cite{Kuratowski21}. A \emph{class function} is a class $F$ of pairs such that $\pair xy\in F$ and $\pair x{y'}\in F$ imply $y=y'$; then $y=F(x)$. Its
+domain $\dom F$ is the class of these $x$, and $F[a]=\classof{F(x)}{x\in a\cap\dom F}$ is the \emph{image} of the class $a$.
+\end{definition}
+The papers use only that $\pair xy=\pair{x'}{y'}$ implies $x=x'$ and $y=y'$ for sets, and that a pair of sets is a set.
+
+\begin{definition}[Size]\label{def:size}
+$A\inj B$ if there is an injective class function from $A$ to $B$; $A\sinj B$ if not $B\inj A$; $A\sim B$ if there is a bijection between $A$ and $B$.
+\end{definition}
+
+\begin{definition}[Omega]\label{def:omega}
+A class $K$ is \emph{inductive} if $\emptyset\in K$ and $x\cup\set x\in K$ for every $x\in K$. $\omega$ is the class of the sets that are in every inductive class.
+\end{definition}
+
+\section{The theories}
+
+\begin{axiomblock}[Morse--Kelley class theory]\label{ax:mk}
+\MK{} \cite{Kelley,Morse65} has the axioms:
+\begin{enumerate}[label=(\alph*),nosep]
+\item \emph{extensionality}: classes with the same elements are equal;
+\item \emph{comprehension}: for every formula $\varphi$ and every set $x$: $x\in\classof{y}{\varphi(y)}$ iff $\varphi(x)$;
+\item \emph{pairs, power sets, infinity}: $\set{x,y}$ and $\Pow(x)$ are sets for sets $x,y$, and $\omega$ is a set;
+\item \emph{replacement}: if $F$ is a class function and $a$ is a set, then $F[a]$ is a set;
+\item \emph{union}: $\bigcup x$ is a set for every set $x$;
+\item \emph{regularity}: every nonempty class $b$ has an element $u$ with $u\cap b=\emptyset$.
+\end{enumerate}
+\emph{Global choice} says that there is an operator $\varepsilon$ with $\varepsilon(x)\in x$ for every nonempty set $x$. It may occur in comprehension. We say where it is used.
+\end{axiomblock}
+
+\begin{axiomblock}[Von Neumann--Bernays--G\"odel class theory]\label{ax:nbg}
+\NBG{} \cite{Neumann25,Bernays37,Godel40} has the axioms of \MK, but comprehension only for formulas that quantify over sets and not over classes.
+\end{axiomblock}
+
+\begin{definition}[Universe]\label{def:universe}
+A \emph{class universe}, $\ab{isClassUniverse}(U)$, is a class $U$ with $\omega\in U$ that is
+\begin{enumerate}[label=(\alph*),nosep]
+\item \emph{transitive}: $x\in y\in U$ implies $x\in U$;
+\item \emph{hereditary}: $x\subseteq y\in U$ implies $x\in U$;
+\item \emph{powerful}: $x\in U$ implies $\Pow(x)\in U$;
+\item \emph{pairful}: $x,y\in U$ implies $\set{x,y}\in U$;
+\item \emph{tight}: for every class $B\subseteq U$: $B\in U$ iff $B\sinj U$.
+\end{enumerate}
+A \emph{universe} is a class universe that is a set.
+\end{definition}
+
+\begin{axiomblock}[\MKT]\label{ax:mkt}
+\MKT{} has extensionality, comprehension, replacement, union, regularity, global choice, the axiom that \emph{some set exists}, and \emph{Tarski's axiom} \cite{Tarski38}:
+every set is an element of a universe.
+\end{axiomblock}
+
+\begin{lemma}[Elementary facts]\label{lem:facts}
+\NBG{} proves, without global choice, for sets $x,y$:
+\begin{enumerate}[label=(\alph*),nosep]
+\item every subclass of $x$ is a set;
+\item $x\notin x$, and not both $x\in y$ and $y\in x$; so $V$ is proper;
+\item $x\cup y$, $x\cup\set x$, $x\times y$ and the class of all functions from $x$ to $y$ are sets;
+\item $\omega$ is the least inductive class.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) $z\subseteq x$ is the image of $x$ under the identity on $z$.
+
+(b) By regularity $s=\set{x,y}$ has an element $u$ with $u\cap s=\emptyset$. If $x\in y$ and $y\in x$, then $x\in y\cap s$ and $y\in x\cap s$, a contradiction. The case $y=x$ gives $x\notin x$. If $V$ were a set, then $V\in V$.
+
+(c) $x\cup y=\bigcup\set{x,y}$ and $x\cup\set x=\bigcup\set{x,\set x}$. For $a\in x$, $b\in y$ we have $\pair ab\in\Pow(\Pow(x\cup y))$, so $x\times y$ is a set by~(a). A function from $x$ to $y$ is an element of $\Pow(x\times y)$.
+
+(d) $\omega$ is contained in every inductive class by definition. $\emptyset$ is a set, a subclass of $\omega$. If $x\in\omega$, then $x\cup\set x$ is a set and is in every inductive class. So $\omega$ is inductive.
+\end{proof}
+
+\begin{proposition}[\MKT{} contains \MK]\label{prop:mkt}
+\MKT{} proves that $\omega$, $\Pow(x)$ and $\set{x,y}$ are sets for sets $x,y$. So it has all axioms of \MK.
+\end{proposition}
+\begin{proof}
+Some set exists and is in a universe, which has the element $\omega$. So $\omega$ is a set. If $x$ is in the universe $u$, then $\Pow(x)\in u$.
+
+Let $x\in u$ and $y\in v$ for universes $u,v$. As $u$ is hereditary and pairful, it contains $\emptyset$, $\set\emptyset$, $\set{\emptyset,\set\emptyset}$, $\set{\emptyset,x}$ and $\pair\emptyset x$. In the same way
+$\pair{\set\emptyset}y\in v$. So these are sets, and there is the class function with the elements $\pair\emptyset x$ and $\pair{\set\emptyset}y$. The image of the set $\set{\emptyset,\set\emptyset}$ under it is $\set{x,y}$.
+\end{proof}
+The axiom that some set exists cannot be left out: \mathref{extension_by_constants}{Proposition}{2.1} of \emph{Extension by Constants}.
+
+\section{Tight classes}
+
+In this section $U$ is a class, and we use \NBG{} without replacement, union, regularity, power sets and infinity. The elements of $U$ play the role of the sets and its subclasses the role of the classes.
+
+\begin{lemma}[Images]\label{lem:image}
+Let $U$ be hereditary, and let $U\inj B$ for every class $B\subseteq U$ with $B\notin U$. If $a\in U$ and $F$ is a class function with $F[a]\subseteq U$, then $F[a]\in U$.
+\end{lemma}
+\begin{proof}
+Suppose $B=F[a]\notin U$ and take an injection $j:U\to B$. Let
+\[
+D=\classof{i\in a\cap\dom F}{\exists v\in U\,(F(i)=j(v)\wedge i\notin v)}.
+\]
+As a subclass of $a$, $D\in U$. So $j(D)=F(i)$ for some $i\in a$. If $F(i)=j(v)$, then $v=D$. Hence $i\in D$ iff $i\notin D$, a contradiction.
+\end{proof}
+
+\begin{theorem}[Unions]\label{thm:union}
+Let $U$ be transitive, hereditary and pairful, and let $U\inj B$ for every class $B\subseteq U$ with $B\notin U$. If $x\in U$, then $\bigcup x\in U$.
+\end{theorem}
+\begin{proof}
+$\bigcup x\subseteq U$, since $U$ is transitive. Suppose $\bigcup x\notin U$ and take an injection $i:U\to\bigcup x$. Say that $a\in U$ is \emph{the value of $v$ at $y$}
+if $a$ is the only element of $U$ with $\pair ya\in v$. For $y\in x$ let
+\[
+A_y=\classof{a\in U}{\text{some }v\in U\text{ has } i(v)\in y\text{ and the value }a\text{ at }y},\qquad
+D_y=\classof{a\in A_y}{a\notin a}.
+\]
+The element $i(v)$ of $y$ determines $v$, and $v$ determines its value at $y$. So $A_y$ is an image of $y\in U$, and $A_y\in U$ by
+Lemma~\ref{lem:image}; $D_y\in U$, since $U$ is hereditary. If $D_y\in A_y$, then $D_y\in D_y$ iff $D_y\notin D_y$. So $D_y\notin A_y$.
+
+By Lemma~\ref{lem:image} again, $d=\classof{\pair y{D_y}}{y\in x}$ is in $U$, and its value at each $y\in x$ is
+$D_y$. Since $i(d)\in\bigcup x$, there is $y\in x$ with $i(d)\in y$. Then $d$ shows $D_y\in A_y$, a contradiction.
+\end{proof}
+The argument is K\"onig's \cite{Konig05}: a union of few small sets is smaller than the product, and $d$ is a member of the product that $i$ misses. That limitation of size gives
+unions was proved by L\'evy \cite{Levy68}.
+
+\begin{lemma}[One half of tightness]\label{lem:half}
+Let $U$ be hereditary. If $B\in U$, then not $U\inj B$. So $U$ is tight iff $U\inj B$ for every class $B\subseteq U$ with $B\notin U$.
+\end{lemma}
+\begin{proof}
+Let $j:U\to B$ be injective. Let $D=\classof{y\in B}{\exists z\in U\,(y=j(z)\wedge y\notin z)}$. Then $D\in U$ as a subclass of $B$, and for $y=j(D)$: $y\in D$ iff $y\notin D$, a contradiction.
+\end{proof}
+
+\begin{corollary}[Closure of universes]\label{cor:universe}
+Let $U$ be a class universe and $x,y\in U$.
+\begin{enumerate}[label=(\alph*),nosep]
+\item If $f$ is a class function with $f(i)\in U$ for all $i\in x$, then $f[x]\in U$ and $\bigcup_{i\in x}f(i)\in U$.
+\item $\bigcup x$, $x\cup y$, $x\cup\set x$, $\pair xy$ and $x\times y$ are in $U$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+(a) is Lemma~\ref{lem:image} and Theorem~\ref{thm:union}. (b) $x\cup y=\bigcup\set{x,y}$, and $x\cup\set x$ is the case $y=\set x$. The pair is in $U$, since $U$ is pairful. For $i\in x$ the class $\set i\times y$ is an image of $y$, so it is in $U$, and $x\times y=\bigcup_{i\in x}\set i\times y$.
+\end{proof}
+
+\begin{corollary}[Limitation of size]\label{cor:size}
+Assume that $V\inj B$ for every proper class $B$, that subclasses of sets are sets and that pairs of sets are sets. Then replacement and the union axiom hold.
+\end{corollary}
+\begin{proof}
+Lemma~\ref{lem:image} and Theorem~\ref{thm:union} for $U=V$.
+\end{proof}
+
+\bibliography{references}
+\end{document}
