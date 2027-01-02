@@ -1,4 +1,4 @@
-# MKTD2: the axioms that define no symbol (5)
+# MKTD2: the axioms that define no symbol (4)
 # Written by tools/non_defining_axioms.py from docs/reference/defining_axioms.txt; change that file, not this one.
 # Every other axiom is linked from the symbol that it defines, in the outline.
 
@@ -9,6 +9,4 @@ axm_regularity
 axm_size_limitation
     If |X| ∈ |V|, then X is a set.
 pst_dneg_elim
-    Double negation elimination: the logic is classical.
-pst_peirce
-    Peirce's law: the logic is classical.
+    Double negation elimination: the logic is classical. It also follows from axm_global_choice.

@@ -44,6 +44,8 @@ term theorem thm_a09 :
   := (fn (A : Prop) =>
        (fn (B : Prop) (f : (Pi (_ : A) -> B)) (g : (Pi (_ : A) -> (Not B))) (a : A) => (g a (f a))));
 
+# An admissible postulate: thm_double_negation_by_choice (naturals.mktd3) proves the same statement from global choice and
+# extensionality. It stands here because the theorems up to there are proved without those axioms.
 constant pst_dneg_elim : (Pi (P : Prop) (_ : (Not (Not P))) -> P);
 
 term theorem thm_a10 :
@@ -54,11 +56,11 @@ term theorem thm_a11 :
   (Pi (A : Prop) (_ : False) -> A)
   := (fn (A : Prop) (falsum : False) => (false_elim A falsum));
 
-constant pst_peirce : (Pi (P Q : Prop) (_ : (Pi (_ : (Pi (_ : P) -> Q)) -> P)) -> P);
-
+# Peirce's law.
 term theorem thm_a12 :
   (Pi (A B : Prop) (_ : (Pi (_ : (Pi (_ : A) -> B)) -> A)) -> A)
-  := (fn (A : Prop) => (fn (B : Prop) (h : (Pi (_ : (Pi (_ : A) -> B)) -> A)) => (pst_peirce A B h)));
+  := (fn (A B : Prop) (h : (Pi (_ : (Pi (_ : A) -> B)) -> A)) =>
+       (pst_dneg_elim A (fn (n : (Not A)) => (n (h (fn (a : A) => (false_elim B (n a))))))));
 
 term theorem thm_identity :
   (Pi (A : Prop) (_ : A) -> A)

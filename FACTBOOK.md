@@ -156,7 +156,7 @@ The systems share a mathematical domain and differ in their primitive judgment.
 | | MKTD1A | MKTD3 |
 |---|---|---|
 | Primitive judgment | sequent derivability `(T, Γ ⊢ φ)` | typing `p : A` |
-| Logic | classical sequent calculus | dependent type theory, propositions as types; **classical** (the context postulates `pst_dneg_elim` and `pst_peirce`); `True` is defined; `False` is a type with the one constructor `false_intro : (Π(P:Prop). P) → False` and the eliminator `false_elim`; it has W-types; the context also postulates `pst_funext` and `pst_proof_irrelevance` (both true in the set model) |
+| Logic | classical sequent calculus | dependent type theory, propositions as types; **classical** (the context postulates `pst_dneg_elim`, which also follows from global choice); `True` is defined; `False` is a type with the one constructor `false_intro : (Π(P:Prop). P) → False` and the eliminator `false_elim`; it has W-types; the context also postulates `pst_funext` and `pst_proof_irrelevance` (both true in the set model) |
 | Proof objects | derivation trees `Prf` | λ-terms |
 | Trusted proof checker | `program/mktd1/pedestal/` (`structure ThmWithPrf :> THM_PEDESTAL`, `Thm` abstract) | `program/mktd3/pedestal/` (its files: section 13) |
 | Theorem library | `program/mktd1/library/` (`foundations.ML` loads its libraries; `entries.ML`) | `program/mktd3/theories/*.mktd3` (`library.mktd3` reaches all of them), read by `program/mktd3/library/verified_theorems.ML` |
