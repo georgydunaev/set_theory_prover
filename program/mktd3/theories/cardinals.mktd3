@@ -3,6 +3,7 @@ use "ordinals.mktd3";
 
 section "The order of cardinalities by injections, Cantor's theorem for it, and cardinals";
 
+subsection "The class of pairs of a relation";
 # p is the pair (x, y) with y in B and R x y.
 abbrevFm edge_at (B : Class) (R : (Pi (x y : Class) -> Prop)) (p x y : Class) :=
   (And (In y B) (And (Id Class p (DOPair x y)) (R x y)));
@@ -126,6 +127,7 @@ term theorem thm_dunaev_rel_inverse_involutive :
          (fn (h : (In (DOPair x y) R)) =>
            ((snd (thm_rel_converse_pair (RelConverse R) x y)) ((snd (thm_rel_converse_pair R y x)) h)))));
 
+subsection "Injections from one class into another";
 term theorem thm_card_less_eq_by_relation :
   (Pi (A B : Class) (R : (Pi (_ : Class) (_ : Class) -> Prop)) (_ : (Pi (x : Class) (_ : (In x A)) -> (Exists Class (fn (y : Class) => (And (In y B) (R x y)))))) (_ : (Pi (x : Class) -> (AtMostOne (fn (y : Class) => (R x y))))) (_ : (Pi (y : Class) -> (AtMostOne (fn (x : Class) => (R x y))))) ->
     (CardLessEq A B))
@@ -270,6 +272,7 @@ term theorem thm_card_less_eq_transitive :
                  (thm_rel_comp_functional f g (thm_class_map_func f A B (fst mf)) (thm_class_map_func g B C (fst mg)))
                  (thm_rel_comp_injective f g (snd mf) (snd mg))))))));
 
+subsection "Equal size";
 # A and B have the same size: each has an injection into the other.
 definition SameSize (A B : Class) : Prop := (And (CardLessEq A B) (CardLessEq B A));
 
@@ -286,6 +289,7 @@ term theorem thm_same_size_transitive :
   := (fn (A B C : Class) (h : (SameSize A B)) (k : (SameSize B C)) =>
        (typed (SameSize A C) ((thm_card_less_eq_transitive A B C (fst h) (fst k)), (thm_card_less_eq_transitive C B A (snd k) (snd h)))));
 
+subsection "Smaller classes and Cantor's theorem";
 term theorem thm_card_less_then_less_eq :
   (Pi (A B C : Class) (_ : (CardLess A B)) (_ : (CardLessEq B C)) -> (CardLess A C))
   := (fn (A B C : Class) (h : (CardLess A B)) (k : (CardLessEq B C)) =>
@@ -329,6 +333,7 @@ term theorem thm_set_less_than_universal_class :
        (thm_card_less_then_less_eq A (Power A) V (thm_set_card_less_than_power A hs)
          (thm_class_card_less_eq_universal_class (Power A))));
 
+subsection "The size of a universe";
 term theorem thm_universe_not_card_less_eq_member :
   (Pi (U a : Class) (_ : (isClassPreuniverse U)) (_ : (In a U)) -> (Not (CardLessEq U a)))
   := (fn (U a : Class) (pre : (isClassPreuniverse U)) (ha : (In a U)) (h : (CardLessEq U a)) =>
@@ -435,6 +440,7 @@ term theorem thm_set_card_less_eq_some_ordinal :
                    (thm_universe_card_less_eq_its_ordinals U
                      (thm_universe_preuniverse U (fst hU))))))))));
 
+subsection "The cardinality of a class";
 term theorem thm_cardinality_without_ordinal_bound :
   (Pi (K : Class) (_ : (Pi (a : Class) (_ : (In a ON)) -> (Not (CardLessEq K a)))) ->
     (Id Class (Cardinality K) ON))
@@ -629,6 +635,7 @@ term theorem thm_cardinality_idempotent :
                          (fn (hz : (In z (Cardinality K))) =>
                            (thm_subset_member (Cardinality K) (Cardinality (Cardinality K)) (thm_cardinality_monotone K (Cardinality K) (snd (thm_cardinality_is_least_bound K b))) z hz))))))))))));
 
+subsection "Cardinals";
 term theorem thm_cardinal_iff_own_cardinality :
   (Pi (k : Class) -> (Iff (isCard k) (Id Class (Cardinality k) k)))
   := (fn (k : Class) =>
@@ -796,6 +803,7 @@ term theorem thm_cardinality_of_universe :
                                        (thm_card_bound_on U y hb)
                                        (thm_card_bound_le U y hb)))))) z hz)))))));
 
+subsection "Omega is a cardinal";
 # If P and Q each hold of at most one class and never of two at once, then P or Q holds of at most one class.
 term theorem thm_at_most_one_of_two_cases :
   (Pi (P Q : (Pi (_ : Class) -> Prop)) (_ : (AtMostOne P)) (_ : (AtMostOne Q)) (_ : (Pi (x u : Class) (_ : (P x)) (_ : (Q u)) -> False)) -> (AtMostOne (fn (x : Class) => (Or (P x) (Q x)))))

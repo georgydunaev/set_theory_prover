@@ -1660,7 +1660,7 @@ fun outline_tree_html (nodes : outline_node list) : string =
       in htSpanA ([htAttr "id" d] @ (if Option.isSome st then [htAttr "title" d] else [])) (number_cell (#number r) ^ #html r) end
     fun node st (n as OlSection {title, expanded, mark, children}) =
           let val st' = outline_scope st mark in
-            details "ol-sec" expanded (html_escape title ^ " (" ^ Int.toString (outline_count n) ^ ")" ^
+            details "ol-sec" expanded (html_escape title ^ (case outline_count n of 0 => "" | k => " (" ^ Int.toString k ^ ")") ^
                                        (case mark of Structure s => "   structure " ^ html_escape s | Signature => "   signature" | Unmarked => ""))
               (String.concat (List.map (node st') children))
           end
