@@ -8,6 +8,8 @@
 use "space_of_functions.obt" ;
 use "../analysis/listed_combinations.obt" ;
 use "../integration/continuous_measurable.obt" ;
+use "../common/countable_choice_axiom.obt" ;
+use "../common/excluded_middle.obt" ;
 
 Section (K : OrderedField) (E : NormedSpace K) ;
 open normed_signs K ;
@@ -41,9 +43,9 @@ Schema vector_near_combinations (p : (Pi (q : Nat) -> Vec E)) (h : (Forall (q : 
     show (Exists (z : Vec E) * Both (IsNearCombinations K E r p z) (|x -_E z|_E <= e)) by (exists_intro z (both (snd o) (within_two_halves (snd hy) (b z (fst o)))))
   qed ;
 # See the head of the file.
-Schema listed_functions_dense (em : ExcludedMiddle) (complete : SupremumLaw K) (pieces : (Forall (n j : Nat) -> In (piece n j))) (cv : CountableChoice (Vec E)) : (Exists (a : (Pi (n : Nat) -> Vec E)) * IsDenseSequence K E a) :=
+Schema listed_functions_dense (complete : SupremumLaw K) (pieces : (Forall (n j : Nat) -> In (piece n j))) : (Exists (a : (Pi (n : Nat) -> Vec E)) * IsDenseSequence K E a) :=
   (exists_elim (p. h. exists_intro (fn (n : Nat) => listedVector K E (fn (n : Nat) => listedNumber K n) p n) (combinations_dense
-      (fn (x : Vec E) (e : Scalar) (e0 : 0 < e) => vector_near_combinations K X In Size E R m d zeroIn piece Nice near sums p h (fn (n : Nat) => listedNumber K n) (listed_dense em complete) x e e0)))
-    (cv (fn (q : Nat) (x : Vec E) => R (piece (fst (walk q)) (snd (walk q))) x) (fn (q : Nat) => (fst (fst m)) (piece (fst (walk q)) (snd (walk q))) (pieces (fst (walk q)) (snd (walk q)))))) ;
+      (fn (x : Vec E) (e : Scalar) (e0 : 0 < e) => vector_near_combinations K X In Size E R m d zeroIn piece Nice near sums p h (fn (n : Nat) => listedNumber K n) (listed_dense excluded_middle complete) x e e0)))
+    (cv (fn (q : Nat) (x : Vec E) => R (piece (fst (walk q)) (snd (walk q))) x) (fn (q : Nat) => (fst (fst m)) (piece (fst (walk q)) (snd (walk q))) (pieces (fst (walk q)) (snd (walk q)))))) where cv := (countable_choice (Vec E)) ;
 End ;
 End ;

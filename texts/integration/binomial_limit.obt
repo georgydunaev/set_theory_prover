@@ -89,7 +89,7 @@ Schema small_multiples (em : ExcludedMiddle) (complete : SupremumLaw K) (x e : S
     have p : 0 < x + 1 by flt_le_trans (fzero_lt_one K) (fle_eq refl (calc 1 + x = x + 1 by algebra) (fle_add_nonneg 1 x0))
     have w : (Forall (r : Scalar) (r0 : 0 <= r) (k : r <= inv (x + 1) * e) -> r * x <= e) by (fn (r : Scalar) (r0 : 0 <= r) (k : r <= inv (x + 1) * e) =>
       (fle_trans (fmul_le r0 (fle_add_nonneg x (fst (fzero_lt_one K)))) (fle_eq (calc (x + 1) * r = r * (x + 1) by algebra) (calc (x + 1) * (inv (x + 1) * e) = (inv (x + 1) * (x + 1)) * e by algebra = 1 * e by finv_left (fpos_ne_zero p) = e by algebra) (fmul_le (fst p) k))))
-    show Eventually (n. r_ n * x <= e) by eventually_map (n. r_ n <= inv (x + 1) * e) (n. r_ n * x <= e) (n. k. w (r_ n) grid_step_nonneg k) (freciprocals_vanish em complete (fmul_pos (finv_pos p) e0))
+    show Eventually (n. r_ n * x <= e) by eventually_map (n. r_ n <= inv (x + 1) * e) (n. r_ n * x <= e) (n. k. w (r_ n) grid_step_nonneg k) (freciprocals_vanish complete (fmul_pos (finv_pos p) e0))
   qed ;
 Section (d : (Pi (t : Scalar) -> Scalar)) (i : IsDecay K 1 d) ;
 let mean_at f u n := ((binomialMean K (1 - d (u * r_ n)) (r_ n) f (gridSteps K n)) 0) ;

@@ -15,6 +15,7 @@ use "../functional_analysis/circle_waves.obt" ;
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
 use "../integration/the_complex_numbers.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -28,7 +29,7 @@ Schema gap_and_sum_below (s u e : Scalar) (h : |s - u| <= e) (k : |s| <= |u|) (e
   (calc |(1 + 1 + (1 + 1)) * ((u - s) * (u + s))| = |1 + 1 + (1 + 1)| * |(u - s) * (u + s)| by fabs_mul
     = (1 + 1 + (1 + 1)) * |(u - s) * (u + s)| by (fabs_of_nonneg (fadd_nonneg (fadd_nonneg (fst (fzero_lt_one K)) (fst (fzero_lt_one K))) (fadd_nonneg (fst (fzero_lt_one K)) (fst (fzero_lt_one K)))))
     <= (1 + 1 + (1 + 1)) * (e * (|u| + |u|)) by fmul_le (fadd_nonneg (fadd_nonneg (fst (fzero_lt_one K)) (fst (fzero_lt_one K))) (fadd_nonneg (fst (fzero_lt_one K)) (fst (fzero_lt_one K))))
-      (product_size_below (fle_trans (fle_of_eq distance_flipped) h) (fle_trans (fabs_triangle u s) (fle_add_both (fle_refl (|u|)) k)))) ;
+      (fabs_mul_le (fle_trans (fle_of_eq fabs_sub_comm) h) (fle_trans (fabs_triangle u s) (fle_add_both (fle_refl (|u|)) k)))) ;
 End ;
 
 Section (K : OrderedField) (Co Si : (Pi (x : (rel (ring K))) -> (rel (ring K)))) (cs : IsCosineSine K Co Si) (N : (rel (ring K))) (N0 : (fle K (rzero (ring K)) N)) (er : HasStepErrors K Co Si cs N) ;

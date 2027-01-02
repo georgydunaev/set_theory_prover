@@ -18,6 +18,7 @@ use "../functional_analysis/twice_moved_slope.obt" ;
 use "../functional_analysis/isometric_flow.obt" ;
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (complete : SupremumLaw K) ;
 open normed_signs K ;
@@ -96,7 +97,7 @@ Schema average_change_paired (f k : Vec E) (y : Scalar) : |g ((U y) (P f)) k - g
     (integral_is_multiple excluded_middle complete w (|y| * B) (weights_total complete ig act lV near w moves B0 one m av (|f|_E * |k|_E) y))
     (fn (z : Vec F) => (change_of_factor complete ig act lV near w moves B0 one m av ((m y) z) (action_value_bounded ig act z)))) ;
 Schema size_below_by_square (x C : Scalar) (x0 : 0 <= x) (C0 : 0 <= C) (h : x * x <= C * x) : x <= C :=
-  (or_elim (e. (fle_trans (fle_of_eq e) C0)) (p. (positive_cancel p (fle_trans h (fle_of_eq rmul_comm)))) (fzero_or_pos x0)) ;
+  (or_elim (e. (fle_trans (fle_of_eq e) C0)) (p. (fmul_le_cancel p (fle_trans h (fle_of_eq rmul_comm)))) (fzero_or_pos x0)) ;
 Schema average_change (f : Vec E) (y : Scalar) : |(U y) (P f) -_E P f|_E <= (B + B) * |y| * |f|_E :=
   (size_below_by_square complete ig act lV near w moves B0 one m av norm_nonneg (fmul_nonneg (fmul_nonneg (fadd_nonneg B0 B0) fabs_nonneg) norm_nonneg)
     (fle_trans (fle_of_eq (eq_trans (eq_sym (form_self ig)) (form_left_gap ig ((U y) (P f)) (P f) ((U y) (P f) -_E P f))))
@@ -107,7 +108,7 @@ Schema average_moved_twice (f : Vec E) (y : Scalar) : |(U y) ((U y) (P (P f)) -_
     (fle_trans (average_change complete ig act lV near w moves B0 one m av) (fle_trans (fmul_le (fmul_nonneg (fadd_nonneg B0 B0) (fabs_nonneg y)) (average_change complete ig act lV near w moves B0 one m av f y))
       (fle_of_eq (eq_trans (calc (B + B) * |y| * ((B + B) * |y| * |f|_E) = (B + B) * (B + B) * |f|_E * (|y| * |y|) by algebra) (eq_map (z. (B + B) * (B + B) * |f|_E * z) (fabs_square y))))))) ;
 Schema average_twice_slope (ba : IsBanach K E) (f : Vec E) : (Exists (y : Vec E) * HasSlope0 K E U (P (P f)) y) :=
-  (twice_moved_slope excluded_middle complete ba cp uc (contraction_group_generated (along_vector_group complete ig act lV near)) (fmul_nonneg (fmul_nonneg (fadd_nonneg B0 B0) (fadd_nonneg B0 B0)) (norm_nonneg f))
+  (twice_moved_slope complete ba (contraction_group_generated (along_vector_group complete ig act lV near)) (fmul_nonneg (fmul_nonneg (fadd_nonneg B0 B0) (fadd_nonneg B0 B0)) (norm_nonneg f))
     (fn (h : Scalar) (h0 : 0 <= h) (h1 : h <= 1) => (average_moved_twice complete ig act lV near w moves B0 one m av))) where cp := (countable_choice (Path K E)) and uc := (unique_choice (Sigma (t : Scalar) * Vec E) (Vec E)) ;
 End ;
 End ;

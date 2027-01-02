@@ -28,7 +28,7 @@ Schema primitive_below_primitive (u F : Path K E) (g H : (Pi (t : Scalar) -> Sca
     (m : (Forall (r : Scalar) (ar : a <= r) (rb : r <= b) -> |u r|_E <= g r)) : |F b -_E F a|_E <= H b - H a :=
   (fle_with_room K (|F b -_E F a|_E) (H b - H a) (fn (z : Scalar) (z0 : 0 < z) => (exists_elim
     (e. n. (fle_trans K (|F b -_E F a|_E) ((H b + b * (e + e)) - (H a + a * (e + e))) ((H b - H a) + z)
-      (curve_growth excluded_middle K E complete F (t. H t + t * (e + e)) a b ab (fn (r : Scalar) (ar : a <= r) (rb : r <= b) => (exists_elim
+      (curve_growth K E complete F (t. H t + t * (e + e)) a b ab (fn (r : Scalar) (ar : a <= r) (rb : r <= b) => (exists_elim
         (d1. i. (exists_elim
           (d2. j. (exists_elim
             (d. o. (exists_intro (d. Both (0 < d) (Forall (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) (i : |p - r| < d) (j : |q - r| < d) -> GrowsBelow K E F (t. H t + t * (e + e)) p q)) d
@@ -54,7 +54,7 @@ Schema damp_bounded (t : Scalar) (t0 : 0 <= t) : BoundedBy K Line Line (Damp t) 
       (fle_trans K (d t) 1 (inv (d t)) (snd ((fst (snd i)) t t0)) (growth_at_least_one K k d i t t0)))))) ;
 Schema damp_slope (x : Scalar) : HasSlope0 K Line Damp x (0 + k * x) := (slope_multiplied K Line k (fst k0) d i LineStill x 0 (still_has_slope K Line x 0 (refl 0))) ;
 Schema damp_primitive (x t : Scalar) (t0 : 0 <= t) : IsCurvePrimitive K Line (fn (r : Scalar) => (Damp r) (0 + k * x)) (fn (r : Scalar) => x - (Damp r) x) 0 t :=
-  (value_primitive excluded_middle K complete Line Damp (times_numbers_linear K Line d LineStill (fst still1)) (times_numbers_semigroup K Line d (fst (fst i)) (snd (fst i)) LineStill (fst still1) (fst (snd still1))) (continuous_multiplied K Line k (fst k0) d i LineStill (fst (snd (snd (snd still1)))))
+  (value_primitive K complete Line Damp (times_numbers_linear K Line d LineStill (fst still1)) (times_numbers_semigroup K Line d (fst (fst i)) (snd (fst i)) LineStill (fst still1) (fst (snd still1))) (continuous_multiplied K Line k (fst k0) d i LineStill (fst (snd (snd (snd still1)))))
     1 k (fzero_lt_one K) d i (fn (t : Scalar) (t0 : 0 <= t) => (damp_bounded K complete E k k0 d i t t0)) x (0 + k * x) (damp_slope K complete E k k0 d i x) t t0) ;
 Schema damp_value (C r : Scalar) : (Damp r) (0 + k * (C * inv k)) = C * d r :=
   (eq_trans Scalar (d r * (0 + k * (C * inv k))) ((d r * C) * (k * inv k)) (C * d r) (calc d r * (0 + k * (C * inv k)) = (d r * C) * (k * inv k) by algebra)

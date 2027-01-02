@@ -15,6 +15,7 @@
 # - minkowski_continuous: the Minkowski functional of an open, convex, balanced set around 0 is continuous.
 use "seminorm_functionals.obt";
 use "minkowski.obt";
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (x : el V) -> el V)) (vl : VectorSpaceLaws K V (c. x. m c x)) (I : (LargeType 0)) (p : (Pi (i : I) -> SizeOn K V m)) (f : IsSeminormFamily K V m I p) ;
 open scalar_signs K ;
@@ -109,13 +110,9 @@ let x - y := (rsub Ring x y) ;
 # Counterexample: the same families exchanged.
 abbrevFm IsCoarser := (Forall (W : Sets (el V)) (o : (familyOpens K V m J r) W) -> (familyOpens K V m I p) W) ;
 Schema zero_below_sum : IsBelowSum K V m I p (zeroSize K V m) := (below_sum_by K V m vl I p f (zeroSize K V m) (zeroSize K V m) (finite_sum_zero K V m I p) 0 (fle_refl K 0) (fn (x : el V) => fle_of_eq K (|0|) (0 * 0) (calc |0| = 0 by fabs_zero K = 0 * 0 by algebra))) ;
-Schema add_below_value (a b C D u v : Scalar) (C0 : 0 <= C) (D0 : 0 <= D) (u0 : 0 <= u) (v0 : 0 <= v) (h : |a| <= C * u) (k : |b| <= D * v) : |a + b| <= (C + D) * (u + v) :=
-  (fle_trans K (|a + b|) (|a| + |b|) ((C + D) * (u + v)) (fabs_triangle K a b) (fle_trans K (|a| + |b|) (C * u + D * v) ((C + D) * (u + v)) (fle_add_both K (|a|) (C * u) (|b|) (D * v) h k)
-    (fle_eq K (C * u + D * v) (C * u + D * v) (C * u + D * v + (C * v + D * u)) ((C + D) * (u + v)) (refl (C * u + D * v)) (calc C * u + D * v + (C * v + D * u) = (C + D) * (u + v) by algebra)
-      (fle_add_nonneg K (C * u + D * v) (C * v + D * u) (fadd_nonneg K (C * v) (D * u) (fmul_nonneg K C v C0 v0) (fmul_nonneg K D u D0 u0)))))) ;
 Schema add_below_sum (q q' : SizeOn K V m) (a : IsBelowSum K V m I p q) (b : IsBelowSum K V m I p q') : IsBelowSum K V m I p (sumSize K V m q q') :=
   (exists_elim (s. g. (exists_elim (C. j. (exists_elim (s'. g'. (exists_elim (D. j'. (below_sum_by K V m vl I p f (sumSize K V m q q') (sumSize K V m s s') (finite_sum_add K V m I p s s' (fst g) (fst g')) (C + D) (fadd_nonneg K C D (fst j) (fst j'))
-    (fn (x : el V) => add_below_value K V m vl I p f J r hr (q x) (q' x) C D (s x) (s' x) (fst j) (fst j') (seminorm_nonneg K V m vl s (finite_sum_seminorm K V m vl I p f s (fst g)) x) (seminorm_nonneg K V m vl s' (finite_sum_seminorm K V m vl I p f s' (fst g')) x) ((snd j) x) ((snd j') x))))
+    (fn (x : el V) => fabs_add_multiples_le K (q x) (q' x) C D (s x) (s' x) (fst j) (fst j') (seminorm_nonneg K V m vl s (finite_sum_seminorm K V m vl I p f s (fst g)) x) (seminorm_nonneg K V m vl s' (finite_sum_seminorm K V m vl I p f s' (fst g')) x) ((snd j) x) ((snd j') x))))
     (snd g'))) b)) (snd g))) a) ;
 # Corollary 3.10 of the notes
 Schema coarser_from_below (b : (Forall (j : J) -> IsBelowSum K V m I p (r j))) : IsCoarser K V m vl I p f J r hr :=

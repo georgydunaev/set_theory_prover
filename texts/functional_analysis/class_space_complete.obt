@@ -6,10 +6,11 @@
 #   class_hilbert             classSpace is a HilbertSpace (hilbert_space.obt)
 #   countable_choice_classes  countable choice for the elements gives countable choice for the classes
 #
-# Premises beyond those of classSpace: countable choice for D, to choose an element of each class of a sequence, and the completeness of the elements
+# Used beyond those of classSpace: countable choice for D, to choose an element of each class of a sequence, and the completeness of the elements
 # (IsCompleteUpTo); for class_hilbert also excluded middle and the supremum law of the real numbers of Z.
 use "class_space.obt";
 use "hilbert_space.obt";
+use "../common/countable_choice_axiom.obt" ;
 
 # |x - y|^2 <= e: the number <x + -y, x + -y> that V gives is real and at most e.
 # Example: V f g c for "c is the integral of conj(f) g": the integral of |f - g|^2 is at most e.
@@ -138,7 +139,7 @@ Schema vectors_complete (D : Large) (S : Predicate D) (E : (Pi (x : D) -> Predic
     (V : (Pi (x y : D) (c : el (additive (cf_ring Z))) -> prop)) (w : IsGroupUpTo D S E add zero neg)
     (i : IsSemiInner Z D S E add zero neg scale V) (G : AbelianGroup) (m : Scaling (additive (cf_ring Z)) G)
     (R : (Pi (x : D) (p : el G) -> prop)) (k : IsVectorsOf Z D S E add zero neg scale G m R)
-    (B : Form G (additive (cf_ring Z))) (Q : Map G Group) (b : IsFormOf Z D S V G R B Q) (cc : CountableChoice D)
+    (B : Form G (additive (cf_ring Z))) (Q : Map G Group) (b : IsFormOf Z D S V G R B Q)
     (c : IsCompleteUpTo Z D S add neg V) : IsCompleteFor Z G Q :=
   (fn (u : (Pi (n : Nat) -> el G))
      (h :
@@ -187,7 +188,7 @@ Schema vectors_complete (D : Large) (S : Predicate D) (E : (Pi (x : D) -> Predic
                         e
                         ((n j) l)))))
                 ((h e) e0))))))
-      ((cc (fn (n : Nat) (x : D) => Both (S x) ((R x) (u n)))) (fn (n : Nat) => (fst k) (u n))))) ;
+      ((cc (fn (n : Nat) (x : D) => Both (S x) ((R x) (u n)))) (fn (n : Nat) => (fst k) (u n))))) where cc := (countable_choice D) ;
 
 End ;
 Schema built_complete (Z : ComplexField) (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G))
@@ -198,7 +199,7 @@ Schema built_complete (Z : ComplexField) (G : AbelianGroup) (m : (Scaling (addit
 # ---- for the classes ----
 # countable choice for the elements gives countable choice for the classes
 Schema countable_choice_classes (T : prop) (h : (EqualityPremises T)) (D : (LargeType 0)) (S : (Predicate D))
-  (E : (Pi (x : D) -> (Predicate D))) (cc : (CountableChoice D)) : (CountableChoice (ClassesOf T D S E)) :=
+  (E : (Pi (x : D) -> (Predicate D))) : (CountableChoice (ClassesOf T D S E)) :=
   (fn (A : (Pi (n : Nat) -> (Pi (p : (ClassesOf T D S E)) -> prop))) =>
      (fn (g : (Forall (n : Nat) -> (Exists (p : (ClassesOf T D S E)) * ((A n) p)))) =>
         (exists_elim
@@ -218,7 +219,7 @@ Schema countable_choice_classes (T : prop) (h : (EqualityPremises T)) (D : (Larg
                                 (pair (a. ((A n) (classOf T D S E x a))) (fst j)
                                    (transport (ClassesOf T D S E) (p. ((A n) p)) p (classOf T D S E x (fst j))
                                       (classes_equal T h D S E p (classOf T D S E x (fst j)) (snd j)) t)))) (snd p)))
-                    (g n))))))) ;
+                    (g n))))))) where cc := (countable_choice D) ;
 # The space of the classes is complete if the elements are complete up to E.
 Section (T : prop) (h : (EqualityPremises T)) (Z : ComplexField) ;
 open scalar_signs (cf_reals Z) ;
@@ -231,7 +232,7 @@ Schema class_complete (D : Large) (S : Predicate D) (E : (Pi (x : D) -> Predicat
     (i : IsSemiInner Z D S E add zero neg scale V)
     (B : Form (classGroup T h D S E v add zero neg w) (additive (cf_ring Z)))
     (Q : Map (classGroup T h D S E v add zero neg w) Group) (b : IsClassForm T h Z D S E v add zero neg V w B Q)
-    (cc : CountableChoice D) (c : IsCompleteUpTo Z D S add neg V)
+    (c : IsCompleteUpTo Z D S add neg V)
     : SequentiallyComplete (classSpace T h Z D S E v add zero neg scale V w i B Q b) :=
   (built_complete Z (classGroup T h D S E v add zero neg w)
     (classScale T h Z D S E v add zero neg scale w (fst i))
@@ -245,12 +246,11 @@ Schema class_complete (D : Large) (S : Predicate D) (E : (Pi (x : D) -> Predicat
       B
       Q
       b
-      cc
       c)) ;
 
 End ;
 # With excluded middle and the supremum law it is a Hilbert space.
-Section (em : ExcludedMiddle) (T : prop) (h : (EqualityPremises T)) (Z : ComplexField) ;
+Section (T : prop) (h : (EqualityPremises T)) (Z : ComplexField) ;
 open scalar_signs (cf_reals Z) ;
 open complex_signs Z ;
 
@@ -261,12 +261,11 @@ Schema class_hilbert (D : Large) (S : Predicate D) (E : (Pi (x : D) -> Predicate
     (i : IsSemiInner Z D S E add zero neg scale V)
     (B : Form (classGroup T h D S E v add zero neg w) (additive (cf_ring Z)))
     (Q : Map (classGroup T h D S E v add zero neg w) Group) (b : IsClassForm T h Z D S E v add zero neg V w B Q)
-    (cc : CountableChoice D) (sup : SupremumLaw (cf_reals Z)) (c : IsCompleteUpTo Z D S add neg V)
+    (sup : SupremumLaw (cf_reals Z)) (c : IsCompleteUpTo Z D S add neg V)
     : HilbertSpace (classSpace T h Z D S E v add zero neg scale V w i B Q b) :=
-  (hilbert_from_sequences em
+  (hilbert_from_sequences
     (classSpace T h Z D S E v add zero neg scale V w i B Q b)
-    (countable_choice_classes T h D S E cc)
     sup
-    (class_complete T h Z D S E v add zero neg scale V w i B Q b cc c)) ;
+    (class_complete T h Z D S E v add zero neg scale V w i B Q b c)) ;
 
 End ;

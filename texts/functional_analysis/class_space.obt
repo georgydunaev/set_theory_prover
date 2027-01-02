@@ -214,13 +214,11 @@ abbrevFm IsClassForm (V : (Pi (x y : D) (c : el (additive (cf_ring Z))) -> prop)
 Schema class_forms_exist (scale : (Pi (c : el (additive (cf_ring Z))) (x : D) -> D))
     (V : (Pi (x y : D) (c : el (additive (cf_ring Z))) -> prop)) (w : IsGroupUpTo D S E add zero neg)
     (i : IsSemiInner Z D S E add zero neg scale V)
-    (uc : UniqueChoice (Sigma (p : ClassesOf T D S E) * ClassesOf T D S E) (el (additive (cf_ring Z))))
-    (ur : UniqueChoice (ClassesOf T D S E) (el (additive (ring (cf_reals Z)))))
     :
       (Exists (B : Form (classGroup T h D S E v add zero neg w) (additive (cf_ring Z)))
          (Q : Map (classGroup T h D S E v add zero neg w) (additive (ring (cf_reals Z)))) * IsClassForm T h Z D S E v
          add zero neg V w B Q) :=
-  (forms_exist Z (classGroup T h D S E v add zero neg w) uc ur D S E add zero neg scale V w i
+  (forms_exist Z (classGroup T h D S E v add zero neg w) D S E add zero neg scale V w i
     (classScale T h Z D S E v add zero neg scale w (fst i))
     (fn (x : D) (p : ClassesOf T D S E) => IsClassAt T D S E x p)
     (class_vectors T h Z D S E v add zero neg scale w (fst i))) ;

@@ -17,6 +17,7 @@ use "resolvent_kernel.obt" ;
 use "euclidean_bridge.obt" ;
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) (complete : SupremumLaw K) (I : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (v : GivesLineValues K I)
   (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) (k : (rel (ring K))) (k0 : flt K (rzero (ring K)) k) ;
@@ -80,7 +81,7 @@ Schema shrinking_rate : inv s * inv s = e :=
   (calc inv s * inv s = (inv s * inv s) * 1 by algebra = (inv s * inv s) * ((s * s) * e) by sym se = ((inv s * s) * (inv s * s)) * e by algebra = (1 * (inv s * s)) * e by finv_left (fpos_ne_zero s0) = (1 * 1) * e by finv_left (fpos_ne_zero s0) = e by algebra) ;
 Schema mass_of_later (t : Scalar) (t0 : 0 < t) : inv (a t) = s * inv (a (s * s * t)) :=
   (eq_sym (eq_trans (eq_map (z. s * inv z) (mass_scaled complete i v ja s0 t0))
-    (eq_trans (eq_map (z. s * z) (inverse_of_product (fpos_ne_zero s0) (fpos_ne_zero (mass_is_positive complete i v ja t0))))
+    (eq_trans (eq_map (z. s * z) (finv_mul (fpos_ne_zero s0) (fpos_ne_zero (mass_is_positive complete i v ja t0))))
       (calc s * (inv s * inv (a t)) = (inv s * s) * inv (a t) by algebra = 1 * inv (a t) by finv_left (fpos_ne_zero s0) = inv (a t) by algebra)))) ;
 Schema rate_of_later (t : Scalar) (t0 : 0 < t) (z : X) : heatRate K t * (e * (L z * L z)) = heatRate K (s * s * t) * Len z :=
   (eq_trans (eq_trans (eq_map (r. heatRate K t * (r * (L z * L z))) (eq_sym (shrinking_rate complete i v ja len b0 w0 e0 s0 o se)))

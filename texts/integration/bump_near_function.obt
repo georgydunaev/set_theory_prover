@@ -112,7 +112,7 @@ Schema bump_near_function (c : IsContinuousMap K E (fieldNormed K) f) (e : Scala
           (fn (x y : Vec E) (l : |y -_E x|_E < d) => fst ((snd u) x y l)) v))
       (envelope_exists (fst m) complete uc (fn (x : Vec E) => fle_trans (fle_abs (f x)) (h x))))
     (room_for_size em K complete E cl uc f r C d (fle_trans fabs_nonneg (h 0_E)) (fst u)))
-    ((vanishing_is_uniform em cl c (zero_beyond_small z)) e e0))
-    (vanishing_function_bounded em cl c (zero_beyond_small z))) ;
+    ((vanishing_is_uniform cl c (zero_beyond_small z)) e e0))
+    (vanishing_function_bounded cl c (zero_beyond_small z))) ;
 End ;
 End ;

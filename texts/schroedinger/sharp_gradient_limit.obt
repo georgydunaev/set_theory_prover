@@ -9,18 +9,19 @@
 use "sharp_row_gradient.obt" ;
 use "gauss_later_times.obt" ;
 use "wide_weights.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
 # m = 1/(1 + h)
 Schema shrinking_factor (h : Scalar) (h0 : 0 < h) (Goal : prop) (g : (Forall (m : Scalar) (m0 : 0 < m) (mm : m * m < 1) (m1 : m <= 1) (e : inv m = 1 + h) -> Goal)) : Goal :=
   ((fn (u0 : 0 < 1 + h) (u1 : 1 < 1 + h) => ((fn (m0 : 0 < inv (1 + h)) (e : inv (inv (1 + h)) = 1 + h) (l : inv (1 + h) < 1) => (g (inv (1 + h)) m0 (fle_lt_trans (fle_trans (fmul_le (fst m0) (fst l)) (fle_of_eq (calc inv (1 + h) * 1 = inv (1 + h) by algebra))) l) (fst l) e))
-    (finv_pos u0) (inverse_of_inverse u0) (flt_le_trans (transport (z. z < inv (1 + h) * (1 + h)) (calc inv (1 + h) * 1 = inv (1 + h) by algebra) (fmul_lt_left (finv_pos u0) u1)) (fle_of_eq (finv_left (fpos_ne_zero u0)))))) (fadd_pos_right (fst (fzero_lt_one K)) h0) (flt_of_sub_pos (transport (z. 0 < z) (calc h = 1 + h - 1 by algebra) h0))) ;
+    (finv_pos u0) (finv_finv u0) (flt_le_trans (transport (z. z < inv (1 + h) * (1 + h)) (calc inv (1 + h) * 1 = inv (1 + h) by algebra) (fmul_lt_left (finv_pos u0) u1)) (fle_of_eq (finv_left (fpos_ne_zero u0)))))) (fadd_pos_right (fst (fzero_lt_one K)) h0) (flt_of_sub_pos (transport (z. 0 < z) (calc h = 1 + h - 1 by algebra) h0))) ;
 Schema shrunk_root_square (m R t : Scalar) (e : R * R = t) : m * R * (m * R) = m * m * t := (eq_trans (calc m * R * (m * R) = m * m * (R * R) by algebra) (eq_map (z. m * m * z) e)) ;
 Schema shrunk_root_below (m R t : Scalar) (t0 : 0 < t) (e : R * R = t) (mm : m * m < 1) : m * R * (m * R) < t :=
   (transport (z. z < t) (eq_sym (shrunk_root_square m e)) (flt_le_trans (fle_lt_trans (fle_of_eq (calc m * m * t = t * (m * m) by algebra)) (fmul_lt_left t0 mm)) (fle_of_eq (calc t * 1 = t by algebra)))) ;
 Schema end_collected (c b1 j m R p E1 D e : Scalar) (m0 : 0 < m) (R0 : 0 < R) (m1 : m <= 1) (D0 : 0 <= D) (i : inv m = j) (h : c <= b1 * inv (m * R) * (p * E1) + D * (m * R)) (l : b1 * inv R * E1 * (j * p) <= b1 * inv R * E1 + e) : c <= b1 * inv R * E1 + D * R + e :=
-  (fle_trans h (fle_trans (fle_add_both (fle_trans (fle_of_eq (eq_trans (eq_map (z. b1 * z * (p * E1)) (eq_trans (inverse_of_product (fpos_ne_zero m0) (fpos_ne_zero R0)) (eq_map (z. z * inv R) i))) (calc b1 * (j * inv R) * (p * E1) = b1 * inv R * E1 * (j * p) by algebra))) l)
+  (fle_trans h (fle_trans (fle_add_both (fle_trans (fle_of_eq (eq_trans (eq_map (z. b1 * z * (p * E1)) (eq_trans (finv_mul (fpos_ne_zero m0) (fpos_ne_zero R0)) (eq_map (z. z * inv R) i))) (calc b1 * (j * inv R) * (p * E1) = b1 * inv R * E1 * (j * p) by algebra))) l)
       (fmul_le D0 (fle_trans (fmul_le_right (fst R0) m1) (fle_of_eq (calc 1 * R = R by algebra))))) (fle_of_eq (calc b1 * inv R * E1 + e + D * R = b1 * inv R * E1 + D * R + e by algebra)))) ;
 Schema halves_give_first (w u v : Scalar) (e : w + w = u + v) : u - w + v = w := (eq_trans (calc u - w + v = (u + v) - w by algebra) (eq_trans (eq_map (z. z - w) (eq_sym e)) (calc w + w - w = w by algebra))) ;
 Schema halves_give_other (w u v : Scalar) (e : w + w = u + v) : v - w + u = w := (eq_trans (calc v - w + u = (u + v) - w by algebra) (eq_trans (eq_map (z. z - w) (eq_sym e)) (calc w + w - w = w by algebra))) ;

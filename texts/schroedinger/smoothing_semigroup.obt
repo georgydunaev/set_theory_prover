@@ -18,6 +18,7 @@ use "../functional_analysis/decay_unique.obt";
 use "product_formula.obt";
 use "../common/choice_axioms.obt" ;
 use "../common/excluded_middle.obt" ;
+use "../common/number_steps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -109,8 +110,8 @@ Schema value_falls (r h : Real) (r0 : 0_R <=_R r) (h0 : 0_R <=_R h) (x : Vec) : 
   proof
     let p := (fhalf Reals *_R r)
     let q := (fhalf Reals *_R h)
-    have p0 : 0_R <=_R p by half_time Reals N r r0
-    have q0 : 0_R <=_R q by half_time Reals N h h0
+    have p0 : 0_R <=_R p by fhalf_nonneg Reals r r0
+    have q0 : 0_R <=_R q by fhalf_nonneg Reals h h0
     have ep : p +_R p =_R r by fhalf_sum Reals r
     have eq : (p +_R q) +_R (p +_R q) =_R r +_R h by halves_doubled_sum Reals r h
     have a : formValue E (T (r +_R h)) x =_R sqnorm ((T (p +_R q)) x) by eq_trans Real (formValue E (T (r +_R h)) x) (formValue E (T ((p +_R q) +_R (p +_R q))) x) (sqnorm ((T (p +_R q)) x)) (eq_map Real Real (z. formValue E (T z) x) (r +_R h) ((p +_R q) +_R (p +_R q)) (eq_sym Real ((p +_R q) +_R (p +_R q)) (r +_R h) eq)) (value_is_square E n nq G T s (p +_R q) (fadd_nonneg Reals p q p0 q0) x)
@@ -234,7 +235,7 @@ End ;
 Schema near_domain_sequence (x : Vec E) : (Exists (u : NormSequence K E) * Both (HasLimit K E u x) (Forall (n : Nat) -> (domainOf K E (x. y. G x y)) (u n))) :=
   (exists_elim (u. a. (exists_intro (u. Both (HasLimit K E u x) (Forall (n : Nat) -> (domainOf K E (x. y. G x y)) (u n))) u
       (both (HasLimit K E u x) (Forall (n : Nat) -> (domainOf K E (x. y. G x y)) (u n))
-        (fn (e : Scalar) (e0 : 0 < e) => (eventually_map (n. powered K half 1 n <= e) (n. IsNear K E e (u n) x) (n. i. (near_less K E (powered K half 1 n) e i (u n) x (snd (a n)))) (halves_vanish excluded_middle K E complete 1 (fst (fzero_lt_one K)) e e0)))
+        (fn (e : Scalar) (e0 : 0 < e) => (eventually_map (n. powered K half 1 n <= e) (n. IsNear K E e (u n) x) (n. i. (near_less K E (powered K half 1 n) e i (u n) x (snd (a n)))) (halves_vanish K E complete 1 (fst (fzero_lt_one K)) e e0)))
         (fn (n : Nat) => fst (a n)))))
     (cv (fn (n : Nat) (w : Vec E) => Both ((domainOf K E (x. y. G x y)) w) (IsNear K E (powered K half 1 n) w x))
       (fn (n : Nat) => de x (powered K half 1 n) (one_halved_positive K n)))) ;
@@ -264,7 +265,7 @@ Schema smoothing_on_domain (r : Real) (r0 : 0_R <=_R r) (x y : Vec) (a : G x y) 
   (smoothing_in_slopes Reals N T (fst (fst s)) (fst (snd (fst s))) (fst (snd (snd (fst s)))) (falls_in_steps E hs n nq G T s) (fst hs) x y (domain_slope E hs n nq G T s x y a) r r0) ;
 # T(r) x is in the domain of A for r > 0, and r |A T(r) x| <= |x|
 Schema smoothing_everywhere (r : Real) (r0 : pos E r) (x : Vec) : (Exists (z : Vec) * Both (G ((T r) x) z) (r *_R n z <=_R n x)) :=
-  (everywhere_in_graph Reals (fst hs) N (hilbert_is_banach E n nq hs) (x. y. G x y) (generated_combinations excluded_middle Reals N (fst hs) (hilbert_is_banach E n nq hs) cc uc (x. y. G x y) T (fst s))
-    (generated_closed excluded_middle Reals N (fst hs) (hilbert_is_banach E n nq hs) cc uc (x. y. G x y) T (fst s)) (generated_domain_dense excluded_middle Reals N (fst hs) (hilbert_is_banach E n nq hs) cc uc (x. y. G x y) T (fst s))
+  (everywhere_in_graph Reals (fst hs) N (hilbert_is_banach E n nq hs) (x. y. G x y) (generated_combinations Reals N (fst hs) (hilbert_is_banach E n nq hs) (x. y. G x y) T (fst s))
+    (generated_closed Reals N (fst hs) (hilbert_is_banach E n nq hs) (x. y. G x y) T (fst s)) (generated_domain_dense Reals N (fst hs) (hilbert_is_banach E n nq hs) (x. y. G x y) T (fst s))
     (T r) ((fst (fst s)) r) ((fst (snd (snd (fst s)))) r (fst r0)) r r0 (fn (x y : Vec) (g : G x y) => generated_keeps_graph Reals N (x. y. G x y) T (fst s) r (fst r0) x y g) (fn (x y : Vec) (g : G x y) => smoothing_on_domain E hs n nq G T s r (fst r0) x y g) x) ;
 End ;

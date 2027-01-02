@@ -14,10 +14,11 @@
 # - cut_is_metric: cutDistance g is a distance (IsMetric in baire.obt), and cut_distance_definite: it is 0 only for x = y if the family separates points;
 # - metric_from_family, family_from_metric: the open sets of the distance are those of the seminorms;
 # - cut_cauchy, cauchy_from_cut: both have the same Cauchy nets;
-# - cut_size_exists: there is such a g (premises: excluded middle, the supremum law and unique choice).
+# - cut_size_exists: there is such a g (it uses excluded middle, the supremum law and unique choice).
 use "nets.obt";
 use "minkowski.obt";
 use "baire.obt";
+use "../common/unique_choice_axiom.obt" ;
 
 Section (K : OrderedField) ;
 open scalar_signs K ;
@@ -156,8 +157,8 @@ Schema cut_value_exists (complete : SupremumLaw K) (x : el V) : (Exists (r : Sca
     ((((complete (fn (t : Scalar) => IsCutValue K V m vl p f w wt x t))
       (exists_intro (t. IsCutValue K V m vl p f w wt x t) 0 (exists_intro (n. Both (0 <= (p n) x) (0 <= w n)) zero (both (0 <= (p zero) x) (0 <= w zero) (seminorm_nonneg K V m vl (p zero) (f zero) x) (fst (fst ((fst wt) zero)))))))
       (exists_intro (b. UpperBound K (t. IsCutValue K V m vl p f w wt x t) b) 1 (fn (t : Scalar) (i : IsCutValue K V m vl p f w wt x t) => (exists_elim (n. j. fle_trans K t (w n) 1 (snd j) (snd ((fst wt) n))) i)))))) ;
-Schema cut_size_exists (complete : SupremumLaw K) (un : UniqueChoice (el V) Scalar) : (Exists (g : SizeOn K V m) * IsCutSize K V m vl p f w wt g) :=
-  ((un (fn (x : el V) (r : Scalar) => IsSupremum K (t. IsCutValue K V m vl p f w wt x t) r)) (fn (x : el V) => cut_value_exists K V m vl p f w wt complete x)) ;
+Schema cut_size_exists (complete : SupremumLaw K) : (Exists (g : SizeOn K V m) * IsCutSize K V m vl p f w wt g) :=
+  ((un (fn (x : el V) (r : Scalar) => IsSupremum K (t. IsCutValue K V m vl p f w wt x t) r)) (fn (x : el V) => cut_value_exists K V m vl p f w wt complete x)) where un := (unique_choice (el V) Scalar) ;
 
 End ;
 

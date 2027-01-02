@@ -58,7 +58,7 @@ Schema bad_from_disc (x : X) (e : Scalar) (e0 : 0 < e) (o : Null (DiscAt (a x) (
   (exists_elim (N. h. exists_elim (i. s. exists_elim (j. t. exists_intro i (exists_intro j (exists_intro (nadd N zero)
         (both (null_subset o (fn (y : X) (k : listed i j (nadd N zero) y) => box_in_disc em complete w cc e0 (h zero) (both s t) k)) (both s t)))))
       (dense_number em complete w cc a b (b x) (nadd N zero))) (dense_number em complete w cc a b (a x) (nadd N zero)))
-    (freciprocals_vanish em K complete (half * (half * e)) (fmul_pos fhalf_pos (fmul_pos fhalf_pos e0)))) ;
+    (freciprocals_vanish K complete (half * (half * e)) (fmul_pos fhalf_pos (fmul_pos fhalf_pos e0)))) ;
 Schema disc_from_no_pair (c d : Scalar) (n : Not (IsEssentialPair em K complete X L I w cc a b c d)) : (Exists (e : Scalar) * Both (0 < e) (Null (DiscAt c d e))) :=
   (by_contradiction em (o. n (fn (e : Scalar) (e0 : 0 < e) (h : Null (DiscAt c d e)) => o (exists_intro e (both e0 h))))) ;
 Schema almost_every_value_essential : Null (fn (x : X) => Not (IsEssentialPair em K complete X L I w cc a b (a x) (b x))) :=

@@ -76,8 +76,7 @@ Section (T : prop) (h : (EqualityPremises T)) (Z : ComplexField) (D : (LargeType
   (Q : (Map (classGroup T h D S E v add zero neg w) (additive (ring (cf_reals Z)))))
   (b : (IsClassForm T h Z D S E v add zero neg V w B Q)) (phi : (Pi (x : D) -> D)) (f : (IsUnaryOn D S E phi)) ;
 
-Schema class_operator_linear
-    (s : (Forall (x y : D) (a : S x) (b : S y) -> (E (phi ((add x) y))) ((add (phi x)) (phi y))))
+Schema class_operator_linear (s : (Forall (x y : D) (a : S x) (b : S y) -> (E (phi ((add x) y))) ((add (phi x)) (phi y))))
     (r : (Forall (c : el (additive (cf_ring Z))) (x : D) (a : S x) -> (E (phi ((scale c) x))) ((scale c) (phi x))))
     : IsLinearOperator (classSpace T h Z D S E v add zero neg scale V w i B Q b) (classOperator T h D S E v add zero neg w phi f) :=
   (vector_map_linear Z D S E add zero neg scale V w i (classGroup T h D S E v add zero neg w)
@@ -141,8 +140,7 @@ Schema class_operator_adjoint (psi : (Pi (x : D) -> D)) (g : IsUnaryOn D S E psi
     (classOperator T h D S E v add zero neg w psi g)
     (class_maps_vectors T h Z D S E v add zero neg w psi g)
     y) ;
-Schema class_operator_symmetric
-    (y : (Forall (x y : D) (a : S x) (b : S y) (c : el (additive (cf_ring Z))) (u : ((V (phi x)) y) c) -> ((V x) (phi y)) c))
+Schema class_operator_symmetric (y : (Forall (x y : D) (a : S x) (b : S y) (c : el (additive (cf_ring Z))) (u : ((V (phi x)) y) c) -> ((V x) (phi y)) c))
     : Symmetric (vectors (classSpace T h Z D S E v add zero neg scale V w i B Q b))
       (Cx (classSpace T h Z D S E v add zero neg scale V w i B Q b))
       (form_of (classSpace T h Z D S E v add zero neg scale V w i B Q b))
