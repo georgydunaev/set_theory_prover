@@ -20,20 +20,12 @@ open normed_signs K ;
 Schema zero_sums (m : Nat) : sumOver Group m (fn (i : Nat) => 0) = 0 :=
   (nat_rec
     (m. sumOver Group m (fn (i : Nat) => 0) = 0)
-    (refl 0)
+    refl
     (m. r. (calc sumOver Group (succ m) (fn (i : Nat) => 0)
         = 0 + 0
-            by (eq_map Scalar Scalar (z. z + 0)
-              ((nat_rec
-                 (k. (Pi (c : (Pi (i : Nat) -> el Group)) -> el Group))
-                 (fn (c : (Pi (i : Nat) -> el Group)) => gzero Group)
-                 (k. r. (fn (c : (Pi (i : Nat) -> el Group)) =>
-                     gadd Group (r (fn (i : Nat) => c (succ i))) (c zero)))
-                 m)
-                (fn (i : Nat) => (fn (i : Nat) => 0) (succ i)))
-              0
+            by (eq_map (z. z + 0)
               r)
-        = 0      by gzero_left Group 0))
+        = 0      by gzero_left))
     m) ;
 
 # For a table of numbers a(j)(i) with n rows and m columns, the sum by rows is the sum by columns.
@@ -45,25 +37,14 @@ abbrevFm SwappedSums (m n : Nat) :=
 Schema swapped_sums (m n : Nat) : SwappedSums K m n :=
   (nat_rec (n. SwappedSums K m n)
     (fn (a : (Pi (j i : Nat) -> Scalar)) =>
-      (eq_sym Scalar
-        (sumOver Group m (fn (i : Nat) => sumOver Group zero (fn (j : Nat) => (a j) i)))
-        (sumOver Group zero (fn (j : Nat) => sumOver Group m (fn (i : Nat) => (a j) i)))
+      (eq_sym
         (zero_sums K m)))
     (n. r. (fn (a : (Pi (j i : Nat) -> Scalar)) =>
         (calc sumOver Group (succ n) (fn (j : Nat) => sumOver Group m (fn (i : Nat) => (a j) i))
           = sumOver Group m (fn (i : Nat) => sumOver Group n (fn (j : Nat) => ((fn (i : Nat) => a (succ i)) j) i)) +
             sumOver Group m (fn (i : Nat) => (a zero) i)
-              by (eq_map Scalar Scalar
+              by (eq_map
                 (z. z + sumOver Group m (fn (i : Nat) => (a zero) i))
-                ((nat_rec
-                   (k. (Pi (c : (Pi (i : Nat) -> el Group)) -> el Group))
-                   (fn (c : (Pi (i : Nat) -> el Group)) => gzero Group)
-                   (k. r. (fn (c : (Pi (i : Nat) -> el Group)) =>
-                       gadd Group (r (fn (i : Nat) => c (succ i))) (c zero)))
-                   n)
-                  (fn (i : Nat) => (fn (j : Nat) => sumOver Group m (fn (i : Nat) => (a j) i)) (succ i)))
-                (sumOver Group m
-                  (fn (i : Nat) => sumOver Group n (fn (j : Nat) => ((fn (i : Nat) => a (succ i)) j) i)))
                 (r (fn (i : Nat) => a (succ i))))
           = sumOver Group m (fn (i : Nat) => sumOver Group (succ n) (fn (j : Nat) => (a j) i))
               by sym (((added_sums K m) (fn (i : Nat) => sumOver Group n (fn (j : Nat) => (a (succ j)) i)))
@@ -81,21 +62,13 @@ abbrevFm SumMoved (E : NormedSpace K) (L : Fun K E (fieldNormed K)) (m : Nat) :=
 Schema linear_of_sum (E : NormedSpace K) (L : Fun K E (fieldNormed K)) (l : IsLinear K E (fieldNormed K) L)
     (m : Nat) : SumMoved K E L m :=
   (nat_rec (m. SumMoved K E L m)
-    (fn (c : (Pi (i : Nat) -> Vec E)) => linear_zero K E (fieldNormed K) L l)
+    (fn (c : (Pi (i : Nat) -> Vec E)) => linear_zero l)
     (m. r. (fn (c : (Pi (i : Nat) -> Vec E)) =>
         (calc L (sumOver (vecs E) (succ m) c)
           = gadd (vecs (fieldNormed K)) (L (sumOver (vecs E) m (fn (i : Nat) => c (succ i)))) (L (c zero))
               by ((fst l) (sumOver (vecs E) m (fn (i : Nat) => c (succ i)))) (c zero)
           = sumOver Group (succ m) (fn (i : Nat) => L (c i))
-              by (eq_map Scalar Scalar (z. z + L (c zero))
-                (L (sumOver (vecs E) m (fn (i : Nat) => c (succ i))))
-                ((nat_rec
-                   (k. (Pi (c : (Pi (i : Nat) -> el Group)) -> el Group))
-                   (fn (c : (Pi (i : Nat) -> el Group)) => gzero Group)
-                   (k. r. (fn (c : (Pi (i : Nat) -> el Group)) =>
-                       gadd Group (r (fn (i : Nat) => c (succ i))) (c zero)))
-                   m)
-                  (fn (i : Nat) => (fn (i : Nat) => L (c i)) (succ i)))
+              by (eq_map (z. z + L (c zero))
                 (r (fn (i : Nat) => c (succ i)))))))
     m) ;
 
@@ -124,15 +97,15 @@ Schema linear_by_frame (E : NormedSpace K) (m : Nat) (e : (Pi (i : Nat) -> Vec E
     (l : IsLinear K E (fieldNormed K) L) (x : Vec E) : L x = sumOver Group m (fn (i : Nat) => (w i) x * L (e i)) :=
   calc L x
     = L (frameSum K E m e w x)
-        by eq_map (Vec E) (Vec (fieldNormed K)) (z. L z) x (frameSum K E m e w x) ((snd h) x) at L x
+        by eq_map (z. L z) ((snd h) x) at L x
     = sumOver Group m (fn (i : Nat) => L ((fn (i : Nat) => (w i) x \Scaling_E e i) i))
-        by (linear_of_sum K E L l m) (fn (i : Nat) => (w i) x \Scaling_E e i)
+        by (linear_of_sum l m) (fn (i : Nat) => (w i) x \Scaling_E e i)
     = sumOver Group m (fn (i : Nat) => (w i) x * L (e i))
         by ((((equal_sums K m) (fn (i : Nat) => L ((w i) x \Scaling_E e i)))
            (fn (i : Nat) => (w i) x * L (e i)))
           (fn (i : Nat) => ((snd l) ((w i) x)) (e i)))
         at sumOver Group m (fn (i : Nat) => L ((fn (i : Nat) => (w i) x \Scaling_E e i) i)) ;
-Schema swap_factors (x y : Scalar) : x * y = y * x := eq_sym Scalar (y * x) (x * y) (rmul_comm Ring y x) ;
+Schema swap_factors (x y : Scalar) : x * y = y * x := eq_sym rmul_comm ;
 # the trace does not depend on the frame
 Schema trace_same_frames (E : NormedSpace K) (m : Nat) (e : (Pi (i : Nat) -> Vec E))
     (w : (Pi (i : Nat) -> Fun K E (fieldNormed K))) (h : IsFrame K E m e w) (n : Nat) (f : (Pi (i : Nat) -> Vec E))
@@ -143,8 +116,8 @@ Schema trace_same_frames (E : NormedSpace K) (m : Nat) (e : (Pi (i : Nat) -> Vec
         by ((((equal_sums K n) (fn (j : Nat) => (z j) (A (f j))))
            (fn (j : Nat) => sumOver Group m (fn (i : Nat) => (w i) (f j) * (z j) (A (e i)))))
           (fn (j : Nat) =>
-            (linear_by_frame K E m e w h (fn (x : Vec E) => (z j) (A x))
-              (linear_compose K E E (fieldNormed K) (z j) A ((fst h') j) a)
+            (linear_by_frame h
+              (linear_compose ((fst h') j) a)
               (f j))))
     = sumOver Group m (fn (i : Nat) => sumOver Group n (fn (j : Nat) => ((fn (j i : Nat) => (w i) (f j) * (z j) (A (e i))) j) i))
         by (swapped_sums K m n) (fn (j i : Nat) => (w i) (f j) * (z j) (A (e i)))
@@ -158,30 +131,17 @@ Schema trace_same_frames (E : NormedSpace K) (m : Nat) (e : (Pi (i : Nat) -> Vec
               = (fn (i : Nat) => sumOver Group n (fn (j : Nat) => (w i) (f j) * (z j) (A (e i)))) i
                   by ((((equal_sums K n) (fn (j : Nat) => (z j) (A (e i)) * (w i) (f j)))
                      (fn (j : Nat) => (w i) (f j) * (z j) (A (e i))))
-                    (fn (j : Nat) => swap_factors K ((z j) (A (e i))) ((w i) (f j))))))) ;
+                    (fn (j : Nat) => swap_factors))))) ;
 Schema standard_frame (n : Nat) : IsFrame K (normedPower K n) n (axes K n) (coordinates K n) :=
   (both
-    (Forall (i : Nat) -> IsLinear K (normedPower K n) (fieldNormed K) ((coordinates K n) i))
-    (Forall (x : Vec (normedPower K n)) ->
-      Id (Vec (normedPower K n)) x (frameSum K (normedPower K n) n (axes K n) (coordinates K n) x))
     (fn (i : Nat) => coordinate_linear K n i)
     (fn (x : Vec (normedPower K n)) =>
       (linear_expansion K n (normedPower K n) (fn (x : Vec (normedPower K n)) => x)
         (both
-          (Forall (x y : Vec (normedPower K n)) ->
-            (Id (Vec (normedPower K n))
-              ((fn (x : Vec (normedPower K n)) => x) (gadd (vecs (normedPower K n)) x y))
-              (gadd (vecs (normedPower K n))
-                ((fn (x : Vec (normedPower K n)) => x) x)
-                ((fn (x : Vec (normedPower K n)) => x) y))))
-          (Forall (c : Scalar) (x : Vec (normedPower K n)) ->
-            (Id (Vec (normedPower K n))
-              ((fn (x : Vec (normedPower K n)) => x) (scaled (normedPower K n) c x))
-              (scaled (normedPower K n) c ((fn (x : Vec (normedPower K n)) => x) x))))
           (fn (x y : Vec (normedPower K n)) =>
-            refl ((fn (x : Vec (normedPower K n)) => x) (gadd (vecs (normedPower K n)) x y)))
+            refl)
           (fn (c : Scalar) (x : Vec (normedPower K n)) =>
-            refl ((fn (x : Vec (normedPower K n)) => x) (scaled (normedPower K n) c x))))
+            refl))
         x))) ;
 
 # The trace of the linear map A of K^n, computed with the unit vectors: the sum of the entries on the diagonal of its matrix.
@@ -198,23 +158,14 @@ abbrevFm MapOfSum (E F : NormedSpace K) (M : Fun K E F) (m : Nat) :=
     M (sumOver (vecs E) m (fn (i : Nat) => c i \Scaling_E e i)) =_F sumOver (vecs F) m (fn (i : Nat) => c i \Scaling_F M (e i))) ;
 Schema map_of_sum (E F : NormedSpace K) (M : Fun K E F) (lM : IsLinear K E F M) (m : Nat) : MapOfSum K E F M m :=
   (nat_rec (m. MapOfSum K E F M m)
-    (fn (c : (Pi (i : Nat) -> Scalar)) (e : (Pi (i : Nat) -> Vec E)) => linear_zero K E F M lM)
+    (fn (c : (Pi (i : Nat) -> Scalar)) (e : (Pi (i : Nat) -> Vec E)) => linear_zero lM)
     (m. r. (fn (c : (Pi (i : Nat) -> Scalar)) (e : (Pi (i : Nat) -> Vec E)) =>
         (calc M (sumOver (vecs E) (succ m) (fn (i : Nat) => c i \Scaling_E e i))
           =_F M (sumOver (vecs E) m (fn (i : Nat) => c (succ i) \Scaling_E e (succ i))) +_F M (c zero \Scaling_E e zero)
               by (((fst lM) (sumOver (vecs E) m (fn (i : Nat) => c (succ i) \Scaling_E e (succ i))))
                 (c zero \Scaling_E e zero))
           =_F sumOver (vecs F) (succ m) (fn (i : Nat) => c i \Scaling_F M (e i))
-              by (eq_map2 (Vec F) (Vec F) (Vec F) (x. y. x +_F y)
-                (M (sumOver (vecs E) m (fn (i : Nat) => c (succ i) \Scaling_E e (succ i))))
-                ((nat_rec
-                   (k. (Pi (c : (Pi (i : Nat) -> Vec F)) -> Vec F))
-                   (fn (c : (Pi (i : Nat) -> Vec F)) => 0_F)
-                   (k. r. (fn (c : (Pi (i : Nat) -> Vec F)) => r (fn (i : Nat) => c (succ i)) +_F c zero))
-                   m)
-                  (fn (i : Nat) => (fn (i : Nat) => c i \Scaling_F M (e i)) (succ i)))
-                (M (c zero \Scaling_E e zero))
-                ((fn (i : Nat) => c i \Scaling_F M (e i)) zero)
+              by (eq_map2 (x. y. x +_F y)
                 ((r (fn (i : Nat) => c (succ i))) (fn (i : Nat) => e (succ i)))
                 (((snd lM) (c zero)) (e zero))))))
     m) ;
@@ -229,16 +180,13 @@ Schema frame_carried (E F : NormedSpace K) (m : Nat) (e : (Pi (i : Nat) -> Vec E
     (N : Fun K F E) (lN : IsLinear K F E N) (inv : (Forall (y : Vec F) -> M (N y) =_F y))
     : IsFrame K F m (fn (i : Nat) => M (e i)) (fn (i : Nat) (y : Vec F) => (w i) (N y)) :=
   (both
-    (Forall (i : Nat) -> IsLinear K F (fieldNormed K) ((fn (i : Nat) (y : Vec F) => (w i) (N y)) i))
-    (Forall (x : Vec F) ->
-      x =_F frameSum K F m (fn (i : Nat) => M (e i)) (fn (i : Nat) (y : Vec F) => (w i) (N y)) x)
-    (fn (i : Nat) => linear_compose K F E (fieldNormed K) (w i) N ((fst h) i) lN)
+    (fn (i : Nat) => linear_compose ((fst h) i) lN)
     (fn (y : Vec F) =>
       (calc y
         =_F M (N y)                                                       by sym inv y
         =_F M (frameSum K E m e w (N y))                                  by (snd h) (N y) in Vec E
         =_F frameSum K F m (fn (i : Nat) => M (e i)) (fn (i : Nat) (y : Vec F) => (w i) (N y)) y
-            by ((map_of_sum K E F M lM m) (fn (i : Nat) => (w i) (N y))) e))) ;
+            by ((map_of_sum lM m) (fn (i : Nat) => (w i) (N y))) e))) ;
 
 End ;
 # maps A of E and B of F with B M = M A for an invertible M have the same trace
@@ -254,19 +202,14 @@ Schema trace_carried (E F : NormedSpace K) (m : Nat) (e : (Pi (i : Nat) -> Vec E
     : frameTrace K F n f z B = frameTrace K E m e w A :=
   calc frameTrace K F n f z B
     = frameTrace K F m (fn (i : Nat) => M (e i)) (fn (i : Nat) (y : Vec F) => (w i) (N y)) B
-        by (trace_same_frames K F m (fn (i : Nat) => M (e i))
-          (fn (i : Nat) (y : Vec F) => (w i) (N y))
-          (frame_carried K E F m e w h M lM N lN inv)
-          n
-          f
-          z
+        by (trace_same_frames
+          (frame_carried h lM lN inv)
           h'
-          B
           b)
     = frameTrace K E m e w A
         by ((((equal_sums K m) (fn (i : Nat) => (w i) (N (B (M (e i)))))) (fn (i : Nat) => (w i) (A (e i))))
           (fn (i : Nat) =>
-            (eq_map (Vec E) (Vec (fieldNormed K)) (x. (w i) x) (N (B (M (e i)))) (A (e i))
+            (eq_map (x. (w i) x)
               (calc N (B (M (e i)))
                 =_E N (M (A (e i)))  by c (e i) in Vec F
                 =_E A (e i)          by inv' (A (e i)))))) ;
@@ -300,7 +243,7 @@ Schema trace_equal_maps (E : NormedSpace K) (m : Nat) (e : (Pi (i : Nat) -> Vec 
     (w : (Pi (i : Nat) -> Fun K E (fieldNormed K))) (A B : Fun K E E) (c : (Forall (x : Vec E) -> A x =_E B x))
     : frameTrace K E m e w A = frameTrace K E m e w B :=
   ((((equal_sums K m) (fn (i : Nat) => (w i) (A (e i)))) (fn (i : Nat) => (w i) (B (e i))))
-    (fn (i : Nat) => eq_map (Vec E) (Vec (fieldNormed K)) (x. (w i) x) (A (e i)) (B (e i)) (c (e i)))) ;
+    (fn (i : Nat) => eq_map (x. (w i) x) (c (e i)))) ;
 
 End ;
 
@@ -313,9 +256,9 @@ abbrevFm IndexBelow (i : Nat) (n : Nat) := (Exists (k : Nat) * (Id Nat n (beyond
 Schema below_next (i : Nat) (n : Nat) (h : (IndexBelow i n)) : (IndexBelow (succ i) (succ n)) :=
   (exists_elim
      (k. e.
-        (exists_intro (k. (Id Nat (succ n) (beyond (succ i) k))) k
-           (eq_map Nat Nat (z. (succ z)) n (nat_rec (j. Nat) (succ k) (j. h. (succ h)) i) e))) h) ;
-Schema below_first (n : Nat) : (IndexBelow 0 (succ n)) := (exists_intro (k. (Id Nat (succ n) (beyond 0 k))) n (refl (succ n))) ;
+        (exists_intro k
+           (eq_map (z. (succ z)) e))) h) ;
+Schema below_first (n : Nat) : (IndexBelow 0 (succ n)) := (exists_intro n refl) ;
 
 Section (G : AbelianGroup) ;
 open group_signs G ;
@@ -333,25 +276,15 @@ Schema sums_below (G : AbelianGroup) (m : Nat) : (SumsBelow G m) :=
      (fn (a : (Pi (i : Nat) -> (el G))) =>
         (fn (b : (Pi (i : Nat) -> (el G))) =>
            (fn (e : (Forall (i : Nat) -> (Forall (l : (IndexBelow i 0)) -> (Id (el G) (a i) (b i))))) =>
-              (refl (gzero G)))))
+              refl)))
      (m. r.
         (fn (a : (Pi (i : Nat) -> (el G))) =>
            (fn (b : (Pi (i : Nat) -> (el G))) =>
               (fn (e : (Forall (i : Nat) -> (Forall (l : (IndexBelow i (succ m))) -> (Id (el G) (a i) (b i))))) =>
-                 (eq_map2 (el G) (el G) (el G) (x. y. (gadd G x y))
-                    ((nat_rec (k. (Pi (c : (Pi (i : Nat) -> (el G))) -> (el G)))
-                        (fn (c : (Pi (i : Nat) -> (el G))) => (gzero G))
-                        (k. r.
-                           (fn (c : (Pi (i : Nat) -> (el G))) => (gadd G (r (fn (i : Nat) => (c (succ i)))) (c 0))))
-                        m) (fn (i : Nat) => (a (succ i))))
-                    ((nat_rec (k. (Pi (c : (Pi (i : Nat) -> (el G))) -> (el G)))
-                        (fn (c : (Pi (i : Nat) -> (el G))) => (gzero G))
-                        (k. r.
-                           (fn (c : (Pi (i : Nat) -> (el G))) => (gadd G (r (fn (i : Nat) => (c (succ i)))) (c 0))))
-                        m) (fn (i : Nat) => (b (succ i)))) (a 0) (b 0)
+                 (eq_map2 (x. y. (gadd G x y))
                     (((r (fn (i : Nat) => (a (succ i)))) (fn (i : Nat) => (b (succ i))))
-                       (fn (i : Nat) => (fn (l : (IndexBelow i m)) => ((e (succ i)) (below_next i m l)))))
-                    ((e 0) (below_first m))))))) m) ;
+                       (fn (i : Nat) => (fn (l : (IndexBelow i m)) => ((e (succ i)) (below_next l)))))
+                    ((e 0) below_first)))))) m) ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -365,7 +298,7 @@ abbrevFm SingleTerm (j : Nat) :=
 End ;
 
 Schema next_numbers_differ (m : Nat) (n : Nat) (d : (Not (Id Nat m n))) : (Not (Id Nat (succ m) (succ n))) :=
-  (fn (e : (Id Nat (succ m) (succ n))) => (d (eq_map Nat Nat (u. (before u)) (succ m) (succ n) e))) ;
+  (fn (e : (Id Nat (succ m) (succ n))) => (d (eq_map (u. (before u)) e))) ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -374,15 +307,7 @@ Schema only_one_first : SingleTerm K zero :=
   (fn (k : Nat) (a : (Pi (i : Nat) -> Scalar)) (z : (Forall (i : Nat) (l : IndexBelow i (beyond zero k)) (n : Not (Id Nat i zero)) -> a i = 0)) =>
     (calc sumOver Group (beyond zero k) a
       = 0 + a zero
-          by (eq_map Scalar Scalar (y. y + a zero)
-            ((nat_rec
-               (k. (Pi (c : (Pi (i : Nat) -> el Group)) -> el Group))
-               (fn (c : (Pi (i : Nat) -> el Group)) => gzero Group)
-               (k. r. (fn (c : (Pi (i : Nat) -> el Group)) =>
-                   gadd Group (r (fn (i : Nat) => c (succ i))) (c zero)))
-               k)
-              (fn (i : Nat) => a (succ i)))
-            0
+          by (eq_map (y. y + a zero)
             (calc
                (nat_rec (k. (Pi (c : (Pi (i : Nat) -> el Group)) -> el Group))
                   (fn (c : (Pi (i : Nat) -> el Group)) => gzero Group)
@@ -392,43 +317,33 @@ Schema only_one_first : SingleTerm K zero :=
               = sumOver Group k (fn (i : Nat) => 0)
                   by ((((sums_below Group k) (fn (i : Nat) => a (succ i))) (fn (i : Nat) => 0))
                     (fn (i : Nat) (l : IndexBelow i k) =>
-                      ((z (succ i)) (below_next i k l)) (succ_not_zero i)))
-              = 0                                    by zero_sums K k))
-      = a zero      by gzero_left Group (a zero))) ;
+                      ((z (succ i)) (below_next l)) succ_not_zero))
+              = 0                                    by zero_sums))
+      = a zero      by gzero_left)) ;
 Schema only_one_next (j : Nat) (r : SingleTerm K j) : SingleTerm K (succ j) :=
   (fn (k : Nat) (a : (Pi (i : Nat) -> Scalar))
      (z : (Forall (i : Nat) (l : IndexBelow i (beyond (succ j) k)) (n : Not (Id Nat i (succ j))) -> a i = 0)) =>
     (calc sumOver Group (beyond (succ j) k) a
       = (fn (i : Nat) => a (succ i)) j + 0
-          by (eq_map2 Scalar Scalar Scalar (x. y. x + y)
-            ((nat_rec
-               (k. (Pi (c : (Pi (i : Nat) -> el Group)) -> el Group))
-               (fn (c : (Pi (i : Nat) -> el Group)) => gzero Group)
-               (k. r. (fn (c : (Pi (i : Nat) -> el Group)) =>
-                   gadd Group (r (fn (i : Nat) => c (succ i))) (c zero)))
-               (nat_rec (j. Nat) (succ k) (j. h. succ h) j))
-              (fn (i : Nat) => a (succ i)))
-            ((fn (i : Nat) => a (succ i)) j)
-            (a zero)
-            0
+          by (eq_map2 (x. y. x + y)
             (((r k) (fn (i : Nat) => a (succ i)))
               (fn (i : Nat) (l : IndexBelow i (beyond j k)) (n : Not (Id Nat i j)) =>
-                ((z (succ i)) (below_next i (beyond j k) l)) (next_numbers_differ i j n)))
-            (((z zero) (below_first (beyond j k)))
-              (fn (e : Id Nat zero (succ j)) => (succ_not_zero j) (eq_sym Nat zero (succ j) e))))
-      = a (succ j)                          by group_zero_right Group (a (succ j)))) ;
+                ((z (succ i)) (below_next l)) (next_numbers_differ n)))
+            (((z zero) below_first)
+              (fn (e : Id Nat zero (succ j)) => (succ_not_zero j) (eq_sym e))))
+      = a (succ j)                          by group_zero_right)) ;
 Schema only_one (j : Nat) : SingleTerm K j :=
-  nat_rec (j. SingleTerm K j) (only_one_first K) (j. r. only_one_next K j r) j ;
+  nat_rec (j. SingleTerm K j) only_one_first (j. r. only_one_next r) j ;
 Schema one_term (n j : Nat) (b : IndexBelow j n) (a : (Pi (i : Nat) -> Scalar))
     (z : (Forall (i : Nat) (l : IndexBelow i n) (d : Not (Id Nat i j)) -> a i = 0)) : sumOver Group n a = a j :=
   (exists_elim
     (k. e. (calc sumOver Group n a
         = sumOver Group (beyond j k) a
-            by eq_map Nat (el Group) (m. sumOver Group m a) n (beyond j k) e at sumOver Group n a
+            by eq_map (m. sumOver Group m a) e at sumOver Group n a
         = a j
             by ((((only_one K j) k) a)
               (fn (i : Nat) (l : IndexBelow i (beyond j k)) (d : Not (Id Nat i j)) =>
-                ((z i) (transport Nat (m. IndexBelow i m) (beyond j k) n (eq_sym Nat n (beyond j k) e) l)) d))))
+                ((z i) (transport (m. IndexBelow i m) (eq_sym e) l)) d))))
     b) ;
 # ---- traces and dimension ----
 Schema trace_of_identity (n : Nat)
@@ -436,8 +351,8 @@ Schema trace_of_identity (n : Nat)
   ((((sums_below Group n) (fn (i : Nat) => coordinate K n i (axis K n i))) (fn (i : Nat) => 1))
     (fn (i : Nat) (l : IndexBelow i n) =>
       (exists_elim
-        (k. e. (transport Nat (m. OwnCoordinate K m i) (beyond i k) n (eq_sym Nat n (beyond i k) e)
-            (axis_own_coordinate K i k)))
+        (k. e. (transport (m. OwnCoordinate K m i) (eq_sym e)
+            axis_own_coordinate))
         l))) ;
 
 # The form g is linear in the first vector and symmetric, so linear in both. It may be degenerate.
@@ -471,62 +386,41 @@ abbrevTerm orthogonalForms (E : NormedSpace K) (g : (Pi (u w : Vec E) -> Scalar)
 Schema scaled_form_linear (E : NormedSpace K) (c : Scalar) (L : Fun K E (fieldNormed K))
     (l : IsLinear K E (fieldNormed K) L) : IsLinear K E (fieldNormed K) (fn (x : Vec E) => c * L x) :=
   (both
-    (Forall (x y : Vec E) ->
-      (Id (Vec (fieldNormed K)) ((fn (x : Vec E) => c * L x) (x +_E y))
-        (gadd (vecs (fieldNormed K)) ((fn (x : Vec E) => c * L x) x) ((fn (x : Vec E) => c * L x) y))))
-    (Forall (c' : Scalar) (x : Vec E) ->
-      (Id (Vec (fieldNormed K))
-        ((fn (x : Vec E) => c * L x) (c' \Scaling_E x))
-        (scaled (fieldNormed K) c' ((fn (x : Vec E) => c * L x) x))))
     (fn (x y : Vec E) =>
-      (eq_trans (Vec (fieldNormed K)) ((fn (x : Vec E) => c * L x) (x +_E y))
-        (c * gadd (vecs (fieldNormed K)) (L x) (L y))
-        (gadd (vecs (fieldNormed K)) ((fn (x : Vec E) => c * L x) x) ((fn (x : Vec E) => c * L x) y))
-        (eq_map (el Group) (el Group) (z. c * z) (L (x +_E y))
-          (gadd (vecs (fieldNormed K)) (L x) (L y))
+      (eq_trans
+        (eq_map (z. c * z)
           (((fst l) x) y))
-        (eq_sym (Vec (fieldNormed K))
-          (gadd (vecs (fieldNormed K)) ((fn (x : Vec E) => c * L x) x) ((fn (x : Vec E) => c * L x) y))
-          (c * gadd (vecs (fieldNormed K)) (L x) (L y))
-          (times_sum K c (L x) (L y)))))
+        (eq_sym
+          (times_sum c (L x) (L y)))))
     (fn (t : Scalar) (x : Vec E) =>
-      (eq_trans (Vec (fieldNormed K))
-        ((fn (x : Vec E) => c * L x) (t \Scaling_E x))
-        (c * scaled (fieldNormed K) t (L x))
-        (scaled (fieldNormed K) t ((fn (x : Vec E) => c * L x) x))
-        (eq_map (el Group) (el Group) (z. c * z) (L (t \Scaling_E x)) (scaled (fieldNormed K) t (L x))
+      (eq_trans
+        (eq_map (z. c * z)
           (((snd l) t) x))
         (calc c * (t * L x) = t * (c * L x) by algebra)))) ;
 Schema cancel_with_square (c s : Scalar) (n : s ≠ 0) : inv s * (c * s) = c :=
   calc inv s * (c * s)
     = c * (s * inv s)  by algebra
     = c * 1
-        by eq_map (el Group) (el Group) (z. c * z) (s * inv s) 1 (finv_right K s n) at c * (s * inv s)
-    = c                by ring_one_right Ring c ;
+        by eq_map (z. c * z) (finv_right n) at c * (s * inv s)
+    = c                by ring_one_right ;
 Schema orthogonal_coefficient (E : NormedSpace K) (g : (Pi (u w : Vec E) -> Scalar)) (s : SymmetricBilinear K E g)
     (m : Nat) (e : (Pi (i : Nat) -> Vec E)) (b : IsOrthogonalBasis K E g m e) (c : (Pi (i : Nat) -> Scalar))
     (j : Nat) (l : IndexBelow j m)
     : ((orthogonalForms K E g e) j) (sumOver (vecs E) m (fn (i : Nat) => c i \Scaling_E e i)) = c j :=
   calc ((orthogonalForms K E g e) j) (sumOver (vecs E) m (fn (i : Nat) => c i \Scaling_E e i))
     = inv ((g (e j)) (e j)) * (fn (i : Nat) => c i * (g (e i)) (e j)) j
-        by (eq_map (el Group) (el Group) (z. inv ((g (e j)) (e j)) * z)
-          ((g (sumOver (vecs E) m (fn (i : Nat) => c i \Scaling_E e i))) (e j))
-          ((fn (i : Nat) => c i * (g (e i)) (e j)) j)
-          (eq_trans (el Group)
-            ((g (sumOver (vecs E) m (fn (i : Nat) => c i \Scaling_E e i))) (e j))
-            (sumOver (vecs (fieldNormed K)) m
-              (fn (i : Nat) => scaled (fieldNormed K) (c i) ((fn (x : Vec E) => (g x) (e j)) (e i))))
-            ((fn (i : Nat) => c i * (g (e i)) (e j)) j)
-            (((map_of_sum K E (fieldNormed K) (fn (x : Vec E) => (g x) (e j)) ((fst s) (e j)) m) c) e)
-            (one_term K m j l (fn (i : Nat) => c i * (g (e i)) (e j))
+        by (eq_map (z. inv ((g (e j)) (e j)) * z)
+          (eq_trans
+            (((map_of_sum ((fst s) (e j)) m) c) e)
+            (one_term l
               (fn (i : Nat) (l' : IndexBelow i m) (d : Not (Id Nat i j)) =>
                 (calc (fn (i : Nat) => c i * (g (e i)) (e j)) i
                   = c i * 0
-                      by (eq_map (el Group) (el Group) (z. c i * z) ((g (e i)) (e j)) 0
+                      by (eq_map (z. c i * z)
                         ((((((snd (snd b)) i) l') j) l) d))
-                  = 0        by ring_mul_zero Ring (c i))))))
+                  = 0        by ring_mul_zero)))))
     = c j
-        by cancel_with_square K (c j) ((g (e j)) (e j)) (((fst (snd b)) j) l) ;
+        by cancel_with_square (((fst (snd b)) j) l) ;
 Schema orthogonal_expansion (E : NormedSpace K) (g : (Pi (u w : Vec E) -> Scalar)) (s : SymmetricBilinear K E g)
     (m : Nat) (e : (Pi (i : Nat) -> Vec E)) (b : IsOrthogonalBasis K E g m e) (x : Vec E)
     : x =_E frameSum K E m e (orthogonalForms K E g e) x :=
@@ -537,41 +431,37 @@ Schema orthogonal_expansion (E : NormedSpace K) (g : (Pi (u w : Vec E) -> Scalar
             by ((((sums_below (vecs E) m) (fn (i : Nat) => c i \Scaling_E e i))
                (fn (i : Nat) => ((orthogonalForms K E g e) i) x \Scaling_E e i))
               (fn (i : Nat) (l : IndexBelow i m) =>
-                (eq_map Scalar (Vec E) (z. z \Scaling_E e i) (c i) (((orthogonalForms K E g e) i) x)
+                (eq_map (z. z \Scaling_E e i)
                   (calc c i
                     = ((orthogonalForms K E g e) i) (sumOver (vecs E) m (fn (i : Nat) => c i \Scaling_E e i))
-                        by sym orthogonal_coefficient K E g s m e b c i l
+                        by sym orthogonal_coefficient s b l
                     = ((orthogonalForms K E g e) i) x
-                        by (eq_map (Vec E) (Vec (fieldNormed K)) (y. ((orthogonalForms K E g e) i) y)
-                          (sumOver (vecs E) m (fn (i : Nat) => c i \Scaling_E e i))
-                          x
-                          (eq_sym (Vec E) x (sumOver (vecs E) m (fn (i : Nat) => c i \Scaling_E e i)) h))
+                        by (eq_map (y. ((orthogonalForms K E g e) i) y)
+                          (eq_sym h))
                         at ((orthogonalForms K E g e) i) (sumOver (vecs E) m (fn (i : Nat) => c i \Scaling_E e i))))))))
     ((fst b) x)) ;
 Schema orthogonal_frame (E : NormedSpace K) (g : (Pi (u w : Vec E) -> Scalar)) (s : SymmetricBilinear K E g)
     (m : Nat) (e : (Pi (i : Nat) -> Vec E)) (b : IsOrthogonalBasis K E g m e)
     : IsFrame K E m e (orthogonalForms K E g e) :=
   (both
-    (Forall (i : Nat) -> IsLinear K E (fieldNormed K) ((orthogonalForms K E g e) i))
-    (Forall (x : Vec E) -> x =_E frameSum K E m e (orthogonalForms K E g e) x)
     (fn (i : Nat) =>
-      scaled_form_linear K E (inv ((g (e i)) (e i))) (fn (x : Vec E) => (g x) (e i)) ((fst s) (e i)))
-    (fn (x : Vec E) => orthogonal_expansion K E g s m e b x)) ;
+      scaled_form_linear (inv ((g (e i)) (e i))) ((fst s) (e i)))
+    (fn (x : Vec E) => orthogonal_expansion s b)) ;
 # formula (3.10): tr A = sum_i g(A e(i), e(i)) / g(e(i), e(i))
 Schema trace_orthogonal (E : NormedSpace K) (g : (Pi (u w : Vec E) -> Scalar)) (s : SymmetricBilinear K E g)
     (m : Nat) (e : (Pi (i : Nat) -> Vec E)) (b : IsOrthogonalBasis K E g m e) (n : Nat)
     (f : (Pi (i : Nat) -> Vec E)) (z : (Pi (i : Nat) -> Fun K E (fieldNormed K))) (h : IsFrame K E n f z)
     (A : Fun K E E) (a : IsLinear K E E A)
     : frameTrace K E n f z A = sumOver Group m (fn (i : Nat) => inv ((g (e i)) (e i)) * (g (A (e i))) (e i)) :=
-  trace_same_frames K E m e (orthogonalForms K E g e) (orthogonal_frame K E g s m e b) n f z h A a ;
+  trace_same_frames (orthogonal_frame s b) h a ;
 Schema sign_inverse (s : Scalar) (e : s * s = 1) (n : s ≠ 0) : inv s = s :=
   calc inv s
-    = inv s * 1        by sym ring_one_right Ring (inv s)
+    = inv s * 1        by sym ring_one_right
     = inv s * (s * s)
-        by eq_map (el Group) (el Group) (z. inv s * z) 1 (s * s) (eq_sym (el Group) (s * s) 1 e) at inv s * 1
+        by eq_map (z. inv s * z) (eq_sym e) at inv s * 1
     = s * inv s * s  by algebra
-    = 1 * s            by eq_map (el Group) (el Group) (z. z * s) (s * inv s) 1 (finv_right K s n) at s * inv s * s
-    = s                by rone_left Ring s ;
+    = 1 * s            by eq_map (z. z * s) (finv_right n) at s * inv s * s
+    = s                by rone_left ;
 
 # An orthogonal basis e with g(e(i), e(i))^2 = 1. So g(e(i), e(i)) is 1 or -1: these are the generalized orthonormal bases of the notes.
 # Example: The unit vectors of R^2, for the scalar product and for u_1 w_1 - u_2 w_2.
@@ -586,7 +476,7 @@ Schema orthonormal_sum (E : NormedSpace K) (g : (Pi (u w : Vec E) -> Scalar)) (m
   ((((sums_below Group m) (fn (i : Nat) => inv ((g (e i)) (e i)) * a i))
      (fn (i : Nat) => (g (e i)) (e i) * a i))
     (fn (i : Nat) (l : IndexBelow i m) =>
-      (eq_map (el Group) (el Group) (z. z * a i) (inv ((g (e i)) (e i))) ((g (e i)) (e i))
-        (sign_inverse K ((g (e i)) (e i)) (((snd b) i) l) (((fst (snd (fst b))) i) l))))) ;
+      (eq_map (z. z * a i)
+        (sign_inverse (((snd b) i) l) (((fst (snd (fst b))) i) l))))) ;
 
 End ;
