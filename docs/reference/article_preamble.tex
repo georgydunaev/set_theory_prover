@@ -8,7 +8,12 @@
 %
 %   \sitelink{path}{text}    link into the Obelisk site
 %   \sourcefile{path}{text}  a file of this repository, which is not public: no link
+%   \classmodel              the article class_model.tex: Lemma 1 (stages), Lemma 2 (classes and functions), Theorem 3
+%                            (Morse--Kelley class theory), Theorem 4 (Tarski's axiom)
+%   \classref{Theorem}{4}    link to one of them, [C, Theorem 4]
 %   \indexentry{NAME}        an entry of the library of MKTD1A, in text and in formulas
+%   \mathref{PAPER}{Theorem}{5.3}   link to a numbered statement of a paper of docs/explain/papers/math;
+%                            tools/math_entries.py --check looks for it
 %   \catdefs                 the article categorical_definitions.tex: Definitions 1 to 3 (adjoint maps, hyperdoctrines, CwF)
 %   \code{..}   typewriter   \ab{isSet}  upright name   \sem{t}  interpretation
 %   theorem lemma proposition corollary definition example remark   one counter for all
@@ -21,7 +26,11 @@
 
 \newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
 \newcommand{\sourcefile}[2]{\code{#2}}
+\newcommand{\mathref}[3]{\sitelink{papers/math/#1.pdf\#nameddest=theorem.#3}{#2~#3}}
 \newcommand{\catdefs}{\sitelink{catmodels/categorical_definitions.pdf}{\emph{Definitions from Category Theory}}}
+\newcommand{\classmodel}{\sitelink{models/class_model.pdf}{\emph{The Classes over an Inaccessible Stage}}}
+% a numbered statement of that article, which the text must name first as [C]
+\newcommand{\classref}[2]{\sitelink{models/class_model.pdf\#nameddest=theorem.#2}{[C, #1~#2]}}
 \newcommand{\indexentry}[1]{\sitelink{MKTD1A/entries.html\##1}{\ifmmode\text{\nolinkurl{#1}}\else\nolinkurl{#1}\fi}}
 \newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\ab}[1]{\mathrm{#1}}

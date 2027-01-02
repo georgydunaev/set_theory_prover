@@ -198,8 +198,10 @@ def main(src, site):
     ps = read(src)
     out = os.path.join(site, "mathematics")
     os.makedirs(out, exist_ok=True)
-    with open(os.path.join(src, "common.tex"), encoding="utf-8") as h:
-        shared = macros(h.read())
+    shared = {}
+    for file in (os.path.join(src, REFERENCE, "article_preamble.tex"), os.path.join(src, "common.tex")):
+        with open(file, encoding="utf-8") as h:
+            shared.update(macros(h.read()))
     shared["textsc"] = ["\\text{#1}", 1]   # MathJax has no small capitals
     for p in ps:
         shared.update(p.macros)
@@ -276,12 +278,15 @@ def main(src, site):
     print(f"mathematics: {len(records)} entries of {len(ps)} papers on {out}")
 
 
+REFERENCE = "../../reference"   # from the folder of the papers: the articles and the preamble that both share
+
+
 def check(src):
     bad, ps = 0, read(src)
     entries = {(p.name, e["kind"], e["num"]) for p in ps for e in p.entries}
-    for folder, _, files in os.walk(src):
+    for folder, _, files in (*os.walk(src), *os.walk(os.path.join(src, REFERENCE))):
         for f in files:
-            if f.endswith(".tex") and f != "common.tex":
+            if f.endswith(".tex") and f not in ("common.tex", "article_preamble.tex"):
                 with open(os.path.join(folder, f), encoding="utf-8") as h:
                     for ref in re.findall(r"\\mathref\{([^{}]*)\}\{([^{}]*)\}\{([^{}]*)\}", h.read()):
                         if ref not in entries:

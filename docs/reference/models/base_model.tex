@@ -68,23 +68,11 @@ $s$ is the formula of the premise at a changed assignment.
 and \code{leibniz} hold because $=$ is identity, and \code{instantiation} holds because $s(y)\in M$. In
 \code{quantified\_implication} the truth value of $P$ does not depend on the bound variable.
 
-\emph{Class theory.} An element $m$ of $M$ satisfies $\ab{isSet}$ iff $m\in V_\kappa$.
-\begin{itemize}[nosep]
-\item \code{extensionality}: elements of $M$ are sets of elements of $V_\kappa$.
-\item \code{comprehension\_elim}, \code{comprehension\_intro}: the definition of $[\![\{\varphi\}]\!]$.
-\item \code{set\_exists}: $\emptyset\in V_\kappa$.
-\item \code{replacement}: the image of $a\in V_\kappa$ has fewer than $\kappa$ elements and $\kappa$
-is regular, so their ranks are bounded below $\kappa$. Kuratowski pairs of sets are the pairs of
-ZFC.
-\item \code{union\_set}: $V_\kappa$ is closed under unions. \code{regularity}: foundation in ZFC.
-\item \code{global\_choice}: the definition of $[\![\varepsilon(t)]\!]$.
-\item \code{tarski}: for $x\in V_\kappa$ take $u=V_\lambda$ with $\lambda<\kappa$ inaccessible and
-$x\in V_\lambda$. The term $\omega$ has the value $\omega$, since $M$ contains every subset of
-$V_\kappa$; so $\omega\in u$. $V_\lambda$ is transitive and closed under subsets, power sets and
-pairs of its members. It is $\ab{isTight}$: for $b\subseteq V_\lambda$, $b\in V_\lambda$ iff
-$|b|<\lambda=|V_\lambda|$ iff there is no injection of $V_\lambda$ into $b$, and $M$ contains every
-such injection.\qedhere
-\end{itemize}
+\emph{Class theory.} By \classmodel{} [C], the sets of $M$ are the elements of $V_\kappa$, and \classref{Theorem}{3} gives \code{extensionality},
+\code{set\_exists}, \code{union\_set}, \code{replacement} and \code{regularity}; Kuratowski pairs of sets are the pairs of ZFC. \code{comprehension\_elim} and \code{comprehension\_intro}
+are the definition of $[\![\{\varphi\}]\!]$, and \code{global\_choice} is the definition of $[\![\varepsilon(t)]\!]$. \code{tarski} is \classref{Theorem}{4}, because the strongly inaccessible cardinals
+are unbounded in $\kappa$.
+
 \end{proof}
 
 So the pedestal cannot build $\vdash\bot$, unless ZFC with the cardinal $\kappa$ is inconsistent.
