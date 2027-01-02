@@ -17,7 +17,7 @@ Section ;
 open the_complex_numbers ;
 let K := (cf_reals Z) ;
 Schema a_decay_exists (M : (rel (ring K))) (M0 : (fle K (rzero (ring K)) M)) : (Exists (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) * (IsDecay K M d)) :=
-  (decay_exists K complete (unique_choice (Sigma (t : (rel (ring K))) * (rel (ring K))) (rel (ring K))) M M0) ;
+  (decay_exists excluded_middle K complete (unique_choice (Sigma (t : (rel (ring K))) * (rel (ring K))) (rel (ring K))) M M0) ;
 
 Section (r : Nat) ;
 let F := (normedPower (cf_reals Z) r) ;

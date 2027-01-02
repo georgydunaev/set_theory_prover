@@ -209,9 +209,10 @@ def check_obt(path: str, as_json: bool = False, fresh: bool = False) -> int:
                   [("this file", own, accepted("rule"))]
                   + [(os.path.relpath(u["file"], os.path.dirname(abs_path)), u, u["rules"]) for u in used] if has_rules]
         print(f"  theory: the rules of {', '.join(theory)}" if theory else "  theory: no rules are declared")
+        shown_by_proof = files.admitted.get(os.path.realpath(abs_path), {})    # an admissible constant or axiom
         marks = {"theorem": "proved", "definition": "defined", "rule": "rule"}
         for b in blocks:
-            mark = "rejected" if b["problem"] else marks[b["kind"]]
+            mark = "rejected" if b["problem"] else "admitted" if b["kind"] == "rule" and b["block"] in shown_by_proof else marks[b["kind"]]
             print(f"  {mark:<9} {b['block']}" + (f" {b['part']}" if b["kind"] == "rule" else "")
                   + (f": {b['problem']}" if b["problem"] else ""))
         for w in warnings:
