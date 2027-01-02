@@ -85,7 +85,7 @@ abbrevTerm smoothSchroedinger : Relation Space := (GraphSum Space SmoothPair
   (powerIntegral (cf_reals Z) J r) (power_simple_integral excluded_middle Z complete rpart ipart join p J v r) rpart ipart join p cp un uc
   (bump_products (cf_reals Z) (normedPower (cf_reals Z) r)) (power_l2_laws excluded_middle Z complete rpart ipart join p J v r cp un uc) G m B Q R s V)) ;
 Schema smooth_schroedinger_bounded_below : BoundedBelowGraph Space (smoothSchroedinger Z rpart ipart join p r J v complete G m B Q R s q hE n nq d i V M above) M :=
-  (graph_sum_bounded_below (smooth_laplacian_positive p v complete s hE _ i) (multiplier_graph_bounded_below above)) ;
+  (graph_sum_bounded_below (smooth_laplacian_positive p v complete s hE nq i) (multiplier_graph_bounded_below above)) ;
 End ;
 End ;
 End ;

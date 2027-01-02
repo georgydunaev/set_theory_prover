@@ -63,7 +63,7 @@ Schema rest_difference (w w' x x' : Vec) : (w - w') - hf \Scaling ((x - x') + i 
   (eq_trans (eq_map (p. (w - w') - p) (eq_trans (eq_map (p. hf \Scaling p) (sector_edge_difference u x x')) (scale_difference_of_vectors hf (x + i \Scaling x) (x' + i \Scaling x'))))
     (calc (w - w') - (hf \Scaling (x + i \Scaling x) - hf \Scaling (x' + i \Scaling x')) = (w - hf \Scaling (x + i \Scaling x)) - (w' - hf \Scaling (x' + i \Scaling x')) by algebra)) ;
 Schema corner_multiple (c : Complex) (w x : Vec) : c \Scaling w - hf \Scaling (c \Scaling x + i \Scaling (c \Scaling x)) = c \Scaling (w - hf \Scaling (x + i \Scaling x)) :=
-  (eq_trans (eq_map (p. c \Scaling w - p) (eq_trans (eq_map (p. hf \Scaling p) (sector_edge_multiple u c x)) (multiples_swapped c hf (x + i \Scaling x)))) (eq_sym (scale_difference_of_vectors c w (hf \Scaling (x + i \Scaling x))))) ;
+  (eq_trans (eq_map (p. c \Scaling w - p) (eq_trans (eq_map (p. hf \Scaling p) (sector_edge_multiple u c x)) (multiples_swapped hf c (x + i \Scaling x)))) (eq_sym (scale_difference_of_vectors c w (hf \Scaling (x + i \Scaling x))))) ;
 Schema rest_distance (w v x : Vec) (e : w - hf \Scaling (x + i \Scaling x) = v) : dsq E w v =_R fhalf Reals *_R sqnorm x :=
   (eq_trans (eq_map (p. dsq E w p) (eq_sym e)) (eq_trans (eq_map (p. sqnorm p) (calc w - (w - hf \Scaling (x + i \Scaling x)) = hf \Scaling (x + i \Scaling x) by algebra)) (half_turned_square u x))) ;
 Section (A : Relation E) (l : IsGraphSubspace E A) ;

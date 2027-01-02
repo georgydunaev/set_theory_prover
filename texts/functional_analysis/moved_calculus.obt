@@ -200,14 +200,16 @@ Schema wave_backwards (s : Real) (x : Vec) : (V (-_R s)) x = (Phi (co s)) x - i 
   proof
     have e1 : (Phi (co (-_R s))) x = (Phi (co s)) x by assignment_same (fst c) (cosine_wave_borel hs u cs (-_R s))
       (fn (r : Real) => cosine_of_opposite cs s r)
+    have k : (Forall (r : Real) -> si (-_R s) r =_R (-_R 1_R) *_R si s r) by (fn (r : Real) => sine_of_opposite cs s r)
+    have e0 : (Phi (si (-_R s))) x = (Phi (fn (r : Real) => (-_R 1_R) *_R si s r)) x by assignment_same (fst c) (sine_wave_borel hs u cs (-_R s)) k
     have e2 : (Phi (si (-_R s))) x = - ((Phi (si s)) x) by eq_trans
-      (assignment_same (fst c) (sine_wave_borel hs u cs (-_R s)) (fn (r : Real) => sine_of_opposite cs s r))
+      e0
       (eq_trans ((snd (fst (fst (fst (fst c))))) (si s) 1_R (-_R 1_R) (sine_wave_borel hs u cs) x)
-        (scale_minus_one ((Phi (si s)) x)))
+        (scale_minus_one E ((Phi (si s)) x)))
     show (V (-_R s)) x = (Phi (co s)) x - i \Scaling ((Phi (si s)) x) by eq_trans ((snd c) (-_R s) x)
       (eq_map2 (a. b. a + b) e1
         (eq_trans (eq_map (z. i \Scaling z) e2)
-          (scale_neg_vector i ((Phi (si s)) x))))
+          (scale_neg_vector E i ((Phi (si s)) x))))
   qed ;
 End ;
 Section (Phi Psi : Assign) (c : IsGroupCalculus E i Co Si Phi V) (d : IsGroupCalculus E i Co Si Psi V) ;
